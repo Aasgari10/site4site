@@ -38,6 +38,8 @@ export type TemplateDefinition = {
   blocks?: readonly { key: string; label: string }[];
   /** An online shop: has products, a cart and orders, managed in the shop panel. */
   shop?: boolean;
+  /** A films site (reviews and ratings): the panel manages films and genres, members and their comments; nothing is sold. */
+  cinema?: boolean;
   /**
    * A menu site (cafe, restaurant): the shop panel manages the menu (products and categories), the
    * page texts and pictures and a printable QR code; it has no cart, orders or customer accounts.

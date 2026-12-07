@@ -34,7 +34,7 @@ Customers do not publish sites themselves: the studio builds and publishes them.
 
 **For visitors and customers**
 - Home: the building, with an intercom to every page.
-- Templates (29 website templates, 18 of them for businesses: shop, cafe, restaurant, salon, clinic, gym, studio, escape room, bookshop, guest house and more), pricing with the three packages and fast delivery, terms and refunds (`/terms`), about, contact (phone, WhatsApp, social links).
+- Templates (30 website templates, 19 of them for businesses: shop, cafe, restaurant, salon, clinic, gym, studio, escape room, bookshop, guest house, a film reviews site and more), pricing with the three packages and fast delivery, terms and refunds (`/terms`), about, contact (phone, WhatsApp, social links).
 - Blog with search, reading time, table of contents, related posts and comments.
 - Support tickets (at most 3 open per customer).
 - Dashboard (`/account`): orders with their status steps and thread, tickets, profile.

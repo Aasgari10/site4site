@@ -32,6 +32,7 @@ export const BUSINESS_TYPE: Readonly<Record<string, string>> = {
   "pulad-site": "ExerciseGym",
   "papo-shop": "PetStore",
   "arka-site": "HomeAndConstructionBusiness",
+  "pardeh-site": "Organization",
 };
 
 /** Page paths never listed for search engines: carts, checkout, accounts and the like. */

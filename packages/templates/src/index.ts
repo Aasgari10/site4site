@@ -40,6 +40,7 @@ import { LADIVA_BLOCKS, LADIVA_OPTIONAL_PAGES, LadivaSite, ladivaPages, ladivaSa
 import { KAFE_BLOCKS, KAFE_OPTIONAL_PAGES, KafeSite, kafePages, kafeSample } from "./web/kafe";
 import { JUNO_BLOCKS, JUNO_OPTIONAL_PAGES, JunoShop, junoPages, junoSample } from "./web/juno";
 import { BARG_BLOCKS, BARG_OPTIONAL_PAGES, BargShop, bargPages, bargSample } from "./web/barg";
+import { PARDEH_BLOCKS, PARDEH_OPTIONAL_PAGES, PardehSite, pardehPages, pardehSample } from "./web/pardeh";
 import { GROGIN_BLOCKS, GROGIN_OPTIONAL_PAGES, GroginShop, groginPages, groginSample } from "./web/grogin";
 import type { ResumeData } from "@rb/schema";
 import type { TemplateDefinition, TemplateTag } from "./types";
@@ -116,6 +117,7 @@ export const PORTFOLIO_TEMPLATES: readonly TemplateDefinition[] = [
   { ...web("therapy-site", "مهرپویا (مطب روان‌شناسی)", TherapySite), pages: therapyPages, sample: therapySample, blocks: THERAPY_BLOCKS, optionalPages: THERAPY_OPTIONAL_PAGES, shop: true, clinic: true, bookings: true, panel: { extras: { perks: "📚 ویژگی‌های کنار کتاب (۴ ویژگی)" }, hide: ["banners", "quotes", "text-pages"] } },
   { ...web("juno-shop", "جونو (اسباب‌بازی)", JunoShop), pages: junoPages, sample: junoSample, blocks: JUNO_BLOCKS, optionalPages: JUNO_OPTIONAL_PAGES, shop: true, panel: { extras: { perks: "✨ ویژگی‌های فروشگاه", brands: "🏷 آرم مشتری‌ها", trust: "💳 آرم‌های پایین صفحه" } } },
   { ...web("grogin-shop", "گروگین (سوپرمارکت)", GroginShop), pages: groginPages, sample: groginSample, blocks: GROGIN_BLOCKS, optionalPages: GROGIN_OPTIONAL_PAGES, shop: true, panel: { extras: { perks: "✨ ویژگی‌های فروشگاه", brands: "🏷 برندهای محبوب", trust: "💳 آرم‌های پایین صفحه" }, hide: ["quotes"] } },
+  { ...web("pardeh-site", "پرده (نقد و معرفی فیلم)", PardehSite), pages: pardehPages, sample: pardehSample, blocks: PARDEH_BLOCKS, optionalPages: PARDEH_OPTIONAL_PAGES, shop: true, cinema: true, panel: { hide: ["dashboard", "settings", "coupons", "orders", "reports", "tickets", "banners", "extras", "quotes"] } },
   { ...web("barg-shop", "برگ (کتاب‌فروشی)", BargShop), pages: bargPages, sample: bargSample, blocks: BARG_BLOCKS, optionalPages: BARG_OPTIONAL_PAGES, script: BARG_SCRIPT, shop: true, panel: { extras: { perks: "✨ چهار ویژگی فروشگاه", stats: "🔢 نوار متحرک اعداد", brands: "✍️ نویسندگان محبوب", trust: "💳 آرم‌های پایین صفحه" } } },
   { ...web("homemart-shop", "هوم‌مارت (فروشگاه لوازم خانگی)", HomeMartShop), pages: homemartPages, sample: homemartSample, blocks: HOMEMART_BLOCKS, shop: true, panel: { extras: { perks: "✨ ویژگی‌های فروشگاه" } } },
   { ...web("zarin-shop", "زرین (طلا و جواهر)", ZarinShop), pages: zarinPages, sample: zarinSample, blocks: ZARIN_BLOCKS, optionalPages: ZARIN_OPTIONAL_PAGES, shop: true, gold: true, panel: { extras: { perks: "✨ ویژگی‌ها (صفحه‌ی محصول و درباره)", stats: "🎯 مأموریت و چشم‌انداز (صفحه‌ی درباره)", brands: "👥 اعضای تیم (صفحه‌ی درباره)", trust: "🏷 آرم برندها (صفحه‌ی اول)" } } },
