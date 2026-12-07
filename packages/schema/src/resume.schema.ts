@@ -255,6 +255,23 @@ function buildResumeSchemas(strict: boolean) {
       .array(z.object({ day: z.number().int().min(0).max(6), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) }))
       .max(28)
       .optional(),
+    // A film (the cinema template): its year, director, cast, running time, country, age rating, the
+    // site's own score out of 10, a trailer link, a wide still for the page's backdrop and where to watch it.
+    film: z
+      .object({
+        year: z.number().int().min(1888).max(2100).optional(),
+        director: z.string().max(80).optional(),
+        cast: z.array(z.string().max(60)).max(12).optional(),
+        minutes: z.number().int().min(1).max(600).optional(),
+        country: z.string().max(60).optional(),
+        age: z.string().max(10).optional(), // e.g. "+13"
+        score: z.number().min(0).max(10).optional(), // the critics' score of the site
+        trailer: optionalUrl,
+        backdrop: optionalUrl,
+        watch: z.array(z.object({ label: z.string().max(40), url: optionalUrl })).max(6).optional(),
+        quote: z.string().max(200).optional(), // one line from the review, shown on cards and the hero
+      })
+      .optional(),
   });
   const perk = z.object({ id, title: z.string().max(60), text: z.string().max(200).optional(), image: optionalUrl }); // image: an icon some templates show
   // One picture of the home page slider, with its own heading and line of text.

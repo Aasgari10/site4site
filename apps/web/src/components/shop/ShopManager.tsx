@@ -38,6 +38,8 @@ type Props = {
   /** The template's sample content, offered as a starting point for an empty shop. */
   sample?: ResumeData;
   onData: (data: ResumeData) => void;
+  /** A films site: films and genres, members and their comments; nothing is sold. */
+  cinema?: boolean;
   /** The site's template: the SEO tab lists its pages and names its kind of business. */
   template?: TemplateDefinition;
   /** Saved resume id; orders can only be listed for a saved (and published) site. */
@@ -97,7 +99,7 @@ const STUDIO_TABS: Tab[] = ["studio", "inbox", "calendar", "products", "clients"
 
 const EMPTY_SHOP: Shop = { categories: [], products: [] };
 
-export function ShopManager({ data, sample, onData, template, resumeId, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
+export function ShopManager({ data, sample, onData, template, cinema, resumeId, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
   // A clinic is managed like a studio (bookings first), plus its working hours and events; an escape
   // room the same, with its rooms and no events.
   const clinic = clinicSite || escape || rental || stay || arch;
@@ -121,7 +123,7 @@ export function ShopManager({ data, sample, onData, template, resumeId, focusPro
   const bl = bookingKind ? BOOKING_LABELS[bookingKind] : BOOKING_LABELS.studio;
   // Only a menu site that sells nothing gets the short menu panel.
   const menu = menuSite && !sells;
-  const [tab, setTab] = useState<Tab>(studio ? "studio" : focusProductId || menu ? "products" : "dashboard");
+  const [tab, setTab] = useState<Tab>(studio ? "studio" : focusProductId || menu || cinema ? "products" : "dashboard");
   // Counts for the "new" marks on the tabs; read again after changes in those tabs.
   const [counts, setCounts] = useState<Pick<ShopSummary, "newOrders" | "openTickets" | "waitingReviews"> | null>(null);
   const shop = data.site?.shop ?? EMPTY_SHOP;
@@ -188,9 +190,9 @@ export function ShopManager({ data, sample, onData, template, resumeId, focusPro
   };
 
   return (
-    <div className="shm" dir="rtl" role="dialog" aria-label={menu ? "مدیریت سایت" : "مدیریت فروشگاه"}>
+    <div className="shm" dir="rtl" role="dialog" aria-label={menu || cinema ? "مدیریت سایت" : "مدیریت فروشگاه"}>
       <header className="shm-head">
-        <h2>{stay ? "🏡 مدیریت اقامتگاه" : rental ? "🎙 مدیریت استودیو" : escape ? "🔐 مدیریت اتاق فرار" : clinic ? "🩺 مدیریت مطب" : studio ? "📸 مدیریت آتلیه" : menu ? "☕ مدیریت سایت" : gold ? "💍 مدیریت طلافروشی" : cake ? "🧁 مدیریت شیرینی‌پزی" : gym ? "🏋️ مدیریت باشگاه" : "🛍 مدیریت فروشگاه"}</h2>
+        <h2>{cinema ? "🎬 مدیریت سایت" : stay ? "🏡 مدیریت اقامتگاه" : rental ? "🎙 مدیریت استودیو" : escape ? "🔐 مدیریت اتاق فرار" : clinic ? "🩺 مدیریت مطب" : studio ? "📸 مدیریت آتلیه" : menu ? "☕ مدیریت سایت" : gold ? "💍 مدیریت طلافروشی" : cake ? "🧁 مدیریت شیرینی‌پزی" : gym ? "🏋️ مدیریت باشگاه" : "🛍 مدیریت فروشگاه"}</h2>
         <button type="button" className="btn small" onClick={onClose}>
           بستن و برگشت به سایت
         </button>
@@ -207,13 +209,13 @@ export function ShopManager({ data, sample, onData, template, resumeId, focusPro
               ["calendar", bl[1]],
               ["clients", bl[2]],
               ["studio-reports", bl[3]],
-              ["products", arch ? "🏛 پروژه‌ها" : stay ? "🛏 اتاق‌ها و خدمات اضافه" : rental ? "🎚 استودیوها" : escape ? "🚪 اتاق‌ها" : clinic ? "💳 تعرفه‌ی جلسات" : studio ? "📸 پکیج‌های عکاسی" : menu ? "☕ منو" : services ? "💇 خدمات و محصولات" : menuSite ? "☕ منو و محصولات" : "📦 محصولات", <i key="n" className="shm-count">{showNumber(live.length)}</i>],
+              ["products", cinema ? "🎬 فیلم‌ها" : arch ? "🏛 پروژه‌ها" : stay ? "🛏 اتاق‌ها و خدمات اضافه" : rental ? "🎚 استودیوها" : escape ? "🚪 اتاق‌ها" : clinic ? "💳 تعرفه‌ی جلسات" : studio ? "📸 پکیج‌های عکاسی" : menu ? "☕ منو" : services ? "💇 خدمات و محصولات" : menuSite ? "☕ منو و محصولات" : "📦 محصولات", <i key="n" className="shm-count">{showNumber(live.length)}</i>],
               ["qr", "▦ QR کد منو"],
-              ["categories", arch ? "📂 نوع پروژه‌ها" : stay ? "🏷 نوع اتاق‌ها" : rental ? "🎧 خدمات" : clinic ? "🧩 حوزه‌های درمان" : "📂 دسته‌ها"],
+              ["categories", cinema ? "🎭 ژانرها" : arch ? "📂 نوع پروژه‌ها" : stay ? "🏷 نوع اتاق‌ها" : rental ? "🎧 خدمات" : clinic ? "🧩 حوزه‌های درمان" : "📂 دسته‌ها"],
               ["orders", "📋 سفارش‌ها", badge(counts?.newOrders)],
               ["inbox", "📥 پیام‌ها و نوبت‌ها", badge(inboxNew)],
-              ["customers", studio || menu ? "🔐 حساب‌های کاربری سایت" : "👥 مشتریان"],
-              ["reviews", "💬 نظرات", badge(counts?.waitingReviews)],
+              ["customers", cinema ? "👥 اعضا" : studio || menu ? "🔐 حساب‌های کاربری سایت" : "👥 مشتریان"],
+              ["reviews", cinema ? "💬 نظر تماشاگران" : "💬 نظرات", badge(counts?.waitingReviews)],
               ["tickets", "🎫 تیکت‌ها", badge(counts?.openTickets)],
               ["coupons", "🏷 کدهای تخفیف"],
               ["banners", arch ? "🖼 خدمات (نوار چهارستونه)" : studio ? "🖼 اسلایدها و اعضای تیم" : "🖼 بنرها و اسلایدها"],
@@ -276,7 +278,7 @@ export function ShopManager({ data, sample, onData, template, resumeId, focusPro
         {tab === "studio-reports" && <StudioReports resumeId={rid} shop={shop} kind={bookingKind} />}
         {tab === "products" && stay && <StayRooms shop={shop} setShop={setShop} />}
         {tab === "products" && studio && !stay && <StudioPackages shop={shop} setShop={setShop} rooms={escape} spaces={rental} />}
-        {tab === "products" && !studio && <Products shop={shop} setShop={setShop} onSample={sample?.site?.shop ? startFromSample : undefined} focus={focusProductId} resumeId={rid} gold={gold} gym={gym} />}
+        {tab === "products" && !studio && <Products shop={shop} setShop={setShop} onSample={sample?.site?.shop ? startFromSample : undefined} focus={focusProductId} resumeId={rid} gold={gold} gym={gym} cinema={cinema} />}
         {tab === "categories" && <Categories shop={shop} setShop={setShop} sells={sells} services={services || studio} />}
         {tab === "banners" && <Banners shop={shop} setShop={setShop} />}
         {tab === "coupons" && <Coupons shop={shop} setShop={setShop} />}

@@ -62,6 +62,11 @@ const NOTES = ["لطفاً قبل از ارسال تماس بگیرید.", "بع
 const PRAISE = ["کیفیتش واقعاً عالیه، دقیقاً مثل عکس بود.", "خیلی سریع رسید و بسته‌بندی‌اش هم عالی بود.", "از خریدم خیلی راضی‌ام، به دوستانم هم پیشنهاد کردم.", "نسبت به قیمتش ارزش خرید بالایی داره.", "اصل بود و گارانتی هم داشت. ممنون از فروشگاه.", "چند هفته است استفاده می‌کنم، هیچ مشکلی نداشته.", "طراحی‌اش خیلی شیکه و تو خونه قشنگ نشسته.", "پشتیبانی هم خیلی خوب جواب داد. ممنونم."];
 const OKAY = ["در کل خوبه ولی ارسالش کمی طول کشید.", "رنگش کمی با عکس فرق داشت ولی بد نیست.", "برای این قیمت قابل قبوله.", "کیفیت متوسط، انتظار بیشتری داشتم.", "خوبه ولی دفترچه‌ی راهنمای فارسی نداشت."];
 const BAD = ["جعبه‌اش آسیب دیده بود، هرچند خود کالا سالم بود.", "با توضیحات سایت فرق داشت، راضی نبودم.", "دیر رسید و چند بار پیگیری کردم."];
+// Comments on films (the cinema template), by how much the viewer liked it.
+const FILM_PRAISE = ["بازی‌ها فوق‌العاده بود؛ مخصوصاً سکانس آخر که هنوز توی ذهنمه.", "فیلم‌برداری و موسیقی متن عالی بود. حتماً دوباره می‌بینمش.", "از اول تا آخر میخکوب شدم؛ یکی از بهترین‌های امسال.", "داستانش ساده بود ولی خیلی عمیق؛ دلم می‌خواست تموم نشه.", "کارگردانی دقیق و حساب‌شده. ارزش دیدن در سینما رو داره.", "با خانواده دیدیم و همه راضی بودیم. پیشنهاد می‌کنم."];
+const FILM_OKAY = ["شروع خوبی داشت ولی وسطش کمی کش اومد.", "بازی‌ها خوب بود ولی پایانش رو دوست نداشتم.", "یک بار دیدن داره؛ انتظار بیشتری داشتم.", "ایده‌ی جذابی بود ولی خوب پرداخت نشد."];
+const FILM_REPLY = ["ممنون که نظرتان را نوشتید؛ نقد کامل ما را هم بخوانید.", "خوشحالیم که دوست داشتید! فیلم‌های مشابه را هم پایین صفحه ببینید.", "نظر جالبی بود؛ موافقیم که پایانش جای بحث دارد."];
+
 const REPLIES_GOOD = ["ممنون از انتخاب و نظر خوبتان 🌷", "خوشحالیم که راضی بودید. خرید خوبی داشته باشید!", "سپاس از اعتمادتان؛ منتظر خریدهای بعدی‌تان هستیم."];
 const REPLIES_BAD = ["از تجربه‌ی شما عذرخواهیم. همکاران ما برای پیگیری با شما تماس می‌گیرند.", "بابت تأخیر پیش‌آمده پوزش می‌خواهیم؛ مشکل ارسال را پیگیری کردیم.", "ممنون از نظر صادقانه‌تان؛ حتماً بررسی می‌کنیم."];
 
@@ -130,7 +135,9 @@ function makeStore(shop: Shop): Store {
   const pricing = { ...shop, coupons: shop.coupons?.map((c) => ({ ...c, usageLimit: undefined, used: 0, startsAt: undefined, endsAt: undefined, minTotal: undefined })) };
 
   const orders: ShopOrder[] = [];
-  for (let tries = 0; orders.length < 420 && products.length && tries < 2000; tries++) {
+  // A films site sells nothing: no sample orders, only members and their comments.
+  const sells = !products.every((p) => p.film);
+  for (let tries = 0; sells && orders.length < 420 && products.length && tries < 2000; tries++) {
     const daysAgo = weighted(days, dayWeight);
     const at = now - daysAgo * DAY - int(0, 14) * 3600000 - int(0, 59) * 60000;
     const joinedBefore = customers.filter((c) => c.joined <= at);
@@ -211,9 +218,9 @@ function makeStore(shop: Shop): Store {
         id: id("r"),
         productId: p.id,
         rating,
-        text: rating >= 4 ? pick(PRAISE) : pick(OKAY),
+        text: p.film ? (rating >= 4 ? pick(FILM_PRAISE) : pick(FILM_OKAY)) : rating >= 4 ? pick(PRAISE) : pick(OKAY),
         approved: !waiting,
-        reply: !waiting && chance(0.3) ? pick(REPLIES_GOOD) : null,
+        reply: !waiting && chance(0.3) ? pick(p.film ? FILM_REPLY : REPLIES_GOOD) : null,
         createdAt: new Date(at).toISOString(),
         customer: { name: c.name, phone: c.phone },
         customerId: c.id,
@@ -598,7 +605,7 @@ export function sampleVisitor(shop: Shop, page: string): Pick<Visitor, "customer
     x.avg = (x.avg * x.count + r.rating) / (x.count + 1);
     x.count += 1;
   }
-  const productId = page.startsWith("/product/") ? decodeURIComponent(page.slice(9)) : null;
+  const productId = page.startsWith("/product/") ? decodeURIComponent(page.slice(9)) : page.startsWith("/movie/") ? decodeURIComponent(page.slice(7)) : null;
   const reviews = productId
     ? s.reviews
         .filter((r) => r.productId === productId && r.approved)

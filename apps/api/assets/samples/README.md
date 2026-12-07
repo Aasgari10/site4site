@@ -12,6 +12,7 @@ Each website template uses its own set of pictures, named with a short prefix.
 | Prefix | Template | Pictures |
 |---|---|---|
 | `zr-*` | jewellery shop | 86 |
+| `pd-*` | cinema reviews (Pardeh): posters and stills of fictional films, drawn from other sets' photos | 36 |
 | `rs-*` | music studio | 75 |
 | `sh-*` | bakery | 62 |
 | `cr-*` | photo studio | 57 |

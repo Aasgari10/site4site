@@ -17,13 +17,14 @@ import { useLang, type T } from "./lang";
 import "./pages.css";
 
 /** Shown on the plinth, newest first. */
-const FEATURED = ["barg-shop", "tanin-site", "escape-site"];
+const FEATURED = ["pardeh-site", "barg-shop", "tanin-site"];
 
-type Category = "shop" | "booking" | "personal";
+type Category = "shop" | "booking" | "media" | "personal";
 const CATEGORIES: { key: Category | "all"; label: string; en: string }[] = [
   { key: "all", label: "همه", en: "All" },
   { key: "shop", label: "فروشگاهی", en: "Shops" },
   { key: "booking", label: "رزرو و نوبت", en: "Booking" },
+  { key: "media", label: "رسانه و نقد", en: "Media and reviews" },
   { key: "personal", label: "شخصی و رزومه", en: "Personal and resume" },
 ];
 
@@ -49,6 +50,7 @@ const EN_NAME: Record<string, [string, string]> = {
   "juno-shop": ["Juno", "Toy shop"],
   "grogin-shop": ["Grogin", "Supermarket"],
   "barg-shop": ["Barg", "Bookshop"],
+  "pardeh-site": ["Pardeh", "Film reviews"],
   "homemart-shop": ["Home Mart", "Home appliances"],
   "zarin-shop": ["Zarin", "Gold and jewelry"],
   "shirin-shop": ["Shirin", "Pastry shop"],
@@ -69,13 +71,15 @@ type Meta = {
 function metaOf(t: TemplateDefinition, tr: T): Meta {
   const m = /^(.*?)\s*\((.*)\)$/.exec(t.name);
   const en = EN_NAME[t.id];
-  const category: Category = t.bookings ? "booking" : t.shop ? "shop" : "personal";
+  const category: Category = t.cinema ? "media" : t.bookings ? "booking" : t.shop ? "shop" : "personal";
   const features = [
-    t.shop && !t.bookings && tr("Cart", "سبد خرید"),
+    t.cinema && tr("Reviews and ratings", "نقد و امتیاز"),
+    t.cinema && tr("Watchlist", "فهرست تماشا"),
+    t.shop && !t.bookings && !t.cinema && tr("Cart", "سبد خرید"),
     t.bookings && tr("Online booking", "رزرو آنلاین"),
     t.menu && tr("Digital menu", "منوی دیجیتال"),
     t.services && tr("Service list", "فهرست خدمات"),
-    t.shop && tr("Customer accounts", "حساب مشتری"),
+    t.shop && tr(t.cinema ? "Member accounts" : "Customer accounts", t.cinema ? "حساب کاربری اعضا" : "حساب مشتری"),
     t.optionalPages?.length && tr("Pages to choose", "صفحه‌های دلخواه"),
     tr("Management panel", "پنل مدیریت"),
   ].filter(Boolean) as string[];

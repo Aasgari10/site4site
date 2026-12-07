@@ -1684,3 +1684,10 @@ body:has(.site-editor) { background: #14111f; }
 .shm-seo summary small { margin-inline-start: 6px; color: var(--muted); font-weight: 400; }
 .seo-auto ul { margin: 0; padding-inline-start: 20px; display: grid; gap: 4px; font-size: .9rem; color: var(--muted); }
 .seo-alone { padding: 18px; overflow: auto; }
+
+/* Film fields of the cinema template's panel */
+.shm-film h4 { margin: 4px 0 0; }
+.shm-film input[type="range"] { width: 100%; accent-color: #ff6b4a; }
+.shm-film-still { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.shm-film-still img { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+.shm-film-watch { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; }
