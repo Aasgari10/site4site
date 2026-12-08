@@ -107,6 +107,10 @@ npm run admin:grant -w @rb/api -- 09121234567
 
 بعد از هر `git pull` که migration جدید دارد، دوباره `npm run db:migrate -w @rb/api` را اجرا کنید.
 
+## راه‌اندازی روی سرور
+
+سرور Ubuntu 24.04 است، با nginx، PostgreSQL و یک سرویس systemd. بعد از سبز شدن تست‌ها روی `main`، گردش‌کار **Deploy** نسخه را می‌سازد و با rsync به سرور می‌فرستد. روی سرور: پشتیبان، migrate، جابه‌جایی نسخه، بررسی سلامت و برگشت خودکار اگر خراب بود. راهنمای قدم‌به‌قدم: [docs/deploy.fa.md](docs/deploy.fa.md).
+
 ## دستورها
 
 | دستور | کار |
