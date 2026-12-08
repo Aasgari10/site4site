@@ -81,5 +81,6 @@ fi
 say "Keep the $KEEP newest releases"
 cd "$ROOT/releases"
 LIVE="$(basename "$(readlink -f "$ROOT/current")")"
-ls -1t | grep -vxF "$LIVE" | tail -n +"$KEEP" | while read -r old; do rm -rf -- "$old"; done
+# (grep finds nothing on the first deploy: that is fine, not a failure)
+{ ls -1t | grep -vxF "$LIVE" || true; } | tail -n +"$KEEP" | while read -r old; do rm -rf -- "$old"; done
 ls -1t
