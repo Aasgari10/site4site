@@ -110,6 +110,10 @@ npm run admin:grant -w @rb/api -- 09121234567
 
 After pulling changes, run `npm run db:migrate -w @rb/api` again when the pull adds migrations.
 
+## Production
+
+The server is Ubuntu 24.04 (nginx, PostgreSQL, a systemd service). After CI passes on `main`, the **Deploy** workflow builds a release (production `node_modules` and Node itself), copies it with rsync and runs `deploy/server/deploy.sh` there: backup, migrations, seed, switch, health check, automatic rollback. Nightly backups, restore, domain and HTTPS are scripts in `deploy/server/`. Step-by-step guide (Persian): [docs/deploy.fa.md](docs/deploy.fa.md).
+
 ## Scripts
 
 | Command | Description |

@@ -1,4 +1,4 @@
-// Seeds the initial templates. Idempotent (upsert).
+// Seeds the templates. Idempotent (upsert); also run on every production deploy (dist/seed.js).
 // Usage: npm run db:seed
 import { PrismaClient, TemplateKind } from "@prisma/client";
 
@@ -59,7 +59,9 @@ const templates = [
 
 async function main() {
   for (const t of templates) {
-    await prisma.template.upsert({ where: { id: t.id }, update: t, create: t });
+    // Runs on every deploy: new templates are added; for existing ones only the name and kind follow the
+    // code, so prices and switches changed in the admin panel are kept.
+    await prisma.template.upsert({ where: { id: t.id }, update: { name: t.name, kind: t.kind }, create: t });
   }
   // Templates that were removed stay in the table (sites may still point to them) but are hidden.
   await prisma.template.updateMany({ where: { id: { notIn: templates.map((t) => t.id) } }, data: { isActive: false } });

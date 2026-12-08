@@ -1,0 +1,112 @@
+# Puts main on the production server, after CI has passed on it (or by hand: Actions → Deploy → Run workflow).
+# build → production node_modules + Node itself in one release folder → copied to the server with rsync
+# (unchanged files are hard-linked from the live release, so only what changed travels) → deploy.sh there
+# (backup, migrations, switch, health check, roll back on failure). See docs/deploy.fa.md.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   DEPLOY_HOST         the server's IP or name
+#   DEPLOY_SSH_KEY      the private deploy key (its public half was given to setup.sh)
+#   DEPLOY_KNOWN_HOSTS  the server's line from known_hosts (ssh-keyscan), so the server is checked
+# Without them, the workflow says so and stops without failing.
+
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One deploy at a time; a newer one waits for the running one instead of cancelling it mid-way.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: production
+
+    steps:
+      - name: Settings present?
+        id: ready
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$KEY" ] || [ -z "$KNOWN" ]; then
+            echo "::notice::No deploy: DEPLOY_HOST, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS are not all set (docs/deploy.fa.md)."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.ready.outputs.go == 'true'
+        with:
+          # The commit CI checked, not whatever main is now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v5
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Build
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          npm ci
+          npm run db:generate
+          npm run build
+
+      - name: Release folder
+        if: steps.ready.outputs.go == 'true'
+        id: release
+        run: |
+          # Production dependencies only, and the Prisma client generated for them.
+          npm prune --omit=dev
+          npm run db:generate
+          ID="$(date -u +%Y%m%d-%H%M%S)-$(git rev-parse --short HEAD)"
+          R="release/$ID"
+          mkdir -p "$R/apps/api" "$R/apps/web" "$R/node/bin" "$R/deploy"
+          cp package.json "$R/"
+          cp -a node_modules "$R/"
+          cp -a apps/api/dist apps/api/assets apps/api/prisma apps/api/package.json "$R/apps/api/"
+          cp -a apps/web/dist "$R/apps/web/"
+          cp -a deploy/server "$R/deploy/"
+          # The release brings its own Node, so the server needs nothing from outside Iran to run it.
+          cp "$(command -v node)" "$R/node/bin/node"
+          git rev-parse HEAD > "$R/COMMIT"
+          echo "id=$ID" >> "$GITHUB_OUTPUT"
+          du -sh "$R"
+
+      - name: SSH
+        if: steps.ready.outputs.go == 'true'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host prod\n  HostName %s\n  User site4site\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  ServerAliveInterval 20\n  ConnectTimeout 20\n' "${{ secrets.DEPLOY_HOST }}" > ~/.ssh/config
+
+      - name: Copy to the server
+        if: steps.ready.outputs.go == 'true'
+        run: |
+          ID="${{ steps.release.outputs.id }}"
+          # Files that did not change (same content, checked by checksum) are hard-linked from the live
+          # release instead of sent again.
+          rsync -az --checksum --delete --link-dest=/srv/site4site/current/ "release/$ID/" "prod:/srv/site4site/releases/$ID/"
+
+      - name: Go live
+        if: steps.ready.outputs.go == 'true'
+        run: ssh prod "bash /srv/site4site/releases/${{ steps.release.outputs.id }}/deploy/server/deploy.sh ${{ steps.release.outputs.id }}"
