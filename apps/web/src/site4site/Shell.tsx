@@ -124,7 +124,7 @@ function Crop({ viewBox, className }: { viewBox: string; className: string }) {
   const svg = phoneArt
     .replace(/<svg [^>]*>/, `<svg viewBox="${viewBox}" preserveAspectRatio="xMidYMax meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">`)
     .replace(/<rect[^>]*fill="url\(#sky\)"\/>/, "")
-    .replace(/<circle[^>]*fill="url\(#moonGlow\)"\/>/, "")
+    .replace(/<g class="moon">[\s\S]*?<\/g>/, "")
     .replace(/<g fill="#FFF1DC">[\s\S]*?<\/g>/, "");
   return <span className={className} dangerouslySetInnerHTML={{ __html: svg }} />;
 }
@@ -135,7 +135,7 @@ export function PageHead({ plate, title, sub, sides = true }: { plate: string; t
     <div className="s4-head">
       {sides && (
         <>
-          <Crop viewBox="28 84 196 148" className="s4-head-prog" />
+          <Crop viewBox="32 84 184 146" className="s4-head-prog" />
           <Crop viewBox="228 58 140 172" className="s4-head-neon" />
         </>
       )}
@@ -152,6 +152,8 @@ export function PageHead({ plate, title, sub, sides = true }: { plate: string; t
 export function Footer() {
   const { t } = useLang();
   const reach = REACH;
+  /** Phones: which link group is open (the groups fold under their titles). */
+  const [openCol, setOpenCol] = useState<string | null>(null);
   const ext = (out?: boolean) => (out ? { target: "_blank", rel: "noopener noreferrer" } : {});
   // Four columns of four rows each, so they end on the same line.
   const columns: { title: string; links: { to: string; label: string }[] }[] = [
@@ -204,16 +206,26 @@ export function Footer() {
               </div>
               )}
             </div>
-            {columns.map((c) => (
-              <div key={c.title} className="s4-foot-col">
-                <b>{c.title}</b>
-                {c.links.map((l) => (
-                  <Link key={l.to} to={l.to}>
-                    {l.label}
-                  </Link>
-                ))}
-              </div>
-            ))}
+            {columns.map((c) => {
+              const open = openCol === c.title;
+              return (
+                <div key={c.title} className={`s4-foot-col${open ? " open" : ""}`}>
+                  <button type="button" className="s4-foot-head" aria-expanded={open} onClick={() => setOpenCol(open ? null : c.title)}>
+                    {c.title}
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                  <div className="s4-foot-links">
+                    {c.links.map((l) => (
+                      <Link key={l.to} to={l.to}>
+                        {l.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
           <div className="s4-copy">

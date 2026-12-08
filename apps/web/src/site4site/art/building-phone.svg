@@ -40,9 +40,11 @@
   <linearGradient id="room" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8B678"/><stop offset="1" stop-color="#B9784A"/></linearGradient><linearGradient id="roomMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CF9C66"/><stop offset="1" stop-color="#93603F"/></linearGradient><linearGradient id="roomDim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A644F"/><stop offset="1" stop-color="#553B35"/></linearGradient>
   </defs>
   <rect width="390" height="844" fill="url(#sky)"/>
+  <g class="moon">
   <circle cx="192" cy="108" r="46" fill="url(#moonGlow)"/>
   <circle cx="192" cy="108" r="16" fill="#FBE6C0"/>
   <circle cx="187" cy="104" r="2.7" fill="#E8CFA2"/><circle cx="197" cy="114" r="2.1" fill="#E8CFA2"/>
+  </g>
   <g fill="#FFF1DC">
     <circle cx="130" cy="32" r="1.2"/><circle cx="190" cy="78" r=".9"/><circle cx="240" cy="26" r="1.3"/><circle cx="300" cy="64" r=".8"/>
     <circle cx="360" cy="30" r="1.1"/><circle cx="24" cy="150" r=".8"/><circle cx="110" cy="120" r="1"/><circle cx="372" cy="128" r=".9"/>

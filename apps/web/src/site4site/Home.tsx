@@ -28,15 +28,45 @@ const STAGE = 1840;
  */
 const LAYOUT = { bld: 0, gate: 640 };
 
-function useWide() {
-  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+/** A phone or small tablet held sideways: the building beside a large intercom. */
+const SIDEWAYS = "(orientation: landscape)";
+
+function useMedia(query: string) {
+  const [on, setOn] = useState(() => window.matchMedia(query).matches);
   useEffect(() => {
-    const q = window.matchMedia(WIDE);
-    const on = () => setWide(q.matches);
-    q.addEventListener("change", on);
-    return () => q.removeEventListener("change", on);
-  }, []);
-  return wide;
+    const q = window.matchMedia(query);
+    const change = () => setOn(q.matches);
+    q.addEventListener("change", change);
+    return () => q.removeEventListener("change", change);
+  }, [query]);
+  return on;
+}
+
+/** The phone drawing's shape: 390 × 788 (its viewBox). */
+const ART_W = 390;
+const ART_H = 788;
+
+/**
+ * The size of the drawing that fills a box's height, measured in pixels (the visible height of a phone
+ * browser changes as its address bar hides, and not every phone browser knows dvh). `crop` is how much
+ * of each side may be cut off when the box is narrower than the drawing.
+ */
+function useArtFit(box: React.RefObject<HTMLDivElement | null>, crop: number) {
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      const { clientWidth: W, clientHeight: H } = el;
+      const w = Math.min((H * ART_W) / ART_H, W + 2 * crop);
+      setSize({ w, h: (w * ART_H) / ART_W });
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [box, crop]);
+  return size;
 }
 
 const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -102,7 +132,8 @@ function SkipLinks() {
 }
 
 export function Home() {
-  const wide = useWide();
+  const wide = useMedia(WIDE);
+  const sideways = useMedia(SIDEWAYS);
   const { t } = useLang();
   usePageLang();
   useEffect(() => {
@@ -110,7 +141,7 @@ export function Home() {
   }, [t]);
   return (
     <>
-      {wide ? <DeskHome /> : <PhoneHome />}
+      {wide ? <DeskHome /> : sideways ? <SidewaysHome /> : <PhoneHome />}
       <LangButton className="s4-lang s4-lang-float" />
     </>
   );
@@ -130,16 +161,73 @@ const artIn = (svg: string, fa: boolean) => (fa ? svg : ART_EN.reduce((out, [p, 
 
 function PhoneHome() {
   const root = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const size = useArtFit(box, 16);
   const { t, fa } = useLang();
   useUnits(root);
   return (
-    <div className="s4 s4-home-phone" dir="rtl">
+    <div ref={box} className="s4 s4-home-phone" dir="rtl">
       <h1 className="s4-sr">{t("site4site: ready-made websites with a management panel for your business", "site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما")}</h1>
       <SkipLinks />
-      <div className="s4-art-wrap">
+      <div className="s4-art-wrap" style={size ? { width: size.w, height: size.h } : { visibility: "hidden" }}>
         <div ref={root} className="s4-art" dangerouslySetInnerHTML={{ __html: artIn(phoneArt, fa) }} />
         {/* the entrance door of the drawing (its plate says ورود) */}
         <Link to="/login" className="s4-door" aria-label={t("Sign in", "ورود / ثبت‌نام")} />
+      </div>
+    </div>
+  );
+}
+
+/** Held sideways: the whole building at the screen's height, and beside it the intercom with large buttons. */
+function SidewaysHome() {
+  const root = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const size = useArtFit(box, 0);
+  const { t, fa, num, dir, lang } = useLang();
+  const { light } = useUnits(root);
+  const navigate = useNavigate();
+  const [pressed, setPressed] = useState<string | null>(null);
+  const press = (key: UnitKey) => {
+    setPressed(key);
+    light(key);
+  };
+  const enter = () => {
+    setPressed("login");
+    window.setTimeout(() => navigate("/login"), reduced() ? 0 : 350);
+  };
+  return (
+    <div className="s4 s4-home-side" dir="rtl">
+      <h1 className="s4-sr">{t("site4site: ready-made websites with a management panel for your business", "site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما")}</h1>
+      <SkipLinks />
+      <div ref={box} className="s4-side-art">
+        <div className="s4-art-wrap" style={size ? { width: size.w, height: size.h } : { visibility: "hidden" }}>
+          <div ref={root} className="s4-art" dangerouslySetInnerHTML={{ __html: artIn(phoneArt, fa) }} />
+          <Link to="/login" className="s4-door" aria-label={t("Sign in", "ورود / ثبت‌نام")} />
+        </div>
+      </div>
+      <div className="s4-side-ip" dir={dir} lang={lang}>
+        <p className="s4-side-say">
+          <b>site4site</b>
+          {t("Ready-made websites with a management panel", "سایت آماده با پنل مدیریت")}
+        </p>
+        <div className="s4-side-keys" role="group" aria-label={t("The building's intercom", "آیفون ساختمان")}>
+          {ROWS.flat().map((key) => {
+            const u = unitByKey(key);
+            return (
+              <button key={key} type="button" className={`${pressed === key ? "on" : ""}${key === "support" ? " live" : ""}`} onClick={() => press(key)}>
+                <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                  <path d={u.icon} />
+                </svg>
+                {unitName(u, t)}
+                <small>{num(u.no)}</small>
+              </button>
+            );
+          })}
+          <button type="button" className={`acc${pressed === "login" ? " on" : ""}`} onClick={enter}>
+            <Icon name="login" />
+            {t("Sign in / Sign up", "ورود / ثبت‌نام")}
+          </button>
+        </div>
       </div>
     </div>
   );
