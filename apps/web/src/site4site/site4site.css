@@ -78,8 +78,8 @@
 .s4-head-prog { right: calc(50% + 62px); } .s4-head-neon { left: calc(50% + 70px); height: 104px; }
 .s4-head-prog svg, .s4-head-neon svg { height: 100%; width: auto; }
 /* phones: larger, out at the two edges of the screen */
-@media (max-width: 560px) { .s4-head-prog, .s4-head-neon { opacity: 1; } .s4-head-prog { right: auto; left: 4px; height: 104px; } .s4-head-neon { left: auto; right: 10px; height: 120px; } }
-@media (max-width: 370px) { .s4-head-prog { height: 94px; } .s4-head-neon { height: 106px; } }
+@media (max-width: 560px) { .s4-head-prog, .s4-head-neon { opacity: 1; } .s4-head-prog { right: auto; left: 4px; top: 26px; height: 104px; } .s4-head-neon { left: auto; right: 10px; height: 120px; } }
+@media (max-width: 370px) { .s4-head-prog { top: 22px; height: 94px; } .s4-head-neon { height: 106px; } }
 @media (max-width: 330px) { .s4-head-prog, .s4-head-neon { display: none; } }
 @media (min-width: 1000px) {
   .s4-bulb { height: 60px; } .s4-bulb::after { top: 60px; } .s4-bulb i { top: 54px; }
@@ -127,10 +127,11 @@
 /* phones: the logo and its line in the middle, then the link groups folded under their titles */
 .s4-foot-in { display: flex; flex-direction: column; padding: 26px 0 10px; }
 /* the logo at the start, its line beside it in two lines */
-.s4-foot-brand { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 14px; padding-bottom: 20px; }
+.s4-foot-brand { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 8px 14px; padding-bottom: 20px; }
 .s4-foot-brand { border-top: 0 !important; }
 .s4-foot-col.s4-foot-brand .s4-logo { color: var(--pink); font-size: 26px; line-height: 32px; padding: 0; }
-.s4-foot-brand p { flex: 1 1 150px; margin: 0; padding-inline-start: 14px; border-inline-start: 1px solid rgb(255 255 255 / 0.12); color: var(--muted); font-size: 14.5px; line-height: 1.8; text-align: start; }
+.s4-foot-brand p { flex: 1 1 0; min-width: 0; margin: 0; padding-inline-start: 14px; border-inline-start: 1px solid rgb(255 255 255 / 0.12); color: var(--muted); font-size: 14px; line-height: 1.8; text-align: start; }
+.s4-two span { display: block; width: fit-content; white-space: nowrap; }
 .s4-foot-col { border-top: 1px solid rgb(255 255 255 / 0.07); font-size: 14px; }
 .s4-foot-head { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 2px; border: 0; background: none; color: #f4e9d6; font: inherit; font-size: 15px; font-weight: 700; text-align: start; cursor: pointer; }
 .s4-foot-head svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .25s; }
@@ -153,6 +154,7 @@
   .s4-foot-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding: 40px 0; }
   .s4-foot-brand { grid-column: 1 / -1; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0; }
   .s4-foot-brand p { flex: none; max-width: 280px; padding: 0; border: 0; font-size: 13.5px; line-height: 1.9; }
+  .s4-two span { display: inline; white-space: normal; }
   .s4-foot-col { display: flex; flex-direction: column; gap: 12px; border: 0; }
   .s4-foot-head { min-height: 0; padding: 0; line-height: 32px; pointer-events: none; }
   .s4-foot-head svg { display: none; }
