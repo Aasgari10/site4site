@@ -127,10 +127,10 @@
 /* phones: the logo and its line in the middle, then the link groups folded under their titles */
 .s4-foot-in { display: flex; flex-direction: column; padding: 26px 0 10px; }
 /* the logo at the start, its line beside it in two lines */
-.s4-foot-brand { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-bottom: 20px; }
+.s4-foot-brand { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 14px; padding-bottom: 20px; }
 .s4-foot-brand { border-top: 0 !important; }
 .s4-foot-col.s4-foot-brand .s4-logo { color: var(--pink); font-size: 26px; line-height: 32px; padding: 0; }
-.s4-foot-brand p { flex: 0 1 190px; margin: 0; color: var(--muted); font-size: 13px; line-height: 1.8; text-align: end; }
+.s4-foot-brand p { flex: 1 1 150px; max-width: 230px; margin: 0; padding-inline-start: 14px; border-inline-start: 1px solid rgb(255 255 255 / 0.12); color: var(--muted); font-size: 13px; line-height: 1.8; text-align: start; }
 .s4-foot-col { border-top: 1px solid rgb(255 255 255 / 0.07); font-size: 14px; }
 .s4-foot-head { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 2px; border: 0; background: none; color: #f4e9d6; font: inherit; font-size: 15px; font-weight: 700; text-align: start; cursor: pointer; }
 .s4-foot-head svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .25s; }
@@ -152,7 +152,7 @@
   /* tablets: the brand on its own row, then the three link columns, always open */
   .s4-foot-in { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; padding: 40px 0; }
   .s4-foot-brand { grid-column: 1 / -1; flex-direction: column; align-items: flex-start; gap: 12px; padding: 0; }
-  .s4-foot-brand p { flex: none; max-width: 280px; font-size: 13.5px; line-height: 1.9; text-align: start; }
+  .s4-foot-brand p { flex: none; max-width: 280px; padding: 0; border: 0; font-size: 13.5px; line-height: 1.9; }
   .s4-foot-col { display: flex; flex-direction: column; gap: 12px; border: 0; }
   .s4-foot-head { min-height: 0; padding: 0; line-height: 32px; pointer-events: none; }
   .s4-foot-head svg { display: none; }
