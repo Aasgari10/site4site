@@ -99,6 +99,10 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
   const [visitor, setVisitor] = useState<Visitor>(emptyVisitor);
   const [shopOpen, setShopOpen] = useState(false);
   const [seoOpen, setSeoOpen] = useState(false);
+  /** Phones: the tools fold into one menu under the bar. */
+  const [toolsOpen, setToolsOpen] = useState(false);
+  /** Sites without a shop manager: SEO and messages sit under one «مدیریت» button. */
+  const [manageOpen, setManageOpen] = useState<{ top: number; left: number } | null>(null);
   const [shopFocus, setShopFocus] = useState<string | undefined>();
   const pages = site.pages?.(data) ?? ["/"];
   const page = resolvePage(site, data, requestedPage) ?? "/";
@@ -315,6 +319,18 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
           bar
         )}
         <span className="ws-gap" />
+        <button type="button" className="ws-chip ws-more" aria-expanded={toolsOpen} onClick={() => setToolsOpen(!toolsOpen)}>
+          {icon(toolsOpen ? "M6 6l12 12 M18 6L6 18" : "M4 7h16 M4 12h16 M4 17h16")}
+          ابزارها
+        </button>
+        {/* a chosen tool closes the phone menu (the page list and the edit switch keep it open) */}
+        <div
+          className={`ws-tools${toolsOpen ? " open" : ""}`}
+          onClick={(e) => {
+            const b = (e.target as Element).closest("button");
+            if (b && !b.matches(".ws-edit, .ws-seg button, .ws-manage")) setToolsOpen(false);
+          }}
+        >
         {pages.length > 1 && (
           <select className="ws-select" value={page} onChange={(e) => setPage(e.target.value)} aria-label="صفحه">
             {pages.map((p) => (
@@ -364,15 +380,30 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             ⚙️ مدیریت
           </button>
         )}
-        {!site.shop && site.pages && (
-          <button type="button" className="ws-chip" title="عنوان و توضیح در گوگل، عکس اشتراک‌گذاری و کد Search Console" onClick={() => setSeoOpen(true)}>
-            🔎 سئو
-          </button>
-        )}
-        {!site.shop && site.kind === "PORTFOLIO" && (
-          <button type="button" className="ws-chip" title="پیام‌هایی که بازدیدکننده‌ها از فرم تماس سایت فرستاده‌اند" onClick={() => setInboxOpen(true)}>
-            📥 پیام‌ها
-          </button>
+        {!site.shop && (site.pages || site.kind === "PORTFOLIO") && (
+          <span className="ws-pop">
+            <button type="button" className="ws-chip ws-manage" aria-expanded={Boolean(manageOpen)} title="مدیریت سایت: سئو و پیام‌های فرم تماس" onClick={(e) => {
+                // placed on the page, so the bar's sideways scrolling does not cut it off
+                const r = e.currentTarget.getBoundingClientRect();
+                setManageOpen(manageOpen ? null : { top: r.bottom + 6, left: r.left });
+              }}>
+              ⚙️ مدیریت
+            </button>
+            {manageOpen && (
+              <span className="ws-menu" role="menu" style={{ top: manageOpen.top, left: manageOpen.left }} onClick={() => setManageOpen(null)}>
+                {site.pages && (
+                  <button type="button" role="menuitem" title="عنوان و توضیح در گوگل، عکس اشتراک‌گذاری و کد Search Console" onClick={() => setSeoOpen(true)}>
+                    🔎 سئو
+                  </button>
+                )}
+                {site.kind === "PORTFOLIO" && (
+                  <button type="button" role="menuitem" title="پیام‌هایی که بازدیدکننده‌ها از فرم تماس سایت فرستاده‌اند" onClick={() => setInboxOpen(true)}>
+                    📥 پیام‌ها
+                  </button>
+                )}
+              </span>
+            )}
+          </span>
         )}
         {!full && (
           <button type="button" className="ws-chip primary" title="دیدن سایت در کل صفحه" onClick={() => setFull(true)}>
@@ -380,6 +411,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             نمایش
           </button>
         )}
+        </div>
       </div>
       )}
       <div className="ws-body">
