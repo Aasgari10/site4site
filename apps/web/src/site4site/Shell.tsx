@@ -1,7 +1,7 @@
 // The frame every inner page of the building shares: the top menu (unit icons; a drawer on phones),
 // the bulb-and-plate header, and the sidewalk with the footer under the page.
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Badge, noteTotal, useNotes } from "../notify";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../auth";
@@ -149,6 +149,51 @@ export function PageHead({ plate, title, sub, sides = true }: { plate: string; t
   );
 }
 
+/** Splits a sentence into two lines of about the same length, at a space. */
+function halves(text: string): [string, string] {
+  const words = text.split(" ");
+  let best = 1;
+  for (let i = 1; i < words.length; i++) {
+    const a = words.slice(0, i).join(" ").length;
+    const bestA = words.slice(0, best).join(" ").length;
+    // on a tie the first line takes the extra word, so the longer line is on top
+    if (Math.abs(text.length - 2 * a) <= Math.abs(text.length - 2 * bestA)) best = i;
+  }
+  return [words.slice(0, best).join(" "), words.slice(best).join(" ")];
+}
+
+/**
+ * The footer line beside the logo on phones: two lines of equal length, its letters sized so the longer line
+ * fills the space beside the logo exactly (no ragged gap at the end). Wider screens show it as a plain paragraph.
+ */
+function TwoLines({ text }: { text: string }) {
+  const box = useRef<HTMLParagraphElement>(null);
+  const [a, b] = halves(text);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      el.style.fontSize = "";
+      if (!window.matchMedia("(max-width: 759px)").matches) return;
+      const lines = Array.from(el.children) as HTMLElement[];
+      const room = el.clientWidth - parseFloat(getComputedStyle(el).paddingInlineStart || "0");
+      const widest = Math.max(...lines.map((l) => l.scrollWidth));
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      if (widest > 0) el.style.fontSize = `${Math.min(20, Math.max(11, Math.floor(((size * room) / widest) * 10) / 10))}px`;
+    };
+    fit();
+    document.fonts?.ready.then(fit);
+    const ro = new ResizeObserver(fit);
+    ro.observe(el.parentElement ?? el);
+    return () => ro.disconnect();
+  }, [text]);
+  return (
+    <p ref={box} className="s4-two">
+      <span>{a}</span> <span>{b}</span>
+    </p>
+  );
+}
+
 export function Footer() {
   const { t } = useLang();
   const reach = REACH;
@@ -195,7 +240,7 @@ export function Footer() {
           <div className="s4-foot-in">
             <div className="s4-foot-col s4-foot-brand">
               <Logo />
-              <p>{t("Ready-made websites with a management panel, for businesses small and large.", "سایت آماده با پنل مدیریت، برای کسب‌وکارهای کوچک و بزرگ.")}</p>
+              <TwoLines text={t("Ready-made websites with a management panel, for businesses small and large.", "سایت آماده با پنل مدیریت، برای کسب‌وکارهای کوچک و بزرگ.")} />
               {reach.length > 0 && (
               <div className="s4-soc">
                 {reach.map((r) => (
