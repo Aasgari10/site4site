@@ -95,8 +95,13 @@ jobs:
           KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           install -d -m 700 ~/.ssh
-          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
-          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          # Keys copied on Windows often come with CRLF line ends, which OpenSSH cannot read: drop the CRs.
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" | tr -d '\r' > ~/.ssh/known_hosts
+          if ! ssh-keygen -y -f ~/.ssh/deploy > /dev/null; then
+            echo "::error::DEPLOY_SSH_KEY is not a valid private key. Copy the whole file again, from -----BEGIN to -----END (docs/deploy.fa.md, step 3)."
+            exit 1
+          fi
           printf 'Host prod\n  HostName %s\n  User site4site\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  ServerAliveInterval 20\n  ConnectTimeout 20\n' "${{ secrets.DEPLOY_HOST }}" > ~/.ssh/config
 
       - name: Copy to the server
