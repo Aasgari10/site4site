@@ -1,4 +1,4 @@
-// The language of the site4site pages: English by default, Persian at the press of a button. The choice
+// The language of the site4site pages: Persian by default, English at the press of a button. The choice
 // is kept in this browser. Texts are written in place as pairs: t("Templates", "قالب‌ها").
 // Pages that must stay Persian (the admin panel) wrap themselves in <LangLock lang="fa">.
 
@@ -11,9 +11,9 @@ const listeners = new Set<() => void>();
 
 function read(): Lang {
   try {
-    return localStorage.getItem(KEY) === "fa" ? "fa" : "en";
+    return localStorage.getItem(KEY) === "en" ? "en" : "fa";
   } catch {
-    return "en";
+    return "fa";
   }
 }
 
@@ -71,7 +71,7 @@ export function useLang(): LangTools {
       return () => listeners.delete(l);
     },
     () => current,
-    () => "en" as Lang,
+    () => "fa" as Lang,
   );
   const locked = useContext(Lock);
   return tools(locked ?? chosen);
