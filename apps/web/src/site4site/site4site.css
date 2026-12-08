@@ -130,7 +130,7 @@
 .s4-foot-brand { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px 14px; padding-bottom: 20px; }
 .s4-foot-brand { border-top: 0 !important; }
 .s4-foot-col.s4-foot-brand .s4-logo { color: var(--pink); font-size: 26px; line-height: 32px; padding: 0; }
-.s4-foot-brand p { flex: 1 1 150px; max-width: 230px; margin: 0; padding-inline-start: 14px; border-inline-start: 1px solid rgb(255 255 255 / 0.12); color: var(--muted); font-size: 13px; line-height: 1.8; text-align: start; }
+.s4-foot-brand p { flex: 1 1 150px; margin: 0; padding-inline-start: 14px; border-inline-start: 1px solid rgb(255 255 255 / 0.12); color: var(--muted); font-size: 14.5px; line-height: 1.8; text-align: start; }
 .s4-foot-col { border-top: 1px solid rgb(255 255 255 / 0.07); font-size: 14px; }
 .s4-foot-head { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 52px; padding: 0 2px; border: 0; background: none; color: #f4e9d6; font: inherit; font-size: 15px; font-weight: 700; text-align: start; cursor: pointer; }
 .s4-foot-head svg { width: 18px; height: 18px; fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: rotate .25s; }
