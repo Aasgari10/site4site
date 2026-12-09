@@ -81,6 +81,12 @@
 @media (max-width: 560px) { .s4-head-prog, .s4-head-neon { opacity: 1; } .s4-head-prog { right: auto; left: 4px; top: 26px; height: 104px; } .s4-head-neon { left: auto; right: 10px; height: 120px; } }
 @media (max-width: 370px) { .s4-head-prog { top: 22px; height: 94px; } .s4-head-neon { height: 106px; } }
 @media (max-width: 330px) { .s4-head-prog, .s4-head-neon { display: none; } }
+/* phones held sideways and small tablets: larger, nearer the edges, the desk level with the sign's stand */
+@media (min-width: 561px) and (max-width: 999px) {
+  .s4-head-prog, .s4-head-neon { opacity: 1; }
+  .s4-head-prog { right: auto; left: max(12px, calc(50% - 380px)); top: 26px; height: 150px; }
+  .s4-head-neon { left: auto; right: max(16px, calc(50% - 360px)); top: 0; height: 176px; }
+}
 @media (min-width: 1000px) {
   .s4-bulb { height: 60px; } .s4-bulb::after { top: 60px; } .s4-bulb i { top: 54px; }
   .s4-plate { margin-top: 68px; font-size: 13px; }
@@ -196,3 +202,4 @@
 .s4-drawer .s4-lang.wide { width: 100%; height: 46px; }
 @media (min-width: 1000px) { .s4-lang { height: 41px; } }
 .s4-lang-float { position: fixed; top: 14px; left: 14px; z-index: 30; color: #7fe7e1; border-color: rgb(127 231 225 / 0.45); background: rgb(26 22 48 / 0.85); backdrop-filter: blur(6px); font-family: Vazirmatn, system-ui, sans-serif; }
+.s4-lang-float.right { left: auto; right: 14px; }
