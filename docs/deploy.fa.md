@@ -113,6 +113,14 @@ bash /srv/site4site/bin/domain.sh site4site.ir siteforsite.ir
 cd /srv/site4site/current/apps/api && sudo -u site4site bash -c 'set -a; . /etc/site4site/api.env; set +a; ../../node/bin/node dist/grant-admin.js 09XXXXXXXXX'
 ```
 
+**رمز مدیر:** تا وقتی پیامک وصل نیست، ورود فقط با شماره است و حساب مدیر یک رمز جدا می‌خواهد. رمز فقط روی سرور، در `/etc/site4site/api.env`، نوشته می‌شود (دست‌کم ۱۲ نویسه). این دستور رمز را بی‌آنکه روی صفحه یا در تاریخچه‌ی ترمینال بماند می‌پرسد و ذخیره می‌کند:
+
+```bash
+read -rsp "Admin password: " P; echo; sed -i '/^ADMIN_PASSWORD=/d' /etc/site4site/api.env; printf 'ADMIN_PASSWORD=%s\n' "$P" >> /etc/site4site/api.env; unset P; systemctl restart site4site-api
+```
+
+وقتی پیامک وصل شد، `LOGIN_WITHOUT_CODE=false` را به همان فایل اضافه کنید تا ورود دوباره با کد باشد.
+
 ---
 
 ## کارهای روزمره

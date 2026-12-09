@@ -4,7 +4,7 @@
 import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, UnitPage } from "./Shell";
-import { DEPOSIT_PERCENT, PACKAGES, RUSH, SUPPORT_COVERS, SUPPORT_COVERS_EN } from "../packages";
+import { DEPOSIT_PERCENT, PACKAGES, SUPPORT_COVERS, SUPPORT_COVERS_EN } from "../packages";
 import { useLang, type T } from "./lang";
 import "./pages.css";
 
@@ -19,10 +19,6 @@ const SECTIONS = (t: T, num: (n: number) => string): { t: string; items: string[
       t(
         `Package prices are starting prices (${PACKAGES.map((p) => `${p.nameEn} from ${num(p.from)} million`).join(", ")} tomans). The final price is given on the phone before work starts and does not change afterwards, unless you ask for new work.`,
         `قیمت بسته‌ها «از» است (${PACKAGES.map((p) => `${p.name} از ${num(p.from)} میلیون`).join("، ")} تومان). قیمت قطعی در تماس تلفنی و پیش از شروع کار اعلام می‌شود و بعد از آن تغییر نمی‌کند، مگر کار تازه‌ای بخواهید.`,
-      ),
-      t(
-        `“${RUSH.en}” can be added to any package for ${num(RUSH.price)} million tomans more.`,
-        `«${RUSH.label}» با ${num(RUSH.price)} میلیون تومان بیشتر، روی هر بسته‌ای قابل انتخاب است.`,
       ),
     ],
   },

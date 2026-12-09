@@ -145,6 +145,8 @@ Authentication uses a signed, httpOnly session cookie (`rb_session`, 30 days).
 |---|---|---|---|
 | POST | `/api/auth/request-otp` | `{ phone }` | Send a login code. One request per 60 s per phone. |
 | POST | `/api/auth/verify-otp` | `{ phone, code }` | Sign in; creates the user on first login. Codes expire after 2 min and lock after 5 wrong attempts. |
+| GET | `/api/auth/options` | — | `{ withoutCode }`: whether sign-in needs an SMS code. |
+| POST | `/api/auth/login` | `{ phone, password? }` | While `LOGIN_WITHOUT_CODE` is on (the default until SMS is connected): sign in with the number alone. Admin accounts also need `ADMIN_PASSWORD` from the server's env file; 5 wrong tries wait 15 min. |
 | POST | `/api/auth/logout` | — | Sign out |
 | GET | `/api/auth/me` | — | Current user, or 401 |
 | PATCH | `/api/auth/me` | `{ name?, email? }` (name: first and last) | The user's own details (the phone is the login and does not change) |

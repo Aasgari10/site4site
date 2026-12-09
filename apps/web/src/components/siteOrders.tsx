@@ -3,7 +3,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { ApiError, api, type SiteOrderLine, type SiteOrderStatus, type SiteOrderSummary, type SiteOrderTier } from "../api";
-import { DEPOSIT_PERCENT, PACKAGES, RUSH } from "../packages";
+import { DEPOSIT_PERCENT, PACKAGES } from "../packages";
 import { useAuth } from "../auth";
 import { useLang } from "../site4site/lang";
 
@@ -131,7 +131,6 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
   const [business, setBusiness] = useState(title);
   const [note, setNote] = useState("");
   const [tier, setTier] = useState<SiteOrderTier | null>(null);
-  const [rush, setRush] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [placed, setPlaced] = useState<SiteOrderSummary | null>(null);
@@ -152,7 +151,7 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
     try {
       const resumeId = await save();
       if (!resumeId) throw new ApiError(0, "SAVE", "طرح ذخیره نشد؛ دوباره تلاش کنید");
-      const { order } = await api.siteOrders.create({ resumeId, name, phone, business: business || undefined, note: note || undefined, tier, rush });
+      const { order } = await api.siteOrders.create({ resumeId, name, phone, business: business || undefined, note: note || undefined, tier });
       setPlaced(order);
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "سفارش ثبت نشد");
@@ -215,13 +214,6 @@ export function OrderDialog({ title, save, onClose, onDone }: { title: string; s
               </span>
             </label>
           ))}
-          <label className={`so-rush ${rush ? "on" : ""}`}>
-            <input type="checkbox" checked={rush} onChange={(e) => setRush(e.target.checked)} />
-            <b>
-              {RUSH.label} <small>(+ {RUSH.price.toLocaleString("fa-IR")} میلیون)</small>
-            </b>
-            <span>{RUSH.note}</span>
-          </label>
           <small className="muted">
             {DEPOSIT_PERCENT.toLocaleString("fa-IR")}٪ قیمت بیعانه است، بعد از تماس ما و توافق روی قیمت (کارت‌به‌کارت؛ شماره‌ی کارت را تلفنی می‌گوییم). باقی را وقتی می‌پردازید که سایت آماده را دیدید و تأیید کردید؛ اگر نپسندید، بیعانه برمی‌گردد.{" "}
             <a href="/terms" target="_blank" rel="noopener">

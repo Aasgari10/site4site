@@ -5,7 +5,7 @@
 import { useEffect, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, UnitPage } from "./Shell";
-import { DEPOSIT_PERCENT, INCLUDED, PACKAGES, RUSH, SUPPORT_COVERS, SUPPORT_COVERS_EN } from "../packages";
+import { DEPOSIT_PERCENT, INCLUDED, PACKAGES, SUPPORT_COVERS, SUPPORT_COVERS_EN } from "../packages";
 import { unitByKey, unitPlate } from "./units";
 import { useLang, type T } from "./lang";
 import "./pages.css";
@@ -54,13 +54,6 @@ const FAQ = (t: T, num: (n: number) => string) => [
     a: t(
       "Before it goes live, you see the whole site on a preview address. If you don't like it, press “I don't like it” in your dashboard and we return the whole deposit. After you approve it and it goes live, instead of a refund you have your package's support, which includes changes.",
       "قبل از انتشار، سایت کامل را روی آدرس پیش‌نمایش می‌بینید. اگر نپسندید، از داشبوردتان «نپسندیدم» را می‌زنید و کل بیعانه را برمی‌گردانیم. بعد از تأیید و انتشار، به‌جای بازگشت وجه، پشتیبانی بسته‌تان را دارید که اصلاح‌ها را هم شامل می‌شود.",
-    ),
-  },
-  {
-    q: t("What is fast delivery?", "تحویل فوری یعنی چه؟"),
-    a: t(
-      `For ${num(RUSH.price)} million tomans more, on any package, work starts the same day and your site is ready sooner.`,
-      `با ${num(RUSH.price)} میلیون تومان بیشتر، روی هر بسته‌ای، کار همان روز شروع می‌شود و سایت زودتر آماده است.`,
     ),
   },
 ];
@@ -116,15 +109,6 @@ export function Pricing() {
       </ul>
 
       <div className="pr-extras">
-        <div className="pr-rush">
-          <b>
-            {t(RUSH.en, RUSH.label)} <small>+ {t(`${fa(RUSH.price)} million tomans`, `${fa(RUSH.price)} میلیون تومان`)}</small>
-          </b>
-          <span>
-            {t("On any package: ", "روی هر بسته: ")}
-            {t(RUSH.noteEn, RUSH.note)}
-          </span>
-        </div>
         <div className="pr-guard">
           <b>{t("Don't like the finished site? Your deposit comes back.", "سایت آماده را نپسندیدید؟ بیعانه برمی‌گردد.")}</b>
           <span>

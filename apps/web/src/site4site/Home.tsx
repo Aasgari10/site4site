@@ -56,15 +56,25 @@ function useArtFit(box: React.RefObject<HTMLDivElement | null>, crop: number) {
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
+    // The height is what the browser shows right now: Chrome on phones lays fixed boxes out as if its address
+    // bar were hidden, so the box is pinned to the visible height (the visual viewport) instead.
     const fit = () => {
-      const { clientWidth: W, clientHeight: H } = el;
-      const w = Math.min((H * ART_W) / ART_H, W + 2 * crop);
+      const seen = Math.round(window.visualViewport?.height ?? window.innerHeight);
+      el.style.height = `${seen}px`;
+      const W = el.clientWidth;
+      const w = Math.min((seen * ART_W) / ART_H, W + 2 * crop);
       setSize({ w, h: (w * ART_H) / ART_W });
     };
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.visualViewport?.addEventListener("resize", fit);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.visualViewport?.removeEventListener("resize", fit);
+      window.removeEventListener("resize", fit);
+    };
   }, [box, crop]);
   return size;
 }
@@ -134,6 +144,14 @@ function SkipLinks() {
 export function Home() {
   const wide = useMedia(WIDE);
   const sideways = useMedia(SIDEWAYS);
+  // the strip a phone browser uncovers when its address bar slides away shows the street, not white
+  useEffect(() => {
+    const before = document.body.style.background;
+    document.body.style.background = "#3b2d4f";
+    return () => {
+      document.body.style.background = before;
+    };
+  }, []);
   const { t } = useLang();
   usePageLang();
   useEffect(() => {
@@ -182,7 +200,8 @@ function PhoneHome() {
 function SidewaysHome() {
   const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  const size = useArtFit(box, 0);
+  // the box is the whole screen here; the drawing only follows its height
+  const size = useArtFit(box, Infinity);
   const { t, fa, num, dir, lang } = useLang();
   const { light } = useUnits(root);
   const navigate = useNavigate();
@@ -196,10 +215,10 @@ function SidewaysHome() {
     window.setTimeout(() => navigate("/login"), reduced() ? 0 : 350);
   };
   return (
-    <div className="s4 s4-home-side" dir="rtl">
+    <div ref={box} className="s4 s4-home-side" dir="rtl">
       <h1 className="s4-sr">{t("site4site: ready-made websites with a management panel for your business", "site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما")}</h1>
       <SkipLinks />
-      <div ref={box} className="s4-side-art">
+      <div className="s4-side-art">
         <div className="s4-art-wrap" style={size ? { width: size.w, height: size.h } : { visibility: "hidden" }}>
           <div ref={root} className="s4-art" dangerouslySetInnerHTML={{ __html: artIn(phoneArt, fa) }} />
           <Link to="/login" className="s4-door" aria-label={t("Sign in", "ورود / ثبت‌نام")} />
