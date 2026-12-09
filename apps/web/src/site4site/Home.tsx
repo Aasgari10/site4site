@@ -160,7 +160,8 @@ export function Home() {
   return (
     <>
       {wide ? <DeskHome /> : sideways ? <SidewaysHome /> : <PhoneHome />}
-      <LangButton className="s4-lang s4-lang-float" />
+      {/* sideways, the top left is the intercom's: the button moves above the sign */}
+      <LangButton className={`s4-lang s4-lang-float${!wide && sideways ? " right" : ""}`} />
     </>
   );
 }
@@ -196,61 +197,62 @@ function PhoneHome() {
   );
 }
 
-/** Held sideways: the whole building at the screen's height, and beside it the intercom with large buttons. */
+/** Held sideways: the neon sign beside the intercom of the wide screens, both sized to the screen. */
 function SidewaysHome() {
-  const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
-  // the box is the whole screen here; the drawing only follows its height
-  const size = useArtFit(box, Infinity);
-  const { t, fa, num, dir, lang } = useLang();
-  const { light } = useUnits(root);
+  const ip = useRef<HTMLDivElement>(null);
+  const { t } = useLang();
+  const { light } = useUnits(box);
   const navigate = useNavigate();
   const [pressed, setPressed] = useState<string | null>(null);
+  const [k, setK] = useState(0);
   const press = (key: UnitKey) => {
     setPressed(key);
     light(key);
   };
-  const enter = () => {
-    setPressed("login");
+  const enter = (which: "login" | "register") => {
+    setPressed(which);
     window.setTimeout(() => navigate("/login"), reduced() ? 0 : 350);
   };
+  // The intercom keeps its drawn size and is scaled to fit the visible height and about half the width.
+  useLayoutEffect(() => {
+    const el = box.current;
+    const panel = ip.current;
+    if (!el || !panel) return;
+    const fit = () => {
+      const seen = Math.round(window.visualViewport?.height ?? window.innerHeight);
+      el.style.height = `${seen}px`;
+      // room beside the sign (74% of the height tall), the gap and the side margins (6vw and 2 × 5vw)
+      const room = el.clientWidth * 0.84 - seen * 0.74 * (140 / 172);
+      setK(Math.min(1, (seen - 28) / panel.offsetHeight, room / panel.offsetWidth));
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.visualViewport?.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.visualViewport?.removeEventListener("resize", fit);
+    };
+  }, []);
   return (
     <div ref={box} className="s4 s4-home-side" dir="rtl">
       <h1 className="s4-sr">{t("site4site: ready-made websites with a management panel for your business", "site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما")}</h1>
       <SkipLinks />
-      <div className="s4-side-art">
-        <div className="s4-art-wrap" style={size ? { width: size.w, height: size.h } : { visibility: "hidden" }}>
-          <div ref={root} className="s4-art" dangerouslySetInnerHTML={{ __html: artIn(phoneArt, fa) }} />
-          <Link to="/login" className="s4-door" aria-label={t("Sign in", "ورود / ثبت‌نام")} />
-        </div>
-      </div>
-      <div className="s4-side-ip" dir={dir} lang={lang}>
-        <p className="s4-side-say">
-          <b>site4site</b>
-          {t("Ready-made websites with a management panel", "سایت آماده با پنل مدیریت")}
-        </p>
-        <div className="s4-side-keys" role="group" aria-label={t("The building's intercom", "آیفون ساختمان")}>
-          {ROWS.flat().map((key) => {
-            const u = unitByKey(key);
-            return (
-              <button key={key} type="button" className={`${pressed === key ? "on" : ""}${key === "support" ? " live" : ""}`} onClick={() => press(key)}>
-                <svg viewBox="-12 -12 24 24" aria-hidden="true">
-                  <path d={u.icon} />
-                </svg>
-                {unitName(u, t)}
-                <small>{num(u.no)}</small>
-              </button>
-            );
-          })}
-          <button type="button" className={`acc${pressed === "login" ? " on" : ""}`} onClick={enter}>
-            <Icon name="login" />
-            {t("Sign in / Sign up", "ورود / ثبت‌نام")}
-          </button>
-        </div>
+      <div className="s4-side-neon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: neonArt }} />
+      <div className="s4-side-ip" style={{ width: ip.current ? ip.current.offsetWidth * k : undefined, height: ip.current ? ip.current.offsetHeight * k : undefined }}>
+        <Intercom innerRef={ip} className="side" style={{ scale: String(k || 0.001), visibility: k ? "visible" : "hidden" }} pressed={pressed} onUnit={press} onEnter={enter} />
       </div>
     </div>
   );
 }
+
+/** The neon sign of the phone drawing, alone, for the sideways home. */
+const neonArt = phoneArt
+  .replace(/<svg [^>]*>/, '<svg viewBox="228 58 140 172" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">')
+  .replace(/<rect[^>]*fill="url\(#sky\)"\/>/, "")
+  .replace(/<g class="moon">[\s\S]*?<\/g>/, "")
+  .replace(/<g fill="#FFF1DC">[\s\S]*?<\/g>/, "");
 
 const SLIDES = (t: T, num: (n: number) => string) => [
   {
@@ -380,6 +382,111 @@ const ROWS: [UnitKey, UnitKey][] = [
   ["blog", "templates"],
 ];
 
+/** The smoked-glass intercom: a bell for each unit and the sign-in / sign-up keys. */
+function Intercom({
+  pressed,
+  onUnit,
+  onEnter,
+  onHover,
+  className,
+  style,
+  innerRef,
+}: {
+  pressed: string | null;
+  onUnit: (key: UnitKey) => void;
+  onEnter: (which: "login" | "register") => void;
+  onHover?: (key: UnitKey | null) => void;
+  className?: string;
+  style?: CSSProperties;
+  innerRef?: React.Ref<HTMLDivElement>;
+}) {
+  const { t, num: fa, lang } = useLang();
+  const card = (key: UnitKey) => {
+    const u = unitByKey(key);
+    const state = pressed === key ? "on" : key === "support" ? "live" : "";
+    return { u, state };
+  };
+  return (
+    <div ref={innerRef} className={`s4-ip${className ? ` ${className}` : ""}`} style={style} role="group" aria-label={t("The building's intercom", "آیفون ساختمان")} lang={lang}>
+      <span className="screw s1" />
+      <span className="screw s2" />
+      <span className="screw s3" />
+      <span className="screw s4s" />
+      <div className="spk" aria-hidden="true">
+        <i />
+      </div>
+      {ROWS.map(([a, b]) => {
+        const A = card(a);
+        const B = card(b);
+        return (
+          <div className="row" key={a}>
+            <button
+              type="button"
+              className={`slot ${A.state}`}
+              onClick={() => onUnit(a)}
+              onMouseEnter={() => onHover?.(a)}
+              onMouseLeave={() => onHover?.(null)}
+              onFocus={() => onHover?.(a)}
+              onBlur={() => onHover?.(null)}
+            >
+              <span className="card">
+                <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                  <path d={A.u.icon} />
+                </svg>
+                {unitName(A.u, t)}
+                <small>{fa(A.u.no)}</small>
+              </span>
+            </button>
+            <span className={`key ${A.state}`} aria-hidden="true">
+              <i />
+            </span>
+            <span className={`key ${B.state}`} aria-hidden="true">
+              <i />
+            </span>
+            <button
+              type="button"
+              className={`slot ${B.state}`}
+              onClick={() => onUnit(b)}
+              onMouseEnter={() => onHover?.(b)}
+              onMouseLeave={() => onHover?.(null)}
+              onFocus={() => onHover?.(b)}
+              onBlur={() => onHover?.(null)}
+            >
+              <span className="card">
+                <svg viewBox="-12 -12 24 24" aria-hidden="true">
+                  <path d={B.u.icon} />
+                </svg>
+                {unitName(B.u, t)}
+                <small>{fa(B.u.no)}</small>
+              </span>
+            </button>
+          </div>
+        );
+      })}
+      <div className="row">
+        <button type="button" className={`slot acc ${pressed === "login" ? "on" : ""}`} onClick={() => onEnter("login")}>
+          <span className="card">
+            <Icon name="login" />
+            {t("Sign in", "ورود")}
+          </span>
+        </button>
+        <span className="key acc" aria-hidden="true">
+          <i />
+        </span>
+        <span className="key acc" aria-hidden="true">
+          <i />
+        </span>
+        <button type="button" className={`slot acc ${pressed === "register" ? "on" : ""}`} onClick={() => onEnter("register")}>
+          <span className="card">
+            <Icon name="register" />
+            {t("Sign up", "ثبت‌نام")}
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function DeskHome() {
   const root = useRef<HTMLDivElement>(null);
   const { light, hover } = useUnits(root);
@@ -434,12 +541,6 @@ function DeskHome() {
   const { t, num, dir, lang } = useLang();
   const fa = num;
   const s = SLIDES(t, num)[slide]!;
-  const card = (key: UnitKey) => {
-    const u = unitByKey(key);
-    const state = pressed === key ? "on" : key === "support" ? "live" : "";
-    return { u, state };
-  };
-
   return (
     <div className="s4 s4-home-desk" dir="rtl" style={{ "--k": k, "--w": `${w}px`, "--off": "0px" } as CSSProperties}>
       <h1 className="s4-sr">{t("site4site: ready-made websites with a management panel for your business", "site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما")}</h1>
@@ -493,83 +594,7 @@ function DeskHome() {
 
         <div className="s4-gate">
           <span className="s4-lamp" aria-hidden="true" />
-          <div className="s4-ip" role="group" aria-label={t("The building's intercom", "آیفون ساختمان")} lang={lang}>
-            <span className="screw s1" />
-            <span className="screw s2" />
-            <span className="screw s3" />
-            <span className="screw s4s" />
-            <div className="spk" aria-hidden="true">
-              <i />
-            </div>
-            {ROWS.map(([a, b]) => {
-              const A = card(a);
-              const B = card(b);
-              return (
-                <div className="row" key={a}>
-                  <button
-                    type="button"
-                    className={`slot ${A.state}`}
-                    onClick={() => press(a)}
-                    onMouseEnter={() => hover(a)}
-                    onMouseLeave={() => hover(null)}
-                    onFocus={() => hover(a)}
-                    onBlur={() => hover(null)}
-                  >
-                    <span className="card">
-                      <svg viewBox="-12 -12 24 24" aria-hidden="true">
-                        <path d={A.u.icon} />
-                      </svg>
-                      {unitName(A.u, t)}
-                      <small>{fa(A.u.no)}</small>
-                    </span>
-                  </button>
-                  <span className={`key ${A.state}`} aria-hidden="true">
-                    <i />
-                  </span>
-                  <span className={`key ${B.state}`} aria-hidden="true">
-                    <i />
-                  </span>
-                  <button
-                    type="button"
-                    className={`slot ${B.state}`}
-                    onClick={() => press(b)}
-                    onMouseEnter={() => hover(b)}
-                    onMouseLeave={() => hover(null)}
-                    onFocus={() => hover(b)}
-                    onBlur={() => hover(null)}
-                  >
-                    <span className="card">
-                      <svg viewBox="-12 -12 24 24" aria-hidden="true">
-                        <path d={B.u.icon} />
-                      </svg>
-                      {unitName(B.u, t)}
-                      <small>{fa(B.u.no)}</small>
-                    </span>
-                  </button>
-                </div>
-              );
-            })}
-            <div className="row">
-              <button type="button" className={`slot acc ${pressed === "login" ? "on" : ""}`} onClick={() => enter("login")}>
-                <span className="card">
-                  <Icon name="login" />
-                  {t("Sign in", "ورود")}
-                </span>
-              </button>
-              <span className="key acc" aria-hidden="true">
-                <i />
-              </span>
-              <span className="key acc" aria-hidden="true">
-                <i />
-              </span>
-              <button type="button" className={`slot acc ${pressed === "register" ? "on" : ""}`} onClick={() => enter("register")}>
-                <span className="card">
-                  <Icon name="register" />
-                  {t("Sign up", "ثبت‌نام")}
-                </span>
-              </button>
-            </div>
-          </div>
+          <Intercom pressed={pressed} onUnit={press} onEnter={enter} onHover={hover} />
         </div>
         </div>
       </div>
