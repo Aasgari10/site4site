@@ -17,6 +17,13 @@ function sessionSecret(): string {
   return "dev-only-secret-do-not-use-in-production-0000";
 }
 
+function adminPassword(): string | undefined {
+  const value = process.env.ADMIN_PASSWORD?.trim();
+  if (!value) return undefined;
+  if (value.length < 12) throw new Error("ADMIN_PASSWORD must be at least 12 characters");
+  return value;
+}
+
 type PaymentConfig =
   | { provider: "zarinpal"; merchantId: string; sandbox: boolean }
   | { provider: "fake" }
@@ -71,6 +78,11 @@ export const env = {
   sessionSecret: sessionSecret(),
   // Outside production, return the OTP code in the API response so login works without SMS.
   otpDevEcho: !isProd && process.env.OTP_DEV_ECHO !== "false",
+  // Sign in with the phone number alone (no SMS code), while no SMS provider is connected. Admin accounts
+  // still need ADMIN_PASSWORD. Set LOGIN_WITHOUT_CODE=false once SMS codes are sent.
+  loginWithoutCode: process.env.LOGIN_WITHOUT_CODE !== "false",
+  // The password admin accounts sign in with while login needs no code; kept only in the server's env file.
+  adminPassword: adminPassword(),
   // Sites are served at <subdomain>.<rootDomain> when set (e.g. "example.ir", or "localhost" in development).
   // They are always reachable at /s/<subdomain> as well.
   rootDomain: process.env.ROOT_DOMAIN?.trim().toLowerCase() || undefined,

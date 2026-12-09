@@ -355,6 +355,9 @@ export const api = {
     request<{ ok: true; expiresInSeconds: number; devCode?: string }>("POST", "/auth/request-otp", { phone }),
   verifyOtp: (phone: string, code: string) =>
     request<{ user: User }>("POST", "/auth/verify-otp", { phone, code }),
+  loginOptions: () => request<{ withoutCode: boolean }>("GET", "/auth/options"),
+  /** Sign in with the phone number alone (while the server allows it); an admin also sends the admin password. */
+  login: (phone: string, password?: string) => request<{ user: User }>("POST", "/auth/login", { phone, password }),
   logout: () => request<{ ok: true }>("POST", "/auth/logout"),
   me: () => request<{ user: User }>("GET", "/auth/me"),
   updateMe: (patch: { name?: string; email?: string }) => request<{ user: User }>("PATCH", "/auth/me", patch),

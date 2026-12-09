@@ -12,7 +12,7 @@ import { tools, type LangTools } from "./site4site/lang";
 /** The deposit, as a share of the agreed price; paid after the call, by card transfer. */
 export const DEPOSIT_PERCENT = 30;
 
-/** Fast delivery: work starts the same day and the site is ready sooner. Added to any package. */
+/** Fast delivery: no longer offered; kept so orders placed with it still show it. */
 export const RUSH = { price: 2, label: "تحویل فوری", en: "Fast delivery", note: "کار همان روز شروع می‌شود و سایت زودتر آماده است.", noteEn: "Work starts the same day and your site is ready sooner." };
 
 /** What every package builds: the packages are the same site and differ only in how long we support it. */

@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { prisma } from "../db";
 import { env } from "../env";
@@ -103,13 +104,71 @@ authRouter.post(
       create: { phone },
     });
 
-    res.cookie(SESSION_COOKIE, createSessionToken(user.id, env.sessionSecret), {
-      httpOnly: true, // not readable from page scripts
-      sameSite: "lax",
-      secure: env.isProd, // HTTPS only in production
-      maxAge: SESSION_TTL_MS,
-      path: "/",
-    });
+    signIn(res, user.id);
+    res.json({ user: publicUser(user) });
+  })
+);
+
+/** Starts a session for the user: the httpOnly cookie the API reads on every request. */
+function signIn(res: import("express").Response, userId: string) {
+  res.cookie(SESSION_COOKIE, createSessionToken(userId, env.sessionSecret), {
+    httpOnly: true, // not readable from page scripts
+    sameSite: "lax",
+    secure: env.isProd, // HTTPS only in production
+    maxAge: SESSION_TTL_MS,
+    path: "/",
+  });
+}
+
+/** GET /api/auth/options — how the login page signs people in. */
+authRouter.get("/options", (_req, res) => {
+  res.json({ withoutCode: env.loginWithoutCode });
+});
+
+/** Equal-time comparison, so the answer time says nothing about how much of a password was right. */
+function samePassword(given: string, expected: string): boolean {
+  const a = createHash("sha256").update(given).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
+
+// Wrong admin passwords per phone: after ADMIN_TRIES within ADMIN_WINDOW_MS, wait. Kept in memory (one API process).
+const ADMIN_TRIES = 5;
+const ADMIN_WINDOW_MS = 15 * 60 * 1000;
+const adminFails = new Map<string, { count: number; since: number }>();
+
+const loginBody = z.object({ phone: z.string().max(30), password: z.string().max(200).optional() });
+
+/**
+ * POST /api/auth/login  { phone, password? } — while LOGIN_WITHOUT_CODE is on: signs in with the phone number
+ * alone, creating the user on first login. An admin account also needs ADMIN_PASSWORD.
+ */
+authRouter.post(
+  "/login",
+  asyncHandler(async (req, res) => {
+    if (!env.loginWithoutCode) throw new HttpError(404, "NOT_FOUND", "ورود با کد پیامکی انجام می‌شود");
+    const body = parseBody(loginBody, req.body);
+    const phone = requirePhone(body.phone);
+    const existing = await prisma.user.findUnique({ where: { phone } });
+
+    if (existing?.role === "ADMIN") {
+      if (!env.adminPassword) throw new HttpError(403, "ADMIN_LOCKED", "ورود مدیر بسته است: رمز مدیر روی سرور تنظیم نشده");
+      const fails = adminFails.get(phone);
+      if (fails && Date.now() - fails.since > ADMIN_WINDOW_MS) adminFails.delete(phone);
+      if ((adminFails.get(phone)?.count ?? 0) >= ADMIN_TRIES) {
+        throw new HttpError(429, "ADMIN_WAIT", "تلاش‌های زیادی انجام شد؛ ۱۵ دقیقه‌ی دیگر امتحان کنید");
+      }
+      if (!body.password) throw new HttpError(401, "PASSWORD_REQUIRED", "رمز مدیر را وارد کنید");
+      if (!samePassword(body.password, env.adminPassword)) {
+        const f = adminFails.get(phone) ?? { count: 0, since: Date.now() };
+        adminFails.set(phone, { count: f.count + 1, since: f.since });
+        throw new HttpError(401, "PASSWORD_WRONG", "رمز اشتباه است");
+      }
+      adminFails.delete(phone);
+    }
+
+    const user = existing ?? (await prisma.user.create({ data: { phone } }));
+    signIn(res, user.id);
     res.json({ user: publicUser(user) });
   })
 );

@@ -14,6 +14,14 @@ export function Login() {
   const redirectTo = (location.state as { from?: string } | null)?.from ?? "/account";
 
   const [step, setStep] = useState<"phone" | "code" | "name">("phone");
+  // While no SMS provider is connected the server signs people in with the number alone (null: still asking).
+  const [withoutCode, setWithoutCode] = useState<boolean | null>(null);
+  // An admin account answers with "password required": then the admin password is asked under the number.
+  const [askPassword, setAskPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  useEffect(() => {
+    api.loginOptions().then((r) => setWithoutCode(r.withoutCode), () => setWithoutCode(false));
+  }, []);
   const [first, setFirst] = useState("");
   const [last, setLast] = useState("");
   // Signed in but without a name yet: the user is set only once the name is saved.
@@ -57,6 +65,33 @@ export function Login() {
     }
   }
 
+  async function loginByNumber(e: FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+    try {
+      done((await api.login(phone, askPassword ? password : undefined)).user);
+    } catch (err) {
+      if (err instanceof ApiError && err.code === "PASSWORD_REQUIRED") {
+        setAskPassword(true);
+        setError(null);
+      } else setError(err instanceof ApiError ? err.message : t("Unknown error", "خطای ناشناخته"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Signed in: on to where the visitor was going, or first ask the name of a new account. */
+  function done(u: User) {
+    if (u.name?.trim()) {
+      setUser(u);
+      navigate(redirectTo, { replace: true });
+    } else {
+      setPending(u);
+      setStep("name");
+    }
+  }
+
   async function verify(e: FormEvent) {
     e.preventDefault();
     setError(null);
@@ -96,7 +131,7 @@ export function Login() {
 
   return (
     <UnitPage>
-      <PageHead plate={t("Front door", "در ورودی")} title={t("Sign in / Sign up", "ورود / ثبت‌نام")} sub={t("With your mobile number and an SMS code; no password.", "با شماره‌ی موبایل و کد پیامکی؛ بدون رمز.")} />
+      <PageHead plate={t("Front door", "در ورودی")} title={t("Sign in / Sign up", "ورود / ثبت‌نام")} sub={withoutCode ? t("With your mobile number; no password.", "با شماره‌ی موبایل؛ بدون رمز.") : t("With your mobile number and an SMS code; no password.", "با شماره‌ی موبایل و کد پیامکی؛ بدون رمز.")} />
       <div className="lg-card">
 
       {needsName ? (
@@ -116,6 +151,37 @@ export function Login() {
           </div>
           <button className="s4-btn main" disabled={busy || !nameOk}>
             {busy ? t("Saving…", "در حال ذخیره…") : t("Finish signing up", "تکمیل ثبت‌نام")}
+          </button>
+        </form>
+      ) : withoutCode === null ? (
+        <p className="lg-sent">{t("Loading…", "در حال بارگذاری…")}</p>
+      ) : withoutCode ? (
+        <form onSubmit={loginByNumber} className="sp-form">
+          <label>
+            <span>{t("Mobile number", "شماره موبایل")}</span>
+            <input
+              className="ltr"
+              inputMode="tel"
+              autoComplete="tel"
+              placeholder="09121234567"
+              value={phone}
+              onChange={(e) => {
+                setPhone(e.target.value);
+                setAskPassword(false);
+                setPassword("");
+              }}
+              autoFocus
+              required
+            />
+          </label>
+          {askPassword && (
+            <label>
+              <span>{t("Admin password", "رمز مدیر")}</span>
+              <input className="ltr" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} autoFocus required />
+            </label>
+          )}
+          <button className="s4-btn main" disabled={busy}>
+            {busy ? t("Signing in…", "در حال ورود…") : t("Sign in", "ورود")}
           </button>
         </form>
       ) : step === "phone" ? (
