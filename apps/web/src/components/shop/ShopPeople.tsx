@@ -2,6 +2,7 @@
 // All of them come from the server (the published site), not from the site content.
 
 import { useEffect, useState } from "react";
+import { useBackStep } from "../../lib/backStep";
 import { formatToman, type Shop } from "@rb/schema";
 import { type ShopCustomer, type ShopCustomerDetail, type ShopReview, type ShopTicket } from "../../api";
 import { useShopApi } from "./shopApi";
@@ -82,6 +83,7 @@ export function Reviews({ resumeId, shop, setShop, onChanged }: { resumeId?: str
   const [stars, setStars] = useState(0);
   const [page, setPage] = useState(0);
   const [editing, setEditing] = useState<string | null>(null);
+  useBackStep(editing !== null, () => setEditing(null)); // Back returns to the list
   const sel = useSelection();
   if (!items || !resumeId) return <NeedsPublish resumeId={resumeId} error={error} loading={!items} />;
 
@@ -266,6 +268,7 @@ export function Tickets({ resumeId, onChanged }: { resumeId?: string; onChanged?
   const api = useShopApi();
   const { items, setItems, error, setError, reload } = useServerList(resumeId, (id) => api.shopTickets(id).then((r) => r.tickets));
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   const [status, setStatus] = useState<ShopTicket["status"] | "">("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -405,6 +408,7 @@ export function Customers({ resumeId }: { resumeId?: string }) {
   const [sort, setSort] = useState<CustomerSort>("new");
   const [page, setPage] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   if (!items || !resumeId) return <NeedsPublish resumeId={resumeId} error={error} loading={!items} />;
   if (open) {
     return (
@@ -482,6 +486,7 @@ function CustomerPage({ resumeId, id, onBack, onDeleted, onError }: { resumeId: 
   const api = useShopApi();
   const [c, setC] = useState<ShopCustomerDetail | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   useEffect(() => {
     api
       .shopCustomer(resumeId, id)

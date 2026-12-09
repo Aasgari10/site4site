@@ -2,6 +2,7 @@
 // content and save with the editor, like the text pages.
 
 import { useState } from "react";
+import { useBackStep } from "../../lib/backStep";
 import type { Shop } from "@rb/schema";
 import { newId } from "../editor/list";
 import { Field, ImagePicker, showNumber } from "./fields";
@@ -21,6 +22,7 @@ export function Blog({ shop, setShop, hasBlog }: { shop: Shop; setShop: (s: Part
   const save = (next: Post[]) => setShop({ posts: next.length ? next : undefined });
   const update = (id: string, patch: Partial<Post>) => save(posts.map((p) => (p.id === id ? { ...p, ...patch } : p)));
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   const [q, setQ] = useState("");
   const shown = q.trim() ? posts.filter((p) => `${p.title} ${p.category ?? ""}`.includes(q.trim())) : posts;
 

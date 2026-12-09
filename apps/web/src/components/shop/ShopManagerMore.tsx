@@ -2,6 +2,7 @@
 // part of the site content, so they save with the editor's autosave.
 
 import { useState } from "react";
+import { useBackStep } from "../../lib/backStep";
 import { formatToman, type Product, type Shop } from "@rb/schema";
 import { newId } from "../editor/list";
 import { Field, ImagePicker, MoneyInput, readNumber, showNumber } from "./fields";
@@ -18,6 +19,7 @@ type Coupon = NonNullable<Shop["coupons"]>[number];
 export function Coupons({ shop, setShop }: ShopProps) {
   const coupons = shop.coupons ?? [];
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   const save = (next: Coupon[]) => setShop({ coupons: next.length ? next : undefined });
   const update = (id: string, patch: Partial<Coupon>) => save(coupons.map((c) => (c.id === id ? { ...c, ...patch } : c)));
   const add = () => {

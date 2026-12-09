@@ -3,6 +3,7 @@
 // site manager, and on its own for website templates without a shop.
 
 import { useEffect, useMemo, useState } from "react";
+import { useBackStep } from "../../lib/backStep";
 import { type SiteMessage, type SiteMessageKind, type SiteMessageStatus, type SiteMessages } from "../../api";
 import { showNumber } from "./fields";
 import { SelectAll, errorText, faDate, useSelection } from "./ShopOrders";
@@ -33,6 +34,7 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
   const [when, setWhen] = useState<"all" | "upcoming" | "today">("all");
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   const sel = useSelection();
 
   const load = () => {

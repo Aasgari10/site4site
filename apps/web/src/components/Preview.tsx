@@ -3,6 +3,7 @@
 // Empty content is filled with sample text and pictures; publishing uses only the user's own content.
 
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
+import { useBackStep } from "../lib/backStep";
 import { createPortal } from "react-dom";
 import { applyHiddenFields, changeCart, emptyVisitor, toggleWishlist, variantKey, type ResumeData, type Theme, type Visitor } from "@rb/schema";
 import { getTemplate, isDummyUrl, pageTitle, resolvePage, siteTheme, withPlaceholders } from "@rb/templates";
@@ -44,7 +45,8 @@ type Props = {
   onDataChange: (data: ResumeData) => void;
   /** Publishing controls for the panel's last tab. */
   /** Shown at the start of the workspace bar (title, save state, …). */
-  bar?: ReactNode;
+  /** Shown at the start of the bar; a function gets the edit switch to place among its own buttons. */
+  bar?: ReactNode | ((editSwitch: ReactNode) => ReactNode);
   /** Saved resume id (absent for an unsaved draft); the shop panel needs it to list orders. */
   resumeId?: string;
 };
@@ -75,7 +77,8 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     const { background, surface, text, mutedText } = theme.colors;
     onThemeChange({ ...next, colors: { ...next.colors, background, surface, text, mutedText } });
   };
-  const [editing, setEditing] = useState(true);
+  // Editing starts off: the template is first seen and used as the real site; the switch turns it on.
+  const [editing, setEditing] = useState(false);
   // The template's page script (a song player, tabs that follow the pointer) runs on the preview too.
   const frame = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -102,6 +105,16 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
   /** Phones: the tools fold into one menu under the bar. */
   const [toolsOpen, setToolsOpen] = useState(false);
   /** Sites without a shop manager: SEO and messages sit under one «مدیریت» button. */
+  // Back closes what is open over the template (the manager, SEO, messages, full view, the phone tools menu)
+  useBackStep(shopOpen, () => {
+    setShopOpen(false);
+    setShopFocus(undefined);
+  });
+  useBackStep(seoOpen, () => setSeoOpen(false));
+  useBackStep(inboxOpen, () => setInboxOpen(false));
+  useBackStep(full, () => setFull(false));
+  useBackStep(toolsOpen, () => setToolsOpen(false));
+  useBackStep(target !== null, () => setTarget(null));
   const [manageOpen, setManageOpen] = useState<{ top: number; left: number } | null>(null);
   const [shopFocus, setShopFocus] = useState<string | undefined>();
   const pages = site.pages?.(data) ?? ["/"];
@@ -156,13 +169,64 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     };
   }, [full, target]);
 
+  /**
+   * What of a product was clicked, when it can be edited on the page: the nearest element whose text is one
+   * of the product's texts (its name, description, a film's director or line from the review), or one of its
+   * pictures. Null for anything else (a price, a button), which the manager edits.
+   */
+  const productTarget = (el: Element, card: HTMLElement): EditTarget | null => {
+    const id = card.dataset.product!;
+    const p = (shown.site?.shop?.products ?? []).find((x) => x.id === id);
+    if (!p) return null;
+    const base = `site.shop.products[${id}]`;
+    const at = (n: Element) => {
+      const r = n.getBoundingClientRect();
+      return { top: r.top, bottom: r.bottom, left: r.left, right: r.right };
+    };
+    const img = el.closest("img");
+    if (img) {
+      const src = img.getAttribute("src") ?? "";
+      const i = p.images.findIndex((u) => u && (src === u || src.endsWith(u) || u.endsWith(src)));
+      if (i >= 0) return { path: `${base}.images.${i}`, kind: "image", label: "عکس", rect: at(img) };
+      if (p.film?.backdrop && (src === p.film.backdrop || src.endsWith(p.film.backdrop))) return { path: `${base}.film.backdrop`, kind: "image", label: "تصویر پس‌زمینه", rect: at(img) };
+    }
+    // compared without spaces: a name drawn in two lines (two spans) reads as one word in textContent
+    const norm = (t: string | null | undefined) => (t ?? "").replace(/[«»"“”\s]/g, "");
+    const fields: { key: string; value?: string; kind: EditTarget["kind"]; label: string; part?: boolean }[] = [
+      { key: "name", value: p.name, kind: "text", label: site.cinema ? "نام فیلم" : "نام" },
+      { key: "badge", value: p.badge, kind: "text", label: "برچسب" },
+      { key: "film.director", value: p.film?.director, kind: "text", label: "کارگردان" },
+      { key: "film.country", value: p.film?.country, kind: "text", label: "کشور" },
+      { key: "film.quote", value: p.film?.quote, kind: "multiline", label: "جمله‌ی نقد", part: true },
+      { key: "description", value: p.description, kind: "multiline", label: "توضیح", part: true },
+    ];
+    for (let n: Element | null = el; n; n = n === card ? null : n.parentElement) {
+      const t = norm(n.textContent);
+      if (!t) continue;
+      const short = t.replace(/[….]+$/, "");
+      const f = fields.find(({ value, part }) => {
+        const v = norm(value);
+        return Boolean(v) && (v === t || (part === true && short.length >= 10 && v.includes(short)));
+      });
+      if (f) return { path: `${base}.${f.key}`, kind: f.kind, label: f.label, rect: at(n) };
+      if (n.children.length > 3) break; // past the text, into the whole card
+    }
+    return null;
+  };
+
   // In edit mode a click on a marked text or picture opens its editor; links switch pages.
   const onFrameClick = (e: MouseEvent) => {
-    // Products are edited in the shop manager: a click on a product (not on its buttons) opens it there.
+    // A product (a film, a service, a room…): its name, text and pictures are edited right where they are;
+    // what has no place on the page to edit (price, stock, options) opens it in the manager.
     const el = e.target as Element;
     const product = editing && site.shop && !el.closest("button, input, select, label, textarea") ? el.closest<HTMLElement>("[data-product]") : null;
     if (product) {
       e.preventDefault();
+      const inline = productTarget(el, product);
+      if (inline) {
+        setTarget(inline);
+        return;
+      }
       setShopFocus(product.dataset.product!);
       setShopOpen(true);
       return;
@@ -292,6 +356,26 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     setPanel(true);
   };
 
+  /** The edit switch: in the bar's own place when the page asks for it, else among the tools. */
+  const editSwitch = (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={editing}
+      className={`ws-edit${editing ? " on" : ""}`}
+      title={editing ? "ویرایش روشن است: روی هر متن یا تصویر کلیک کنید. برای امتحان دکمه‌ها و لینک‌ها خاموشش کنید." : "ویرایش خاموش است: دکمه‌ها و لینک‌ها مثل سایت واقعی کار می‌کنند."}
+      onClick={() => setEditing(!editing)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
+        <path d="M13.5 6.5l4 4" />
+      </svg>
+      ویرایش
+      <i aria-hidden="true" />
+    </button>
+  );
+  const barTakesEdit = typeof bar === "function";
+
   const icon = (d: string) => (
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d={d} />
@@ -316,7 +400,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             </button>
           </>
         ) : (
-          bar
+          typeof bar === "function" ? bar(editSwitch) : bar
         )}
         <span className="ws-gap" />
         <button type="button" className="ws-chip ws-more" aria-expanded={toolsOpen} onClick={() => setToolsOpen(!toolsOpen)}>
@@ -348,21 +432,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             {icon("M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2")}
           </button>
         </div>
-        <button
-          type="button"
-          role="switch"
-          aria-checked={editing}
-          className={`ws-edit${editing ? " on" : ""}`}
-          title={editing ? "ویرایش روشن است: روی هر متن یا تصویر کلیک کنید. برای امتحان دکمه‌ها و لینک‌ها خاموشش کنید." : "ویرایش خاموش است: دکمه‌ها و لینک‌ها مثل سایت واقعی کار می‌کنند."}
-          onClick={() => setEditing(!editing)}
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
-            <path d="M13.5 6.5l4 4" />
-          </svg>
-          ویرایش
-          <i aria-hidden="true" />
-        </button>
+        {!barTakesEdit && editSwitch}
         {AI_ENABLED && (
         <button
           type="button"
