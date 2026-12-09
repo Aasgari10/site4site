@@ -18,11 +18,10 @@ function sessionSecret(): string {
 }
 
 function adminPassword(): string | undefined {
-  const value = process.env.ADMIN_PASSWORD?.trim();
-  if (!value) return undefined;
-  if (value.length < 12) throw new Error("ADMIN_PASSWORD must be at least 12 characters");
-  return value;
+  return process.env.ADMIN_PASSWORD?.trim() || undefined;
 }
+
+const appUrl = (process.env.APP_URL?.trim() || "http://localhost:5173").replace(/\/+$/, "");
 
 type PaymentConfig =
   | { provider: "zarinpal"; merchantId: string; sandbox: boolean }
@@ -69,7 +68,10 @@ export const env = {
   // Directory for uploaded files (profile photos); mount it as a volume in production.
   uploadDir: resolve(process.env.UPLOAD_DIR?.trim() || "uploads"),
   // Public origin of the web app; used for gateway callback and post-payment redirects.
-  appUrl: (process.env.APP_URL?.trim() || "http://localhost:5173").replace(/\/+$/, ""),
+  appUrl,
+  // Cookies are marked Secure (sent over HTTPS only) when the site is served over HTTPS: on a server reached by
+  // its bare IP over HTTP (before the domain and its certificate), signing in still works.
+  secureCookies: appUrl.startsWith("https://"),
   payment: paymentConfig(),
   ai: aiConfig(),
   // The AI assistant is switched off unless AI_ENABLED=true: its routes answer 404 and nothing calls the model.
