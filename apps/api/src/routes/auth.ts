@@ -114,7 +114,7 @@ function signIn(res: import("express").Response, userId: string) {
   res.cookie(SESSION_COOKIE, createSessionToken(userId, env.sessionSecret), {
     httpOnly: true, // not readable from page scripts
     sameSite: "lax",
-    secure: env.isProd, // HTTPS only in production
+    secure: env.secureCookies, // HTTPS only once the site is on HTTPS
     maxAge: SESSION_TTL_MS,
     path: "/",
   });

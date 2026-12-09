@@ -72,7 +72,7 @@ function writeVisitor(res: Response, base: string, cart: CartLine[], wishlist: s
     maxAge: MAX_AGE,
     httpOnly: true,
     sameSite: "lax",
-    secure: env.isProd, // HTTPS only in production
+    secure: env.secureCookies, // HTTPS only once the site is on HTTPS
   });
 }
 
@@ -230,7 +230,7 @@ export async function signedInCustomer(req: Request, siteId: string): Promise<st
 
 function setCustomer(res: Response, base: string, token: string | null) {
   if (!token) return void res.clearCookie(CUSTOMER_COOKIE, { path: base || "/" });
-  res.cookie(CUSTOMER_COOKIE, token, { path: base || "/", maxAge: MAX_AGE, httpOnly: true, sameSite: "lax", secure: env.isProd });
+  res.cookie(CUSTOMER_COOKIE, token, { path: base || "/", maxAge: MAX_AGE, httpOnly: true, sameSite: "lax", secure: env.secureCookies });
 }
 
 async function accountAction(req: Request, res: Response, subdomain: string, base: string) {
