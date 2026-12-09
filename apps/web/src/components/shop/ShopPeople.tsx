@@ -85,6 +85,11 @@ export function Reviews({ resumeId, shop, setShop, onChanged }: { resumeId?: str
   const [editing, setEditing] = useState<string | null>(null);
   useBackStep(editing !== null, () => setEditing(null)); // Back returns to the list
   const sel = useSelection();
+  // Opens on what waits for approval; with nothing waiting, on all the reviews rather than an empty list.
+  const noneWaiting = items != null && items.length > 0 && items.every((r) => r.approved);
+  useEffect(() => {
+    if (noneWaiting) setFilter((f) => (f === "waiting" ? "all" : f));
+  }, [noneWaiting]);
   if (!items || !resumeId) return <NeedsPublish resumeId={resumeId} error={error} loading={!items} />;
 
   const names = new Map(shop.products.map((p) => [p.id, p.name]));

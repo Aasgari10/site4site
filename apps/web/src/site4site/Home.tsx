@@ -206,6 +206,8 @@ function SidewaysHome() {
   const navigate = useNavigate();
   const [pressed, setPressed] = useState<string | null>(null);
   const [k, setK] = useState(0);
+  /** The intercom's drawn size, measured once before any zoom. */
+  const natural = useRef<{ w: number; h: number } | null>(null);
   const press = (key: UnitKey) => {
     setPressed(key);
     light(key);
@@ -214,7 +216,8 @@ function SidewaysHome() {
     setPressed(which);
     window.setTimeout(() => navigate("/login"), reduced() ? 0 : 350);
   };
-  // The intercom keeps its drawn size and is scaled to fit the visible height and about half the width.
+  // The intercom keeps its drawn size and is zoomed to fit the visible height and about half the width.
+  // Zoom, not a scale transform: a phone turned back and forth repainted a scaled layer with garbage behind it.
   useLayoutEffect(() => {
     const el = box.current;
     const panel = ip.current;
@@ -224,7 +227,9 @@ function SidewaysHome() {
       el.style.height = `${seen}px`;
       // room beside the sign (74% of the height tall), the gap and the side margins (6vw and 2 × 5vw)
       const room = el.clientWidth * 0.84 - seen * 0.74 * (140 / 172);
-      setK(Math.min(1, (seen - 28) / panel.offsetHeight, room / panel.offsetWidth));
+      natural.current ??= { w: panel.offsetWidth, h: panel.offsetHeight };
+      const { w, h } = natural.current;
+      setK(Math.min(1, (seen - 28) / h, room / w));
     };
     fit();
     const ro = new ResizeObserver(fit);
@@ -240,8 +245,8 @@ function SidewaysHome() {
       <h1 className="s4-sr">{t("site4site: ready-made websites with a management panel for your business", "site4site؛ سایت آماده با پنل مدیریت برای کسب‌وکار شما")}</h1>
       <SkipLinks />
       <div className="s4-side-neon" aria-hidden="true" dangerouslySetInnerHTML={{ __html: neonArt }} />
-      <div className="s4-side-ip" style={{ width: ip.current ? ip.current.offsetWidth * k : undefined, height: ip.current ? ip.current.offsetHeight * k : undefined }}>
-        <Intercom innerRef={ip} className="side" style={{ scale: String(k || 0.001), visibility: k ? "visible" : "hidden" }} pressed={pressed} onUnit={press} onEnter={enter} />
+      <div className="s4-side-ip">
+        <Intercom innerRef={ip} className="side" style={{ zoom: k || 1, visibility: k ? "visible" : "hidden" } as CSSProperties} pressed={pressed} onUnit={press} onEnter={enter} />
       </div>
     </div>
   );

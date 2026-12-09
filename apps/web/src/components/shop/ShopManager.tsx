@@ -99,6 +99,18 @@ const STUDIO_TABS: Tab[] = ["studio", "inbox", "calendar", "products", "clients"
 
 const EMPTY_SHOP: Shop = { categories: [], products: [] };
 
+/** Discount codes a template being tried starts with, when its sample has none. */
+const TRY_COUPONS: NonNullable<Shop["coupons"]> = [
+  { id: "try-c1", code: "WELCOME10", percent: 10, maxDiscount: 200_000 },
+  { id: "try-c2", code: "YALDA", amount: 150_000, minTotal: 1_000_000 },
+];
+/** Customer quotes for the home page of a template being tried, when its sample has none. */
+const TRY_QUOTES: NonNullable<NonNullable<ResumeData["site"]>["testimonials"]> = [
+  { id: "try-q1", name: "مریم احمدی", text: "سفارشم خیلی زود رسید و دقیقاً همانی بود که در عکس دیدم. حتماً دوباره خرید می‌کنم.", rating: 5 },
+  { id: "try-q2", name: "علی رضایی", text: "پشتیبانی عالی بود؛ سؤالم را همان روز جواب دادند.", rating: 5 },
+  { id: "try-q3", name: "سارا کریمی", text: "کیفیت خوب و قیمت مناسب. بسته‌بندی هم خیلی مرتب بود.", rating: 4 },
+];
+
 export function ShopManager({ data, sample, onData, template, cinema, resumeId, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
   // A clinic is managed like a studio (bookings first), plus its working hours and events; an escape
   // room the same, with its rooms and no events.
@@ -188,6 +200,28 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
     if (!s) return;
     onData({ ...data, site: { gallery: [], ...data.site, shop: { ...s, ...Object.fromEntries(Object.entries(shop).filter(([, v]) => (Array.isArray(v) ? v.length : v !== undefined && v !== ""))), products: s.products, categories: s.categories } } });
   };
+
+  // A template being tried opens its manager full: its sample products, categories, posts and the rest
+  // become this try-out's own, so every tab has something to look at and change (reset after 10 minutes away).
+  useEffect(() => {
+    if (resumeId) return;
+    const s = sample?.site?.shop;
+    const seedShop = Boolean(s) && shop.products.length === 0;
+    const seedQuotes = !data.site?.testimonials?.length;
+    if (!seedShop && !seedQuotes) return;
+    const own = Object.fromEntries(Object.entries(shop).filter(([, v]) => (Array.isArray(v) ? v.length : v !== undefined && v !== "")));
+    const nextShop = seedShop && s ? { ...s, ...own, products: s.products, categories: s.categories } : shop;
+    onData({
+      ...data,
+      site: {
+        gallery: [],
+        ...data.site,
+        shop: { ...nextShop, coupons: nextShop.coupons?.length ? nextShop.coupons : TRY_COUPONS },
+        testimonials: data.site?.testimonials?.length ? data.site.testimonials : sample?.site?.testimonials?.length ? structuredClone(sample.site.testimonials) : TRY_QUOTES,
+      },
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="shm" dir="rtl" role="dialog" aria-label={menu || cinema ? "مدیریت سایت" : "مدیریت فروشگاه"}>
