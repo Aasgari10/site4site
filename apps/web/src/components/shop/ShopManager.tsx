@@ -301,7 +301,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
       </div>
       </ShopApiContext.Provider>
       </div>
-      <footer className="shm-foot muted">تغییرات خودکار ذخیره می‌شوند و بعد از «انتشار» در سایت دیده می‌شوند.</footer>
+      <footer className="shm-foot muted">{resumeId ? "تغییرات خودکار ذخیره می‌شوند و بعد از «انتشار» در سایت دیده می‌شوند." : "حالت امتحانی: تغییرات فقط در همین مرورگر می‌ماند و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد."}</footer>
     </div>
   );
 }

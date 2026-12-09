@@ -2,6 +2,7 @@
 // questions and text pages (about us, terms…). All of it is site content and saves with the editor.
 
 import { useState } from "react";
+import { useBackStep } from "../../lib/backStep";
 import type { ResumeData, Shop } from "@rb/schema";
 import { newId } from "../editor/list";
 import { Field, ImagePicker, showNumber } from "./fields";
@@ -121,6 +122,7 @@ export function Pages({ data, onData, shop, setShop, faqCategories, textPages = 
   const saveFaq = (next: Faq[]) => setShop({ faq: next.length ? next : undefined });
   const savePages = (next: Page[]) => setShop({ pages: next.length ? next : undefined });
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
 
   return (
     <div className="shm-cats">

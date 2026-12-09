@@ -5,6 +5,7 @@
 // forms (see SiteInbox); before the site has any, the sample inbox (sampleData.ts) shows what each tab does.
 
 import { useEffect, useMemo, useState } from "react";
+import { useBackStep } from "../../lib/backStep";
 import { addDay, defaultSchedule, slotsOf, todayTehran, type Product, type Schedule, type Shop } from "@rb/schema";
 import type { SiteMessage, SiteMessageStatus } from "../../api";
 import { useShopApi } from "./shopApi";
@@ -366,6 +367,7 @@ export function StudioClients({ resumeId, shop, kind = "studio" }: { resumeId?: 
   const w = WORDS[kind];
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   if (error) return <p className="error">{error}</p>;
   if (!bookings) return <p className="muted shm-hint">در حال بارگذاری…</p>;
   // One client per phone number (or name, when there is no phone).

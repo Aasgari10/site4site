@@ -2,6 +2,7 @@
 // Products are part of the site content, so every change saves with the editor's autosave.
 
 import { useEffect, useState } from "react";
+import { useBackStep } from "../../lib/backStep";
 import { FilmFields } from "./FilmPanel";
 import { allVariantKeys, formatToman, unitPrice, type Product, type Shop } from "@rb/schema";
 import { type ShopProductStat } from "../../api";
@@ -37,6 +38,7 @@ const roundPrice = (n: number) => Math.max(0, Math.round(n / 1000) * 1000);
 export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, cinema }: Props) {
   const api = useShopApi();
   const [editing, setEditing] = useState<string | null>(focus ?? null);
+  useBackStep(editing !== null, () => setEditing(null)); // Back returns to the list
   const [f, setF] = useState<Filters>(NO_FILTERS);
   const [more, setMore] = useState(false);
   const [sort, setSort] = useState<Sort>("new");

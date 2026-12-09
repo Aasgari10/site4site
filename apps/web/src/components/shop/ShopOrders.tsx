@@ -2,6 +2,7 @@
 // the order details box and the select-many helper.
 
 import { useEffect, useState } from "react";
+import { useBackStep } from "../../lib/backStep";
 import { SHOP_ORDER_STATUSES, SHOP_ORDER_STATUS_LABELS, formatToman, type ShopOrderStatus } from "@rb/schema";
 import { ApiError, type ShopOrder, type ShopSummary } from "../../api";
 import { useShopApi } from "./shopApi";
@@ -46,6 +47,7 @@ export function Dashboard({ resumeId, products, outOfStock, lowStock, onTab }: {
   const [summary, setSummary] = useState<ShopSummary | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   useEffect(() => {
     if (!resumeId) return;
     api
@@ -213,6 +215,7 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
+  useBackStep(open !== null, () => setOpen(null)); // Back returns to the list
   const [batch, setBatch] = useState<ShopOrderStatus | "DELETE" | "">("");
   const sel = useSelection();
 

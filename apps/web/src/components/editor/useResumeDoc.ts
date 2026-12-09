@@ -1,8 +1,8 @@
-// Loads and saves one resume for an editor page. The id "new" is a draft: nothing is stored on the
-// server until the user presses Save, so browsing templates never fills "My resumes" with empty items,
-// and a visitor can try a template without signing in. A draft is kept in this tab (sessionStorage) so
-// its changes survive signing in to save or order it. After the first save it becomes a normal resume
-// and changes are saved automatically.
+// Loads and saves one resume for an editor page. The id "new" is a template being tried: nothing is stored
+// on the server, so browsing templates never fills "My resumes" with empty items, and a visitor can try a
+// template without signing in. Its changes are kept in this browser and start fresh after 10 minutes away
+// (as the manager's sample data does); ordering stores the design with the order. A saved resume (from
+// before, or ordered) saves its changes automatically.
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -14,14 +14,20 @@ export type SaveState = "idle" | "draft" | "pending" | "saving" | "saved" | "err
 
 export const DRAFT_ID = "new";
 
-/** This tab's copy of a draft, per template, so signing in midway does not lose the changes. */
+/** This browser's copy of a draft, per template, so signing in midway does not lose the changes. */
 type StoredDraft = { title: string; data: ResumeData; theme: Theme };
+/** After this long with no page of the draft open, the template starts fresh. */
+const AWAY = 10 * 60000;
 const draftKey = (params: URLSearchParams) => `s4-draft:${params.get("site") ?? params.get("template") ?? ""}`;
 function readDraft(key: string): StoredDraft | null {
   try {
-    const raw = sessionStorage.getItem(key);
+    const raw = localStorage.getItem(key);
     if (!raw) return null;
-    const d = JSON.parse(raw) as StoredDraft;
+    const d = JSON.parse(raw) as StoredDraft & { seen?: number };
+    if (!d.seen || Date.now() - d.seen > AWAY) {
+      localStorage.removeItem(key);
+      return null;
+    }
     const theme = themeSchema.safeParse(d.theme);
     return theme.success && d.data ? { title: d.title, data: d.data, theme: theme.data } : null;
   } catch {
@@ -30,8 +36,8 @@ function readDraft(key: string): StoredDraft | null {
 }
 function writeDraft(key: string, d: StoredDraft | null) {
   try {
-    if (d) sessionStorage.setItem(key, JSON.stringify(d));
-    else sessionStorage.removeItem(key);
+    if (d) localStorage.setItem(key, JSON.stringify({ ...d, seen: Date.now() }));
+    else localStorage.removeItem(key);
   } catch {
     /* storage full or blocked: the draft simply is not kept */
   }
@@ -96,7 +102,7 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  /* Autosave 800 ms after the last change; drafts wait for the Save button */
+  /* Autosave 800 ms after the last change; a draft is only kept in this browser */
   useEffect(() => {
     if (!id || !data) return;
     if (skipNextSave.current) {
@@ -113,9 +119,21 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, title, theme]);
 
-  /* Warn before leaving with unsaved work */
+  /* While a draft is open it is not "away": its time is renewed every minute */
   useEffect(() => {
-    const unsaved = isDraft || saveState === "pending" || saveState === "saving" || saveState === "error";
+    if (!isDraft || !data || !theme) return;
+    const key = draftKey(params);
+    const t = window.setInterval(() => {
+      const kept = readDraft(key);
+      if (kept) writeDraft(key, kept);
+    }, 60000);
+    return () => window.clearInterval(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isDraft, data != null, theme != null]);
+
+  /* Warn before leaving with unsaved work (a template being tried has nothing to lose) */
+  useEffect(() => {
+    const unsaved = saveState === "pending" || saveState === "saving" || saveState === "error";
     if (!unsaved) return;
     const onLeave = (e: BeforeUnloadEvent) => {
       e.preventDefault();
@@ -123,7 +141,7 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
     };
     window.addEventListener("beforeunload", onLeave);
     return () => window.removeEventListener("beforeunload", onLeave);
-  }, [isDraft, saveState]);
+  }, [saveState]);
 
   /** Saves and returns the resume id; a draft is created first. Null when saving failed. */
   async function save(): Promise<string | null> {
