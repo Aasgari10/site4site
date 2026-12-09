@@ -17,6 +17,28 @@ import { useLang, type T } from "./lang";
 import "./pages.css";
 
 /** Shown on the plinth, newest first. */
+/**
+ * The list order: resumes and personal sites spread evenly among the business templates instead of all at the
+ * top (the registry keeps them first). The same order on every visit.
+ */
+function mixed<M extends { category: string }>(list: M[]): M[] {
+  const personal = list.filter((m) => m.category === "personal");
+  const rest = list.filter((m) => m.category !== "personal");
+  if (!personal.length || !rest.length) return list;
+  const out: M[] = [];
+  const step = (rest.length + 1) / personal.length; // one personal template every `step` business ones
+  let next = step / 2;
+  let p = 0;
+  rest.forEach((m, i) => {
+    while (p < personal.length && i >= next) {
+      out.push(personal[p++]!);
+      next += step;
+    }
+    out.push(m);
+  });
+  return out.concat(personal.slice(p));
+}
+
 const FEATURED = ["pardeh-site", "barg-shop", "tanin-site"];
 
 type Category = "shop" | "booking" | "media" | "personal";
@@ -222,7 +244,7 @@ export function Templates() {
   const wide = useWide();
   const { t, num, lang } = useLang();
   const fa = num;
-  const all = useMemo(() => SITE_TEMPLATES.map((x) => metaOf(x, t)), [lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  const all = useMemo(() => mixed(SITE_TEMPLATES.map((x) => metaOf(x, t))), [lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const featured = useMemo(() => FEATURED.map((id) => all.find((m) => m.t.id === id)).filter(Boolean) as Meta[], [all]);
   // The footer links to one kind of site: /templates?cat=shop
   const [params] = useSearchParams();
