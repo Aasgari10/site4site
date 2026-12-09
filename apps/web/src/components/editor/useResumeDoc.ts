@@ -176,7 +176,18 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
     }
   }
 
-  return { isDraft, title, setTitle, data, setData, theme, setTheme, loadError, saveState, saveError, savedVersion, save };
+  /** A template being tried starts over: its kept changes are dropped and it is as the template comes. */
+  function restart() {
+    if (!isDraft) return;
+    writeDraft(draftKey(params), null);
+    const fresh = draftFromParams(params);
+    skipNextSave.current = true;
+    setTitle(fresh.title);
+    setData(emptyResume(data?.locale ?? "fa"));
+    setTheme(fresh.theme);
+  }
+
+  return { isDraft, title, setTitle, data, setData, theme, setTheme, loadError, saveState, saveError, savedVersion, save, restart };
 }
 
 export const SAVE_LABELS: Record<SaveState, string> = {

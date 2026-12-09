@@ -544,7 +544,7 @@ function ProductForm({
       </div>
       <div className="row gap wrap">
         <button type="button" className="btn ghost" onClick={onCopy}>
-          کپی از این محصول
+          {cinema ? "کپی از این فیلم" : "کپی از این محصول"}
         </button>
         <button type="button" className="btn ghost danger" onClick={onRemove}>
           انتقال به سطل زباله
