@@ -44,6 +44,8 @@ type Props = {
   template?: TemplateDefinition;
   /** Saved resume id; orders can only be listed for a saved (and published) site. */
   resumeId?: string;
+  /** A template being tried: puts its content back as the template comes, with the sample activity. */
+  onRestart?: () => void;
   /** Opens the products tab on this product (a click on a product in the site preview). */
   focusProductId?: string;
   /** Whether the site's template has a blog page (the blog tab says so when it has not). */
@@ -111,7 +113,7 @@ const TRY_QUOTES: NonNullable<NonNullable<ResumeData["site"]>["testimonials"]> =
   { id: "try-q3", name: "سارا کریمی", text: "کیفیت خوب و قیمت مناسب. بسته‌بندی هم خیلی مرتب بود.", rating: 4 },
 ];
 
-export function ShopManager({ data, sample, onData, template, cinema, resumeId, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
+export function ShopManager({ data, sample, onData, template, cinema, resumeId, onRestart, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
   // A clinic is managed like a studio (bookings first), plus its working hours and events; an escape
   // room the same, with its rooms and no events.
   const clinic = clinicSite || escape || rental || stay || arch;
@@ -221,7 +223,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [round]);
 
   return (
     <div className="shm" dir="rtl" role="dialog" aria-label={menu || cinema ? "مدیریت سایت" : "مدیریت فروشگاه"}>
@@ -280,14 +282,16 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         {mode === "sample" && (
           <p className="shm-sample">
             <span>
-              🧪 <b>حالت دمو:</b> سفارش‌ها، مشتری‌ها، نوبت‌ها و پیام‌ها نمونه‌اند تا همه‌چیز را امتحان کنید؛ از خود سایت (پیش‌نمایش) هم نوبت بگیرید، سفارش بدهید یا پیام بفرستید و این‌جا ببینیدش. این تغییرها فقط در همین مرورگر است و بعد از ۱۰ دقیقه دوری خودبه‌خود به حالت اول برمی‌گردد. با اولین سفارش، مشتری یا پیام واقعی سایت منتشرشده، اطلاعات واقعی این‌جا می‌آید.
+              🧪 <b>حالت دمو:</b> {onRestart ? "محصولات و متن‌ها، و " : ""}سفارش‌ها، مشتری‌ها، نوبت‌ها و پیام‌ها نمونه‌اند تا همه‌چیز را امتحان کنید؛ از خود سایت (پیش‌نمایش) هم نوبت بگیرید، سفارش بدهید یا پیام بفرستید و این‌جا ببینیدش. این تغییرها فقط در همین مرورگر است و بعد از ۱۰ دقیقه دوری خودبه‌خود به حالت اول برمی‌گردد. با اولین سفارش، مشتری یا پیام واقعی سایت منتشرشده، اطلاعات واقعی این‌جا می‌آید.
             </span>
             <button
               type="button"
               className="btn ghost small"
               onClick={() => {
-                if (!window.confirm("همه‌ی تغییرهای دمو (سفارش‌ها، نوبت‌ها، پیام‌ها، مشتری‌ها) پاک شود و داده‌های نمونه از اول ساخته شوند؟")) return;
+                const all = Boolean(onRestart);
+                if (!window.confirm(all ? "همه‌چیز به حالت اول قالب برگردد؟ محصولات، متن‌ها، عکس‌ها و رنگ‌ها، و سفارش‌ها، نوبت‌ها، پیام‌ها و مشتری‌های نمونه." : "همه‌ی تغییرهای دمو (سفارش‌ها، نوبت‌ها، پیام‌ها، مشتری‌ها) پاک شود و داده‌های نمونه از اول ساخته شوند؟")) return;
                 resetSample(demoShop, hasBookings);
+                onRestart?.();
                 setRound((n) => n + 1);
               }}
             >

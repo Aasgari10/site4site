@@ -47,11 +47,13 @@ type Props = {
   /** Shown at the start of the workspace bar (title, save state, …). */
   /** Shown at the start of the bar; a function gets the edit switch to place among its own buttons. */
   bar?: ReactNode | ((editSwitch: ReactNode) => ReactNode);
+  /** A template being tried: puts everything back as the template comes (the managers' reset button). */
+  onRestart?: () => void;
   /** Saved resume id (absent for an unsaved draft); the shop panel needs it to list orders. */
   resumeId?: string;
 };
 
-export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, resumeId }: Props) {
+export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, resumeId, onRestart }: Props) {
   const site = getTemplate(theme.templateId);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [formNote, setFormNote] = useState<string | null>(null);
@@ -531,7 +533,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
                 بستن و برگشت به سایت
               </button>
             </header>
-            <PortfolioInbox resumeId={resumeId} shop={demoShop} />
+            <PortfolioInbox resumeId={resumeId} shop={demoShop} onRestart={onRestart} />
           </div>,
           document.body,
         )}
@@ -552,7 +554,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
         )}
       {shopOpen &&
         createPortal(
-          <ShopManager data={raw} sample={templateSample} onData={onDataChange} template={site} cinema={Boolean(site.cinema)} resumeId={resumeId} focusProductId={shopFocus} menu={Boolean(site.menu)} sells={Boolean(site.sells)} services={Boolean(site.services)} bookings={Boolean(site.bookings)} studio={Boolean(site.studio)} clinic={Boolean(site.clinic)} escape={Boolean(site.escape)} rental={Boolean(site.rental)} stay={Boolean(site.stay)} gold={Boolean(site.gold)} cake={Boolean(site.cake)} gym={Boolean(site.gym)} pet={Boolean(site.pet)} arch={Boolean(site.arch)} panel={site.panel} hasBlog={Boolean(site.escape || site.rental || site.stay || site.optionalPages?.some((p) => p.path === "/blog"))} onClose={() => { setShopOpen(false); setShopFocus(undefined); }} />,
+          <ShopManager data={raw} sample={templateSample} onData={onDataChange} template={site} cinema={Boolean(site.cinema)} resumeId={resumeId} onRestart={onRestart} focusProductId={shopFocus} menu={Boolean(site.menu)} sells={Boolean(site.sells)} services={Boolean(site.services)} bookings={Boolean(site.bookings)} studio={Boolean(site.studio)} clinic={Boolean(site.clinic)} escape={Boolean(site.escape)} rental={Boolean(site.rental)} stay={Boolean(site.stay)} gold={Boolean(site.gold)} cake={Boolean(site.cake)} gym={Boolean(site.gym)} pet={Boolean(site.pet)} arch={Boolean(site.arch)} panel={site.panel} hasBlog={Boolean(site.escape || site.rental || site.stay || site.optionalPages?.some((p) => p.path === "/blog"))} onClose={() => { setShopOpen(false); setShopFocus(undefined); }} />,
           document.body,
         )}
       {target &&
@@ -629,7 +631,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
 
 
 /** The inbox of a site without a manager: the real one once visitors wrote, the sample (demo) one before. */
-function PortfolioInbox({ resumeId, shop }: { resumeId?: string; shop: Parameters<typeof sampleMessagesApi>[0] }) {
+function PortfolioInbox({ resumeId, shop, onRestart }: { resumeId?: string; shop: Parameters<typeof sampleMessagesApi>[0]; onRestart?: () => void }) {
   const [real, setReal] = useState<boolean | null>(resumeId ? null : false);
   const [round, setRound] = useState(0);
   useEffect(() => {
@@ -653,8 +655,9 @@ function PortfolioInbox({ resumeId, shop }: { resumeId?: string; shop: Parameter
               type="button"
               className="btn ghost small"
               onClick={() => {
-                if (!window.confirm("همه‌ی تغییرهای دمو پاک شود و پیام‌های نمونه از اول ساخته شوند؟")) return;
+                if (!window.confirm(onRestart ? "همه‌چیز به حالت اول قالب برگردد؟ متن‌ها، عکس‌ها و رنگ‌ها، و پیام‌های نمونه." : "همه‌ی تغییرهای دمو پاک شود و پیام‌های نمونه از اول ساخته شوند؟")) return;
                 resetSampleInbox(shop, false);
+                onRestart?.();
                 setRound((n) => n + 1);
               }}
             >

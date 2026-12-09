@@ -65,7 +65,7 @@ export function Editor() {
   return (
     <div className="site-editor" dir={data.locale === "fa" ? "rtl" : "ltr"}>
       {saveError && <p className="error">ذخیره نشد: {saveError}</p>}
-      <Preview data={data} theme={theme} onThemeChange={setTheme} onDataChange={setData} bar={bar} resumeId={isDraft ? undefined : id} />
+      <Preview data={data} theme={theme} onThemeChange={setTheme} onDataChange={setData} bar={bar} resumeId={isDraft ? undefined : id} onRestart={isDraft ? doc.restart : undefined} />
       {ordering && (
         <OrderDialog
           title={title}
