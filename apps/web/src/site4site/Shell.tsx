@@ -196,7 +196,8 @@ function TwoLines({ text }: { text: string }) {
 
 export function Footer() {
   const { t } = useLang();
-  const reach = REACH;
+  // the ways to reach us are on the contact page only; the footer stays free of them
+  const reach: typeof REACH = [];
   /** Phones: which link group is open (the groups fold under their titles). */
   const [openCol, setOpenCol] = useState<string | null>(null);
   const ext = (out?: boolean) => (out ? { target: "_blank", rel: "noopener noreferrer" } : {});

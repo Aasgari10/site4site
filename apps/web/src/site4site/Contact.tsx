@@ -34,6 +34,15 @@ export function Contact() {
       />
 
       {WAYS.length > 0 && (
+      <div className="tp-more ct-custom">
+        <div>
+          <b>{t("Want a template made just for you?", "قالب اختصاصی می‌خواهید؟")}</b>
+          <p>{t("Tell us about your business and send a design or a site you like, by any of the ways below; we'll talk it through and build it for you.", "از هر کدام از راه‌های زیر با ما حرف بزنید و طرح یا سایتی که می‌پسندید را بفرستید؛ با هم بررسی‌اش می‌کنیم و برایتان می‌سازیم.")}</p>
+        </div>
+      </div>
+      )}
+
+      {WAYS.length > 0 && (
       <div className="ct-ways">
         {WAYS.map((w) => (
           <a key={w.href} href={w.href} className="ct-way" {...(w.out ? { target: "_blank", rel: "noopener noreferrer" } : {})}>

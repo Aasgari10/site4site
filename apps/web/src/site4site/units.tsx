@@ -52,13 +52,13 @@ export function Icon({ name }: { name: IconName }) {
 
 /** How to reach site4site: shown on the contact page and as the footer icons. */
 /**
- * How to reach site4site. Empty for now: a way with no value is not shown anywhere (footer icons,
- * contact page). Fill one in to show it, e.g. phone "0912…", telegram and instagram as usernames.
+ * How to reach site4site, shown on the contact page. A way with no value is not shown; phone "09…" (also
+ * used for WhatsApp), telegram and instagram as usernames.
  */
 export const CONTACT = {
-  phone: "", // 09xxxxxxxxx; also used for WhatsApp
-  telegram: "", // username, without @
-  instagram: "", // username
+  phone: "09185612083",
+  telegram: "Aasgari10", // without @
+  instagram: "ali_asgari2083",
 };
 
 /**
