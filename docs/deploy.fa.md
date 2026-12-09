@@ -173,6 +173,36 @@ bash /srv/site4site/bin/restore.sh /srv/site4site/backups/<نام فایل>.tar.
 
 برای برگرداندن از فایلی که روی کامپیوترتان است، اول با `scp` به سرور بفرستیدش.
 
+## عوض کردن کلید ارسال
+
+اگر کلید خصوصی ارسال جایی دیده شد یا گم شد، یک جفت تازه بسازید؛ از لحظه‌ی قدم ۳ کلید قدیمی دیگر کار نمی‌کند. در Git Bash:
+
+```bash
+ssh-keygen -t ed25519 -N "" -C "github-deploy" -f ~/.ssh/site4site_deploy2
+```
+
+```bash
+scp ~/.ssh/site4site_deploy2.pub root@<IP سرور>:/root/
+```
+
+روی سرور (بعد از `ssh root@<IP سرور>`):
+
+```bash
+cat /root/site4site_deploy2.pub > /srv/site4site/.ssh/authorized_keys && chown site4site:site4site /srv/site4site/.ssh/authorized_keys && chmod 600 /srv/site4site/.ssh/authorized_keys && rm /root/site4site_deploy2.pub && echo OK
+```
+
+بعد کلید خصوصی را بی‌آنکه روی صفحه بیاید کپی کنید و در گیت‌هاب، Settings ← Secrets and variables ← Actions، مقدار `DEPLOY_SSH_KEY` را با آن عوض کنید:
+
+```bash
+clip < ~/.ssh/site4site_deploy2
+```
+
+برای امتحان، در Actions گردش‌کار Deploy را با Run workflow اجرا کنید.
+
+## دسترسی به سرور بدون کلید
+
+ورود SSH با رمز خاموش است، ولی کنسول **VNC** پنل پارس‌پک با رمز root کار می‌کند؛ رمز root را هم می‌شود از همان پنل («تغییر رمز عبور») عوض کرد. از کنسول، کلید عمومی تازه را در `/root/.ssh/authorized_keys` بگذارید. پس رمز پنل پارس‌پک، رمز root و یک پشتیبان تازه روی کامپیوتر خودتان را جای امن نگه دارید.
+
 ## ساختار روی سرور
 
 | مسیر | چیست |
