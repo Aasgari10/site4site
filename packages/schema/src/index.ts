@@ -4,3 +4,4 @@ export * from "./theme.schema";
 export * from "./hidden";
 export * from "./shop";
 export * from "./schedule";
+export * from "./site4site";

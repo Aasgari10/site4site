@@ -3,6 +3,7 @@
 // On wide screens each frame can show its phone version; hovering scrolls the shown screen.
 // Templates are drawn live from their sample content, so what is shown is exactly what is ordered.
 
+import { usePublicPageMeta } from "../lib/meta";
 import { memo, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
@@ -261,9 +262,7 @@ export function Templates() {
   useEffect(() => {
     api.comments.counts().then((r) => setCounts(r.counts), () => {});
   }, []);
-  useEffect(() => {
-    document.title = `${t("Templates", "قالب‌ها")} | site4site`;
-  }, [t]);
+  usePublicPageMeta("/templates");
 
   const order = (m: Meta) => navigate(`/resume/new?site=${m.t.id}&color=${encodeURIComponent(showcaseColor(m.t.id))}`);
   const query = q.trim();

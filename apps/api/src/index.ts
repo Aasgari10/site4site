@@ -13,6 +13,7 @@ import { authRouter } from "./routes/auth";
 import { ordersRouter } from "./routes/orders";
 import { paymentsRouter } from "./routes/payments";
 import { publicRouter } from "./routes/public";
+import { webPagesRouter } from "./routes/webPages";
 import { shopRouter } from "./routes/shop";
 import { siteFormsRouter } from "./routes/siteForms";
 import { adminSiteOrdersRouter, siteOrdersRouter } from "./routes/siteOrders";
@@ -28,6 +29,9 @@ import { waitlistRouter } from "./routes/waitlist";
 const app = express();
 app.disable("x-powered-by");
 app.set("trust proxy", 1); // behind a reverse proxy (Caddy/Nginx) in production
+
+// The pages of site4site itself, for requests nginx marks as page requests (see routes/webPages.ts).
+app.use(webPagesRouter);
 
 // Public sites first: they are served by host or by /s/<subdomain> and need no session.
 app.use(shopRouter); // cart and order forms of published shops (before the JSON body parser)

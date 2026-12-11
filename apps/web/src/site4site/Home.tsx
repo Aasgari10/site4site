@@ -2,6 +2,7 @@
 // the unit opens. Phones see the building alone (the door is the way in); wide screens see it beside
 // a smoked-glass intercom and the slogans the programmer on the roof is typing.
 
+import { usePublicPageMeta } from "../lib/meta";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { SITE_TEMPLATES } from "@rb/templates";
@@ -154,9 +155,7 @@ export function Home() {
   }, []);
   const { t } = useLang();
   usePageLang();
-  useEffect(() => {
-    document.title = `site4site | ${t("Ready-made websites with a management panel", "سایت آماده با پنل مدیریت")}`;
-  }, [t]);
+  usePublicPageMeta("/");
   return (
     <>
       {wide ? <DeskHome /> : sideways ? <SidewaysHome /> : <PhoneHome />}

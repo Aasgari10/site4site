@@ -145,6 +145,14 @@ systemctl restart site4site-api
 
 **تنظیمات** (آدرس سایت، کلیدها و …) در `/etc/site4site/api.env` است. بعد از تغییر، ری‌استارت کنید.
 
+**به‌روز کردن تنظیمات nginx:** تنظیمات nginx را `setup.sh` یک بار نصب می‌کند و ارسال‌های بعدی (که با کاربر site4site اجرا می‌شوند) نمی‌توانند عوضشان کنند. اگر نسخه‌ی تازه‌ی `deploy/server/nginx-site4site.conf` با نسخه‌ی نصب‌شده فرق کند، `deploy.sh` در لاگ ارسال هشدار می‌دهد. آن وقت یک بار با root بزنید:
+
+```bash
+install -m 644 /srv/site4site/current/deploy/server/nginx-site4site.conf /etc/nginx/snippets/site4site-app.conf && nginx -t && systemctl reload nginx
+```
+
+اگر `nginx -t` خطا داد، reload انجام نمی‌شود و سایت با تنظیمات قبلی کار می‌کند.
+
 **برگشت به نسخه‌ی قبل:** نسخه‌ها در `/srv/site4site/releases` هستند و پنج تای آخر نگه داشته می‌شوند. برای برگشت:
 
 ```bash
@@ -213,7 +221,7 @@ clip < ~/.ssh/site4site_deploy2
 | `/srv/site4site/backups/` | پشتیبان‌ها |
 | `/etc/site4site/api.env` | تنظیمات و رمزها (فقط root و کاربر site4site) |
 | `site4site-api` | سرویس systemd (Node روی `127.0.0.1:4000`) |
-| nginx | فایل‌های سایت، و `/api`، `/s`، `/_assets`، `/_uploads` به Node |
+| nginx | فایل‌های سایت، و `/api`، `/s`، `/_assets`، `/_uploads` به Node؛ صفحه‌ها، `robots.txt` و `sitemap.xml` هم از Node (عنوان، توضیح و متن هر صفحه برای گوگل). اگر Node جواب ندهد، همان `index.html` |
 
 ## هر ارسال چه می‌کند
 

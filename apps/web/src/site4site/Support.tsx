@@ -2,6 +2,7 @@
 // form for a new one and the conversation with the team. Signing in is needed to send a ticket; the
 // admin can stop new tickets from the panel, and open ones carry on.
 
+import { usePublicPageMeta } from "../lib/meta";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { refreshNotes } from "../notify";
 import { Link } from "react-router-dom";
@@ -37,9 +38,7 @@ export function Support() {
       .then(setInfo)
       .catch(() => setInfo({ ticketsEnabled: true, rules: { maxOpen: 3, minText: 10, maxText: 2000 } }));
   }, []);
-  useEffect(() => {
-    document.title = `${tr("Support", "پشتیبانی")} | site4site`;
-  }, [tr]);
+  usePublicPageMeta("/support");
 
   return (
     <UnitPage current="support">

@@ -2,7 +2,8 @@
 // changes and fixes); what every package includes; fast delivery as an extra; the guarantee
 // (do not like the finished site before it goes live: the deposit comes back), the steps and common questions.
 
-import { useEffect, type CSSProperties } from "react";
+import { usePublicPageMeta } from "../lib/meta";
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { PageHead, UnitPage } from "./Shell";
 import { DEPOSIT_PERCENT, INCLUDED, PACKAGES, SUPPORT_COVERS, SUPPORT_COVERS_EN } from "../packages";
@@ -62,9 +63,7 @@ export function Pricing() {
   const u = unitByKey("pricing");
   const { t, num } = useLang();
   const fa = num;
-  useEffect(() => {
-    document.title = `${t("Pricing", "تعرفه‌ها")} | site4site`;
-  }, [t]);
+  usePublicPageMeta("/pricing");
   return (
     <UnitPage current="pricing">
       <PageHead plate={unitPlate(u, t, num)} title={t("Pricing", "تعرفه‌ها")} sub={t("The same site in all three packages; they differ only in months of support.", "سایت در هر سه بسته یکی است؛ فرقشان فقط مدت پشتیبانی است.")} />
