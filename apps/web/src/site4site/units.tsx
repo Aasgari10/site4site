@@ -1,6 +1,7 @@
 // The building's units: every public page of site4site is a unit with an address, an icon and a
 // number (floor + unit) shown on its brass plate. The home page, the menu and the footer read this list.
 
+import { SITE4SITE_CONTACT } from "@rb/schema";
 import type { T } from "./lang";
 
 export type UnitKey = "templates" | "pricing" | "about" | "blog" | "support" | "contact";
@@ -55,11 +56,7 @@ export function Icon({ name }: { name: IconName }) {
  * How to reach site4site, shown on the contact page. A way with no value is not shown; phone "09…" (also
  * used for WhatsApp), telegram and instagram as usernames.
  */
-export const CONTACT = {
-  phone: "09185612083",
-  telegram: "Aasgari10", // without @
-  instagram: "ali_asgari2083",
-};
+export const CONTACT = SITE4SITE_CONTACT;
 
 /**
  * Trust badges shown in the footer (e-Namad, Samandehi, …). Empty until the real badges are issued: each

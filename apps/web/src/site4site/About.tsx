@@ -1,7 +1,7 @@
 // About (unit 21): who builds the sites and why to choose them. The same story is short enough to be
 // read in one screen on a phone. Texts are [English, Persian] pairs.
 
-import { useEffect } from "react";
+import { usePublicPageMeta } from "../lib/meta";
 import { Link } from "react-router-dom";
 import { SITE_TEMPLATES } from "@rb/templates";
 import ali from "./art/ali.svg?raw";
@@ -80,9 +80,7 @@ const PEOPLE: { art: string; name: Pair; role: Pair; text: Pair; tags: Pair[] }[
 export function About() {
   const { t, num } = useLang();
   const tr = (p: Pair) => t(p[0], p[1]);
-  useEffect(() => {
-    document.title = `${t("About", "درباره‌ی ما")} | site4site`;
-  }, [t]);
+  usePublicPageMeta("/about");
   const months = num(Math.max(...PACKAGES.map((p) => p.supportMonths)));
   return (
     <UnitPage current="about">

@@ -5,12 +5,13 @@
 //
 // Prices are starting prices in million tomans; the final price is agreed on the phone.
 
+import { SITE4SITE_DEPOSIT_PERCENT, SITE4SITE_PACKAGES } from "@rb/schema";
 import type { SiteOrderTier } from "./api";
 import { tools, type LangTools } from "./site4site/lang";
 
 
 /** The deposit, as a share of the agreed price; paid after the call, by card transfer. */
-export const DEPOSIT_PERCENT = 30;
+export const DEPOSIT_PERCENT = SITE4SITE_DEPOSIT_PERCENT;
 
 /** Fast delivery: no longer offered; kept so orders placed with it still show it. */
 export const RUSH = { price: 2, label: "تحویل فوری", en: "Fast delivery", note: "کار همان روز شروع می‌شود و سایت زودتر آماده است.", noteEn: "Work starts the same day and your site is ready sooner." };
@@ -45,11 +46,14 @@ export type Package = {
   d: string;
 };
 
-export const PACKAGES: Package[] = [
-  { key: "STAIRS", name: "پایه", nameEn: "Basic", kind: "برای شروع", kindEn: "To get started", from: 15, supportMonths: 1, glow: 0.35, d: "M3 11l9-7 9 7 M5 10v10h14V10" },
-  { key: "LIFT", name: "حرفه‌ای", nameEn: "Pro", kind: "پیشنهاد ما", kindEn: "Our pick", from: 18, supportMonths: 3, best: true, glow: 0.65, d: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" },
-  { key: "BELL", name: "ویژه", nameEn: "Premium", kind: "با خیال راحت", kindEn: "Peace of mind", from: 22, supportMonths: 6, glow: 1, d: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" },
-];
+/** How each package looks here; names, prices and support months come from @rb/schema (the server uses them too). */
+const LOOK: Record<SiteOrderTier, Pick<Package, "kind" | "kindEn" | "best" | "glow" | "d">> = {
+  STAIRS: { kind: "برای شروع", kindEn: "To get started", glow: 0.35, d: "M3 11l9-7 9 7 M5 10v10h14V10" },
+  LIFT: { kind: "پیشنهاد ما", kindEn: "Our pick", best: true, glow: 0.65, d: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" },
+  BELL: { kind: "با خیال راحت", kindEn: "Peace of mind", glow: 1, d: "M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z" },
+};
+
+export const PACKAGES: Package[] = SITE4SITE_PACKAGES.map((p) => ({ ...p, ...LOOK[p.key] }));
 
 export const packageOf = (key: SiteOrderTier | null | undefined) => PACKAGES.find((p) => p.key === key) ?? null;
 

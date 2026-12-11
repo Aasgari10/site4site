@@ -1,7 +1,7 @@
 // Contact: the phone, WhatsApp, Telegram and Instagram of site4site as brass plates, and the way to
 // a written question (a support ticket).
 
-import { useEffect } from "react";
+import { usePublicPageMeta } from "../lib/meta";
 import { Link } from "react-router-dom";
 import { PageHead, UnitPage } from "./Shell";
 import { Icon, REACH, unitByKey, unitPlate, type IconName } from "./units";
@@ -22,9 +22,7 @@ const WAYS: { icon: IconName; title: [string, string]; value: string; note: read
 export function Contact() {
   const u = unitByKey("contact");
   const { t, num } = useLang();
-  useEffect(() => {
-    document.title = `${t("Contact", "تماس با ما")} | site4site`;
-  }, [t]);
+  usePublicPageMeta("/contact");
   return (
     <UnitPage current="contact">
       <PageHead

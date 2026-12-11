@@ -1,7 +1,7 @@
 // Terms and refunds: how ordering, paying, the preview and the deposit refund work. Linked from the footer,
 // the pricing page and the order form; e-Namad also asks for such a page.
 
-import { useEffect } from "react";
+import { usePublicPageMeta } from "../lib/meta";
 import { Link } from "react-router-dom";
 import { PageHead, UnitPage } from "./Shell";
 import { DEPOSIT_PERCENT, PACKAGES, SUPPORT_COVERS, SUPPORT_COVERS_EN } from "../packages";
@@ -76,9 +76,7 @@ const SECTIONS = (t: T, num: (n: number) => string): { t: string; items: string[
 
 export function Terms() {
   const { t, num } = useLang();
-  useEffect(() => {
-    document.title = `${t("Terms and refunds", "قوانین و بازگشت وجه")} | site4site`;
-  }, [t]);
+  usePublicPageMeta("/terms");
   return (
     <UnitPage>
       <PageHead

@@ -4,8 +4,9 @@
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams } from "react-router-dom";
+import { parseBlogBody, type BlogBlock } from "@rb/schema";
 import { ApiError, api, type BlogCard, type BlogPost } from "../api";
-import { usePageMeta } from "../lib/meta";
+import { usePageMeta, usePublicPageMeta } from "../lib/meta";
 import { Comments } from "./Comments";
 import { PageHead, UnitPage } from "./Shell";
 import { unitByKey, unitPlate } from "./units";
@@ -58,7 +59,7 @@ export function BlogList() {
   const [posts, setPosts] = useState<BlogCard[] | null>(null);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [q, setQ] = useState("");
-  usePageMeta({ title: `${t("Blog", "بلاگ")} | site4site`, description: t("On building, launching and growing a business website: short, practical guides from the site4site team.", "درباره‌ی ساختن، راه انداختن و رشد سایت کسب‌وکار؛ راهنماهای کوتاه و کاربردی از تیم site4site.") });
+  usePublicPageMeta("/blog");
   useEffect(() => {
     api.blog.list().then((r) => setPosts(r.posts), () => setPosts([]));
     api.comments.counts().then((r) => setCounts(r.counts), () => {});
@@ -145,30 +146,10 @@ function Card({ p, comments }: { p: BlogCard; comments?: number }) {
 
 /* ───────────── One post ───────────── */
 
-type Block =
-  | { kind: "h2" | "h3"; text: string; id: string }
-  | { kind: "p" | "quote"; text: string }
-  | { kind: "ul" | "ol"; items: string[] };
+type Block = BlogBlock;
 
 /** Plain text to blocks; headings get ids for the table of contents. */
-export function parse(body: string): Block[] {
-  let n = 0;
-  return body
-    .replace(/\r/g, "")
-    .split(/\n\s*\n/)
-    .map((block): Block | null => {
-      const t = block.trim();
-      if (!t) return null;
-      if (t.startsWith("### ")) return { kind: "h3", text: t.slice(4), id: `s${++n}` };
-      if (t.startsWith("## ")) return { kind: "h2", text: t.slice(3), id: `s${++n}` };
-      const lines = t.split("\n").map((l) => l.trim());
-      if (lines.every((l) => l.startsWith("> "))) return { kind: "quote", text: lines.map((l) => l.slice(2)).join("\n") };
-      if (lines.every((l) => l.startsWith("- "))) return { kind: "ul", items: lines.map((l) => l.slice(2)) };
-      if (lines.every((l) => /^\d+[.)]\s/.test(l))) return { kind: "ol", items: lines.map((l) => l.replace(/^\d+[.)]\s/, "")) };
-      return { kind: "p", text: t };
-    })
-    .filter((b): b is Block => b !== null);
-}
+export const parse = parseBlogBody;
 
 function Body({ blocks }: { blocks: Block[] }) {
   return (

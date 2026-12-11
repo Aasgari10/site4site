@@ -78,6 +78,13 @@ else
   exit 1
 fi
 
+# nginx settings are installed by root (setup.sh), not by this script: say when the release has newer ones.
+NGINX_SNIPPET=/etc/nginx/snippets/$APP-app.conf
+if [ -f "$NGINX_SNIPPET" ] && ! cmp -s "$REL/deploy/server/nginx-site4site.conf" "$NGINX_SNIPPET"; then
+  echo "⚠ This release has new nginx settings. Install them once as root:"
+  echo "  install -m 644 $ROOT/current/deploy/server/nginx-site4site.conf $NGINX_SNIPPET && nginx -t && systemctl reload nginx"
+fi
+
 say "Keep the $KEEP newest releases"
 cd "$ROOT/releases"
 LIVE="$(basename "$(readlink -f "$ROOT/current")")"
