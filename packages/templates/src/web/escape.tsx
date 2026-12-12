@@ -234,9 +234,12 @@ function Header(view: View) {
         <details className="eg-burger">
           <summary aria-label="منو">
             <span />
+            <i className="eg-x" aria-hidden="true" />
           </summary>
           <div className="eg-drawer">
-            <Logo view={view} />
+            <div className="eg-drawer-head">
+              <Logo view={view} />
+            </div>
             <nav>
               {nav}
               <PageLink to="/rooms" link={link} current={view.page === "/rooms"}>
@@ -1285,7 +1288,7 @@ const css = /* css */ `
 .eg-wrap { width: min(1280px, calc(100% - 48px)); margin-inline: auto; }
 .eg-wrap.wide { width: min(1880px, calc(100% - 24px)); }
 .eg-wrap.narrow { width: min(860px, calc(100% - 48px)); }
-.eg-sec { position: relative; padding: clamp(60px, 8cqi, 120px) 0; }
+.eg-sec { position: relative; padding: clamp(44px, 5.5cqi, 84px) 0; }
 .eg-center { margin: clamp(30px, 4cqi, 50px) 0 0; text-align: center; }
 .eg-muted { color: var(--eg-text); opacity: .75; }
 .eg-body { color: var(--eg-text); font-size: 16.5px; }
@@ -1350,7 +1353,7 @@ const css = /* css */ `
 /* Two columns: a framed picture under its heading, and points beside it, over red numbers */
 .eg-numbers { background: var(--eg-bg) center / cover no-repeat; }
 .eg-split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(30px, 5cqi, 80px); align-items: center; }
-.eg-split-pic { position: relative; padding-top: clamp(70px, 6cqi, 100px); }
+.eg-split-pic { position: relative; padding-top: clamp(40px, 4cqi, 70px); }
 .eg-headline.over { position: absolute; top: 0; inset-inline-start: clamp(30px, 8%, 110px); z-index: 1; }
 .eg-headline.over h2 { max-width: 12ch; line-height: 1.25; text-shadow: 0 3px 20px rgb(0 0 0 / .6); }
 .eg-frame { display: block; position: relative; border: 1px solid #2a2626; overflow: hidden; background: #141212; }
@@ -1403,7 +1406,7 @@ const css = /* css */ `
 .eg-quote .mark { position: absolute; inset-inline-start: 0; top: 4px; width: 30px; height: 30px; fill: var(--eg-red); stroke: none; }
 .eg-quote p { margin: 0 0 14px; color: #D9D3CD; font-size: clamp(17px, 1.45cqi, 22px); font-style: italic; line-height: 1.9; }
 .eg-quote cite { color: #fff; font-family: var(--eg-script); font-size: 17px; font-style: normal; }
-.eg-dots { display: flex; gap: 10px; margin-top: 40px; padding-inline-start: 46px; }
+.eg-dots { display: flex; gap: 10px; margin-top: 24px; padding-inline-start: 46px; }
 .eg-dots label { width: 8px; height: 8px; border-radius: 50%; background: #4a4444; cursor: pointer; transition: background .3s; }
 
 /* FAQ */
@@ -1420,7 +1423,7 @@ const css = /* css */ `
 .eg-faq details > div p { margin: 0; }
 
 /* Gift band */
-.eg-gift { position: relative; overflow: hidden; padding: clamp(60px, 8cqi, 140px) 0; border-block: 1px solid var(--eg-line); }
+.eg-gift { position: relative; overflow: hidden; padding: clamp(48px, 6cqi, 100px) 0; border-block: 1px solid var(--eg-line); }
 .eg-gift-in { position: relative; display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(26px, 4cqi, 60px); align-items: center; }
 .eg-gift-pic img { width: 100%; height: auto; filter: drop-shadow(0 20px 40px rgb(0 0 0 / .5)); }
 .eg-gift h2 { margin-bottom: 26px; font-size: clamp(36px, 4.2cqi, 62px); line-height: 1.25; }
@@ -1428,7 +1431,7 @@ const css = /* css */ `
 
 /* Footer */
 .eg-foot { background: #000; color: var(--eg-text); }
-.eg-foot-in { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 30px; padding: clamp(60px, 8cqi, 120px) 0; }
+.eg-foot-in { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1.3fr; gap: 30px; padding: clamp(48px, 6cqi, 90px) 0; }
 .eg-foot h4 { margin-bottom: 14px; font-size: 22px; }
 .eg-foot-list { display: grid; gap: 2px; font-size: 15.5px; }
 .eg-foot-list a:hover { color: #fff; }
@@ -1462,7 +1465,7 @@ const css = /* css */ `
 .eg-thumbs label { aspect-ratio: 1.55; overflow: hidden; opacity: .55; outline: 2px solid transparent; outline-offset: -2px; cursor: pointer; transition: opacity .3s; }
 .eg-thumbs label:hover { opacity: .9; }
 .eg-thumbs img { width: 100%; height: 100%; object-fit: cover; }
-.eg-stats { position: relative; overflow: hidden; padding: clamp(60px, 8cqi, 120px) 0; text-align: center; }
+.eg-stats { position: relative; overflow: hidden; padding: clamp(48px, 6cqi, 90px) 0; text-align: center; }
 .eg-stats-in { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
 .eg-stats-in > div { display: grid; justify-items: center; gap: 10px; }
 .eg-stats .eg-ico { width: 46px; height: 46px; color: #fff; stroke-width: 1.8; }
@@ -1531,28 +1534,37 @@ const css = /* css */ `
 /* Phone */
 @container (max-width: 820px) {
   .eg-top { display: none; }
-  .eg-bar { flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 0; padding: 18px 16px 10px; border-bottom: 0; }
-  .eg-ptop { padding-top: 150px; min-height: 340px; }
+  /* A slim bar that stays at the top: the menu button on the right, the logo beside it. */
+  .eg-head { position: sticky; top: 0; height: 0; z-index: 20; }
+  .eg-bar { justify-content: flex-start; gap: 10px; min-height: 62px; padding: 0 12px; border-bottom: 0; background: linear-gradient(rgb(10 9 9 / .94), rgb(10 9 9 / .8)); }
+  .eg-bar > .eg-logo .eg-logo-icon { width: 30px; height: 38px; }
+  .eg-bar > .eg-logo .eg-logo-text b { font-size: 28px; text-shadow: -3px 2px 0 var(--eg-red); }
+  .eg-bar > .eg-logo .eg-logo-text small { font-size: 14px; }
+  .eg-ptop { padding-top: 120px; min-height: 300px; }
   .eg-nav, .eg-tools { display: none; }
-  .eg-burger { display: block; width: 100%; text-align: center; }
-  .eg-burger summary { display: inline-grid; place-items: center; width: 44px; height: 36px; list-style: none; cursor: pointer; }
-  .eg-burger summary::-webkit-details-marker { display: none; }
-  .eg-burger summary span, .eg-burger summary span::before, .eg-burger summary span::after { display: block; width: 26px; height: 3px; background: var(--eg-red); position: relative; }
-  .eg-burger summary span::before, .eg-burger summary span::after { content: ""; position: absolute; inset-inline: 0; }
-  .eg-burger summary span::before { top: -8px; }
-  .eg-burger summary span::after { top: 8px; }
-  .eg-burger[open] summary { position: fixed; top: 16px; inset-inline-end: 16px; z-index: 12; }
-  .eg-burger[open] summary span { background: transparent; }
-  .eg-burger[open] summary span::before { top: 0; background: #fff; transform: rotate(45deg); }
-  .eg-burger[open] summary span::after { top: 0; background: #fff; transform: rotate(-45deg); }
-  .eg-drawer { position: fixed; inset: 0; z-index: 11; display: grid; align-content: start; gap: 40px; padding: 60px 22px; overflow-y: auto; background: #351414; text-align: start; animation: eg-in .35s ease both; }
-  .eg-drawer .eg-logo { justify-self: center; }
-  .eg-drawer nav { display: grid; gap: 4px; font-family: var(--eg-head); font-size: 34px; line-height: 1.5; }
+  .eg-burger { display: block; order: -1; }
+  .eg-burger > summary { display: grid; place-items: center; width: 44px; height: 44px; list-style: none; cursor: pointer; }
+  .eg-burger > summary::-webkit-details-marker { display: none; }
+  .eg-burger > summary span, .eg-burger > summary span::before, .eg-burger > summary span::after { display: block; width: 26px; height: 3px; background: var(--eg-red); position: relative; }
+  .eg-burger > summary span::before, .eg-burger > summary span::after { content: ""; position: absolute; inset-inline: 0; }
+  .eg-burger > summary span::before { top: -8px; }
+  .eg-burger > summary span::after { top: 8px; }
+  /* Open: the menu slides in from the right; the dark rest of the screen (and the ×) closes it. */
+  .eg-burger[open] > summary { position: fixed; inset: 0; z-index: 100; width: auto; height: auto; background: rgb(0 0 0 / .55); }
+  .eg-burger[open] > summary span { display: none; }
+  .eg-drawer { position: fixed; top: 0; inset-inline-start: 0; z-index: 101; display: grid; align-content: start; gap: 28px; width: min(320px, 84%); height: 100%; padding: 0 22px 40px; overflow-y: auto; background: #2a1111; box-shadow: 0 0 40px rgb(0 0 0 / .6); text-align: start; animation: eg-drawer .35s cubic-bezier(.2, 1, .3, 1) both; }
+  .eg-drawer-head { position: sticky; top: 0; display: flex; align-items: center; justify-content: center; margin: 0 -22px; padding: 14px 22px; background: #2a1111; border-bottom: 1px solid rgb(255 255 255 / .08); }
+  .eg-x { display: none; }
+  .eg-burger[open] .eg-x { position: absolute; top: 14px; inset-inline-end: 14px; display: block; width: 42px; height: 42px; border-radius: 50%; background: var(--eg-red); box-shadow: 0 6px 18px rgb(0 0 0 / .4); }
+  .eg-x::before, .eg-x::after { content: ""; position: absolute; inset-inline-start: 11px; top: 19px; width: 18px; height: 2px; background: #fff; transform: rotate(45deg); }
+  .eg-x::after { transform: rotate(-45deg); }
+  .eg-drawer nav { display: grid; gap: 2px; font-family: var(--eg-head); font-size: 28px; line-height: 1.6; }
   .eg-drawer nav a { color: #fff; }
   .eg-drawer nav a[aria-current="page"] { color: var(--eg-red); }
   .eg-logo-text b { font-size: 34px; }
-  .eg-hero { min-height: 640px; }
-  .eg-hero-in { padding: 200px 20px 80px; }
+  .eg-hero { min-height: 600px; }
+  .eg-hero-pic img { object-position: 24% 40%; }
+  .eg-hero-in { padding: 170px 20px 70px; }
   .eg-split, .eg-corp-in, .eg-gift-in, .eg-contact, .eg-event { grid-template-columns: minmax(0, 1fr); }
   .eg-split-pic { padding-top: 0; }
   .eg-headline.over { position: static; margin-bottom: 20px; }
@@ -1570,6 +1582,7 @@ const css = /* css */ `
   .eg-thumbs { gap: 2px; }
 }
 @keyframes eg-in { from { opacity: 0; } }
+@keyframes eg-drawer { from { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .eg * { transition: none !important; animation: none !important; } }
 .eg-gallery .eg-radio:checked ~ .eg-gallery-main figure { transition: opacity .6s, visibility .6s; }
 `;

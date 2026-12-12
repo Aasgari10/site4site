@@ -1838,7 +1838,7 @@ const css = /* css */ `
 .tn img { display: block; max-width: 100%; }
 .tn h1, .tn h2, .tn h3, .tn h4 { margin: 0; color: var(--tn-ink); font-family: var(--tn-head); font-weight: 800; line-height: 1.5; }
 .tn-wrap { width: min(1840px, calc(100% - 48px)); margin-inline: auto; }
-.tn-sec { position: relative; padding: clamp(60px, 7cqi, 120px) 0; }
+.tn-sec { position: relative; padding: clamp(44px, 5.5cqi, 84px) 0; }
 .tn-body { color: var(--tn-text); }
 .tn-body p { margin: 0 0 14px; }
 .tn-muted { opacity: .75; }

@@ -1736,7 +1736,7 @@ const css = /* css */ `
 .pt h1, .pt h2, .pt h3, .pt h4, .pt p, .pt figure { margin: 0; }
 .pt-ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 .pt-wrap { box-sizing: border-box; width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
-.pt-sec { padding-block: 100px; }
+.pt-sec { padding-block: clamp(48px, 6cqi, 88px); }
 .pt-dark { background: var(--pt-bg2); }
 .pt-inner { padding-block: 60px 90px; }
 .pt-muted { color: var(--pt-muted); line-height: 2; }
@@ -2162,7 +2162,7 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
 @container (max-width: 820px) {
   .pt { font-size: 14px; }
   .pt-wrap { padding-inline: 18px; }
-  .pt-sec { padding-block: 64px; }
+  .pt-sec { padding-block: 44px; }
   .pt-head-block { margin-bottom: 36px; }
   /* Phone header as in the design: menu button, logo in the middle, bag */
   .pt-header-in { min-height: 70px; grid-template-columns: 1fr auto 1fr; }

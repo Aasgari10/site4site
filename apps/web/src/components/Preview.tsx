@@ -2,6 +2,7 @@
 // (settings and the assistant). "Show" turns the same workspace into a full-screen view.
 // Empty content is filled with sample text and pictures; publishing uses only the user's own content.
 
+import { SHOWCASE_COLORS } from "../hub/showcase";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import { useBackStep } from "../lib/backStep";
 import { createPortal } from "react-dom";
@@ -131,10 +132,84 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     frame.current?.closest(".ws-view")?.scrollTo({ top: 0 });
   }, [page]);
 
+  // Back steps through the pages (and filters, booking days…) visited in the preview, one at a time, as
+  // on the published site, instead of leaving the template: each visit owns a history entry. A template's
+  // phone menu (a <details> with a menu, burger or drawer class) owns one too, so Back closes it first;
+  // a page opened from the menu takes the menu's entry, and the menu closes.
+  type SiteState = { sitePage?: string; siteQuery?: Record<string, string>; siteMenu?: boolean };
+  const here = useRef({ page: requestedPage, query: visitor.query });
+  here.current = { page: requestedPage, query: visitor.query };
+  const fromHistory = useRef(false);
+  const openMenu = useRef<HTMLDetailsElement | null>(null);
+  const skipPop = useRef(0);
+  const isMenu = (d: HTMLDetailsElement) => /menu|burger|drawer|-side\b/i.test(d.className);
+  useEffect(() => {
+    window.history.replaceState({ ...(window.history.state ?? {}), sitePage: requestedPage, siteQuery: visitor.query }, "");
+    const onPop = (e: PopStateEvent) => {
+      if (skipPop.current > 0) {
+        skipPop.current--;
+        return;
+      }
+      const st = e.state as SiteState | null;
+      const menu = openMenu.current;
+      if (menu && !st?.siteMenu) {
+        openMenu.current = null;
+        menu.open = false;
+        return;
+      }
+      if (!st || typeof st.sitePage !== "string") return;
+      const query = st.siteQuery ?? {};
+      const cur = here.current;
+      if (st.sitePage === cur.page && JSON.stringify(query) === JSON.stringify(cur.query)) return; // a panel closed: same page
+      fromHistory.current = true;
+      setPage(st.sitePage);
+      setVisitor((v) => ({ ...v, query }));
+    };
+    // ("toggle" does not bubble, so it is caught on its way down, in the capture phase.)
+    const el = frame.current;
+    const onToggle = (e: Event) => {
+      const d = e.target;
+      if (!(d instanceof HTMLDetailsElement) || !isMenu(d)) return;
+      if (d.open && openMenu.current !== d) {
+        openMenu.current = d;
+        window.history.pushState({ ...(window.history.state ?? {}), siteMenu: true }, "");
+      } else if (!d.open && openMenu.current === d) {
+        openMenu.current = null;
+        if ((window.history.state as SiteState | null)?.siteMenu) {
+          skipPop.current++;
+          window.history.back();
+        }
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    el?.addEventListener("toggle", onToggle, true);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      el?.removeEventListener("toggle", onToggle, true);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (fromHistory.current) {
+      fromHistory.current = false;
+      return;
+    }
+    const st = (window.history.state ?? {}) as SiteState;
+    if (!st.siteMenu && st.sitePage === requestedPage && JSON.stringify(st.siteQuery ?? {}) === JSON.stringify(visitor.query)) return;
+    const next = { sitePage: requestedPage, siteQuery: visitor.query };
+    if (st.siteMenu) window.history.replaceState(next, "");
+    else window.history.pushState(next, "");
+    // Another page closes the phone menu.
+    const menu = openMenu.current;
+    openMenu.current = null;
+    if (menu) menu.open = false;
+  }, [requestedPage, visitor.query]);
+
   // Some templates have their own color (HomeMart burgundy, Zarin gold): a site still on the starting
   // navy gets it (a color the user picked stays).
   useEffect(() => {
-    const own = ({ "homemart-shop": "#800E2F", "zarin-shop": "#B08D57", "shirin-shop": "#F2474B", "pulad-site": "#F5094B", "papo-shop": "#FF782D", "arka-site": "#141414" } as Record<string, string>)[theme.templateId];
+    // (any other template: the color it is shown with in the gallery, e.g. Gorizgah's red)
+    const own = ({ "homemart-shop": "#800E2F", "zarin-shop": "#B08D57", "shirin-shop": "#F2474B", "pulad-site": "#F5094B", "papo-shop": "#FF782D", "arka-site": "#141414" } as Record<string, string>)[theme.templateId] ?? SHOWCASE_COLORS[theme.templateId];
     if (own && theme.colors.primary.toUpperCase() === "#1E3A5F") onThemeChange({ ...theme, colors: { ...theme.colors, primary: own } });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [theme.templateId, theme.colors.primary]);

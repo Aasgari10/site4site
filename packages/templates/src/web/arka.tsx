@@ -2235,7 +2235,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.ak-q-in:nth-of-type(${n}):checked ~ .ak-q-list > 
 .ak { --ak-ink: #141414; --ak-muted: #777; --ak-line: #E6E6E6; --ak-soft: #F5F5F5; --ak-ease: cubic-bezier(.25, .1, .25, 1); --ak-slow: .9s;
   --ak-wrap: min(1180px, 100% - 2 * clamp(18px, 4cqi, 48px)); --sk-accent: var(--ak-ink); color: var(--ak-ink); font-weight: 300; overflow-x: clip; }
 .ak-wrap { width: var(--ak-wrap); margin-inline: auto; }
-.ak-sec { padding-block: clamp(50px, 7cqi, 110px); }
+.ak-sec { padding-block: clamp(40px, 5.5cqi, 84px); }
 .ak h1, .ak h2, .ak h3 { font-weight: 400; letter-spacing: 0; }
 .ak-h1 { font-size: clamp(1.8em, 3cqi, 2.6em); line-height: 1.4; }
 .ak-h2 { font-size: clamp(1.4em, 2.2cqi, 2em); line-height: 1.55; white-space: pre-line; }
