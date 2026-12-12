@@ -1339,7 +1339,6 @@ export function escapeSample(locale: ResumeData["locale"]): ResumeData {
           { ...room("r9", "اتاق کودکان", "kids", 900000, "۲ تا ۶ نفر\n۴۵ دقیقه\nبرای ۷ تا ۱۲ سال"), hours: { start: "10:00", end: "19:00", slot: 60 } },
         ],
         schedule: { days: [0, 1, 2, 3, 4, 5, 6], start: "10:00", end: "23:00", slot: 90, capacity: 1, ahead: 30, closed: [], byService: true },
-        heroFocus: { x: 30, y: 35 },
         giftCards: {
           amounts: [1000000, 1500000, 2000000],
           months: 3,
