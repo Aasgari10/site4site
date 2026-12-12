@@ -255,6 +255,18 @@ function buildResumeSchemas(strict: boolean) {
       .array(z.object({ day: z.number().int().min(0).max(6), time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/) }))
       .max(28)
       .optional(),
+    // A room with its own booking hours (an escape room): what it sets replaces the site's working
+    // days, first and last time and session length for this room only (see scheduleFor in schedule.ts).
+    hours: z
+      .object({
+        days: z.array(z.number().int().min(0).max(6)).max(7).optional(),
+        start: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+        end: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/).optional(),
+        slot: z.number().int().min(10).max(480).optional(),
+      })
+      .optional(),
+    // Prices by group size (an escape room: 2 players …, 3 players …); the price above is the starting one.
+    groupPrices: z.array(z.object({ players: z.number().int().min(1).max(50), price })).max(12).optional(),
     // A film (the cinema template): its year, director, cast, running time, country, age rating, the
     // site's own score out of 10, a trailer link, a wide still for the page's backdrop and where to watch it.
     film: z
@@ -382,6 +394,34 @@ function buildResumeSchemas(strict: boolean) {
       .max(40)
       .optional(),
     orderNote: z.string().max(300).optional(), // shown after an order is placed
+    // Where the hero picture keeps its subject when cropped (phones show a narrow part), in percent.
+    heroFocus: z.object({ x: z.number().min(0).max(100), y: z.number().min(0).max(100) }).optional(),
+    // Gift cards (an escape room): the amounts offered on the site's gift page, how many months a card
+    // is good for, how to pay, and the cards the owner has issued (marked used when a booking spends one).
+    giftCards: z
+      .object({
+        amounts: z.array(price).max(6).optional(),
+        months: z.number().int().min(1).max(36).optional(),
+        note: z.string().max(400).optional(),
+        cards: z
+          .array(
+            z.object({
+              id,
+              code: z.string().trim().min(4).max(20),
+              amount: price,
+              to: z.string().max(60).optional(),
+              from: z.string().max(60).optional(),
+              phone: z.string().max(20).optional(),
+              issuedAt: z.string().max(40),
+              expiresAt: z.string().max(10).optional(),
+              usedAt: z.string().max(40).optional(),
+              note: z.string().max(200).optional(),
+            }),
+          )
+          .max(500)
+          .optional(),
+      })
+      .optional(),
   });
 
   const site = z.object({

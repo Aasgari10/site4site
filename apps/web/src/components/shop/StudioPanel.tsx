@@ -10,7 +10,7 @@ import { addDay, defaultSchedule, slotsOf, todayTehran, type Product, type Sched
 import type { SiteMessage, SiteMessageStatus } from "../../api";
 import { useShopApi } from "./shopApi";
 import { newId } from "../editor/list";
-import { Field, ImagePicker, MoneyInput, showNumber } from "./fields";
+import { Field, ImagePicker, MoneyInput, readNumber, showNumber } from "./fields";
 import { errorText } from "./ShopOrders";
 
 const STATUS: Record<SiteMessageStatus, string> = { NEW: "جدید", SEEN: "در حال بررسی", CONFIRMED: "تأییدشده", DONE: "انجام‌شده", CANCELED: "لغوشده" };
@@ -265,6 +265,8 @@ export function StudioPackages({ shop, setShop, rooms, spaces }: { shop: Shop; s
               + ویژگی
             </button>
           </div>
+          {rooms && <GroupPrices p={p} update={update} />}
+          {rooms && <RoomHours p={p} shop={shop} update={update} />}
           <div className="shm-row">
             <button type="button" className="btn ghost small" disabled={k === 0} onClick={() => move(k, -1)}>
               ↑ بالاتر
@@ -289,6 +291,104 @@ export function StudioPackages({ shop, setShop, rooms, spaces }: { shop: Shop; s
       >
         + {word} جدید
       </button>
+    </div>
+  );
+}
+
+/** An escape room's prices by group size: rows of «players → price»; empty, the room's price stands. */
+function GroupPrices({ p, update }: { p: Product; update: (id: string, patch: Partial<Product>) => void }) {
+  const rows = p.groupPrices ?? [];
+  const set = (next: NonNullable<Product["groupPrices"]>) => update(p.id, { groupPrices: next.length ? next : undefined });
+  return (
+    <div className="shm-pack-lines">
+      <span className="muted">قیمت بر اساس تعداد نفرات (اختیاری؛ اگر خالی باشد «قیمت هر سانس» برای همه است):</span>
+      {rows.map((g, i) => (
+        <div key={i} className="shm-row shm-group">
+          <input
+            inputMode="numeric"
+            aria-label="تعداد نفرات"
+            value={showNumber(g.players)}
+            onChange={(e) => {
+              const n = readNumber(e.target.value);
+              set(rows.map((x, j) => (j === i ? { ...x, players: Math.max(1, Math.min(50, n ?? 1)) } : x)));
+            }}
+          />
+          <span className="muted">نفر</span>
+          <MoneyInput value={g.price} onChange={(n) => set(rows.map((x, j) => (j === i ? { ...x, price: n ?? 0 } : x)))} />
+          <button type="button" className="btn ghost small" aria-label="حذف ردیف" onClick={() => set(rows.filter((_, j) => j !== i))}>
+            ✕
+          </button>
+        </div>
+      ))}
+      <button
+        type="button"
+        className="btn ghost small"
+        onClick={() => {
+          const last = rows[rows.length - 1];
+          set([...rows, { players: last ? Math.min(50, last.players + 1) : 2, price: last?.price ?? p.price }]);
+        }}
+      >
+        + قیمت برای تعداد نفرات
+      </button>
+    </div>
+  );
+}
+
+/** Weekdays in the order Iranians read them, as JavaScript counts them (0 Sunday … 6 Saturday). */
+const WEEK: [number, string][] = [[6, "شنبه"], [0, "یکشنبه"], [1, "دوشنبه"], [2, "سه‌شنبه"], [3, "چهارشنبه"], [4, "پنجشنبه"], [5, "جمعه"]];
+
+/** An escape room's own sessions: days, first and last time and length, instead of the site's. */
+function RoomHours({ p, shop, update }: { p: Product; shop: Shop; update: (id: string, patch: Partial<Product>) => void }) {
+  const base = shop.schedule ?? defaultSchedule();
+  const h = p.hours;
+  const set = (patch: NonNullable<Product["hours"]>) => update(p.id, { hours: { ...h, ...patch } });
+  return (
+    <div className="shm-pack-lines">
+      <label className="shm-sell">
+        <input type="checkbox" checked={Boolean(h)} onChange={(e) => update(p.id, { hours: e.target.checked ? { days: base.days, start: base.start, end: base.end, slot: base.slot } : undefined })} />
+        سانس‌های جدا برای این اتاق
+      </label>
+      {h ? (
+        <>
+          <div className="shm-row">
+            {WEEK.map(([d, name]) => (
+              <label key={d} className="shm-sell">
+                <input
+                  type="checkbox"
+                  checked={(h.days ?? base.days).includes(d)}
+                  onChange={(e) => {
+                    const days = h.days ?? base.days;
+                    set({ days: e.target.checked ? [...days, d] : days.filter((x) => x !== d) });
+                  }}
+                />
+                {name}
+              </label>
+            ))}
+          </div>
+          <div className="shm-row">
+            <Field label="اولین سانس">
+              <input type="time" value={h.start ?? base.start} onChange={(e) => e.target.value && set({ start: e.target.value })} />
+            </Field>
+            <Field label="پایان آخرین سانس">
+              <input type="time" value={h.end ?? base.end} onChange={(e) => e.target.value && set({ end: e.target.value })} />
+            </Field>
+            <Field label="طول هر سانس (دقیقه)">
+              <input
+                inputMode="numeric"
+                value={showNumber(h.slot ?? base.slot)}
+                onChange={(e) => {
+                  const n = readNumber(e.target.value);
+                  if (n) set({ slot: Math.max(10, Math.min(480, n)) });
+                }}
+              />
+            </Field>
+          </div>
+        </>
+      ) : (
+        <span className="muted">
+          این اتاق از «ساعت کاری و ظرفیت» پیروی می‌کند ({base.start} تا {base.end}، هر سانس {showNumber(base.slot)} دقیقه).
+        </span>
+      )}
     </div>
   );
 }

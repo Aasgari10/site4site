@@ -38,6 +38,18 @@ export const scheduleSchema = z.object({
 export type Schedule = z.infer<typeof scheduleSchema>;
 export const defaultSchedule = (): Schedule => scheduleSchema.parse({});
 
+/** A room's own hours (days, first and last time, session length) over the site's; the rest stays. */
+export function scheduleFor(s: Schedule, own?: { days?: number[]; start?: string; end?: string; slot?: number } | null): Schedule {
+  if (!own) return s;
+  return {
+    ...s,
+    ...(own.days?.length ? { days: own.days } : {}),
+    ...(own.start ? { start: own.start } : {}),
+    ...(own.end ? { end: own.end } : {}),
+    ...(own.slot ? { slot: own.slot } : {}),
+  };
+}
+
 /** Today in Tehran, as "yyyy-mm-dd" (bookings follow the clinic's clock, not the server's). */
 export function todayTehran(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
