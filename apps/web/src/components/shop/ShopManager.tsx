@@ -5,6 +5,7 @@
 // order of its own, those tabs show sample activity instead (sampleData.ts), kept in this browser
 // tab only.
 
+import { EscapeEvents, GiftCards, HeroFocus } from "./EscapePanel";
 import { StayRooms, StaySchedule } from "./StayPanel";
 import { SeoPanel } from "./SeoPanel";
 import type { TemplateDefinition } from "@rb/templates";
@@ -31,7 +32,7 @@ import { Products, stockOf } from "./ShopProducts";
 import { resetSample, sampleShopApi, sampleShopFor } from "./sampleData";
 import { ShopApiContext } from "./shopApi";
 
-type Tab = "gold" | "schedule" | "events" | "studio" | "calendar" | "clients" | "studio-reports" | "inbox" | "qr" | "dashboard" | "quotes" | "pages" | "blog" | "extras" | "products" | "categories" | "banners" | "coupons" | "orders" | "reports" | "reviews" | "tickets" | "customers" | "trash" | "seo" | "settings";
+type Tab = "gifts" | "escape-events" | "hero" | "gold" | "schedule" | "events" | "studio" | "calendar" | "clients" | "studio-reports" | "inbox" | "qr" | "dashboard" | "quotes" | "pages" | "blog" | "extras" | "products" | "categories" | "banners" | "coupons" | "orders" | "reports" | "reviews" | "tickets" | "customers" | "trash" | "seo" | "settings";
 
 type Props = {
   data: ResumeData;
@@ -93,7 +94,9 @@ const SHOP_ORDER: Tab[] = ["dashboard", "gold", "products", "categories", "order
 const bookingRank = (t: Tab) => SHOP_ORDER.indexOf(t);
 /** Tabs of a photo studio, in this order. */
 const CLINIC_TABS_ALL: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "clients", "customers", "studio-reports", "events", "categories", "extras", "blog", "pages", "seo", "trash"];
-const ESCAPE_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "clients", "customers", "studio-reports", "quotes", "extras", "blog", "pages", "seo", "trash"];
+const ESCAPE_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "gifts", "escape-events", "clients", "customers", "studio-reports", "hero", "quotes", "extras", "blog", "pages", "seo", "trash"];
+/** Tabs only the escape room has. */
+const ESCAPE_ONLY: Tab[] = ["gifts", "escape-events", "hero"];
 const STAY_TABS: Tab[] = ["studio", "inbox", "calendar", "products", "schedule", "clients", "customers", "studio-reports", "coupons", "categories", "banners", "quotes", "extras", "blog", "pages", "seo", "trash"];
 const RENTAL_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "categories", "clients", "customers", "studio-reports", "quotes", "extras", "blog", "pages", "seo", "trash"];
 const ARCH_TABS: Tab[] = ["studio", "inbox", "calendar", "schedule", "products", "categories", "clients", "customers", "studio-reports", "banners", "extras", "blog", "pages", "seo", "trash"];
@@ -210,11 +213,14 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
     const s = sample?.site?.shop;
     const seedShop = Boolean(s) && shop.products.length === 0;
     const seedQuotes = !data.site?.testimonials?.length;
-    if (!seedShop && !seedQuotes) return;
+    // An escape room's events live in projects; seed them so the events tab lists what the site shows.
+    const seedEvents = Boolean(escape) && !data.projects.length && Boolean(sample?.projects?.length);
+    if (!seedShop && !seedQuotes && !seedEvents) return;
     const own = Object.fromEntries(Object.entries(shop).filter(([, v]) => (Array.isArray(v) ? v.length : v !== undefined && v !== "")));
     const nextShop = seedShop && s ? { ...s, ...own, products: s.products, categories: s.categories } : shop;
     onData({
       ...data,
+      ...(seedEvents && sample ? { projects: structuredClone(sample.projects) } : {}),
       site: {
         gallery: [],
         ...data.site,
@@ -242,6 +248,9 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
               ["studio", bl[0]],
               ["schedule", stay ? "⏰ ورود، خروج و شب‌های بسته" : cake ? "🎂 روزهای تحویل و ظرفیت کیک" : gym ? "🏋️ کلاس‌ها، اشتراک‌ها و روزهای باز" : "⏰ ساعت کاری و ظرفیت"],
               ["events", "🎟 رویدادها"],
+              ["gifts", "🎁 کارت‌های هدیه", shop.giftCards?.cards?.length ? <i key="n" className="shm-count">{showNumber(shop.giftCards.cards.length)}</i> : null],
+              ["escape-events", "🎉 رویدادها و جشن‌ها"],
+              ["hero", "🖼 عکس بالای صفحه‌ی اول"],
               ["calendar", bl[1]],
               ["clients", bl[2]],
               ["studio-reports", bl[3]],
@@ -268,6 +277,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
             .filter(([id]) => (clinic ? CLINIC_TABS.includes(id) : studio ? STUDIO_TABS.includes(id) : (bookingKind ? (id !== "events" || gym) && (id !== "schedule" || bookingKind !== "studio") : !STUDIO_ONLY.includes(id)) && (menu ? MENU_TABS.includes(id) : (menuSite && !services) || id !== "qr")))
             // Nothing in the manager the template has no place for: no blog tab without a blog page, no extras without sections.
             .filter(([id]) => id !== "gold" || Boolean(gold))
+            .filter(([id]) => !ESCAPE_ONLY.includes(id) || Boolean(escape))
             .filter(([id]) => !(panel?.hide ?? []).includes(id) && (id !== "blog" || hasBlog) && (id !== "extras" || !panel || Boolean(panel.extras && Object.keys(panel.extras).length)))
             .sort(([a], [b]) => (clinic ? CLINIC_TABS.indexOf(a) - CLINIC_TABS.indexOf(b) : studio ? STUDIO_TABS.indexOf(a) - STUDIO_TABS.indexOf(b) : menu ? MENU_TABS.indexOf(a) - MENU_TABS.indexOf(b) : bookingRank(a) - bookingRank(b)))
             .map(([id, label, extra]) => (
@@ -310,6 +320,9 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         {tab === "schedule" && pet && <CategoryRoles shop={shop} setShop={setShop} first="دسته‌ی خدمات (آرایش، هتل…)" firstHint="محصولات این دسته کارت خدمات می‌شوند و از «نوبت‌دهی آنلاین» رزرو می‌شوند." second="دسته‌ی پکیج‌ها (تعرفه‌ها)" />}
         {tab === "schedule" && !stay && !cake && !gym && <ScheduleEditor shop={shop} setShop={setShop} seats={bookingKind === "table"} rooms={bookingKind === "room"} spaces={bookingKind === "space"} />}
         {tab === "events" && <EventsEditor shop={shop} setShop={setShop} />}
+        {tab === "gifts" && <GiftCards shop={shop} setShop={setShop} />}
+        {tab === "escape-events" && <EscapeEvents data={data} onData={onData} />}
+        {tab === "hero" && <HeroFocus shop={shop} setShop={setShop} />}
         {tab === "studio" && <StudioDashboard resumeId={rid} shop={shop} onTab={(t) => setTab(t as Tab)} kind={bookingKind} />}
         {tab === "calendar" && <StudioCalendar resumeId={rid} shop={shop} kind={bookingKind} />}
         {tab === "clients" && <StudioClients resumeId={rid} shop={shop} kind={bookingKind} />}

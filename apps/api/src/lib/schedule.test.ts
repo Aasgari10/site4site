@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { addDay, freeAt, openDays, slotsOf, freeFor, slotKey, spanTimes, takenFor, takenKey, todayTehran, type Schedule } from "@rb/schema";
+import { addDay, freeAt, openDays, slotsOf, freeFor, scheduleFor, slotKey, spanTimes, takenFor, takenKey, todayTehran, type Schedule } from "@rb/schema";
 
 const s: Schedule = { days: [6, 0, 1, 2, 3], start: "09:00", end: "13:00", slot: 60, capacity: 2, ahead: 10, closed: [], breakStart: "11:00", breakEnd: "12:00" };
 // A Saturday comfortably in the future (Tehran calendar), so "today" never trims its times.
@@ -80,4 +80,12 @@ test("stay: each night of a booking takes its room, and a stay needs every night
   assert.equal(stayFree({ ...st, closed: [addDay(d0, 1)] }, {}, d0, 3, 1), 0);
   assert.equal(stayFree({ ...st, ahead: 4 }, {}, d0, 3, 1), 0);
   assert.equal(daysBetween(d0, addDay(d0, 4)), 4);
+});
+
+test("a room's own hours replace the shared ones, and nothing else", () => {
+  assert.equal(scheduleFor(s, undefined), s);
+  const own = scheduleFor(s, { start: "10:00", end: "12:00", slot: 30 });
+  assert.equal(own.capacity, 2);
+  assert.deepEqual(slotsOf({ ...own, breakStart: undefined, breakEnd: undefined }, sat), ["10:00", "10:30", "11:00", "11:30"]);
+  assert.deepEqual(scheduleFor(s, { days: [] }).days, s.days);
 });

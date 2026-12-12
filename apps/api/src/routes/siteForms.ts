@@ -11,7 +11,7 @@ import { prisma } from "../db";
 import { env } from "../env";
 import { asyncHandler } from "../lib/http";
 import { subdomainFromHost, validateSubdomain } from "../lib/subdomain";
-import { freeFor, meetingsOf, resumeDataSchema, spanOf, stayFree, stayNights, takenFor } from "@rb/schema";
+import { freeFor, meetingsOf, resumeDataSchema, scheduleFor, spanOf, stayFree, stayNights, takenFor } from "@rb/schema";
 import { signedInCustomer, takenSlots } from "./shop";
 
 export const siteFormsRouter = Router();
@@ -56,6 +56,7 @@ const body = z.object({
   time: text(10),
   guests: z.coerce.number().int().min(1).max(500).optional().catch(undefined),
   nights: z.coerce.number().int().min(1).max(30).optional().catch(undefined), // a guesthouse stay
+  gift: text(30), // a gift card's code given with a booking (an escape room); kept with the message
 
   website: z.string().max(200).optional(), // left empty by people, filled only by robots
 });
@@ -91,7 +92,8 @@ async function sendForm(req: Request, res: Response, rawSubdomain: string, base:
   const email = f.email ?? (isEmail(contact) ? contact : undefined);
   const phone = f.phone ?? (contact && !isEmail(contact) ? contact.slice(0, 20) : undefined);
   const name = f.name ?? f.cc;
-  const message = f.text ?? f.body ?? f.message;
+  const said = f.text ?? f.body ?? f.message;
+  const message = f.gift ? [said, `کد کارت هدیه: ${f.gift}`].filter(Boolean).join("\n") : said;
   const kind = f.kind === "booking" ? "BOOKING" : f.kind === "contact" ? "CONTACT" : "NEWSLETTER";
 
   if (kind === "NEWSLETTER") {
@@ -123,8 +125,11 @@ async function sendForm(req: Request, res: Response, rawSubdomain: string, base:
       if (!meeting) return go({ sent: "error" });
       if (meeting.free < 1) return go({ sent: "full" });
     } else {
+      // A room with its own hours (an escape room) is checked against them.
+      const room = published.success && schedule.byService ? published.data.site?.shop?.products.find((p) => p.name === f.service && !p.hidden && !p.trashed) : undefined;
+      const own = scheduleFor(schedule, room?.hours);
       const need = schedule.seats ? Math.max(1, f.guests ?? 1) : 1;
-      if (freeFor(schedule, taken, f.date, f.time, spanOf(schedule, f.guests)) < need) return go({ sent: "full" });
+      if (freeFor(own, taken, f.date, f.time, spanOf(own, f.guests)) < need) return go({ sent: "full" });
     }
   }
   if (kind === "CONTACT" && !message && !f.subject) return go({ sent: "error" });

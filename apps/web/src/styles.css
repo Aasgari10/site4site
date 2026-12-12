@@ -1718,3 +1718,31 @@ body:has(.site-editor) { background: #14111f; }
   .ws-tools.open .ws-select { max-width: none; flex: 1 1 100%; height: 36px; }
   .ws-tools.open .ws-chip, .ws-tools.open .ws-edit { height: 36px; }
 }
+
+/* Escape room manager: gift cards, events, hero focus point */
+.shm-group { align-items: center; }
+.shm-group > input { width: 64px; flex: none; text-align: center; }
+.shm-group .shm-money { flex: 1 1 180px; max-width: 260px; }
+.shm-pack-lines .shm-sell { justify-self: start; }
+.shm-pack-lines .shm-sell input { width: auto; }
+.shm-gifts h3, .shm-hero h3 { margin: 0; font-size: 1rem; }
+.shm-gift-head { justify-content: space-between; align-items: baseline; }
+.shm-search { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+.shm-gift-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.shm-gift { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.shm-gift.used, .shm-gift.expired { opacity: .65; }
+.shm-gift b { font-family: ui-monospace, monospace; font-size: 1.05rem; letter-spacing: .04em; margin-inline-end: 8px; }
+.shm-chip { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: .78rem; background: #e7f6ec; color: #1d6b3a; }
+.shm-chip.used { background: #eef0f3; color: #555; }
+.shm-chip.expired { background: #fdecec; color: #a12d2d; }
+.shm-thumb { width: 84px; height: 56px; object-fit: cover; border-radius: 6px; }
+.shm-hero-row { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.shm-hero-pick { position: relative; flex: 1 1 360px; max-width: 560px; cursor: crosshair; border-radius: 10px; overflow: hidden; }
+.shm-hero-pick img { display: block; width: 100%; }
+.shm-hero-pick i { position: absolute; width: 26px; height: 26px; margin: -13px 0 0 -13px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px rgb(0 0 0 / .5), 0 0 12px rgb(0 0 0 / .5); pointer-events: none; }
+.shm-hero-previews { display: flex; gap: 12px; align-items: flex-end; }
+.shm-hero-previews figure { margin: 0; text-align: center; font-size: .82rem; color: var(--muted); }
+.shm-hero-phone, .shm-hero-desk { display: block; overflow: hidden; border: 4px solid #222; border-radius: 12px; background: #000; }
+.shm-hero-phone { width: 96px; height: 170px; }
+.shm-hero-desk { width: 200px; height: 112px; border-radius: 6px; }
+.shm-hero-phone img, .shm-hero-desk img { width: 100%; height: 100%; object-fit: cover; }

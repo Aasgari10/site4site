@@ -8,7 +8,7 @@
 // sign-ups): the preview saves them into a sample inbox that the manager's inbox and booking tabs
 // read, so every template can be tried end to end without touching the real site.
 
-import { addDay, meetingsOf, weekdayOf, allVariantKeys, withDeliveryDay, countTaken, defaultSchedule, freeFor, priceCart, spanOf, slotsOf, stayFree, stayNights, takenFor, todayTehran, type BookingView, type CartLine, type Product, type Shop, type ShopOrderStatus, type Visitor } from "@rb/schema";
+import { addDay, meetingsOf, scheduleFor, weekdayOf, allVariantKeys, withDeliveryDay, countTaken, defaultSchedule, freeFor, priceCart, spanOf, slotsOf, stayFree, stayNights, takenFor, todayTehran, type BookingView, type CartLine, type Product, type Shop, type ShopOrderStatus, type Visitor } from "@rb/schema";
 import type { SiteMessage, SiteMessages, SiteMessageStatus } from "../../api";
 import type { ShopCustomer, ShopCustomerDetail, ShopOrder, ShopOrderQuery, ShopProductStat, ShopReview, ShopSummary, ShopTicket, ShopTrash, ShopTrashKind } from "../../api";
 
@@ -991,7 +991,10 @@ export function sampleSiteForm(shop: Shop, fields: Record<string, string>, withA
   const email = text(fields.email, 120) || (isEmail(contact) ? contact : "");
   const phone = text(fields.phone, 20) || (contact && !isEmail(contact) ? contact.slice(0, 20) : "");
   const name = text(fields.name, 80) || text(fields.cc, 80);
-  const body = text(fields.text, 3000) || text(fields.body, 3000) || text(fields.message, 3000);
+  const said = text(fields.text, 3000) || text(fields.body, 3000) || text(fields.message, 3000);
+  // A gift card's code given with a booking is kept with the message, as the server does.
+  const gift = text(fields.gift, 30);
+  const body = gift ? [said, `کد کارت هدیه: ${gift}`].filter(Boolean).join("\n") : said;
   const list = messagesFor(shop, bookings);
   const at = new Date().toISOString();
   const base = { status: "NEW" as const, code: null, name: name || null, phone: phone || null, email: email || null, subject: text(fields.subject, 160) || null, text: body || null, service: text(fields.service, 80) || null, date: text(fields.date, 20) || null, time: text(fields.time, 10) || null, guests: Number(fields.guests) > 0 ? Math.min(500, Math.floor(Number(fields.guests))) : null, nights: shop.schedule?.nights ? stayNights(Number(fields.nights) || 1) : null, page: text(fields.back, 200) || "/", ownerNote: null, createdAt: at, deletedAt: null };
@@ -1025,8 +1028,11 @@ export function sampleSiteForm(shop: Shop, fields: Record<string, string>, withA
       if (!meeting) return { sent: "error" };
       if (meeting.free < 1) return { sent: "full" };
     } else {
+      // A room with its own hours (an escape room) is checked against them, as the server does.
+      const room = s.byService ? shop.products.find((p) => p.name === base.service && !p.hidden && !p.trashed) : undefined;
+      const own = scheduleFor(s, room?.hours);
       const need = s.seats ? Math.max(1, base.guests ?? 1) : 1;
-      if (freeFor(s, takenFor(s, sampleTaken(shop), base.service), base.date, base.time, spanOf(s, base.guests)) < need) return { sent: "full" };
+      if (freeFor(own, takenFor(s, sampleTaken(shop), base.service), base.date, base.time, spanOf(own, base.guests)) < need) return { sent: "full" };
     }
   }
   let code = "";

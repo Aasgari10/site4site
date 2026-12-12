@@ -9,7 +9,7 @@
 // scripts: the sliders use radios, the questions and the mobile menu use details.
 
 import type { ReactNode } from "react";
-import { defaultSchedule, emptyVisitor, formatToman, takenFor, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
+import { defaultSchedule, emptyVisitor, formatToman, scheduleFor, takenFor, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
 import { safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
@@ -42,7 +42,7 @@ const livePosts = (shop: Shop | undefined) => (shop?.posts ?? []).filter((p) => 
 
 export function escapePages(data: ResumeData): string[] {
   const posts = livePosts(data.site?.shop).map((p) => `/blog/${p.id}`);
-  return ["/", ...(pageOn(data, "/events") ? ["/events"] : []), ...(pageOn(data, "/about") ? ["/about"] : []), "/contact", "/appointment", "/rooms", ...posts, "/account", "/track"];
+  return ["/", ...(pageOn(data, "/events") ? ["/events"] : []), ...(pageOn(data, "/about") ? ["/about"] : []), "/contact", "/appointment", "/rooms", "/gift", ...posts, "/account", "/track"];
 }
 
 type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolean; page: string; visitor: Visitor };
@@ -61,6 +61,7 @@ export function EscapeSite(props: TemplateProps) {
     : page === "/appointment" ? <Appointment {...view} />
     : page === "/account" ? <Account {...view} />
     : page === "/track" ? <Track {...view} />
+    : page === "/gift" ? <Gift {...view} />
     : kind === "blog" && id ? <Post {...view} id={id} />
     : <Contact {...view} />;
   const visitorPage = page === "/account" || page === "/track";
@@ -378,7 +379,7 @@ function Home(view: View) {
       {on("hero") && (
         <section className="eg-hero">
           <span className="eg-hero-pic" {...ed("site.shop.heroImage", "image", "عکس بزرگ")}>
-            {hero && <img src={hero} alt="" />}
+            {hero && <img src={hero} alt="" style={shop.heroFocus ? { objectPosition: `${shop.heroFocus.x}% ${shop.heroFocus.y}%` } : undefined} />}
           </span>
           <div className="eg-hero-in">
             <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "جمله‌ی کوچک")}>
@@ -640,10 +641,10 @@ function GiftBand({ view }: { view: View }) {
           <p className="eg-body" {...ed(`${at}.text`, "multiline", "متن")}>
             {band.text}
           </p>
-          {/* Without a link of its own the button leads to the contact page; in the editor a click sets the link. */}
+          {/* Without a link of its own the button leads to the gift card page; in the editor a click sets the link. */}
           <a
-            href={href ?? view.link("/contact")}
-            {...(href ? outside(href) : { "data-page": "/contact" })}
+            href={href ?? view.link("/gift")}
+            {...(href ? outside(href) : { "data-page": "/gift" })}
             className="eg-btn"
             {...(view.editing ? ed(`${at}.link`, "url", "لینک خرید کارت هدیه") : {})}
           >
@@ -982,6 +983,68 @@ function Contact(view: View) {
 
 const PLAYERS = [2, 3, 4, 5, 6];
 
+/** A room's starting price: its lowest price by group size, or its own price. */
+const fromPrice = (r: Product) => (r.groupPrices?.length ? Math.min(...r.groupPrices.map((g) => g.price)) : (r.salePrice ?? r.price));
+
+/** Gift card amounts offered when the owner has set none. */
+const GIFT_AMOUNTS = [1_000_000, 1_500_000, 2_000_000];
+
+/** The gift card page: the amount, who buys it and who it is for; a request the owner answers by phone. */
+function Gift(view: View) {
+  const { shop, link, editing } = view;
+  const band = shop.banners?.[1];
+  const pic = safeUrl(band?.image);
+  const g = shop.giftCards;
+  const amounts = g?.amounts?.length ? g.amounts : GIFT_AMOUNTS;
+  const months = g?.months ?? 3;
+  return (
+    <>
+      <PageTop view={view} title="کارت هدیه" />
+      <section className="eg-sec eg-wrap eg-contact eg-giftpage">
+        <div>
+          {pic && (
+            <span className="eg-gift-pic">
+              <img src={pic} alt="" loading="lazy" />
+            </span>
+          )}
+          <Kicker>{band?.kicker || "کارت هدیه"}</Kicker>
+          <h2>{band?.title || "تجربه، بهترین هدیه است!"}</h2>
+          <p className="eg-body">{band?.text}</p>
+          <ul className="eg-points eg-giftpoints">
+            <li>
+              <b>۱</b>
+              <p>هر کارت {fa(months)} ماه اعتبار دارد و برای هر اتاقی که دوست دارید استفاده می‌شود.</p>
+            </li>
+            <li>
+              <b>۲</b>
+              <p>کد کارت را هنگام رزرو در فرم «رزرو اتاق» بنویسید.</p>
+            </li>
+          </ul>
+        </div>
+        <form method="post" action={link("/_form")} className="eg-msg">
+          <FormMeta kind="contact" back="/gift" />
+          <h2>خرید کارت هدیه</h2>
+          <p className="eg-body">{g?.note || "بعد از ثبت درخواست، برای پرداخت و تحویل کارت با شما تماس می‌گیریم."}</p>
+          <select name="subject" aria-label="مبلغ کارت" defaultValue={`کارت هدیه ${formatToman(amounts[0]!, view.ctx.data.locale)}`}>
+            {amounts.map((a) => (
+              <option key={a} value={`کارت هدیه ${formatToman(a, view.ctx.data.locale)}`}>
+                کارت هدیه {formatToman(a, view.ctx.data.locale)}
+              </option>
+            ))}
+          </select>
+          <input name="name" placeholder="نام شما" required aria-label="نام شما" autoComplete="name" defaultValue={view.visitor.customer?.name} />
+          <input name="phone" placeholder="شماره‌ی موبایل" required aria-label="شماره‌ی موبایل" inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={view.visitor.customer?.phone} />
+          <textarea name="body" rows={4} placeholder="نام گیرنده و پیامی که روی کارت نوشته شود" aria-label="نام گیرنده و پیام" />
+          <button type="submit" className="eg-btn">
+            ثبت درخواست کارت هدیه
+          </button>
+        </form>
+        {editing && <p className="eg-muted">مبلغ‌ها، مدت اعتبار و توضیح پرداخت را در «⚙️ مدیریت ← کارت‌های هدیه» تعیین کنید؛ درخواست‌ها در «پیام‌ها و نوبت‌ها» می‌آیند.</p>}
+      </section>
+    </>
+  );
+}
+
 function Appointment(view: View) {
   const { shop, visitor, link, editing } = view;
   const rooms = roomsOf(shop);
@@ -989,6 +1052,8 @@ function Appointment(view: View) {
   const room = rooms.find((r) => r.id === q.room) ?? rooms[0];
   const schedule = shop.schedule ?? { ...defaultSchedule(), byService: true };
   const taken = takenFor(schedule, visitor.taken ?? {}, room?.name);
+  // A room with its own hours offers its own days and sessions.
+  const own = scheduleFor(schedule, room?.hours);
   const facts = (r: Product) => (r.description ?? "").split("\n").filter((x) => x.trim()).slice(0, 3);
   return (
     <>
@@ -1004,10 +1069,11 @@ function Appointment(view: View) {
                 <b>{r.name}</b>
                 <small>
                   {facts(r).join(" · ")}
-                  {r.price > 0 && (
+                  {fromPrice(r) > 0 && (
                     <>
                       {facts(r).length ? " · " : ""}
-                      {formatToman(r.salePrice ?? r.price, view.ctx.data.locale)}
+                      {r.groupPrices?.length ? "از " : ""}
+                      {formatToman(fromPrice(r), view.ctx.data.locale)}
                     </>
                   )}
                 </small>
@@ -1020,10 +1086,25 @@ function Appointment(view: View) {
             <h2 className="eg-step" id="eg-cal">
               ۲. روز و سانس «{room.name}» را انتخاب کنید
             </h2>
+            {(room.groupPrices?.length || room.hours) && (
+              <div className="eg-room-info">
+                {room.groupPrices?.length ? (
+                  <ul className="eg-prices" aria-label="قیمت بر اساس تعداد نفرات">
+                    {[...room.groupPrices].sort((a, b) => a.players - b.players).map((g) => (
+                      <li key={g.players}>
+                        <b>{fa(g.players)} نفر</b>
+                        <span>{formatToman(g.price, view.ctx.data.locale)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {room.hours && <p className="eg-muted">سانس‌های این اتاق: {faDigits(own.start)} تا {faDigits(own.end)}، هر سانس {fa(own.slot)} دقیقه</p>}
+              </div>
+            )}
             <BookingPicker
               link={link}
               path="/appointment"
-              schedule={schedule}
+              schedule={own}
               taken={taken}
               query={q}
               keep={{ room: room.id }}
@@ -1052,6 +1133,10 @@ function Appointment(view: View) {
               <label className="half">
                 ایمیل (اختیاری)
                 <input name="email" type="email" dir="auto" autoComplete="email" />
+              </label>
+              <label className="half">
+                کد کارت هدیه (اختیاری)
+                <input name="gift" dir="ltr" maxLength={30} autoComplete="off" />
               </label>
               <label>
                 توضیحات (اختیاری)
@@ -1243,17 +1328,26 @@ export function escapeSample(locale: ResumeData["locale"]): ResumeData {
           { id: "m3", value: "۵۸۱۴", label: "نظر مثبت" },
         ],
         products: [
-          room("r1", "فرار از زندان", "prison", 1200000, "۲ تا ۶ نفر\n۶۰ دقیقه\nسختی: زیاد"),
-          room("r2", "شرلوک هلمز", "sherlock", 1100000, "۲ تا ۵ نفر\n۶۰ دقیقه\nسختی: متوسط"),
+          { ...room("r1", "فرار از زندان", "prison", 1200000, "۲ تا ۶ نفر\n۶۰ دقیقه\nسختی: زیاد"), groupPrices: [{ players: 2, price: 900000 }, { players: 3, price: 1100000 }, { players: 4, price: 1200000 }, { players: 5, price: 1400000 }, { players: 6, price: 1500000 }] },
+          { ...room("r2", "شرلوک هلمز", "sherlock", 1100000, "۲ تا ۵ نفر\n۶۰ دقیقه\nسختی: متوسط"), groupPrices: [{ players: 2, price: 850000 }, { players: 3, price: 1000000 }, { players: 4, price: 1100000 }, { players: 5, price: 1250000 }] },
           room("r3", "راز جنگل", "jungle", 1000000, "۲ تا ۶ نفر\n۶۰ دقیقه\nسختی: متوسط"),
           room("r4", "بانک مرکزی", "bank", 1300000, "۳ تا ۶ نفر\n۶۰ دقیقه\nسختی: خیلی زیاد"),
           room("r5", "دیوانه", "maniac", 1400000, "۲ تا ۵ نفر\n۶۰ دقیقه\nترسناک"),
           room("r6", "سقوط بشقاب‌پرنده", "ufo", 1100000, "۲ تا ۶ نفر\n۶۰ دقیقه\nسختی: متوسط"),
           room("r7", "پناهگاه", "bunker", 1000000, "۲ تا ۶ نفر\n۴۵ دقیقه\nسختی: متوسط"),
           room("r8", "دلقک", "horror", 1400000, "۳ تا ۶ نفر\n۶۰ دقیقه\nترسناک"),
-          room("r9", "اتاق کودکان", "kids", 900000, "۲ تا ۶ نفر\n۴۵ دقیقه\nبرای ۷ تا ۱۲ سال"),
+          { ...room("r9", "اتاق کودکان", "kids", 900000, "۲ تا ۶ نفر\n۴۵ دقیقه\nبرای ۷ تا ۱۲ سال"), hours: { start: "10:00", end: "19:00", slot: 60 } },
         ],
         schedule: { days: [0, 1, 2, 3, 4, 5, 6], start: "10:00", end: "23:00", slot: 90, capacity: 1, ahead: 30, closed: [], byService: true },
+        giftCards: {
+          amounts: [1000000, 1500000, 2000000],
+          months: 3,
+          cards: [
+            { id: "gc1", code: "GZ-K7M4QX", amount: 1500000, to: "نازنین", from: "آرش", phone: "09121234567", issuedAt: "2026-11-20T10:00:00.000Z", expiresAt: "2027-02-20" },
+            { id: "gc2", code: "GZ-P2T9WD", amount: 1000000, to: "تیم فروش", from: "شرکت آوا", issuedAt: "2026-10-02T10:00:00.000Z", expiresAt: "2027-01-02", usedAt: "2026-11-14T18:00:00.000Z" },
+            { id: "gc3", code: "GZ-H5R8NB", amount: 2000000, to: "مریم", from: "سارا", phone: "09351234567", issuedAt: "2026-12-05T10:00:00.000Z", expiresAt: "2027-03-05" },
+          ],
+        },
         posts: [
           post("b1", "موزه‌ی جهانی خطای دید", "post1", "2026-10-21"),
           post("b2", "چقدر برای تمام کردن بازی وقت داریم؟", "post2", "2026-10-12"),
@@ -1485,11 +1579,20 @@ const css = /* css */ `
 .eg-info li { display: flex; gap: 16px; align-items: flex-start; }
 .eg-info .eg-ico { color: var(--eg-red); margin-top: 4px; }
 .eg-map { display: block; width: 100%; height: 340px; border: 0; filter: grayscale(.4); }
+.eg-room-info { display: grid; gap: 10px; margin: -6px 0 22px; }
+.eg-prices { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.eg-prices li { display: grid; gap: 2px; min-width: 104px; padding: 10px 14px; border: 1px solid #2a2626; background: #121010; text-align: center; }
+.eg-prices b { color: #fff; font-family: var(--eg-head); font-size: 18px; font-weight: 400; }
+.eg-prices span { color: var(--eg-red); font-size: 14px; }
+.eg-giftpage .eg-gift-pic { display: block; max-width: 420px; margin-bottom: 18px; }
+.eg-giftpage .eg-gift-pic img { width: 100%; height: auto; }
+.eg-giftpage h2 { margin-bottom: 14px; }
+.eg-giftpoints { gap: 16px; margin-top: 22px; }
 .eg-msg { display: grid; gap: 22px; padding: clamp(24px, 3cqi, 44px); border: 1px solid #2a2626; }
 .eg-msg h2 { font-size: 30px; }
 .eg-msg .eg-body { margin: -8px 0 0; }
-.eg-msg input:not([type="checkbox"]), .eg-msg textarea { width: 100%; box-sizing: border-box; padding: 15px 22px; border: 1px solid transparent; background: #1E1C1C; color: #fff; font: inherit; transition: border-color .3s; }
-.eg-msg input:focus, .eg-msg textarea:focus { outline: none; border-color: var(--eg-red); }
+.eg-msg input:not([type="checkbox"]), .eg-msg textarea, .eg-msg select { width: 100%; box-sizing: border-box; padding: 15px 22px; border: 1px solid transparent; background: #1E1C1C; color: #fff; font: inherit; transition: border-color .3s; }
+.eg-msg input:focus, .eg-msg textarea:focus, .eg-msg select:focus { outline: none; border-color: var(--eg-red); }
 .eg-msg ::placeholder { color: #8b8580; }
 .eg-agree { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
 .eg-agree input { margin-top: 7px; accent-color: var(--eg-red); }
