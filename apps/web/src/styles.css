@@ -121,7 +121,8 @@ select {
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
   gap: 0.75rem 1rem;
 }
-.center {
+/* (not inside a template preview: templates use these class names for their own layout) */
+.center:not(.w-page *) {
   text-align: center;
   padding: 3rem 0;
 }
@@ -231,7 +232,7 @@ select {
 .muted {
   color: var(--muted);
 }
-.small {
+.small:not(.w-page *) {
   font-size: 0.85rem;
 }
 .error {

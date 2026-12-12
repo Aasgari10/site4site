@@ -1229,7 +1229,7 @@ const css = /* css */ `
 .th-ico { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .th-ico.big { width: 48px; height: 48px; stroke-width: 1.1; }
 .th-wrap { box-sizing: border-box; width: 100%; max-width: 1690px; margin-inline: auto; padding-inline: clamp(18px, 7cqi, 135px); }
-.th-sec { padding-block: clamp(70px, 8cqi, 150px); }
+.th-sec { padding-block: clamp(48px, 6cqi, 96px); }
 .th-cream { background: var(--th-cream); }
 .th-blue { background: var(--th-ice); }
 .th-muted { color: var(--th-muted); }

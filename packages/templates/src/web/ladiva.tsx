@@ -1686,7 +1686,7 @@ const css = /* css */ `
 .ld h1, .ld h2, .ld h3, .ld h4, .ld p, .ld figure, .ld blockquote, .ld ul, .ld dl, .ld dd { margin: 0; }
 .ld-ico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .ld-wrap, .kf-wrap { box-sizing: border-box; width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
-.ld-sec { padding-block: 110px; }
+.ld-sec { padding-block: clamp(48px, 6cqi, 88px); }
 .ld-inner { padding-block: 70px 110px; }
 .ld-blush { background: var(--ld-blush); }
 .ld-rose { background: var(--ld-rose); color: #fff; }
@@ -2078,7 +2078,7 @@ const css = /* css */ `
 @container (max-width: 820px) {
   .ld { font-size: 14px; }
   .ld-wrap, .kf-wrap { padding-inline: 18px; }
-  .ld-sec { padding-block: 70px; }
+  .ld-sec { padding-block: 44px; }
   .ld-top { display: none; }
   .ld-bar-in { min-height: 70px; grid-template-columns: auto 1fr auto; }
   .ld-nav, .ld-book { display: none; }
