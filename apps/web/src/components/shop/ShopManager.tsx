@@ -31,6 +31,7 @@ import { Dashboard, Orders } from "./ShopOrders";
 import { Products, stockOf } from "./ShopProducts";
 import { resetSample, sampleShopApi, sampleShopFor } from "./sampleData";
 import { ShopApiContext } from "./shopApi";
+import { Tour, tourIsOff, type Step } from "../TryTour";
 
 type Tab = "gifts" | "escape-events" | "hero" | "gold" | "schedule" | "events" | "studio" | "calendar" | "clients" | "studio-reports" | "inbox" | "qr" | "dashboard" | "quotes" | "pages" | "blog" | "extras" | "products" | "categories" | "banners" | "coupons" | "orders" | "reports" | "reviews" | "tickets" | "customers" | "trash" | "seo" | "settings";
 
@@ -115,6 +116,39 @@ const TRY_QUOTES: NonNullable<NonNullable<ResumeData["site"]>["testimonials"]> =
   { id: "try-q2", name: "علی رضایی", text: "پشتیبانی عالی بود؛ سؤالم را همان روز جواب دادند.", rating: 5 },
   { id: "try-q3", name: "سارا کریمی", text: "کیفیت خوب و قیمت مناسب. بسته‌بندی هم خیلی مرتب بود.", rating: 4 },
 ];
+
+/**
+ * One line at the top of the tabs that have no introduction of their own: what the tab is for. (The
+ * other tabs open with their own explanation.)
+ */
+const TAB_HINTS: Partial<Record<Tab, string>> = {
+  studio: "خلاصه‌ی رزروها در یک نگاه: درخواست‌های تازه، رزروهای امروز و روزهای پیش رو، و درآمد این ماه.",
+  dashboard: "خلاصه‌ی فروشگاه در یک نگاه: فروش و سفارش‌های تازه، و محصولاتی که موجودی‌شان تمام شده یا رو به اتمام است.",
+  products: "محصولات سایت: عکس، قیمت، موجودی، تخفیف و دسته‌ی هر محصول را این‌جا اضافه یا ویرایش کنید؛ تغییرها همان لحظه در سایت دیده می‌شوند.",
+  orders: "سفارش‌هایی که مشتری‌ها از سایت ثبت کرده‌اند؛ وضعیت هر سفارش را این‌جا عوض کنید تا مشتری در حساب خودش ببیند.",
+  customers: "کسانی که در سایت حساب کاربری ساخته‌اند، با اطلاعات تماس و سفارش‌هایشان.",
+  reviews: "نظرهایی که بازدیدکننده‌ها زیر محصولات می‌گذارند؛ هر نظر بعد از تأیید شما در سایت دیده می‌شود.",
+  tickets: "پرسش‌ها و درخواست‌های پشتیبانی مشتری‌ها؛ همین‌جا جواب بدهید و تیکت را ببندید.",
+  coupons: "کد تخفیف بسازید: درصدی یا مبلغ ثابت، با سقف تخفیف و حداقل مبلغ خرید؛ مشتری کد را هنگام پرداخت وارد می‌کند.",
+  quotes: "نظرهای کوتاهی که در صفحه‌ی اول سایت دیده می‌شوند؛ نام، متن و عکس هر نفر را این‌جا بنویسید.",
+  blog: "نوشته‌های بلاگ سایت: مطلب تازه بنویسید یا قبلی‌ها را ویرایش کنید؛ بلاگ به دیده شدن سایت در گوگل کمک می‌کند.",
+  pages: "متن صفحه‌هایی مثل «درباره‌ی ما» و «قوانین»، و راه‌های تماس (تلفن، آدرس و شبکه‌های اجتماعی) که در سایت نشان داده می‌شوند.",
+  reports: "گزارش فروش: نمودار فروش و پرفروش‌ترین محصولات، در بازه و دسته‌ای که انتخاب کنید.",
+  trash: "چیزهایی که حذف کرده‌اید این‌جا می‌مانند تا اگر لازم شد برشان گردانید.",
+};
+
+const PANEL_TOUR_OFF = "s4s-panel-tour-off";
+const PANEL_TOUR_SEEN = "s4s-panel-tour-seen";
+
+/** The panel guide comes once per visit (this tab of the browser), until the visitor turns it off. */
+function panelTourDue(): boolean {
+  if (tourIsOff(PANEL_TOUR_OFF)) return false;
+  try {
+    return sessionStorage.getItem(PANEL_TOUR_SEEN) !== "1";
+  } catch {
+    return true;
+  }
+}
 
 export function ShopManager({ data, sample, onData, template, cinema, resumeId, onRestart, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
   // A clinic is managed like a studio (bookings first), plus its working hours and events; an escape
@@ -231,17 +265,29 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round]);
 
-  return (
-    <div className="shm" dir="rtl" role="dialog" aria-label={menu || cinema ? "مدیریت سایت" : "مدیریت فروشگاه"}>
-      <header className="shm-head">
-        <h2>{cinema ? "🎬 مدیریت سایت" : stay ? "🏡 مدیریت اقامتگاه" : rental ? "🎙 مدیریت استودیو" : escape ? "🔐 مدیریت اتاق فرار" : clinic ? "🩺 مدیریت مطب" : studio ? "📸 مدیریت آتلیه" : menu ? "☕ مدیریت سایت" : gold ? "💍 مدیریت طلافروشی" : cake ? "🧁 مدیریت شیرینی‌پزی" : gym ? "🏋️ مدیریت باشگاه" : "🛍 مدیریت فروشگاه"}</h2>
-        <button type="button" className="btn small" onClick={onClose}>
-          بستن و برگشت به سایت
-        </button>
-      </header>
-      <div className="shm-main">
-        <nav className="shm-tabs" role="tablist" aria-label="بخش‌های مدیریت فروشگاه">
-          {(
+  const resetDemo = () => {
+    const all = Boolean(onRestart);
+    if (!window.confirm(all ? "همه‌چیز به حالت اول قالب برگردد؟ محصولات، متن‌ها، عکس‌ها و رنگ‌ها، و سفارش‌ها، نوبت‌ها، پیام‌ها و مشتری‌های نمونه." : "همه‌ی تغییرهای دمو (سفارش‌ها، نوبت‌ها، پیام‌ها، مشتری‌ها) پاک شود و داده‌های نمونه از اول ساخته شوند؟")) return;
+    resetSample(demoShop, hasBookings);
+    onRestart?.();
+    setRound((n) => n + 1);
+  };
+  const DEMO_NOTE = `${onRestart ? "محصولات و متن‌ها، و " : ""}سفارش‌ها، مشتری‌ها، نوبت‌ها و پیام‌ها نمونه‌اند تا همه‌چیز را امتحان کنید؛ از خود سایت هم نوبت بگیرید، سفارش بدهید یا پیام بفرستید و این‌جا ببینیدش. تغییرها فقط در همین مرورگر می‌ماند و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد.`;
+  const [demoInfo, setDemoInfo] = useState(false);
+  const [panelTour, setPanelTour] = useState(panelTourDue);
+  const closePanelTour = () => {
+    try {
+      sessionStorage.setItem(PANEL_TOUR_SEEN, "1");
+    } catch {
+      /* storage blocked */
+    }
+    setPanelTour(false);
+  };
+  // products has its own introduction on booking sites
+  const ownIntro = (id: Tab) => id === "products" && Boolean(escape || clinic || studio || stay || rental);
+
+  // the tabs this kind of site has, in their order
+  const visibleTabs = (
             [
               ["dashboard", "📊 داشبورد"],
               ["gold", "💰 نرخ روز طلا"],
@@ -279,7 +325,50 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
             .filter(([id]) => id !== "gold" || Boolean(gold))
             .filter(([id]) => !ESCAPE_ONLY.includes(id) || Boolean(escape))
             .filter(([id]) => !(panel?.hide ?? []).includes(id) && (id !== "blog" || hasBlog) && (id !== "extras" || !panel || Boolean(panel.extras && Object.keys(panel.extras).length)))
-            .sort(([a], [b]) => (clinic ? CLINIC_TABS.indexOf(a) - CLINIC_TABS.indexOf(b) : studio ? STUDIO_TABS.indexOf(a) - STUDIO_TABS.indexOf(b) : menu ? MENU_TABS.indexOf(a) - MENU_TABS.indexOf(b) : bookingRank(a) - bookingRank(b)))
+            .sort(([a], [b]) => (clinic ? CLINIC_TABS.indexOf(a) - CLINIC_TABS.indexOf(b) : studio ? STUDIO_TABS.indexOf(a) - STUDIO_TABS.indexOf(b) : menu ? MENU_TABS.indexOf(a) - MENU_TABS.indexOf(b) : bookingRank(a) - bookingRank(b)));
+
+  // the guide: what the panel is, where its main parts are, and the bar at the top
+  const KEY_TABS: Tab[] = ["inbox", "orders", "calendar", "products", "schedule", "pages"];
+  const keyTabs = KEY_TABS.map((id) => visibleTabs.find(([t]) => t === id))
+    .filter((x): x is NonNullable<typeof x> => Boolean(x))
+    .slice(0, 3)
+    .map(([, label]) => `«${label.replace(/^\S+\s/, "")}»`);
+  const panelSteps: Step[] = [
+    { title: "این پنل مدیریت سایت شماست 👋", text: "هر چیزی را این‌جا تغییر دهید، همان لحظه در سایت دیده می‌شود؛ مثلاً یک قیمت یا متن را عوض کنید، پنل را ببندید و نتیجه را در سایت ببینید." },
+    { target: ".shm-tabs", title: "🗂 بخش‌های پنل", text: `از این فهرست به هر بخش بروید؛ بالای هر بخش توضیح کوتاهی هست. برای شروع: ${keyTabs.slice(0, -1).join("، ")}${keyTabs.length > 1 ? " و " : ""}${keyTabs[keyTabs.length - 1] ?? ""}.` },
+    { target: ".shm-head-acts", title: "🧪 دمو، ↺ ریست و بستن", text: "داده‌ها نمونه‌اند و تغییرها فقط در همین مرورگر می‌ماند. «ریست» همه‌چیز را به حالت اول برمی‌گرداند و «بستن» شما را به سایت برمی‌گرداند." },
+  ];
+
+  return (
+    <div className="shm" dir="rtl" role="dialog" aria-label={menu || cinema ? "مدیریت سایت" : "مدیریت فروشگاه"}>
+      <header className="shm-head">
+        <h2>{cinema ? "🎬 مدیریت سایت" : stay ? "🏡 مدیریت اقامتگاه" : rental ? "🎙 مدیریت استودیو" : escape ? "🔐 مدیریت اتاق فرار" : clinic ? "🩺 مدیریت مطب" : studio ? "📸 مدیریت آتلیه" : menu ? "☕ مدیریت سایت" : gold ? "💍 مدیریت طلافروشی" : cake ? "🧁 مدیریت شیرینی‌پزی" : gym ? "🏋️ مدیریت باشگاه" : "🛍 مدیریت فروشگاه"}</h2>
+        <div className="shm-head-acts">
+          {mode === "sample" && (
+            <span className="shm-pop">
+              <button type="button" className="shm-demo" aria-expanded={demoInfo} title={DEMO_NOTE} onClick={() => setDemoInfo(!demoInfo)}>
+                🧪 دمو
+              </button>
+              {demoInfo && (
+                <span className="shm-demo-note" role="note" onClick={() => setDemoInfo(false)}>
+                  {DEMO_NOTE}
+                </span>
+              )}
+            </span>
+          )}
+          {mode === "sample" && (
+            <button type="button" className="btn ghost small shm-reset" title="ریست داده‌های دمو: همه‌چیز به حالت اول برمی‌گردد" aria-label="ریست داده‌های دمو" onClick={resetDemo}>
+              ↺<span> ریست دمو</span>
+            </button>
+          )}
+          <button type="button" className="btn small" title="بستن و برگشت به سایت" onClick={onClose}>
+            بستن ✕
+          </button>
+        </div>
+      </header>
+      <div className="shm-main">
+        <nav className="shm-tabs" role="tablist" aria-label="بخش‌های مدیریت فروشگاه">
+          {visibleTabs
             .map(([id, label, extra]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
               <span>{label}</span>
@@ -289,26 +378,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         </nav>
       <ShopApiContext.Provider value={source}>
       <div className="shm-body">
-        {mode === "sample" && (
-          <p className="shm-sample">
-            <span>
-              🧪 <b>حالت دمو:</b> {onRestart ? "محصولات و متن‌ها، و " : ""}سفارش‌ها، مشتری‌ها، نوبت‌ها و پیام‌ها نمونه‌اند تا همه‌چیز را امتحان کنید؛ از خود سایت (پیش‌نمایش) هم نوبت بگیرید، سفارش بدهید یا پیام بفرستید و این‌جا ببینیدش. این تغییرها فقط در همین مرورگر است و بعد از ۱۰ دقیقه دوری خودبه‌خود به حالت اول برمی‌گردد. با اولین سفارش، مشتری یا پیام واقعی سایت منتشرشده، اطلاعات واقعی این‌جا می‌آید.
-            </span>
-            <button
-              type="button"
-              className="btn ghost small"
-              onClick={() => {
-                const all = Boolean(onRestart);
-                if (!window.confirm(all ? "همه‌چیز به حالت اول قالب برگردد؟ محصولات، متن‌ها، عکس‌ها و رنگ‌ها، و سفارش‌ها، نوبت‌ها، پیام‌ها و مشتری‌های نمونه." : "همه‌ی تغییرهای دمو (سفارش‌ها، نوبت‌ها، پیام‌ها، مشتری‌ها) پاک شود و داده‌های نمونه از اول ساخته شوند؟")) return;
-                resetSample(demoShop, hasBookings);
-                onRestart?.();
-                setRound((n) => n + 1);
-              }}
-            >
-              ↺ ریست داده‌های دمو
-            </button>
-          </p>
-        )}
+        {mode !== "loading" && TAB_HINTS[tab] && !ownIntro(tab) && <p className="muted shm-tabhint">{TAB_HINTS[tab]}</p>}
         {mode === "loading" && <p className="muted shm-hint">در حال بارگذاری…</p>}
         {mode !== "loading" && (
           <>
@@ -353,6 +423,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
       </ShopApiContext.Provider>
       </div>
       <footer className="shm-foot muted">{resumeId ? "تغییرات خودکار ذخیره می‌شوند و بعد از «انتشار» در سایت دیده می‌شوند." : "حالت امتحانی: تغییرات فقط در همین مرورگر می‌ماند و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد."}</footer>
+      {panelTour && mode === "sample" && <Tour steps={panelSteps} offKey={PANEL_TOUR_OFF} label="راهنمای پنل مدیریت" onClose={closePanelTour} />}
     </div>
   );
 }
