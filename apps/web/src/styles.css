@@ -1746,3 +1746,30 @@ body:has(.site-editor) { background: #14111f; }
 .shm-hero-phone { width: 96px; height: 170px; }
 .shm-hero-desk { width: 200px; height: 112px; border-radius: 6px; }
 .shm-hero-phone img, .shm-hero-desk img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Phones keep «نمایش» in the bar and put the edit switch among the tools; wide screens the other way round */
+.ws-show-m, .ws-edit-tools { display: none !important; }
+@media (max-width: 760px) {
+  .ws-show-m { display: inline-flex !important; }
+  .ws-tools.open .ws-edit-tools { display: inline-flex !important; }
+  .ws-show-full, .ws-bar .ws-edit-bar { display: none !important; }
+}
+
+/* The guide for a template being tried: a see-through dark layer with the button explained left clear */
+.tt { position: fixed; inset: 0; z-index: 1000; }
+.tt-dim { position: absolute; inset: 0; background: rgb(12 9 24 / 0.6); }
+.tt-hole { position: absolute; border-radius: 12px; box-shadow: 0 0 0 9999px rgb(12 9 24 / 0.6), 0 0 0 2px #f4be6a, 0 0 24px rgb(244 190 106 / 0.55); transition: top .25s, left .25s, width .25s, height .25s; pointer-events: none; }
+.tt-card { position: absolute; display: grid; gap: 10px; padding: 18px 18px 14px; border-radius: 16px; background: #221d38; border: 1px solid #4a4366; color: #e9dff2; box-shadow: 0 18px 40px rgb(0 0 0 / .5); font-size: .92rem; line-height: 1.8; }
+.tt-card.mid { top: 50%; left: 50%; width: min(360px, calc(100vw - 32px)); transform: translate(-50%, -50%); }
+.tt-card b { color: #fff; font-size: 1.02rem; padding-inline-end: 22px; }
+.tt-card p { margin: 0; color: #d8cfe6; }
+.tt-x { position: absolute; top: 8px; inset-inline-end: 10px; width: 28px; height: 28px; border: 0; border-radius: 8px; background: none; color: #bfb4d4; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.tt-x:hover { background: #2f2850; color: #fff; }
+.tt-dots { display: flex; gap: 5px; }
+.tt-dots i { width: 7px; height: 7px; border-radius: 50%; background: #4a4366; }
+.tt-dots i.on { width: 18px; border-radius: 99px; background: #f4be6a; }
+.tt-acts { display: flex; align-items: center; gap: 8px; }
+.tt-off { display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto; color: #bfb4d4; font-size: .82rem; cursor: pointer; }
+.tt-off input { width: 16px; height: 16px; accent-color: #f4be6a; }
+.tt-btn { height: 34px; padding: 0 16px; border: 1px solid #f4be6a; border-radius: 99px; background: #f4be6a; color: #1d1733; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.tt-btn.ghost { background: none; color: #f4be6a; }

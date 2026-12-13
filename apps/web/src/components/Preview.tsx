@@ -19,6 +19,7 @@ import { ShopManager } from "./shop/ShopManager";
 import { SeoPanel } from "./shop/SeoPanel";
 import { onSampleChange, resetSampleInbox, sampleAccountAction, sampleBookingVisitor, sampleMessagesApi, sampleOrder, sampleShopFor, sampleSiteForm, sampleVisitor, touchSample } from "./shop/sampleData";
 import { ShopApiContext } from "./shop/shopApi";
+import { TryTour, tourIsOff } from "./TryTour";
 import { api } from "../api";
 
 type Device = "desktop" | "mobile";
@@ -433,13 +434,16 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     setPanel(true);
   };
 
-  /** The edit switch: in the bar's own place when the page asks for it, else among the tools. */
-  const editSwitch = (
+  /**
+   * The edit switch: in the bar's own place when the page asks for it, else among the tools. With a bar of
+   * its own, phones get it among the tools instead (the bar keeps «نمایش» in its place there).
+   */
+  const makeEdit = (where: string) => (
     <button
       type="button"
       role="switch"
       aria-checked={editing}
-      className={`ws-edit${editing ? " on" : ""}`}
+      className={`ws-edit${where ? ` ${where}` : ""}${editing ? " on" : ""}`}
       title={editing ? "ویرایش روشن است: روی هر متن یا تصویر کلیک کنید. برای امتحان دکمه‌ها و لینک‌ها خاموشش کنید." : "ویرایش خاموش است: دکمه‌ها و لینک‌ها مثل سایت واقعی کار می‌کنند."}
       onClick={() => setEditing(!editing)}
     >
@@ -452,6 +456,19 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     </button>
   );
   const barTakesEdit = typeof bar === "function";
+  // what the manager holds, for its button and for the guide
+  const manageTitle = site.shop
+    ? site.cinema ? "مدیریت سایت: فیلم‌ها، ژانرها، نظر تماشاگران، اعضا، مقاله‌ها و سئو" : site.stay ? "مدیریت اقامتگاه: رزروها، اتاق‌ها، خدمات اضافه، کدهای تخفیف و بلاگ" : site.rental ? "مدیریت استودیو: رزروها، ساعت کاری، استودیوها، خدمات و بلاگ" : site.escape ? "مدیریت اتاق فرار: رزروها، تقویم سانس‌ها، اتاق‌ها، کارت‌های هدیه و گزارش‌ها" : site.clinic ? "مدیریت مطب: نوبت‌ها، ساعت کاری، تعرفه‌ها، رویدادها و بلاگ" : site.studio ? "مدیریت آتلیه: پیام‌ها و رزروها، پکیج‌ها، تیم، بلاگ" : site.services ? "مدیریت سایت: خدمات، فروشگاه، سفارش‌ها و بلاگ" : site.menu && site.sells ? "مدیریت سایت: منو، فروشگاه، سفارش‌ها و QR کد" : site.menu ? "مدیریت سایت: منو، QR کد و محتوای صفحه‌ها" : site.gym ? "مدیریت باشگاه: رزرو کلاس‌ها، برنامه‌ی هفتگی، اشتراک‌ها، فروشگاه، رویدادها و بلاگ" : site.cake ? "مدیریت شیرینی‌پزی: سفارش‌ها، کیک‌های سفارشی، محصولات، کدهای تخفیف و بلاگ" : site.gold ? "مدیریت طلافروشی: نرخ روز طلا، محصولات، سفارش‌ها، کدهای تخفیف و گزارش‌ها" : "مدیریت فروشگاه: سفارش‌ها، محصولات، تیکت‌ها و گزارش‌ها"
+    : "مدیریت سایت: سئو و پیام‌های فرم تماس";
+  const firstTry = site.escape ? "یک سانس رزرو کنید" : site.cinema ? "فیلم‌ها را ببینید و نظر بدهید" : site.clinic || site.studio || site.rental || site.stay || site.gym || site.bookings ? "یک نوبت یا رزرو ثبت کنید" : site.shop ? "محصولی به سبد اضافه کنید و سفارش دهید" : "فرم تماس را امتحان کنید";
+  // the guide for a template being tried: every visit, until the visitor asks it not to come back
+  const [tour, setTour] = useState(() => !resumeId && !tourIsOff());
+  const showButton = (where: string) => (
+    <button type="button" className={`ws-chip primary ${where}`} title="دیدن سایت در کل صفحه" onClick={() => setFull(true)}>
+      {icon("M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z")}
+      نمایش
+    </button>
+  );
 
   const icon = (d: string) => (
     <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -477,8 +494,9 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             </button>
           </>
         ) : (
-          typeof bar === "function" ? bar(editSwitch) : bar
+          typeof bar === "function" ? bar(makeEdit("ws-edit-bar")) : bar
         )}
+        {!full && showButton("ws-show-m")}
         <span className="ws-gap" />
         <button type="button" className="ws-chip ws-more" aria-expanded={toolsOpen} onClick={() => setToolsOpen(!toolsOpen)}>
           {icon(toolsOpen ? "M6 6l12 12 M18 6L6 18" : "M4 7h16 M4 12h16 M4 17h16")}
@@ -509,7 +527,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             {icon("M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2")}
           </button>
         </div>
-        {!barTakesEdit && editSwitch}
+        {!barTakesEdit ? makeEdit("") : !full && makeEdit("ws-edit-tools")}
         {AI_ENABLED && (
         <button
           type="button"
@@ -523,13 +541,13 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
         </button>
         )}
         {site.shop && (
-          <button type="button" className="ws-chip" title={site.cinema ? "مدیریت سایت: فیلم‌ها، ژانرها، نظر تماشاگران، اعضا، مقاله‌ها و سئو" : site.stay ? "مدیریت اقامتگاه: رزروها، اتاق‌ها، خدمات اضافه، کدهای تخفیف و بلاگ" : site.rental ? "مدیریت استودیو: رزروها، ساعت کاری، استودیوها، خدمات و بلاگ" : site.escape ? "مدیریت اتاق فرار: رزروها، سانس‌ها، اتاق‌ها و بلاگ" : site.clinic ? "مدیریت مطب: نوبت‌ها، ساعت کاری، تعرفه‌ها، رویدادها و بلاگ" : site.studio ? "مدیریت آتلیه: پیام‌ها و رزروها، پکیج‌ها، تیم، بلاگ" : site.services ? "مدیریت سایت: خدمات، فروشگاه، سفارش‌ها و بلاگ" : site.menu && site.sells ? "مدیریت سایت: منو، فروشگاه، سفارش‌ها و QR کد" : site.menu ? "مدیریت سایت: منو، QR کد و محتوای صفحه‌ها" : site.gym ? "مدیریت باشگاه: رزرو کلاس‌ها، برنامه‌ی هفتگی، اشتراک‌ها، فروشگاه، رویدادها و بلاگ" : site.cake ? "مدیریت شیرینی‌پزی: سفارش‌ها، کیک‌های سفارشی، محصولات، کدهای تخفیف و بلاگ" : site.gold ? "مدیریت طلافروشی: نرخ روز طلا، محصولات، سفارش‌ها، کدهای تخفیف و گزارش‌ها" : "مدیریت فروشگاه: سفارش‌ها، محصولات، تیکت‌ها و گزارش‌ها"} onClick={() => { setShopFocus(undefined); setShopOpen(true); }}>
+          <button type="button" className="ws-chip ws-try-manage" title={manageTitle} onClick={() => { setShopFocus(undefined); setShopOpen(true); }}>
             ⚙️ مدیریت
           </button>
         )}
         {!site.shop && (site.pages || site.kind === "PORTFOLIO") && (
           <span className="ws-pop">
-            <button type="button" className="ws-chip ws-manage" aria-expanded={Boolean(manageOpen)} title="مدیریت سایت: سئو و پیام‌های فرم تماس" onClick={(e) => {
+            <button type="button" className="ws-chip ws-manage ws-try-manage" aria-expanded={Boolean(manageOpen)} title={manageTitle} onClick={(e) => {
                 // placed on the page, so the bar's sideways scrolling does not cut it off
                 const r = e.currentTarget.getBoundingClientRect();
                 setManageOpen(manageOpen ? null : { top: r.bottom + 6, left: r.left });
@@ -552,12 +570,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             )}
           </span>
         )}
-        {!full && (
-          <button type="button" className="ws-chip primary" title="دیدن سایت در کل صفحه" onClick={() => setFull(true)}>
-            {icon("M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z")}
-            نمایش
-          </button>
-        )}
+        {!full && showButton("ws-show-full")}
         </div>
       </div>
       )}
@@ -594,6 +607,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
   return (
     <>
       {full ? createPortal(workspace, document.body) : workspace}
+      {tour && !full && <TryTour firstTry={firstTry} manages={manageTitle.split(": ")[1] ?? manageTitle} onTools={setToolsOpen} onClose={() => setTour(false)} />}
       {formNote && (
         <div className="ws-form-note" role="status">
           <b>پیش‌نمایش:</b> {formNote}
