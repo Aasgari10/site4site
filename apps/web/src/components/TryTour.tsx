@@ -58,6 +58,9 @@ export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
   const steps = useMemo<Step[]>(
     () => [
       { title: "به نسخه‌ی آزمایشی خوش آمدید 👋", text: `این سایت کاملاً کار می‌کند. صفحه‌ها را بگردید و ${firstTry}؛ هر چیزی که این‌جا تغییر دهید فقط در همین مرورگر می‌ماند.` },
+      ...(phone
+        ? [{ target: ".ws-bar .ws-more", title: "🧰 ابزارها", text: "ابزارهای سایت این‌جا جمع شده‌اند: رفتن به صفحه‌های دیگر، پنل مدیریت، ویرایش و نمای موبایل و کامپیوتر. در مرحله‌های بعد یکی‌یکی نشانتان می‌دهیم." }]
+        : []),
       { target: ".ws-bar .ws-try-manage", inTools: true, title: "⚙️ پنل مدیریت", text: `سایت را از دید صاحب کسب‌وکار ببینید: ${manages}.` },
       { target: phone ? ".ws-tools .ws-edit-tools" : ".ws-bar .ws-edit-bar", inTools: phone, title: "✏️ ویرایش", text: "روشنش کنید و روی هر متن یا عکس بزنید تا همان‌جا تغییرش دهید؛ برای امتحان دکمه‌ها و لینک‌ها خاموشش کنید." },
       { target: ".ws-bar .ws-seg", inTools: true, title: "📱 موبایل و کامپیوتر", text: "سایت را در اندازه‌ی گوشی و کامپیوتر ببینید." },
@@ -123,13 +126,13 @@ export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
     const below = rect.bottom + 14 + 230 < window.innerHeight;
     if (below) cardStyle.top = rect.bottom + 14;
     else cardStyle.bottom = window.innerHeight - rect.top + 14;
-    const w = Math.min(340, window.innerWidth - 24);
+    const w = Math.min(phone ? 340 : 440, window.innerWidth - 24);
     cardStyle.left = Math.max(12, Math.min(window.innerWidth - w - 12, rect.left + rect.width / 2 - w / 2));
     cardStyle.width = w;
   }
 
   return (
-    <div className="tt" role="dialog" aria-modal="true" aria-label="راهنمای امتحان قالب" dir="rtl">
+    <div className={`tt${phone ? "" : " wide"}`} role="dialog" aria-modal="true" aria-label="راهنمای امتحان قالب" dir="rtl">
       {rect ? (
         <div className="tt-hole" style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
       ) : (

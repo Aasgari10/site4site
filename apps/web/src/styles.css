@@ -1773,3 +1773,16 @@ body:has(.site-editor) { background: #14111f; }
 .tt-off input { width: 16px; height: 16px; accent-color: #f4be6a; }
 .tt-btn { height: 34px; padding: 0 16px; border: 1px solid #f4be6a; border-radius: 99px; background: #f4be6a; color: #1d1733; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
 .tt-btn.ghost { background: none; color: #f4be6a; }
+/* the guide on wide screens: a larger card, sized and spaced for a desktop */
+.tt.wide .tt-card { gap: 14px; padding: 26px 28px 20px; border-radius: 20px; font-size: 1.02rem; line-height: 1.9; background: linear-gradient(180deg, #2a2346, #221d38); border-color: #5a5180; box-shadow: 0 24px 60px rgb(0 0 0 / .55), inset 0 1px 0 rgb(255 255 255 / .06); }
+.tt.wide .tt-card::before { content: ""; position: absolute; top: 0; inset-inline: 28px; height: 3px; border-radius: 0 0 4px 4px; background: linear-gradient(90deg, #5fe3d4, #f06bb0, #f4be6a); }
+.tt.wide .tt-card.mid { width: min(520px, calc(100vw - 48px)); padding: 32px 34px 24px; }
+.tt.wide .tt-card b { font-size: 1.25rem; }
+.tt.wide .tt-card.mid b { font-size: 1.45rem; }
+.tt.wide .tt-x { top: 14px; inset-inline-end: 16px; width: 32px; height: 32px; }
+.tt.wide .tt-dots i { width: 8px; height: 8px; }
+.tt.wide .tt-dots i.on { width: 22px; }
+.tt.wide .tt-btn { height: 40px; padding: 0 22px; font-size: .95rem; }
+.tt.wide .tt-off { font-size: .9rem; }
+.tt.wide .tt-off input { width: 18px; height: 18px; }
+.tt.wide .tt-hole { border-radius: 14px; }
