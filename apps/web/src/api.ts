@@ -101,6 +101,19 @@ export type Order = {
 
 export type Paged<T> = { items: T[]; page: number; pageSize: number; total: number; pages: number };
 
+export type VisitCount = { visitors: number; views: number };
+export type VisitStats = {
+  days: number;
+  today: VisitCount;
+  week: VisitCount;
+  range: VisitCount;
+  allTime: VisitCount & { since: string | null };
+  daily: ({ day: string } & VisitCount)[];
+  pages: ({ path: string } & VisitCount)[];
+  templates: { id: string; visitors: number }[];
+  sources: { source: string; visitors: number }[];
+};
+
 export type AdminStats = {
   users: number;
   newUsers7d: number;
@@ -418,6 +431,7 @@ export const api = {
     request<{ orderId: string; paymentUrl: string }>("POST", "/orders", { templateId }),
   admin: {
     stats: () => request<{ stats: AdminStats }>("GET", "/admin/stats"),
+    visits: (days: number) => request<VisitStats>("GET", `/admin/visits?days=${days}`),
     users: (page: number, q?: string) => request<Paged<AdminUser>>("GET", `/admin/users${qs({ page, q })}`),
     orders: (page: number, status?: string) => request<Paged<AdminOrder>>("GET", `/admin/orders${qs({ page, status })}`),
     templates: () => request<{ templates: AdminTemplate[] }>("GET", "/admin/templates"),

@@ -20,6 +20,7 @@ import { SeoPanel } from "./shop/SeoPanel";
 import { onSampleChange, resetSampleInbox, sampleAccountAction, sampleBookingVisitor, sampleMessagesApi, sampleOrder, sampleShopFor, sampleSiteForm, sampleVisitor, touchSample } from "./shop/sampleData";
 import { ShopApiContext } from "./shop/shopApi";
 import { TryTour, tourIsOff } from "./TryTour";
+import { trackVisit } from "../lib/visit";
 import { api } from "../api";
 
 type Device = "desktop" | "mobile";
@@ -463,6 +464,10 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
   const firstTry = site.escape ? "یک سانس رزرو کنید" : site.cinema ? "فیلم‌ها را ببینید و نظر بدهید" : site.clinic || site.studio || site.rental || site.stay || site.gym || site.bookings ? "یک نوبت یا رزرو ثبت کنید" : site.shop ? "محصولی به سبد اضافه کنید و سفارش دهید" : "فرم تماس را امتحان کنید";
   // the guide for a template being tried: every visit, until the visitor asks it not to come back
   const [tour, setTour] = useState(() => !resumeId && !tourIsOff());
+  // trying a template counts as a visit to it (the admin overview lists the templates people try)
+  useEffect(() => {
+    if (!resumeId) trackVisit(`/try/${theme.templateId}`);
+  }, [resumeId, theme.templateId]);
   const showButton = (where: string) => (
     <button type="button" className={`ws-chip primary ${where}`} title="دیدن سایت در کل صفحه" onClick={() => setFull(true)}>
       {icon("M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z")}

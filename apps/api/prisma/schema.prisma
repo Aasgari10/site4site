@@ -609,3 +609,19 @@ model BlogPost {
 
   @@index([published, publishedAt])
 }
+
+// ───────────── Visits to site4site ─────────────
+
+// One row per visitor, page and day: refreshing a page does not add rows. The visitor is a one-way hash
+// of the address, browser and day (with the server secret), so nobody can be traced across days.
+model SiteVisit {
+  id        String   @id @default(cuid())
+  day       String // Tehran calendar day, YYYY-MM-DD
+  visitor   String // hash, see above
+  path      String // the page ("/", "/templates", "/blog/…") or "/try/<template id>"
+  source    String // instagram | google | telegram | whatsapp | facebook | other | direct
+  createdAt DateTime @default(now())
+
+  @@unique([day, visitor, path])
+  @@index([day])
+}

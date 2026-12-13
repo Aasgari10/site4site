@@ -1800,3 +1800,22 @@ body:has(.site-editor) { background: #14111f; }
   .shm-reset span { display: none; }
   .shm-reset { min-width: 34px; padding: 0 10px; font-size: 1rem; }
 }
+
+/* Admin overview: visits to site4site */
+.vs h3 { margin: 0; font-size: 1.05rem; }
+.vs h4 { margin: 0 0 8px; font-size: .92rem; }
+.vs-head { justify-content: space-between; align-items: center; }
+.vs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.vs-card { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+.vs-card strong { font-size: 1.5rem; }
+.vs-chart { display: flex; align-items: flex-end; gap: 2px; height: 140px; padding: 8px 4px 0; border-bottom: 1px solid var(--border); direction: ltr; }
+.vs-bar { flex: 1; display: flex; align-items: flex-end; height: 100%; }
+.vs-bar i { display: block; width: 100%; min-height: 2px; border-radius: 4px 4px 0 0; background: linear-gradient(180deg, #f06bb0, #5b4bea); }
+.vs-bar:hover i { background: #f4be6a; }
+.vs-axis { justify-content: space-between; direction: ltr; }
+.vs-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.vs-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.vs-list li { position: relative; display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; border-radius: 8px; background: var(--surface); overflow: hidden; font-size: .88rem; }
+.vs-list li span, .vs-list li b { position: relative; z-index: 1; }
+.vs-fill { position: absolute; inset-block: 0; inset-inline-start: 0; background: rgb(91 75 234 / .12); }
+.vs-axis span { unicode-bidi: plaintext; }
