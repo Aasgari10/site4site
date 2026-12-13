@@ -11,6 +11,20 @@ export const SITE4SITE_CONTACT = {
 };
 
 /**
+ * Short addresses for sharing (in captions and stories): each opens one template, ready to try, as the
+ * "try and order" button does. The key is the path, the value the template id.
+ */
+export const SITE4SITE_SHORT_LINKS: Record<string, string> = {
+  "/escape": "escape-site",
+};
+
+/** Where a short address leads, or null when the path is not one. */
+export function shortLinkTarget(path: string): string | null {
+  const id = SITE4SITE_SHORT_LINKS[path.toLowerCase().replace(/\/+$/, "")];
+  return id ? `/resume/new?site=${encodeURIComponent(id)}` : null;
+}
+
+/**
  * The three site packages: the same site, differing only in how long it is supported. Starting prices in
  * million tomans (the final price is agreed on the phone). Keys match SiteOrderTier on the server.
  */

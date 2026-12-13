@@ -40,7 +40,7 @@ function mixed<M extends { category: string }>(list: M[]): M[] {
   return out.concat(personal.slice(p));
 }
 
-const FEATURED = ["pardeh-site", "barg-shop", "tanin-site"];
+const FEATURED = ["escape-site", "pardeh-site", "barg-shop", "tanin-site"];
 
 type Category = "shop" | "booking" | "media" | "personal";
 const CATEGORIES: { key: Category | "all"; label: string; en: string }[] = [
@@ -245,7 +245,12 @@ export function Templates() {
   const wide = useWide();
   const { t, num, lang } = useLang();
   const fa = num;
-  const all = useMemo(() => mixed(SITE_TEMPLATES.map((x) => metaOf(x, t))), [lang]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The newest template (FEATURED[0]) leads the list too, on every screen size.
+  const all = useMemo(() => {
+    const list = mixed(SITE_TEMPLATES.map((x) => metaOf(x, t)));
+    const lead = list.findIndex((m) => m.t.id === FEATURED[0]);
+    return lead > 0 ? [list[lead]!, ...list.slice(0, lead), ...list.slice(lead + 1)] : list;
+  }, [lang]); // eslint-disable-line react-hooks/exhaustive-deps
   const featured = useMemo(() => FEATURED.map((id) => all.find((m) => m.t.id === id)).filter(Boolean) as Meta[], [all]);
   // The footer links to one kind of site: /templates?cat=shop
   const [params] = useSearchParams();

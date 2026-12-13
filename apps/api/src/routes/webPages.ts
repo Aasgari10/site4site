@@ -10,6 +10,7 @@ import { Router, type Response } from "express";
 import { SITE_TEMPLATES } from "@rb/templates";
 import { prisma } from "../db";
 import { env } from "../env";
+import { shortLinkTarget } from "@rb/schema";
 import { classify, renderMainRobots, renderMainSitemap, renderWebPage, type BlogCardData } from "../render/webPage";
 
 export const PAGE_HEADER = "x-site4site-page";
@@ -59,6 +60,8 @@ webPagesRouter.get("*", async (req, res, next) => {
   if (req.get(PAGE_HEADER) !== "1") return next();
   try {
     if (req.path === "/robots.txt") return send(res, 200, "text/plain", renderMainRobots(env.appUrl));
+    const short = shortLinkTarget(req.path);
+    if (short) return res.redirect(302, short);
     if (req.path === "/sitemap.xml") return send(res, 200, "application/xml", renderMainSitemap(env.appUrl, await publishedPosts()));
 
     const route = classify(req.path);

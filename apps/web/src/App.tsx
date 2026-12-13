@@ -1,5 +1,6 @@
 import type React from "react";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { shortLinkTarget } from "@rb/schema";
 import { RequireAuth, useAuth } from "./auth";
 import { DRAFT_ID } from "./components/editor/useResumeDoc";
 import { ComingSoon } from "./landing/ComingSoon";
@@ -77,6 +78,10 @@ function AppRoutes() {
       </Routes>
     );
   }
+
+  // A short address for sharing (site4site.ir/escape): the server redirects it; this covers development.
+  const short = shortLinkTarget(pathname);
+  if (short) return <Navigate to={short} replace />;
 
   // Development only: one template at full size, for the template pictures (scripts/snap-templates.mjs).
   if (import.meta.env.DEV && pathname === "/__snap") return <SnapPage />;
