@@ -1786,3 +1786,17 @@ body:has(.site-editor) { background: #14111f; }
 .tt.wide .tt-off { font-size: .9rem; }
 .tt.wide .tt-off input { width: 18px; height: 18px; }
 .tt.wide .tt-hole { border-radius: 14px; }
+
+/* Manager bar: the demo badge (its note opens on a tap), reset and close; each tab's one-line purpose */
+.shm-head-acts { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.shm-pop { position: relative; display: inline-flex; }
+.shm-demo { height: 30px; padding: 0 12px; border: 1px dashed #d9b44a; border-radius: 99px; background: #fff8e1; color: #7a5a00; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.shm-demo-note { position: absolute; top: calc(100% + 8px); inset-inline-end: 0; z-index: 5; width: min(320px, 80vw); padding: 12px 14px; border-radius: 12px; background: #fffdf5; border: 1px solid #ecd9a0; color: #5c4a12; font-size: .84rem; line-height: 1.8; box-shadow: 0 12px 30px rgb(0 0 0 / .15); cursor: pointer; }
+.shm-reset { white-space: nowrap; }
+.shm-tabhint { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border); font-size: .9rem; line-height: 1.8; }
+@media (max-width: 760px) {
+  .shm-head h2 { font-size: .95rem; }
+  .shm-head-acts { gap: 6px; }
+  .shm-reset span { display: none; }
+  .shm-reset { min-width: 34px; padding: 0 10px; font-size: 1rem; }
+}

@@ -7,23 +7,24 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "reac
 
 const OFF_KEY = "s4s-try-tour-off";
 
-export function tourIsOff(): boolean {
+/** Whether the visitor asked a guide (by its key) not to come back. */
+export function tourIsOff(key = OFF_KEY): boolean {
   try {
-    return localStorage.getItem(OFF_KEY) === "1";
+    return localStorage.getItem(key) === "1";
   } catch {
     return false;
   }
 }
 
-function turnOff() {
+function turnOff(key: string) {
   try {
-    localStorage.setItem(OFF_KEY, "1");
+    localStorage.setItem(key, "1");
   } catch {
     /* storage blocked: the guide simply shows again next time */
   }
 }
 
-type Step = {
+export type Step = {
   /** CSS selector of the button to leave clear; none for a card in the middle of the screen. */
   target?: string;
   /** The step points into the phone's «ابزارها» menu, which is opened for it. */
@@ -42,6 +43,16 @@ type Props = {
   onClose: () => void;
 };
 
+type TourProps = {
+  steps: Step[];
+  /** The localStorage key that «دیگر نمایش نده» sets. */
+  offKey: string;
+  label: string;
+  /** Open or close the phone tools menu, for steps marked inTools. */
+  onTools?: (open: boolean) => void;
+  onClose: () => void;
+};
+
 const isPhone = () => window.matchMedia("(max-width: 760px)").matches;
 
 /** The first matching element that is actually on screen. */
@@ -53,6 +64,7 @@ function visible(selector: string): HTMLElement | null {
   return null;
 }
 
+/** The guide for a template being tried: the site's own buttons, one by one. */
 export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
   const phone = isPhone();
   const steps = useMemo<Step[]>(
@@ -69,7 +81,12 @@ export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
     ],
     [firstTry, manages, phone],
   );
+  return <Tour steps={steps} offKey={OFF_KEY} label="راهنمای امتحان قالب" onTools={onTools} onClose={onClose} />;
+}
 
+/** A guide: a see-through layer, the explained element left clear, and a card with the steps. */
+export function Tour({ steps, offKey, label, onTools, onClose }: TourProps) {
+  const phone = isPhone();
   const [i, setI] = useState(0);
   const [off, setOff] = useState(false);
   const [rect, setRect] = useState<DOMRect | null>(null);
@@ -77,7 +94,7 @@ export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
 
   // open the phone tools menu for the steps that point into it
   useEffect(() => {
-    if (phone) onTools(Boolean(step.inTools));
+    if (phone) onTools?.(Boolean(step.inTools));
   }, [phone, step, onTools]);
 
   const measure = useCallback(() => {
@@ -107,8 +124,8 @@ export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
   }, [step, steps.length]);
 
   const close = () => {
-    if (off) turnOff();
-    if (phone) onTools(false);
+    if (off) turnOff(offKey);
+    if (phone) onTools?.(false);
     onClose();
   };
   const last = i === steps.length - 1;
@@ -123,16 +140,25 @@ export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
   const pad = 6;
   const cardStyle: React.CSSProperties = {};
   if (rect) {
-    const below = rect.bottom + 14 + 230 < window.innerHeight;
-    if (below) cardStyle.top = rect.bottom + 14;
-    else cardStyle.bottom = window.innerHeight - rect.top + 14;
     const w = Math.min(phone ? 340 : 440, window.innerWidth - 24);
-    cardStyle.left = Math.max(12, Math.min(window.innerWidth - w - 12, rect.left + rect.width / 2 - w / 2));
+    const H = 260; // about the card's height
+    const vh = window.innerHeight;
     cardStyle.width = w;
+    if (rect.bottom + 14 + H < vh) {
+      cardStyle.top = rect.bottom + 14;
+    } else if (rect.top - 14 - H > 0) {
+      cardStyle.bottom = vh - rect.top + 14;
+    } else {
+      // a tall element (the panel's tab list): beside it, level with its top
+      cardStyle.top = Math.max(12, Math.min(vh - H - 12, rect.top + 40));
+      const side = rect.left > w + 28 ? rect.left - w - 14 : rect.right + 14;
+      cardStyle.left = Math.max(12, Math.min(window.innerWidth - w - 12, side));
+    }
+    if (cardStyle.left === undefined) cardStyle.left = Math.max(12, Math.min(window.innerWidth - w - 12, rect.left + rect.width / 2 - w / 2));
   }
 
   return (
-    <div className={`tt${phone ? "" : " wide"}`} role="dialog" aria-modal="true" aria-label="راهنمای امتحان قالب" dir="rtl">
+    <div className={`tt${phone ? "" : " wide"}`} role="dialog" aria-modal="true" aria-label={label} dir="rtl">
       {rect ? (
         <div className="tt-hole" style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
       ) : (
