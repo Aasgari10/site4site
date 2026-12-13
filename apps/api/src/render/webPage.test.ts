@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { classify, pageUrl, renderMainRobots, renderMainSitemap, renderWebPage } from "./webPage";
+import { shortLinkTarget } from "@rb/schema";
 
 const SHELL = `<!doctype html>
 <html lang="fa" dir="rtl">
@@ -101,4 +102,11 @@ test("web pages: robots and sitemap of the main site", () => {
   assert.match(xml, /<loc>https:\/\/site4site\.ir\/pricing<\/loc>/);
   assert.match(xml, /<url><loc>https:\/\/site4site\.ir\/blog<\/loc><lastmod>2026-12-03<\/lastmod><\/url>/);
   assert.match(xml, new RegExp(`<loc>${pageUrl(BASE, "/blog/سلام")}</loc><lastmod>2026-12-03</lastmod>`));
+});
+
+test("short addresses open their template to try; other paths are not short addresses", () => {
+  assert.equal(shortLinkTarget("/escape"), "/resume/new?site=escape-site");
+  assert.equal(shortLinkTarget("/Escape/"), "/resume/new?site=escape-site");
+  assert.equal(shortLinkTarget("/templates"), null);
+  assert.equal(shortLinkTarget("/escape/x"), null);
 });
