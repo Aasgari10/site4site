@@ -5,7 +5,7 @@
 
 /** How to reach site4site. An empty value is not shown; phone "09…" (also used for WhatsApp). */
 export const SITE4SITE_CONTACT = {
-  phone: "09185612083",
+  phone: "09995016686",
   telegram: "Aasgari10", // without @
   instagram: "ali_asgari2083",
 };
