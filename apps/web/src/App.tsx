@@ -1,6 +1,8 @@
 import type React from "react";
+import { useEffect } from "react";
 import { Link, Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { shortLinkTarget } from "@rb/schema";
+import { countedPage, trackVisit } from "./lib/visit";
 import { RequireAuth, useAuth } from "./auth";
 import { DRAFT_ID } from "./components/editor/useResumeDoc";
 import { ComingSoon } from "./landing/ComingSoon";
@@ -46,6 +48,11 @@ function AppRoutes() {
   const { user, logout } = useAuth();
   const { pathname, search } = useLocation();
   const wide = pathname.startsWith("/resumes/") || pathname.startsWith("/admin");
+
+  // a page view of site4site, for the visit numbers in the admin overview
+  useEffect(() => {
+    if (countedPage(pathname)) trackVisit(pathname);
+  }, [pathname]);
 
   // The print page renders without the app shell so only the resume reaches the PDF.
   if (/^\/resumes\/[^/]+\/print$/.test(pathname)) {

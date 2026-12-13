@@ -21,6 +21,7 @@ import { SiteOrdersAdmin } from "../components/SiteOrdersAdmin";
 import { BlogAdmin } from "../components/BlogAdmin";
 import { CommentsAdmin } from "../components/CommentsAdmin";
 import { TicketsAdmin } from "../components/TicketsAdmin";
+import { VisitStats } from "../components/VisitStats";
 import { formatToman } from "../format";
 import { AI_ENABLED } from "../features";
 import { Badge, markSeen, useNotes } from "../notify";
@@ -191,14 +192,17 @@ function Overview() {
   ];
 
   return (
-    <div className="stat-grid">
-      {cards.map((c) => (
-        <div key={c.label} className="card stat-card">
-          <span className="muted small">{c.label}</span>
-          <strong>{c.value}</strong>
-          {c.hint && <span className="muted small">{c.hint}</span>}
-        </div>
-      ))}
+    <div className="stack">
+      <div className="stat-grid">
+        {cards.map((c) => (
+          <div key={c.label} className="card stat-card">
+            <span className="muted small">{c.label}</span>
+            <strong>{c.value}</strong>
+            {c.hint && <span className="muted small">{c.hint}</span>}
+          </div>
+        ))}
+      </div>
+      <VisitStats />
     </div>
   );
 }

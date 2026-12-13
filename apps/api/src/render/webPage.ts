@@ -89,6 +89,9 @@ const STEPS = [
 const packageLines = () =>
   SITE4SITE_PACKAGES.map((k) => `بسته‌ی ${k.name}: از ${fa(k.from)} میلیون تومان، با ${fa(k.supportMonths)} ماه پشتیبانی`);
 
+/** "More than N templates", N rounded down to a multiple of 5, so the claim stays true as templates come and go. */
+const moreThan = (count: number) => `بیش از ${fa(Math.max(5, Math.floor((count - 1) / 5) * 5))}`;
+
 /** The text of each public page (Persian, the site's default language). */
 function pageBody(path: PublicPagePath, ctx: { templates: string[]; posts: BlogCardData[] }): string {
   const m = PAGE_META[path].fa;
@@ -98,7 +101,7 @@ function pageBody(path: PublicPagePath, ctx: { templates: string[]; posts: BlogC
         `<h1>طراحی سایت آماده با پنل مدیریت؛ پیش از سفارش امتحانش کنید</h1>`,
         p(m.description),
         ul([
-          `بیش از ${fa(30)} قالب آماده برای کسب‌وکارهای مختلف`,
+          `${moreThan(ctx.templates.length)} قالب آماده برای کسب‌وکارهای مختلف`,
           "امتحان رایگان هر قالب، بدون ثبت‌نام: متن و عکس را همان‌جا عوض کنید",
           "پنل مدیریت کامل: محصولات، سفارش‌ها، نوبت‌ها، بلاگ و سئو",
           "فروشگاه اینترنتی و نوبت‌دهی آنلاین",
@@ -125,7 +128,7 @@ function pageBody(path: PublicPagePath, ctx: { templates: string[]; posts: BlogC
         `<h1>درباره‌ی site4site</h1>`,
         p("چند برنامه‌نویس و طراح که شب‌ها هم چراغشان روشن است. سایت آماده با پنل مدیریت برای کسب‌وکارها می‌سازیم."),
         ul([
-          `بیش از ${fa(30)} قالب آماده`,
+          `${moreThan(ctx.templates.length)} قالب آماده`,
           "امتحان قالب با پنل، رایگان و بدون ثبت‌نام",
           `تا ${fa(Math.max(...SITE4SITE_PACKAGES.map((k) => k.supportMonths)))} ماه پشتیبانی بعد از تحویل`,
           "قبل از خرید، یک روز صاحب سایت باشید",
