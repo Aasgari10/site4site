@@ -19,6 +19,7 @@ import { FormMeta, Opt, PageLink, Socials, blockOn, ed, item, partsCss } from ".
 import { ZoomOpen } from "./zoom";
 import { L, Lf, digits, templateLocale, useTemplateLang } from "../i18n";
 import { PARDEH_EN } from "./pardeh.en";
+import { pardehSampleEn } from "./pardeh.sample-en";
 import { AccountPage, InfoPage, infoPages, shopkitCss } from "./shopkit";
 
 /** Home page sections the user can switch off. */
@@ -225,7 +226,7 @@ function Logo({ view }: { view: View }) {
   const b = view.ctx.data.basics;
   return (
     <PageLink to="/" link={view.link} className="pd-logo" label={b.fullName}>
-      <Svg name="film" className="pd-logo-ico" />
+      <Svg name={templateLocale() === "en" ? "ticket" : "film"} className="pd-logo-ico" />
       <span {...ed("basics.fullName", "text", L("نام سایت"))}>{b.fullName}</span>
     </PageLink>
   );
@@ -555,7 +556,7 @@ function Home(view: View) {
 
 /* ───────────── Films ───────────── */
 
-const SORT: [string, string][] = [
+const SORT = (): [string, string][] => [
   ["new", L("تازه‌ترین نقد")],
   ["score", L("امتیاز منتقد")],
   ["people", L("امتیاز تماشاگران")],
@@ -616,7 +617,7 @@ function Listing({ genreId, ...view }: View & { genreId?: string }) {
             <option value="">{L("همه")}</option>
             {decades.map((d) => (
               <option key={d} value={d}>
-                {L("دهه‌ی")} {yr(d)}
+                {templateLocale() === "fa" ? `${L("دهه‌ی")} ${yr(d)}` : `${d}s`}
               </option>
             ))}
           </select>
@@ -635,7 +636,7 @@ function Listing({ genreId, ...view }: View & { genreId?: string }) {
         <label>
           {L("مرتب‌سازی")}
           <select name="sort" defaultValue={sort}>
-            {SORT.map(([k, label]) => (
+            {SORT().map(([k, label]) => (
               <option key={k} value={k}>
                 {label}
               </option>
@@ -842,7 +843,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
             </div>
             {/* Signed-in members comment under their account; others give their name and mobile number. */}
             <form method="post" action={link("/_account")} className="pd-review-form">
-              <h3>{L("نظر شما درباره‌ی «")}{p.name}»</h3>
+              <h3>{Lf("نظر شما درباره‌ی «{0}»", p.name)}</h3>
               <input type="hidden" name="op" value="review" />
               <input type="hidden" name="page" value="movie" />
               <input type="hidden" name="productId" value={p.id} />
@@ -1020,7 +1021,7 @@ function Search(view: View) {
       {words.length > 0 &&
         (found.length ? (
           <>
-            <p className="pd-muted">{fa(found.length)} {L("فیلم برای «")}{q}»</p>
+            <p className="pd-muted">{Lf("{0} فیلم برای «{1}»", fa(found.length), q)}</p>
             <div className="pd-grid">
               {found.map((p) => (
                 <Card key={p.id} view={view} p={p} />
@@ -1169,6 +1170,7 @@ function Contact(view: View) {
 /* ───────────── Sample ───────────── */
 
 export function pardehSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return pardehSampleEn();
   const base = sampleResume(locale);
   const pic = (kind: "poster" | "still", id: string) => sampleImage(`pd-${kind}-${id}`);
   const ago = (days: number) => new Date(Date.now() - days * 86400000).toISOString();
