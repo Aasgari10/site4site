@@ -1803,10 +1803,21 @@ function Title({ view, title, titlePath, text, textPath }: { view: View; title?:
 function Hero({ view }: { view: View }) {
   const { shop, editing, link } = view;
   const img = safeUrl(shop.heroImage);
+  // the English look is drawn for the sample photo only (Persian, or a customer's own photo, stay as they are)
+  const enArt = templateLocale() === "en" && Boolean(img?.includes("pa-hero"));
   return (
-    <section className="pp-hero">
+    <section className={`pp-hero${enArt ? " pp-hero-en" : ""}`}>
       <div className="pp-hero-art" {...ed("site.shop.heroImage", "image", L("عکس بزرگ بالای صفحه"))}>
         {img && <img src={img} alt="" />}
+        {enArt && (
+          <>
+            {/* English only, over the sample photo: a new wave shape and the meowing cat as a swinging sticker */}
+            <svg className="pp-en-wave" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 0H100V18C99 18.2 96.3 18.4 94 19C91.7 19.6 89 21.7 86 21.5C83 21.3 79 19.5 76 18C73 16.5 70.3 13.7 68 12.6C65.7 11.5 64 11.6 62 11.4C60 11.2 58 11.2 56 11.2C54 11.2 52 11.4 50 11.6C48 11.8 46.7 11.7 44 12.6C41.3 13.5 37.7 15.3 34 17C30.3 18.7 26 21.7 22 23C18 24.3 13.7 25.2 10 25C6.3 24.8 1.7 22.5 0 22Z" />
+            </svg>
+            <span className="pp-en-cat" aria-hidden="true" style={{ backgroundImage: `url(${img})` }} />
+          </>
+        )}
         <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("متن حباب زرد"))}>
           <b className="pp-hero-bubble" {...ed("site.shop.heroKicker", "text", L("متن حباب زرد"))}>
             {shop.heroKicker}
@@ -3325,9 +3336,17 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 [dir="rtl"] .pp-hero-in .pp-wrap, .pp-hero-in { direction: ltr; }
 /* English: the text sits on a solid orange panel on the left, which covers the white curve and the
    doodle that otherwise run under the heading and buttons. Same colours, a calmer hero. */
-.w-page[dir="ltr"] .pp-hero-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--pp-orange) 0 33%, transparent 45%); -webkit-mask-image: linear-gradient(to bottom, transparent 24%, #000 31%); mask-image: linear-gradient(to bottom, transparent 24%, #000 31%); pointer-events: none; }
+.pp-hero-en .pp-hero-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--pp-orange) 0 33%, transparent 45%); -webkit-mask-image: linear-gradient(to bottom, transparent 24%, #000 31%); mask-image: linear-gradient(to bottom, transparent 24%, #000 31%); pointer-events: none; }
 .w-page[dir="ltr"] .pp-hero-text { direction: ltr; margin-inline-start: 5%; width: 36%; }
 .w-page[dir="ltr"] .pp-hero-btns .pp-btn:not(:first-child) { border-color: #fff; color: #fff; }
+.pp-en-wave { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; filter: drop-shadow(0 6px 0 rgba(139, 27, 232, .18)); }
+.pp-en-wave path { fill: var(--pp-purple); }
+/* the cat and its "meow" bubble, cut from the sample photo, on a white round sticker */
+.pp-en-cat { position: absolute; left: 3%; bottom: 3%; z-index: 2; width: 15%; aspect-ratio: 5 / 4; border-radius: 42%; background-color: #fff; background-repeat: no-repeat;
+  background-size: 445% auto; background-position: 4.5% 100%; border: 4px solid #fff; box-shadow: 0 10px 0 rgba(0, 0, 0, .12), 0 0 0 6px var(--pp-yellow);
+  transform-origin: 50% 0; animation: pp-cat-swing 3.2s ease-in-out infinite; }
+@keyframes pp-cat-swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(6deg) translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .pp-en-cat { animation: none; } }
 
 /* Sale cards */
 .pp-sales { margin-top: clamp(10px, 2cqi, 30px); }
@@ -3564,7 +3583,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-hero-in { position: static; display: block; width: 100%; padding: 26px clamp(16px, 4cqi, 30px) 14px; background: var(--pp-orange); direction: rtl; }
   .pp-hero-text, .w-page[dir="ltr"] .pp-hero-text { width: auto; margin: 0; padding: 0; }
   .w-page[dir="ltr"] .pp-hero-in { direction: ltr; }
-  .w-page[dir="ltr"] .pp-hero-art::after { content: none; }
+  .pp-hero-en .pp-hero-art::after, .pp-en-cat { display: none; }
   .pp-hero-art { order: 2; aspect-ratio: 1920 / 1000; }
   .pp-hero-art > img { object-position: center bottom; }
   .pp-hero { display: flex; flex-direction: column; }
