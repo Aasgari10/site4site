@@ -123,7 +123,7 @@ const ICONS: Record<string, string> = {
   down: "M12 18l12 12 12-12",
 };
 const Svg = ({ name, className = "eg-ico" }: { name: string; className?: string }) => (
-  <svg viewBox="0 0 48 48" className={className} aria-hidden="true">
+  <svg viewBox="0 0 48 48" className={className} data-ico={name} aria-hidden="true">
     <path d={ICONS[name]} />
   </svg>
 );

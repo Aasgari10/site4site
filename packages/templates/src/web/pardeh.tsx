@@ -17,25 +17,28 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Opt, PageLink, Socials, blockOn, ed, item, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { L, Lf, digits, templateLocale, useTemplateLang } from "../i18n";
+import { PARDEH_EN } from "./pardeh.en";
+import { pardehSampleEn } from "./pardeh.sample-en";
 import { AccountPage, InfoPage, infoPages, shopkitCss } from "./shopkit";
 
 /** Home page sections the user can switch off. */
 export const PARDEH_BLOCKS = [
-  { key: "hero", label: "فیلم ویژه‌ی بالای صفحه" },
-  { key: "new", label: "تازه‌ترین نقدها" },
-  { key: "top", label: "برترین‌ها" },
-  { key: "genres", label: "ژانرها" },
-  { key: "quote", label: "نوار جمله‌ی منتقد" },
-  { key: "voices", label: "صدای تماشاگران" },
-  { key: "stats", label: "اعداد" },
-  { key: "news", label: "تازه‌ترین مقاله‌ها" },
-  { key: "newsletter", label: "خبرنامه" },
+  { key: "hero", label: L("فیلم ویژه‌ی بالای صفحه") },
+  { key: "new", label: L("تازه‌ترین نقدها") },
+  { key: "top", label: L("برترین‌ها") },
+  { key: "genres", label: L("ژانرها") },
+  { key: "quote", label: L("نوار جمله‌ی منتقد") },
+  { key: "voices", label: L("صدای تماشاگران") },
+  { key: "stats", label: L("اعداد") },
+  { key: "news", label: L("تازه‌ترین مقاله‌ها") },
+  { key: "newsletter", label: L("خبرنامه") },
 ] as const;
 
 /** Pages the owner can switch off; their menu items go with them. */
 export const PARDEH_OPTIONAL_PAGES = [
-  { path: "/top", label: "صفحه‌ی برترین‌ها" },
-  { path: "/blog", label: "صفحه‌ی مقاله‌ها" },
+  { path: "/top", label: L("صفحه‌ی برترین‌ها") },
+  { path: "/blog", label: L("صفحه‌ی مقاله‌ها") },
 ] as const;
 
 const films = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
@@ -56,6 +59,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function PardehSite(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, PARDEH_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = pardehPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -73,7 +77,7 @@ export function PardehSite(props: TemplateProps) {
   else if (kind === "account")
     body = (
       <div className="pd-wrap pd-inner pd-light">
-        <Heading title="حساب کاربری" sub="با حساب خودتان نظر بدهید و فهرست تماشایتان را همه‌جا داشته باشید." />
+        <Heading title={L("حساب کاربری")} sub={L("با حساب خودتان نظر بدهید و فهرست تماشایتان را همه‌جا داشته باشید.")} />
         <AccountPage link={view.link} visitor={view.visitor} page={view.page} />
       </div>
     );
@@ -114,17 +118,17 @@ const SVG: Record<string, string> = {
 
 function Svg({ name, className = "pd-ico" }: { name: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} data-ico={name} aria-hidden="true">
       <path d={SVG[name] ?? ""} />
     </svg>
   );
 }
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 /** A year, without a thousands separator. */
-const yr = (n: number) => new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(n);
-const one = (n: number) => new Intl.NumberFormat("fa-IR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
-const dateOf = (iso?: string) => (iso ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(iso)) : "");
+const yr = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { useGrouping: false }).format(n);
+const one = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(n);
+const dateOf = (iso?: string) => (iso ? new Intl.DateTimeFormat(templateLocale() === "fa" ? "fa-IR" : "en-GB", { dateStyle: "medium" }).format(new Date(iso)) : "");
 const poster = (p: Product) => safeUrl(p.images[0]);
 const still = (p: Product) => safeUrl(p.film?.backdrop) ?? safeUrl(p.images[1]) ?? poster(p);
 const filmPath = (p: Product) => `/movie/${p.id}`;
@@ -134,7 +138,7 @@ const audience = (view: View, p: Product) => {
   const r = view.visitor.ratings?.[p.id];
   return r && r.count ? { score: r.avg * 2, count: r.count } : undefined;
 };
-const runtime = (m?: number) => (m ? (m >= 60 ? `${fa(Math.floor(m / 60))} ساعت${m % 60 ? ` و ${fa(m % 60)} دقیقه` : ""}` : `${fa(m)} دقیقه`) : "");
+const runtime = (m?: number) => (m ? (m >= 60 ? (m % 60 ? Lf("{0} ساعت و {1} دقیقه", fa(Math.floor(m / 60)), fa(m % 60)) : Lf("{0} ساعت", fa(Math.floor(m / 60)))) : Lf("{0} دقیقه", fa(m))) : "");
 const edFilm = (p: Product, field: string, label: string, kind: "text" | "multiline" = "text") => ed(`${item("site.shop.products", p.id)}.${field}`, kind, label);
 
 /** A score in a ring: gold for the critics, coral for the audience. */
@@ -142,7 +146,7 @@ function Score({ value, kind, small }: { value?: number; kind: "critic" | "audie
   if (value === undefined) return null;
   const deg = Math.max(0, Math.min(10, value)) * 36;
   return (
-    <span className={`pd-score ${kind}${small ? " sm" : ""}`} style={{ "--deg": `${deg}deg` } as CSSProperties} title={kind === "critic" ? "امتیاز منتقد" : "امتیاز تماشاگران"}>
+    <span className={`pd-score ${kind}${small ? " sm" : ""}`} style={{ "--deg": `${deg}deg` } as CSSProperties} title={kind === "critic" ? L("امتیاز منتقد") : L("امتیاز تماشاگران")}>
       <b>{one(value)}</b>
     </span>
   );
@@ -151,7 +155,7 @@ function Score({ value, kind, small }: { value?: number; kind: "critic" | "audie
 /** The add/remove button of the watchlist: a small form that comes back to this page. */
 function WatchButton({ view, p, wide }: { view: View; p: Product; wide?: boolean }) {
   const on = view.visitor.wishlist.includes(p.id);
-  const label = on ? "در فهرست تماشا" : "افزودن به فهرست تماشا";
+  const label = on ? L("در فهرست تماشا") : L("افزودن به فهرست تماشا");
   return (
     <form method="post" action={view.link("/_cart")} className="pd-act">
       <input type="hidden" name="op" value="wish" />
@@ -159,7 +163,7 @@ function WatchButton({ view, p, wide }: { view: View; p: Product; wide?: boolean
       <input type="hidden" name="back" value={view.page} />
       <button type="submit" className={`pd-watch${on ? " on" : ""}${wide ? " wide" : ""}`} aria-label={label} title={label} aria-pressed={on}>
         <Svg name={on ? "marked" : "mark"} />
-        {wide && <span>{on ? "در فهرست تماشای شما" : "می‌خواهم ببینم"}</span>}
+        {wide && <span>{on ? L("در فهرست تماشای شما") : L("می‌خواهم ببینم")}</span>}
       </button>
     </form>
   );
@@ -195,12 +199,12 @@ function Head({ view, title, titlePath, to, sub }: { view: View; title?: string;
   return (
     <div className="pd-head">
       <div>
-        <h2 {...(titlePath ? ed(titlePath, "text", "عنوان بخش") : {})}>{title}</h2>
+        <h2 {...(titlePath ? ed(titlePath, "text", L("عنوان بخش")) : {})}>{title}</h2>
         {sub && <p>{sub}</p>}
       </div>
       {to && (
         <PageLink to={to} link={view.link} className="pd-more">
-          همه <Svg name="left" />
+          {L("همه")} <Svg name="left" />
         </PageLink>
       )}
     </div>
@@ -222,8 +226,8 @@ function Logo({ view }: { view: View }) {
   const b = view.ctx.data.basics;
   return (
     <PageLink to="/" link={view.link} className="pd-logo" label={b.fullName}>
-      <Svg name="film" className="pd-logo-ico" />
-      <span {...ed("basics.fullName", "text", "نام سایت")}>{b.fullName}</span>
+      <Svg name={templateLocale() === "en" ? "ticket" : "film"} className="pd-logo-ico" />
+      <span {...ed("basics.fullName", "text", L("نام سایت"))}>{b.fullName}</span>
     </PageLink>
   );
 }
@@ -233,17 +237,17 @@ function Header(view: View) {
   const data = ctx.data;
   const watch = visitor.wishlist.filter((id) => films(view.shop).some((p) => p.id === id)).length;
   const nav: [string, string][] = [
-    ["/", "خانه"],
-    ["/movies", "فیلم‌ها"],
-    ...(pageOn(data, "/top") ? ([["/top", "برترین‌ها"]] as [string, string][]) : []),
-    ...(hasBlog(data) ? ([["/blog", "مقاله‌ها"]] as [string, string][]) : []),
-    ["/contact", "تماس"],
+    ["/", L("خانه")],
+    ["/movies", L("فیلم‌ها")],
+    ...(pageOn(data, "/top") ? ([["/top", L("برترین‌ها")]] as [string, string][]) : []),
+    ...(hasBlog(data) ? ([["/blog", L("مقاله‌ها")]] as [string, string][]) : []),
+    ["/contact", L("تماس")],
   ];
   return (
     <header className="pd-top">
       <div className="pd-wrap pd-top-in">
         <Logo view={view} />
-        <nav className="pd-nav" aria-label="منو">
+        <nav className="pd-nav" aria-label={L("منو")}>
           {nav.map(([to, label]) => (
             <PageLink key={to} to={to} link={link} current={to === "/" ? page === "/" : page.startsWith(to)}>
               {label}
@@ -251,28 +255,28 @@ function Header(view: View) {
           ))}
         </nav>
         <form method="get" action={link("/search")} className="pd-find" role="search">
-          <input name="q" placeholder="نام فیلم، کارگردان یا بازیگر…" aria-label="جستجو" defaultValue={page === "/search" ? visitor.query.q : undefined} />
-          <button type="submit" aria-label="جستجو">
+          <input name="q" placeholder={L("نام فیلم، کارگردان یا بازیگر…")} aria-label={L("جستجو")} defaultValue={page === "/search" ? visitor.query.q : undefined} />
+          <button type="submit" aria-label={L("جستجو")}>
             <Svg name="search" />
           </button>
         </form>
-        <PageLink to="/watchlist" link={link} className="pd-top-icon" label="فهرست تماشا">
+        <PageLink to="/watchlist" link={link} className="pd-top-icon" label={L("فهرست تماشا")}>
           <Svg name="mark" />
           {watch > 0 && <i>{fa(watch)}</i>}
         </PageLink>
-        <PageLink to="/account" link={link} className="pd-top-icon" label="حساب کاربری">
+        <PageLink to="/account" link={link} className="pd-top-icon" label={L("حساب کاربری")}>
           <Svg name="user" />
         </PageLink>
       </div>
       {/* On phones the menu is a row of tabs under the bar: it needs no script to open. */}
-      <nav className="pd-tabs" aria-label="منوی گوشی">
+      <nav className="pd-tabs" aria-label={L("منوی گوشی")}>
         {nav.map(([to, label]) => (
           <PageLink key={to} to={to} link={link} current={to === "/" ? page === "/" : page.startsWith(to)}>
             {label}
           </PageLink>
         ))}
         <PageLink to="/search" link={link} current={page === "/search"}>
-          جستجو
+          {L("جستجو")}
         </PageLink>
       </nav>
     </header>
@@ -290,18 +294,18 @@ function Footer(view: View) {
       {blockOn(data, "newsletter") && (
         <div className="pd-wrap pd-news">
           <div>
-            <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", "عنوان خبرنامه")}>
-              <h3 {...ed("site.shop.newsletterTitle", "text", "عنوان خبرنامه")}>{shop.newsletterTitle}</h3>
+            <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", L("عنوان خبرنامه"))}>
+              <h3 {...ed("site.shop.newsletterTitle", "text", L("عنوان خبرنامه"))}>{shop.newsletterTitle}</h3>
             </Opt>
-            <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "multiline", "متن خبرنامه")}>
-              <p {...ed("site.shop.newsletterText", "multiline", "متن خبرنامه")}>{shop.newsletterText}</p>
+            <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "multiline", L("متن خبرنامه"))}>
+              <p {...ed("site.shop.newsletterText", "multiline", L("متن خبرنامه"))}>{shop.newsletterText}</p>
             </Opt>
           </div>
           <form method="post" action={link("/_form")} className="pd-news-form">
             <FormMeta kind="newsletter" back={view.page} />
-            <input name="email" type="email" required dir="ltr" placeholder="ایمیل شما" aria-label="ایمیل" />
+            <input name="email" type="email" required dir="ltr" placeholder={L("ایمیل شما")} aria-label={L("ایمیل")} />
             <button type="submit" className="pd-btn">
-              عضویت
+              {L("عضویت")}
             </button>
           </form>
         </div>
@@ -309,13 +313,13 @@ function Footer(view: View) {
       <div className="pd-wrap pd-foot-cols">
         <div className="pd-foot-about">
           <Logo view={view} />
-          <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "متن پایین صفحه")}>
-            <p {...ed("site.aboutText", "multiline", "متن پایین صفحه")}>{site?.aboutText}</p>
+          <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("متن پایین صفحه"))}>
+            <p {...ed("site.aboutText", "multiline", L("متن پایین صفحه"))}>{site?.aboutText}</p>
           </Opt>
           <Socials ctx={ctx} editing={editing} className="pd-socials" />
         </div>
         <div>
-          <h4>ژانرها</h4>
+          <h4>{L("ژانرها")}</h4>
           {genresOf(shop)
             .slice(0, 6)
             .map((c) => (
@@ -325,20 +329,20 @@ function Footer(view: View) {
             ))}
         </div>
         <div>
-          <h4>سایت</h4>
+          <h4>{L("سایت")}</h4>
           <PageLink to="/movies" link={link}>
-            همه‌ی فیلم‌ها
+            {L("همه‌ی فیلم‌ها")}
           </PageLink>
           {pageOn(data, "/top") && (
             <PageLink to="/top" link={link}>
-              برترین‌ها
+              {L("برترین‌ها")}
             </PageLink>
           )}
           <PageLink to="/watchlist" link={link}>
-            فهرست تماشای من
+            {L("فهرست تماشای من")}
           </PageLink>
           <PageLink to="/account" link={link}>
-            حساب کاربری
+            {L("حساب کاربری")}
           </PageLink>
           {pages.slice(0, 3).map((p) => (
             <PageLink key={p.id} to={`/page/${p.slug}`} link={link}>
@@ -347,24 +351,24 @@ function Footer(view: View) {
           ))}
         </div>
         <div>
-          <h4>تماس</h4>
-          <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", "ایمیل")}>
-            <a href={b.email ? `mailto:${b.email}` : "#"} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+          <h4>{L("تماس")}</h4>
+          <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", L("ایمیل"))}>
+            <a href={b.email ? `mailto:${b.email}` : "#"} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
               {b.email}
             </a>
           </Opt>
-          <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", "تلفن")}>
-            <a href={b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : "#"} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+          <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", L("تلفن"))}>
+            <a href={b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : "#"} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
               {b.phone}
             </a>
           </Opt>
           <PageLink to="/contact" link={link}>
-            فرم تماس
+            {L("فرم تماس")}
           </PageLink>
         </div>
       </div>
       <p className="pd-wrap pd-copy">
-        © {b.fullName} · همه‌ی حقوق محفوظ است. پوسترها و تصاویر متعلق به صاحبان آثار است.
+        © {b.fullName} {L("· همه‌ی حقوق محفوظ است. پوسترها و تصاویر متعلق به صاحبان آثار است.")}
       </p>
     </footer>
   );
@@ -391,30 +395,30 @@ function Hero(view: View) {
       <div className="pd-wrap pd-hero-in">
         <div className="pd-hero-text">
           <span className="pd-kicker">
-            <Svg name="star" /> فیلم ویژه
+            <Svg name="star" /> {L("فیلم ویژه")}
           </span>
-          <h1 {...edFilm(main, "name", "نام فیلم")}>{main.name}</h1>
+          <h1 {...edFilm(main, "name", L("نام فیلم"))}>{main.name}</h1>
           <p className="pd-meta">{[f.year ? yr(f.year) : "", genreName(view.shop, main), runtime(f.minutes), f.age].filter(Boolean).join("  ·  ")}</p>
           {f.quote && <blockquote>«{f.quote}»</blockquote>}
           <div className="pd-hero-scores">
             {f.score !== undefined && (
               <span>
-                <Score value={f.score} kind="critic" /> امتیاز منتقد
+                <Score value={f.score} kind="critic" /> {L("امتیاز منتقد")}
               </span>
             )}
             {a && (
               <span>
-                <Score value={a.score} kind="audience" /> {fa(a.count)} رأی تماشاگران
+                <Score value={a.score} kind="audience" /> {fa(a.count)} {L("رأی تماشاگران")}
               </span>
             )}
           </div>
           <div className="pd-hero-do">
             <PageLink to={filmPath(main)} link={view.link} className="pd-btn" product={main.id}>
-              خواندن نقد
+              {L("خواندن نقد")}
             </PageLink>
             {safeUrl(f.trailer) && (
               <a className="pd-btn ghost" href={safeUrl(f.trailer)} target="_blank" rel="noopener noreferrer">
-                <Svg name="play" /> تریلر
+                <Svg name="play" /> {L("تریلر")}
               </a>
             )}
             <WatchButton view={view} p={main} wide />
@@ -426,7 +430,7 @@ function Hero(view: View) {
       </div>
       {list.length > 1 && (
         <div className="pd-wrap pd-hero-next">
-          <small>فیلم‌های ویژه‌ی دیگر</small>
+          <small>{L("فیلم‌های ویژه‌ی دیگر")}</small>
           {list.slice(1, 5).map((p) => (
             <PageLink key={p.id} to={filmPath(p)} link={view.link} className="pd-next" product={p.id}>
               {poster(p) && <img src={poster(p)} alt="" loading="lazy" />}
@@ -457,7 +461,7 @@ function Home(view: View) {
       {blockOn(data, "hero") && <Hero {...view} />}
       {blockOn(data, "new") && newest.length > 0 && (
         <section className="pd-wrap pd-sec">
-          <Head view={view} title={shop.newTitle ?? "تازه‌ترین نقدها"} titlePath="site.shop.newTitle" to="/movies" sub={shop.newText} />
+          <Head view={view} title={shop.newTitle ?? L("تازه‌ترین نقدها")} titlePath="site.shop.newTitle" to="/movies" sub={shop.newText} />
           <div className="pd-row">
             {newest.map((p) => (
               <Card key={p.id} view={view} p={p} />
@@ -467,7 +471,7 @@ function Home(view: View) {
       )}
       {blockOn(data, "genres") && genresOf(shop).length > 0 && (
         <section className="pd-wrap pd-sec">
-          <Head view={view} title={shop.discoverTitle ?? "ژانرها"} titlePath="site.shop.discoverTitle" />
+          <Head view={view} title={shop.discoverTitle ?? L("ژانرها")} titlePath="site.shop.discoverTitle" />
           <div className="pd-genres">
             {genresOf(shop).map((c, k) => {
               const first = list.find((p) => p.categoryId === c.id);
@@ -476,7 +480,7 @@ function Home(view: View) {
                 <PageLink key={c.id} to={`/genre/${c.id}`} link={link} className={`pd-genre g${k % 6}`}>
                   {first && still(first) && <img src={still(first)} alt="" loading="lazy" />}
                   <b>{c.name}</b>
-                  <small>{fa(count)} فیلم</small>
+                  <small>{fa(count)} {L("فیلم")}</small>
                 </PageLink>
               );
             })}
@@ -485,7 +489,7 @@ function Home(view: View) {
       )}
       {blockOn(data, "top") && pageOn(data, "/top") && best.length > 0 && (
         <section className="pd-wrap pd-sec">
-          <Head view={view} title={shop.bestTitle ?? "برترین‌ها به انتخاب منتقدان"} titlePath="site.shop.bestTitle" to="/top" sub={shop.bestText} />
+          <Head view={view} title={shop.bestTitle ?? L("برترین‌ها به انتخاب منتقدان")} titlePath="site.shop.bestTitle" to="/top" sub={shop.bestText} />
           <div className="pd-row">
             {best.map((p, k) => (
               <Card key={p.id} view={view} p={p} rank={k + 1} />
@@ -500,7 +504,7 @@ function Home(view: View) {
             <Svg name="quote" className="pd-quote-ico" />
             <blockquote>{quoteFilm.film.quote}</blockquote>
             <PageLink to={filmPath(quoteFilm)} link={link} product={quoteFilm.id}>
-              نقد «{quoteFilm.name}» را بخوانید <Svg name="left" />
+              {L("نقد «")}{quoteFilm.name}{L("» را بخوانید")} <Svg name="left" />
             </PageLink>
           </div>
         </section>
@@ -509,23 +513,23 @@ function Home(view: View) {
         <section className="pd-wrap pd-stats">
           {(shop.stats ?? []).map((s) => (
             <div key={s.id}>
-              <b {...ed(`${item("site.shop.stats", s.id)}.value`, "text", "عدد")}>{s.value}</b>
-              <small {...ed(`${item("site.shop.stats", s.id)}.label`, "text", "توضیح عدد")}>{s.label}</small>
+              <b {...ed(`${item("site.shop.stats", s.id)}.value`, "text", L("عدد"))}>{s.value}</b>
+              <small {...ed(`${item("site.shop.stats", s.id)}.label`, "text", L("توضیح عدد"))}>{s.label}</small>
             </div>
           ))}
         </section>
       )}
       {blockOn(data, "voices") && voices.length > 0 && (
         <section className="pd-wrap pd-sec">
-          <Head view={view} title={shop.promoTitle ?? "صدای تماشاگران"} titlePath="site.shop.promoTitle" />
+          <Head view={view} title={shop.promoTitle ?? L("صدای تماشاگران")} titlePath="site.shop.promoTitle" />
           <div className="pd-voices">
             {voices.map((t) => (
               <figure key={t.id}>
-                <span className="pd-stars" aria-label={`${fa(t.rating ?? 5)} از ۵`}>
+                <span className="pd-stars" aria-label={Lf("{0} از ۵", fa(t.rating ?? 5))}>
                   {"★".repeat(t.rating ?? 5)}
                   <i>{"★".repeat(5 - (t.rating ?? 5))}</i>
                 </span>
-                <blockquote {...ed(`${item("site.testimonials", t.id)}.text`, "multiline", "متن نظر")}>{t.text}</blockquote>
+                <blockquote {...ed(`${item("site.testimonials", t.id)}.text`, "multiline", L("متن نظر"))}>{t.text}</blockquote>
                 <figcaption>
                   <b>{t.name}</b>
                   {t.role && <small>{t.role}</small>}
@@ -537,7 +541,7 @@ function Home(view: View) {
       )}
       {blockOn(data, "news") && hasBlog(data) && posts.length > 0 && (
         <section className="pd-wrap pd-sec">
-          <Head view={view} title={data.site?.styleTitle ?? "تازه‌ترین مقاله‌ها"} titlePath="site.styleTitle" to="/blog" />
+          <Head view={view} title={data.site?.styleTitle ?? L("تازه‌ترین مقاله‌ها")} titlePath="site.styleTitle" to="/blog" />
           <div className="pd-posts">
             {posts.map((p) => (
               <PostCard key={p.id} view={view} p={p} />
@@ -545,19 +549,19 @@ function Home(view: View) {
           </div>
         </section>
       )}
-      {editing && list.length === 0 && <p className="pd-wrap pd-empty">فیلم‌ها را از «مدیریت» اضافه کنید.</p>}
+      {editing && list.length === 0 && <p className="pd-wrap pd-empty">{L("فیلم‌ها را از «مدیریت» اضافه کنید.")}</p>}
     </>
   );
 }
 
 /* ───────────── Films ───────────── */
 
-const SORT: [string, string][] = [
-  ["new", "تازه‌ترین نقد"],
-  ["score", "امتیاز منتقد"],
-  ["people", "امتیاز تماشاگران"],
-  ["year", "سال ساخت"],
-  ["name", "نام فیلم"],
+const SORT = (): [string, string][] => [
+  ["new", L("تازه‌ترین نقد")],
+  ["score", L("امتیاز منتقد")],
+  ["people", L("امتیاز تماشاگران")],
+  ["year", L("سال ساخت")],
+  ["name", L("نام فیلم")],
 ];
 
 /** The films page's filters from the address (?genre, decade, min, sort). */
@@ -591,14 +595,14 @@ function Listing({ genreId, ...view }: View & { genreId?: string }) {
   const active = Boolean((!genreId && q.genre) || q.decade || q.min || (q.sort && q.sort !== "new"));
   return (
     <section className="pd-wrap pd-inner">
-      <Heading title={g ? `فیلم‌های ${g.name}` : "همه‌ی فیلم‌ها"} sub={`${fa(list.length)} فیلم`} />
+      <Heading title={g ? Lf("فیلم‌های {0}", g.name) : L("همه‌ی فیلم‌ها")} sub={Lf("{0} فیلم", fa(list.length))} />
       {/* Filters without scripts: a small form that reloads the page with the choices in the address. */}
       <form method="get" action={link(here)} className="pd-filters">
         {!genreId && (
           <label>
-            ژانر
+            {L("ژانر")}
             <select name="genre" defaultValue={genre ?? ""}>
-              <option value="">همه</option>
+              <option value="">{L("همه")}</option>
               {genresOf(shop).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -608,31 +612,31 @@ function Listing({ genreId, ...view }: View & { genreId?: string }) {
           </label>
         )}
         <label>
-          دهه
+          {L("دهه")}
           <select name="decade" defaultValue={decade ? String(decade) : ""}>
-            <option value="">همه</option>
+            <option value="">{L("همه")}</option>
             {decades.map((d) => (
               <option key={d} value={d}>
-                دهه‌ی {yr(d)}
+                {templateLocale() === "fa" ? `${L("دهه‌ی")} ${yr(d)}` : `${d}s`}
               </option>
             ))}
           </select>
         </label>
         <label>
-          امتیاز منتقد
+          {L("امتیاز منتقد")}
           <select name="min" defaultValue={min ? String(min) : ""}>
-            <option value="">همه</option>
+            <option value="">{L("همه")}</option>
             {[9, 8, 7, 6].map((n) => (
               <option key={n} value={n}>
-                {fa(n)} به بالا
+                {fa(n)} {L("به بالا")}
               </option>
             ))}
           </select>
         </label>
         <label>
-          مرتب‌سازی
+          {L("مرتب‌سازی")}
           <select name="sort" defaultValue={sort}>
-            {SORT.map(([k, label]) => (
+            {SORT().map(([k, label]) => (
               <option key={k} value={k}>
                 {label}
               </option>
@@ -640,16 +644,16 @@ function Listing({ genreId, ...view }: View & { genreId?: string }) {
           </select>
         </label>
         <button type="submit" className="pd-btn">
-          نمایش
+          {L("نمایش")}
         </button>
         {active && (
           <PageLink to={here} link={link} className="pd-clear">
-            پاک کردن فیلترها
+            {L("پاک کردن فیلترها")}
           </PageLink>
         )}
       </form>
       {!genreId && (
-        <nav className="pd-chips" aria-label="ژانرها">
+        <nav className="pd-chips" aria-label={L("ژانرها")}>
           {genresOf(shop).map((c) => (
             <PageLink key={c.id} to={`/genre/${c.id}`} link={link}>
               {c.name}
@@ -658,7 +662,7 @@ function Listing({ genreId, ...view }: View & { genreId?: string }) {
         </nav>
       )}
       {list.length === 0 ? (
-        <p className="pd-empty">{films(shop).length ? "فیلمی با این فیلترها نیست؛ فیلترها را کم‌تر کنید." : "هنوز فیلمی اضافه نشده است."}</p>
+        <p className="pd-empty">{films(shop).length ? L("فیلمی با این فیلترها نیست؛ فیلترها را کم‌تر کنید.") : L("هنوز فیلمی اضافه نشده است.")}</p>
       ) : (
         <div className="pd-grid">
           {list.map((p) => (
@@ -677,7 +681,7 @@ function StarBars({ view }: { view: View }) {
   const counts = [5, 4, 3, 2, 1].map((n) => list.filter((r) => r.rating === n).length);
   const top = Math.max(...counts, 1);
   return (
-    <div className="pd-bars" aria-label="پراکندگی امتیازها">
+    <div className="pd-bars" aria-label={L("پراکندگی امتیازها")}>
       {counts.map((c, k) => (
         <div key={k}>
           <span>{fa(5 - k)} ★</span>
@@ -705,12 +709,12 @@ function FilmPage({ id, ...view }: View & { id: string }) {
   const stills = p.images.slice(1).map(safeUrl).filter((u): u is string => Boolean(u));
   const reviews = visitor.reviews ?? [];
   const facts: [string, ReactNode][] = [
-    ["کارگردان", f.director],
-    ["سال ساخت", f.year ? yr(f.year) : undefined],
-    ["مدت", runtime(f.minutes) || undefined],
-    ["کشور", f.country],
-    ["رده‌ی سنی", f.age],
-    ["ژانر", genre],
+    [L("کارگردان"), f.director],
+    [L("سال ساخت"), f.year ? yr(f.year) : undefined],
+    [L("مدت"), runtime(f.minutes) || undefined],
+    [L("کشور"), f.country],
+    [L("رده‌ی سنی"), f.age],
+    [L("ژانر"), genre],
   ];
   return (
     <article className="pd-film">
@@ -727,9 +731,9 @@ function FilmPage({ id, ...view }: View & { id: string }) {
             )}
           </div>
           <div className="pd-film-text">
-            <nav className="pd-trail" aria-label="مسیر">
+            <nav className="pd-trail" aria-label={L("مسیر")}>
               <PageLink to="/movies" link={link}>
-                فیلم‌ها
+                {L("فیلم‌ها")}
               </PageLink>
               {genre && (
                 <>
@@ -740,21 +744,21 @@ function FilmPage({ id, ...view }: View & { id: string }) {
                 </>
               )}
             </nav>
-            <h1 {...edFilm(p, "name", "نام فیلم")}>{p.name}</h1>
+            <h1 {...edFilm(p, "name", L("نام فیلم"))}>{p.name}</h1>
             <p className="pd-meta">{[f.year ? yr(f.year) : "", runtime(f.minutes), f.country, f.age].filter(Boolean).join("  ·  ")}</p>
             <div className="pd-film-scores">
               <div>
                 <Score value={f.score} kind="critic" />
                 <span>
-                  <b>امتیاز منتقد</b>
-                  <small>از ۱۰</small>
+                  <b>{L("امتیاز منتقد")}</b>
+                  <small>{L("از ۱۰")}</small>
                 </span>
               </div>
               <div>
                 {a ? <Score value={a.score} kind="audience" /> : <span className="pd-score audience empty">—</span>}
                 <span>
-                  <b>امتیاز تماشاگران</b>
-                  <small>{a ? `${fa(a.count)} رأی` : "هنوز رأیی نیست"}</small>
+                  <b>{L("امتیاز تماشاگران")}</b>
+                  <small>{a ? Lf("{0} رأی", fa(a.count)) : L("هنوز رأیی نیست")}</small>
                 </span>
               </div>
             </div>
@@ -762,12 +766,12 @@ function FilmPage({ id, ...view }: View & { id: string }) {
             <div className="pd-hero-do">
               {safeUrl(f.trailer) && (
                 <a className="pd-btn" href={safeUrl(f.trailer)} target="_blank" rel="noopener noreferrer">
-                  <Svg name="play" /> تماشای تریلر
+                  <Svg name="play" /> {L("تماشای تریلر")}
                 </a>
               )}
               <WatchButton view={view} p={p} wide />
               <a className="pd-btn ghost" href="#pd-reviews">
-                نظر بدهید
+                {L("نظر بدهید")}
               </a>
             </div>
           </div>
@@ -777,20 +781,20 @@ function FilmPage({ id, ...view }: View & { id: string }) {
       <div className="pd-wrap pd-film-body">
         <div className="pd-film-main">
           <section className="pd-box">
-            <h2>نقد و خلاصه‌ی داستان</h2>
+            <h2>{L("نقد و خلاصه‌ی داستان")}</h2>
             {(p.description ?? "")
               .split(/\n+/)
               .filter((x) => x.trim())
               .map((para, k) => (
-                <p key={k} {...(k === 0 ? edFilm(p, "description", "نقد فیلم", "multiline") : {})}>
+                <p key={k} {...(k === 0 ? edFilm(p, "description", L("نقد فیلم"), "multiline") : {})}>
                   {para}
                 </p>
               ))}
-            {editing && !p.description && <p className="pd-empty">نقد فیلم را از «مدیریت» بنویسید.</p>}
+            {editing && !p.description && <p className="pd-empty">{L("نقد فیلم را از «مدیریت» بنویسید.")}</p>}
           </section>
           {stills.length > 0 && (
             <section className="pd-box">
-              <h2>تصاویر فیلم</h2>
+              <h2>{L("تصاویر فیلم")}</h2>
               <div className="pd-stills">
                 {stills.map((u, k) => (
                   <ZoomOpen key={u} id={`${p.id}-${k + 1}`}>
@@ -801,19 +805,19 @@ function FilmPage({ id, ...view }: View & { id: string }) {
             </section>
           )}
           <section className="pd-box" id="pd-reviews">
-            <h2>نظر تماشاگران {reviews.length > 0 && <small>({fa(reviews.length)})</small>}</h2>
+            <h2>{L("نظر تماشاگران")} {reviews.length > 0 && <small>({fa(reviews.length)})</small>}</h2>
             {a && (
               <div className="pd-audience">
                 <div className="pd-audience-big">
                   <b>{one(a.score)}</b>
-                  <small>از ۱۰ · {fa(a.count)} رأی</small>
+                  <small>{L("از ۱۰ ·")} {fa(a.count)} {L("رأی")}</small>
                 </div>
                 <StarBars view={view} />
               </div>
             )}
             {visitor.query.msg && <p className="sk-ok">{visitor.query.msg}</p>}
             {visitor.query.error && <p className="sk-err">{visitor.query.error}</p>}
-            {reviews.length === 0 && <p className="pd-muted">هنوز نظری ثبت نشده است؛ اولین نفر باشید.</p>}
+            {reviews.length === 0 && <p className="pd-muted">{L("هنوز نظری ثبت نشده است؛ اولین نفر باشید.")}</p>}
             <div className="pd-reviews">
               {reviews.map((r) => (
                 <article key={r.id} className="pd-review">
@@ -822,7 +826,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
                       {r.name.trim().charAt(0)}
                     </span>
                     <b>{r.name}</b>
-                    <span className="pd-stars" aria-label={`${fa(r.rating)} از ۵`}>
+                    <span className="pd-stars" aria-label={Lf("{0} از ۵", fa(r.rating))}>
                       {"★".repeat(r.rating)}
                       <i>{"★".repeat(5 - r.rating)}</i>
                     </span>
@@ -831,7 +835,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
                   <p>{r.text}</p>
                   {r.reply && (
                     <p className="pd-reply">
-                      <b>پاسخ {view.ctx.data.basics.fullName}:</b> {r.reply}
+                      <b>{L("پاسخ")} {view.ctx.data.basics.fullName}:</b> {r.reply}
                     </p>
                   )}
                 </article>
@@ -839,41 +843,41 @@ function FilmPage({ id, ...view }: View & { id: string }) {
             </div>
             {/* Signed-in members comment under their account; others give their name and mobile number. */}
             <form method="post" action={link("/_account")} className="pd-review-form">
-              <h3>نظر شما درباره‌ی «{p.name}»</h3>
+              <h3>{Lf("نظر شما درباره‌ی «{0}»", p.name)}</h3>
               <input type="hidden" name="op" value="review" />
               <input type="hidden" name="page" value="movie" />
               <input type="hidden" name="productId" value={p.id} />
               {!visitor.customer && (
                 <div className="pd-two">
                   <label>
-                    نام شما
+                    {L("نام شما")}
                     <input name="name" required minLength={2} maxLength={80} autoComplete="name" />
                   </label>
                   <label>
-                    شماره‌ی موبایل (نمایش داده نمی‌شود)
+                    {L("شماره‌ی موبایل (نمایش داده نمی‌شود)")}
                     <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
                   </label>
                   <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
                 </div>
               )}
               <fieldset className="pd-rate">
-                <legend>امتیاز شما:</legend>
+                <legend>{L("امتیاز شما:")}</legend>
                 {[5, 4, 3, 2, 1].map((n) => (
-                  <label key={n} title={`${fa(n)} ستاره`}>
+                  <label key={n} title={Lf("{0} ستاره", fa(n))}>
                     <input type="radio" name="rating" value={n} defaultChecked={n === 5} />
                     <span>★</span>
                   </label>
                 ))}
               </fieldset>
-              <textarea name="text" required minLength={3} maxLength={1000} rows={4} placeholder="فیلم را چطور دیدید؟ لطفاً پایان داستان را لو ندهید." aria-label="متن نظر" />
+              <textarea name="text" required minLength={3} maxLength={1000} rows={4} placeholder={L("فیلم را چطور دیدید؟ لطفاً پایان داستان را لو ندهید.")} aria-label={L("متن نظر")} />
               <button type="submit" className="pd-btn">
-                ثبت نظر
+                {L("ثبت نظر")}
               </button>
               {!visitor.customer && (
                 <small className="pd-muted">
-                  نظر پس از تأیید نمایش داده می‌شود. حساب دارید؟{" "}
+                  {L("نظر پس از تأیید نمایش داده می‌شود. حساب دارید؟")}{" "}
                   <PageLink to="/account" link={link}>
-                    وارد شوید
+                    {L("وارد شوید")}
                   </PageLink>
                 </small>
               )}
@@ -883,7 +887,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
 
         <aside className="pd-film-side">
           <section className="pd-box">
-            <h2>شناسنامه‌ی فیلم</h2>
+            <h2>{L("شناسنامه‌ی فیلم")}</h2>
             <dl className="pd-facts">
               {facts
                 .filter(([, v]) => v)
@@ -896,7 +900,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
             </dl>
             {(f.cast ?? []).length > 0 && (
               <>
-                <h3>بازیگران</h3>
+                <h3>{L("بازیگران")}</h3>
                 <ul className="pd-cast">
                   {(f.cast ?? []).map((c) => (
                     <li key={c}>
@@ -912,7 +916,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
           </section>
           {(f.watch ?? []).some((w) => w.label.trim()) && (
             <section className="pd-box">
-              <h2>کجا ببینیم؟</h2>
+              <h2>{L("کجا ببینیم؟")}</h2>
               <div className="pd-where">
                 {(f.watch ?? [])
                   .filter((w) => w.label.trim())
@@ -929,7 +933,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
 
       {similar.length > 0 && (
         <section className="pd-wrap pd-sec">
-          <Head view={view} title="فیلم‌های مشابه" to={p.categoryId ? `/genre/${p.categoryId}` : "/movies"} />
+          <Head view={view} title={L("فیلم‌های مشابه")} to={p.categoryId ? `/genre/${p.categoryId}` : "/movies"} />
           <div className="pd-row">
             {similar.map((x) => (
               <Card key={x.id} view={view} p={x} />
@@ -946,7 +950,7 @@ function Top(view: View) {
   const list = [...films(view.shop)].sort((a, b) => (b.film?.score ?? 0) - (a.film?.score ?? 0));
   return (
     <section className="pd-wrap pd-inner">
-      <Heading title="برترین فیلم‌ها" sub="رتبه‌بندی بر اساس امتیاز منتقد؛ امتیاز تماشاگران کنار هر فیلم است." />
+      <Heading title={L("برترین فیلم‌ها")} sub={L("رتبه‌بندی بر اساس امتیاز منتقد؛ امتیاز تماشاگران کنار هر فیلم است.")} />
       <ol className="pd-top-list">
         {list.map((p, k) => {
           const a = audience(view, p);
@@ -980,13 +984,13 @@ function Watchlist(view: View) {
   const list = films(view.shop).filter((p) => view.visitor.wishlist.includes(p.id));
   return (
     <section className="pd-wrap pd-inner">
-      <Heading title="فهرست تماشای من" sub="فیلم‌هایی که می‌خواهید ببینید؛ در همین مرورگر می‌مانند." />
+      <Heading title={L("فهرست تماشای من")} sub={L("فیلم‌هایی که می‌خواهید ببینید؛ در همین مرورگر می‌مانند.")} />
       {list.length === 0 ? (
         <div className="pd-empty-box">
           <Svg name="mark" />
-          <p>هنوز فیلمی اضافه نکرده‌اید. کنار هر فیلم دکمه‌ی نشان را بزنید.</p>
+          <p>{L("هنوز فیلمی اضافه نکرده‌اید. کنار هر فیلم دکمه‌ی نشان را بزنید.")}</p>
           <PageLink to="/movies" link={view.link} className="pd-btn">
-            دیدن فیلم‌ها
+            {L("دیدن فیلم‌ها")}
           </PageLink>
         </div>
       ) : (
@@ -1007,17 +1011,17 @@ function Search(view: View) {
   const found = words.length ? films(view.shop).filter((p) => words.every((w) => text(p).includes(w))) : [];
   return (
     <section className="pd-wrap pd-inner">
-      <Heading title="جستجو" />
+      <Heading title={L("جستجو")} />
       <form method="get" action={view.link("/search")} className="pd-find big" role="search">
-        <input name="q" defaultValue={q} placeholder="نام فیلم، کارگردان یا بازیگر…" aria-label="جستجو" />
-        <button type="submit" aria-label="جستجو">
+        <input name="q" defaultValue={q} placeholder={L("نام فیلم، کارگردان یا بازیگر…")} aria-label={L("جستجو")} />
+        <button type="submit" aria-label={L("جستجو")}>
           <Svg name="search" />
         </button>
       </form>
       {words.length > 0 &&
         (found.length ? (
           <>
-            <p className="pd-muted">{fa(found.length)} فیلم برای «{q}»</p>
+            <p className="pd-muted">{Lf("{0} فیلم برای «{1}»", fa(found.length), q)}</p>
             <div className="pd-grid">
               {found.map((p) => (
                 <Card key={p.id} view={view} p={p} />
@@ -1025,7 +1029,7 @@ function Search(view: View) {
             </div>
           </>
         ) : (
-          <p className="pd-empty">فیلمی با «{q}» پیدا نشد.</p>
+          <p className="pd-empty">{L("فیلمی با «")}{q}{L("» پیدا نشد.")}</p>
         ))}
     </section>
   );
@@ -1052,7 +1056,7 @@ function Blog(view: View) {
   const posts = livePosts(view.shop);
   return (
     <section className="pd-wrap pd-inner">
-      <Heading title="مقاله‌ها" sub="نقد، خبر و یادداشت‌های سینمایی" />
+      <Heading title={L("مقاله‌ها")} sub={L("نقد، خبر و یادداشت‌های سینمایی")} />
       <div className="pd-posts">
         {posts.map((p) => (
           <PostCard key={p.id} view={view} p={p} />
@@ -1068,9 +1072,9 @@ function Post({ id, ...view }: View & { id: string }) {
   const others = livePosts(view.shop).filter((x) => x.id !== id).slice(0, 3);
   return (
     <article className="pd-wrap pd-inner pd-article">
-      <nav className="pd-trail" aria-label="مسیر">
+      <nav className="pd-trail" aria-label={L("مسیر")}>
         <PageLink to="/blog" link={view.link}>
-          مقاله‌ها
+          {L("مقاله‌ها")}
         </PageLink>
         {p.category && (
           <>
@@ -1079,7 +1083,7 @@ function Post({ id, ...view }: View & { id: string }) {
           </>
         )}
       </nav>
-      <h1 {...ed(`${item("site.shop.posts", p.id)}.title`, "text", "عنوان مقاله")}>{p.title}</h1>
+      <h1 {...ed(`${item("site.shop.posts", p.id)}.title`, "text", L("عنوان مقاله"))}>{p.title}</h1>
       <p className="pd-meta">{[p.author, dateOf(p.date)].filter(Boolean).join(" · ")}</p>
       {safeUrl(p.image) && <img className="pd-article-pic" src={safeUrl(p.image)} alt="" />}
       <div className="pd-article-body">
@@ -1092,7 +1096,7 @@ function Post({ id, ...view }: View & { id: string }) {
       </div>
       {others.length > 0 && (
         <section className="pd-sec">
-          <Head view={view} title="مقاله‌های دیگر" to="/blog" />
+          <Head view={view} title={L("مقاله‌های دیگر")} to="/blog" />
           <div className="pd-posts">
             {others.map((x) => (
               <PostCard key={x.id} view={view} p={x} />
@@ -1110,48 +1114,48 @@ function Contact(view: View) {
   const b = ctx.data.basics;
   return (
     <section className="pd-wrap pd-inner">
-      <Heading title="تماس با ما" />
+      <Heading title={L("تماس با ما")} />
       <div className="pd-contact">
         <div className="pd-box">
-          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر فرم تماس")}>
-            <h2 {...ed("site.contactTitle", "text", "تیتر فرم تماس")}>{site?.contactTitle}</h2>
+          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر فرم تماس"))}>
+            <h2 {...ed("site.contactTitle", "text", L("تیتر فرم تماس"))}>{site?.contactTitle}</h2>
           </Opt>
-          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن فرم تماس")}>
-            <p {...ed("site.contactText", "multiline", "متن فرم تماس")}>{site?.contactText}</p>
+          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن فرم تماس"))}>
+            <p {...ed("site.contactText", "multiline", L("متن فرم تماس"))}>{site?.contactText}</p>
           </Opt>
           <form method="post" action={link("/_form")} className="pd-form">
             <FormMeta kind="contact" back={view.page} />
             <label>
-              نام شما
+              {L("نام شما")}
               <input name="name" autoComplete="name" />
             </label>
             <label>
-              ایمیل یا تلفن
+              {L("ایمیل یا تلفن")}
               <input name="email" dir="ltr" autoComplete="email" />
             </label>
             <label className="full">
-              پیام شما (پیشنهاد فیلم برای نقد، همکاری یا سؤال)
+              {L("پیام شما (پیشنهاد فیلم برای نقد، همکاری یا سؤال)")}
               <textarea name="message" required rows={5} />
             </label>
             <button type="submit" className="pd-btn">
-              فرستادن پیام
+              {L("فرستادن پیام")}
             </button>
           </form>
         </div>
         <div className="pd-box pd-contact-side">
-          <h2>راه‌های ارتباط</h2>
-          <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", "ایمیل")}>
+          <h2>{L("راه‌های ارتباط")}</h2>
+          <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", L("ایمیل"))}>
             <p>
-              ایمیل:{" "}
-              <a href={b.email ? `mailto:${b.email}` : "#"} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+              {L("ایمیل:")}{" "}
+              <a href={b.email ? `mailto:${b.email}` : "#"} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
                 {b.email}
               </a>
             </p>
           </Opt>
-          <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", "تلفن")}>
+          <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", L("تلفن"))}>
             <p>
-              تلفن:{" "}
-              <a href={b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : "#"} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+              {L("تلفن:")}{" "}
+              <a href={b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : "#"} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                 {b.phone}
               </a>
             </p>
@@ -1166,6 +1170,7 @@ function Contact(view: View) {
 /* ───────────── Sample ───────────── */
 
 export function pardehSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return pardehSampleEn();
   const base = sampleResume(locale);
   const pic = (kind: "poster" | "still", id: string) => sampleImage(`pd-${kind}-${id}`);
   const ago = (days: number) => new Date(Date.now() - days * 86400000).toISOString();

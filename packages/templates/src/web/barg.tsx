@@ -17,31 +17,34 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { BARG_EN } from "./barg.en";
+import { bargSampleEn } from "./barg.sample-en";
 import { AccountPage, CouponBox, hasChoices, InfoPage, infoPages, onSale, OptionPicker, percentOff, Reviews, SORTS, SpecsTable, Stars, filterProducts, saleProducts, shopkitCss } from "./shopkit";
 import { mapEmbed } from "./golsara";
 
 /** Home page sections the user can switch off. */
 export const BARG_BLOCKS = [
-  { key: "strip", label: "نوار سبز پیام‌ها بالای صفحه" },
-  { key: "hero", label: "اسلایدر بالای صفحه" },
-  { key: "stats", label: "نوار متحرک اعداد" },
-  { key: "highlights", label: "کتاب‌های منتخب هفته" },
-  { key: "categories", label: "دسته‌های محبوب" },
-  { key: "best", label: "پرفروش‌ها" },
-  { key: "banner", label: "بنر پهن" },
-  { key: "sale", label: "کتاب‌های نیم‌بها" },
-  { key: "promos", label: "سه بنر رنگی" },
-  { key: "picks", label: "پیشنهاد برای شما" },
-  { key: "authors", label: "نویسندگان محبوب" },
-  { key: "testimonials", label: "نظر خوانندگان" },
-  { key: "perks", label: "چهار ویژگی فروشگاه" },
-  { key: "news", label: "اخبار و رویدادها" },
-  { key: "newsletter", label: "خبرنامه" },
-  { key: "payments", label: "آرم‌های روش پرداخت پایین صفحه" },
+  { key: "strip", label: L("نوار سبز پیام‌ها بالای صفحه") },
+  { key: "hero", label: L("اسلایدر بالای صفحه") },
+  { key: "stats", label: L("نوار متحرک اعداد") },
+  { key: "highlights", label: L("کتاب‌های منتخب هفته") },
+  { key: "categories", label: L("دسته‌های محبوب") },
+  { key: "best", label: L("پرفروش‌ها") },
+  { key: "banner", label: L("بنر پهن") },
+  { key: "sale", label: L("کتاب‌های نیم‌بها") },
+  { key: "promos", label: L("سه بنر رنگی") },
+  { key: "picks", label: L("پیشنهاد برای شما") },
+  { key: "authors", label: L("نویسندگان محبوب") },
+  { key: "testimonials", label: L("نظر خوانندگان") },
+  { key: "perks", label: L("چهار ویژگی فروشگاه") },
+  { key: "news", label: L("اخبار و رویدادها") },
+  { key: "newsletter", label: L("خبرنامه") },
+  { key: "payments", label: L("آرم‌های روش پرداخت پایین صفحه") },
 ] as const;
 
 /** Pages the owner can switch off; their menu items go with them. */
-export const BARG_OPTIONAL_PAGES = [{ path: "/blog", label: "صفحه‌ی بلاگ" }] as const;
+export const BARG_OPTIONAL_PAGES = [{ path: "/blog", label: L("صفحه‌ی بلاگ") }] as const;
 
 const visible = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
 const livePosts = (shop: Shop | undefined) => (shop?.posts ?? []).filter((p) => !p.hidden && p.title.trim());
@@ -59,6 +62,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function BargShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, BARG_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = bargPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -79,7 +83,7 @@ export function BargShop(props: TemplateProps) {
   else
     body = (
       <div className="brg-wrap brg-inner">
-        <Trail view={view} items={[{ label: page.startsWith("/support") ? "پشتیبانی" : page === "/faq" ? "سؤالات متداول" : "صفحه" }]} />
+        <Trail view={view} items={[{ label: page.startsWith("/support") ? L("پشتیبانی") : page === "/faq" ? L("سؤالات متداول") : L("صفحه") }]} />
         <InfoPage data={ctx.data} page={page} link={view.link} editing={view.editing} visitor={view.visitor} />
       </div>
     );
@@ -123,25 +127,27 @@ const SVG: Record<string, string> = {
   tag: "M12 3.5l2.2 1.6 2.7-.2.9 2.6 2.2 1.6-.9 2.6.9 2.6-2.2 1.6-.9 2.6-2.7-.2L12 20.5l-2.2-1.6-2.7.2-.9-2.6-2.2-1.6.9-2.6-.9-2.6 2.2-1.6.9-2.6 2.7.2z M9.5 14.5l5-5 M9.8 9.8h.01 M14.2 14.2h.01",
   store: "M4 9l1.5-4.5h13L20 9 M4 9h16v2.5a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0 2.7 2.7 0 0 1-5.3 0z M5.5 13v7h13v-7 M10 20v-4h4v4",
   book: "M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5z M12 6.5v13",
+  // the English logo: an open book with a leaf rising from its spine (Inkleaf)
+  leaf: "M12 8C10 6.5 7 6 4 6.5v11.5c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V6.5c-3-.5-6 0-8 1.5z M12 8v11.5 M12 8c0-3 2-5 5-5.5-.3 3-2.2 5-5 5.5",
   quote: "M9.5 7C6.5 8 5 10.5 5 14v3h5v-5H7.5c0-2 1-3.5 2.5-4z M18.5 7c-3 1-4.5 3.5-4.5 7v3h5v-5h-2.5c0-2 1-3.5 2.5-4z",
 };
 
 function Svg({ name, className = "brg-ico" }: { name: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} data-ico={name} aria-hidden="true">
       <path d={SVG[name] ?? ""} />
     </svg>
   );
 }
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
-const digits = (n: number) => new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
+const digits = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { useGrouping: false }).format(n);
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
 const pic = (p: Product) => safeUrl(p.images[0]);
 const productPath = (p: Product) => `/product/${p.id}`;
 const day = (iso?: string) => {
   const d = iso ? new Date(iso) : undefined;
-  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("fa-IR", { day: "numeric", month: "long", year: "numeric" }).format(d) : "";
+  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat(templateLocale() === "fa" ? "fa-IR" : "en-GB", { day: "numeric", month: "long", year: "numeric" }).format(d) : "";
 };
 
 /** A book's details kept in its specs: the author, the genre. */
@@ -176,8 +182,8 @@ function Act({ view, op, id, children, className, qty, size, label }: { view: Vi
 }
 
 /** Section heading: a large serif title, and a round-ended "view all" button on the other side. */
-function Head({ view, title, titlePath, to, query, center, label = "مشاهده‌ی همه" }: { view: View; title?: string; titlePath?: string; to?: string; query?: Record<string, string>; center?: boolean; label?: string }) {
-  const edit = titlePath ? ed(titlePath, "text", "عنوان بخش") : undefined;
+function Head({ view, title, titlePath, to, query, center, label = L("مشاهده‌ی همه") }: { view: View; title?: string; titlePath?: string; to?: string; query?: Record<string, string>; center?: boolean; label?: string }) {
+  const edit = titlePath ? ed(titlePath, "text", L("عنوان بخش")) : undefined;
   return (
     <div className={`brg-head${center ? " center" : ""}`}>
       <Opt value={title} editing={view.editing} edit={edit}>
@@ -209,7 +215,7 @@ function Price({ view, p }: { view: View; p: Product }) {
     return (
       <span className="brg-price">
         <b>
-          {money(view, lo).replace(/\s*تومان\s*$/, "")} – {money(view, hi)}
+          {money(view, lo).replace(/\s*(تومان|toman)\s*$/, "")} – {money(view, hi)}
         </b>
       </span>
     );
@@ -238,14 +244,14 @@ function Card({ view, p, mode = "row" }: { view: View; p: Product; mode?: CardMo
   const soldOut = p.stock === 0;
   const author = authorOf(p);
   const add = soldOut ? (
-    <span className="brg-add off">ناموجود</span>
+    <span className="brg-add off">{L("ناموجود")}</span>
   ) : hasChoices(p) ? (
     <PageLink to={productPath(p)} link={view.link} className="brg-add">
-      <Svg name="plus" /> انتخاب نوع جلد
+      <Svg name="plus" /> {L("انتخاب نوع جلد")}
     </PageLink>
   ) : (
-    <Act view={view} op="add" id={p.id} className="brg-add" label="افزودن به سبد خرید">
-      <Svg name="plus" /> افزودن به سبد
+    <Act view={view} op="add" id={p.id} className="brg-add" label={L("افزودن به سبد خرید")}>
+      <Svg name="plus" /> {L("افزودن به سبد")}
     </Act>
   );
   return (
@@ -254,12 +260,12 @@ function Card({ view, p, mode = "row" }: { view: View; p: Product; mode?: CardMo
         <PageLink to={productPath(p)} link={view.link} className="brg-cover-pic" product={p.id}>
           {img ? <img src={img} alt={p.name} loading="lazy" /> : <b>{p.name.charAt(0)}</b>}
         </PageLink>
-        {onSale(p) && !soldOut && <span className="brg-off">{fa(percentOff(p))}٪</span>}
+        {onSale(p) && !soldOut && <span className="brg-off">{fa(percentOff(p))}{L("٪")}</span>}
         <div className="brg-tools">
-          <Act view={view} op="wish" id={p.id} className={`brg-tool${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+          <Act view={view} op="wish" id={p.id} className={`brg-tool${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
             <Svg name="heart" />
           </Act>
-          <PageLink to={productPath(p)} link={view.link} className="brg-tool" label="مشاهده‌ی کتاب">
+          <PageLink to={productPath(p)} link={view.link} className="brg-tool" label={L("مشاهده‌ی کتاب")}>
             <Svg name="eye" />
           </PageLink>
         </div>
@@ -280,9 +286,9 @@ function Card({ view, p, mode = "row" }: { view: View; p: Product; mode?: CardMo
 
 function Trail({ view, items }: { view: View; items: { label: string; to?: string }[] }) {
   return (
-    <nav className="brg-trail" aria-label="مسیر صفحه">
+    <nav className="brg-trail" aria-label={L("مسیر صفحه")}>
       <PageLink to="/" link={view.link}>
-        خانه
+        {L("خانه")}
       </PageLink>
       {items.map((t, k) => (
         <span key={k}>
@@ -314,13 +320,13 @@ function Pic({ src, path, label, className }: { src?: string; path: string; labe
 function Carousel({ children, className, label }: { children: ReactNode; className?: string; label: string }) {
   return (
     <div className="brg-car" data-brg-car="">
-      <button type="button" className="brg-arrow prev" data-brg-prev="" aria-label={`${label}: قبلی`}>
+      <button type="button" className="brg-arrow prev" data-brg-prev="" aria-label={`${label}: ${L("قبلی")}`}>
         <Svg name="right" />
       </button>
       <div className={`brg-row ${className ?? ""}`} data-brg-row="">
         {children}
       </div>
-      <button type="button" className="brg-arrow next" data-brg-next="" aria-label={`${label}: بعدی`}>
+      <button type="button" className="brg-arrow next" data-brg-next="" aria-label={`${label}: ${L("بعدی")}`}>
         <Svg name="left" />
       </button>
     </div>
@@ -338,13 +344,13 @@ function Strip({ view }: { view: View }) {
   const n = list.length;
   return (
     <div className={`brg-strip brg-sn${n}`}>
-      {n > 1 && list.map((_, k) => <input key={k} type="radio" name="brg-strip" id={`brg-strip-${k}`} className="brg-dot" aria-label={`پیام ${fa(k + 1)}`} />)}
-      {n > 1 && <input type="radio" name="brg-strip" className="brg-dot brg-auto" defaultChecked aria-label="نمایش خودکار پیام‌ها" />}
+      {n > 1 && list.map((_, k) => <input key={k} type="radio" name="brg-strip" id={`brg-strip-${k}`} className="brg-dot" aria-label={Lf("پیام {0}", fa(k + 1))} />)}
+      {n > 1 && <input type="radio" name="brg-strip" className="brg-dot brg-auto" defaultChecked aria-label={L("نمایش خودکار پیام‌ها")} />}
       <div className="brg-wrap brg-strip-in">
         <div className="brg-strip-msgs">
           {list.map((m, k) => (
-            <p key={k} className="brg-strip-msg" {...ed(`site.shop.announcements.${k}`, "text", "پیام نوار بالا")}>
-              {m || (editing ? "+ پیام نوار بالا" : "")}
+            <p key={k} className="brg-strip-msg" {...ed(`site.shop.announcements.${k}`, "text", L("پیام نوار بالا"))}>
+              {m || (editing ? L("+ پیام نوار بالا") : "")}
             </p>
           ))}
         </div>
@@ -352,10 +358,10 @@ function Strip({ view }: { view: View }) {
           <div className="brg-strip-nav">
             {list.map((_, k) => (
               <span key={k} className="brg-strip-pair">
-                <label htmlFor={`brg-strip-${(k + n - 1) % n}`} className="prev" aria-label="پیام قبلی">
+                <label htmlFor={`brg-strip-${(k + n - 1) % n}`} className="prev" aria-label={L("پیام قبلی")}>
                   <Svg name="right" />
                 </label>
-                <label htmlFor={`brg-strip-${(k + 1) % n}`} className="next" aria-label="پیام بعدی">
+                <label htmlFor={`brg-strip-${(k + 1) % n}`} className="next" aria-label={L("پیام بعدی")}>
                   <Svg name="left" />
                 </label>
               </span>
@@ -382,13 +388,13 @@ function Logo({ view }: { view: View }) {
   return (
     <PageLink to="/" link={view.link} className="brg-logo">
       {logo ? (
-        <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", "لوگو")} />
+        <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", L("لوگو"))} />
       ) : (
         <>
           <span className="brg-logo-mark" aria-hidden="true">
-            <Svg name="book" />
+            <Svg name={templateLocale() === "en" ? "leaf" : "book"} />
           </span>
-          <b {...ed("basics.fullName", "text", "نام فروشگاه")}>{b.fullName}</b>
+          <b {...ed("basics.fullName", "text", L("نام فروشگاه"))}>{b.fullName}</b>
         </>
       )}
     </PageLink>
@@ -414,9 +420,9 @@ function Header(view: View) {
           <Logo view={view} />
           <form method="get" action={link("/shop")} className="brg-search">
             <label className="brg-search-cat">
-              <span className="sr-only">دسته</span>
+              <span className="sr-only">{L("دسته")}</span>
               <select name="cat" defaultValue={q.cat ?? ""}>
-                <option value="">همه</option>
+                <option value="">{L("همه")}</option>
                 {cats.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -425,46 +431,46 @@ function Header(view: View) {
               </select>
               <Svg name="down" />
             </label>
-            <input name="q" placeholder="نام کتاب یا نویسنده را بنویسید…" aria-label="جستجوی کتاب" defaultValue={q.q} />
+            <input name="q" placeholder={L("نام کتاب یا نویسنده را بنویسید…")} aria-label={L("جستجوی کتاب")} defaultValue={q.q} />
             <button type="submit">
-              <Svg name="search" /> جستجو
+              <Svg name="search" /> {L("جستجو")}
             </button>
           </form>
           <div className="brg-icons">
-            <PageLink to="/account" link={link} className="brg-icon" label={visitor.customer ? "حساب کاربری" : "ورود"}>
+            <PageLink to="/account" link={link} className="brg-icon" label={visitor.customer ? L("حساب کاربری") : L("ورود")}>
               <Svg name="user" />
             </PageLink>
-            <PageLink to="/wishlist" link={link} className="brg-icon" label="علاقه‌مندی‌ها">
+            <PageLink to="/wishlist" link={link} className="brg-icon" label={L("علاقه‌مندی‌ها")}>
               <Svg name="heart" />
               <i>{fa(wishes)}</i>
             </PageLink>
-            <PageLink to="/cart" link={link} className="brg-icon" label="سبد خرید">
+            <PageLink to="/cart" link={link} className="brg-icon" label={L("سبد خرید")}>
               <Svg name="cart" />
               <i>{fa(count)}</i>
             </PageLink>
           </div>
           {/* The phone menu opens without scripts: a details element whose summary turns into the close button. */}
           <details className="brg-burger">
-            <summary aria-label="منو">
+            <summary aria-label={L("منو")}>
               <span />
             </summary>
             <div className="brg-drawer">
               <form method="get" action={link("/shop")} className="brg-drawer-search">
-                <input name="q" placeholder="جستجوی کتاب…" aria-label="جستجوی کتاب" />
-                <button type="submit" aria-label="جستجو">
+                <input name="q" placeholder={L("جستجوی کتاب…")} aria-label={L("جستجوی کتاب")} />
+                <button type="submit" aria-label={L("جستجو")}>
                   <Svg name="search" />
                 </button>
               </form>
               <nav>
                 <PageLink to="/" link={link} current={view.page === "/"}>
-                  خانه
+                  {L("خانه")}
                 </PageLink>
                 <PageLink to="/shop" link={link} current={isHere(view, "/shop")}>
-                  فروشگاه
+                  {L("فروشگاه")}
                 </PageLink>
                 {hasBlog(data) && (
                   <PageLink to="/blog" link={link} current={isHere(view, "/blog")}>
-                    بلاگ
+                    {L("بلاگ")}
                   </PageLink>
                 )}
                 {pages
@@ -475,13 +481,13 @@ function Header(view: View) {
                     </PageLink>
                   ))}
                 <PageLink to="/wishlist" link={link} current={view.page === "/wishlist"}>
-                  علاقه‌مندی‌ها
+                  {L("علاقه‌مندی‌ها")}
                 </PageLink>
                 <PageLink to="/contact" link={link} current={view.page === "/contact"}>
-                  تماس با ما
+                  {L("تماس با ما")}
                 </PageLink>
               </nav>
-              <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", "تلفن")}>
+              <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", L("تلفن"))}>
                 <a className="brg-drawer-phone" href={tel}>
                   <Svg name="phone" /> <span dir="ltr">{b.phone}</span>
                 </a>
@@ -494,11 +500,11 @@ function Header(view: View) {
         <div className="brg-wrap brg-menu-in">
           <nav className="brg-nav">
             <PageLink to="/" link={link} current={view.page === "/"}>
-              خانه
+              {L("خانه")}
             </PageLink>
             <div className="brg-drop" tabIndex={-1}>
               <PageLink to="/shop" link={link} current={isHere(view, "/shop")}>
-                فروشگاه <Svg name="down" className="brg-ico brg-caret" />
+                {L("فروشگاه")} <Svg name="down" className="brg-ico brg-caret" />
               </PageLink>
               {cats.length > 0 && (
                 <div className="brg-drop-panel">
@@ -512,13 +518,13 @@ function Header(view: View) {
             </div>
             {hasBlog(data) && (
               <PageLink to="/blog" link={link} current={isHere(view, "/blog")}>
-                بلاگ
+                {L("بلاگ")}
               </PageLink>
             )}
             {(pages.length > 0 || faq) && (
               <div className="brg-drop" tabIndex={-1}>
                 <span className="brg-drop-btn" tabIndex={0}>
-                  صفحه‌ها <Svg name="down" className="brg-ico brg-caret" />
+                  {L("صفحه‌ها")} <Svg name="down" className="brg-ico brg-caret" />
                 </span>
                 <div className="brg-drop-panel">
                   {pages.map((p) => (
@@ -528,22 +534,22 @@ function Header(view: View) {
                   ))}
                   {faq && (
                     <PageLink to="/faq" link={link} current={view.page === "/faq"}>
-                      سؤالات متداول
+                      {L("سؤالات متداول")}
                     </PageLink>
                   )}
                   <PageLink to="/wishlist" link={link}>
-                    علاقه‌مندی‌ها
+                    {L("علاقه‌مندی‌ها")}
                   </PageLink>
                 </div>
               </div>
             )}
             <PageLink to="/contact" link={link} current={view.page === "/contact"}>
-              تماس با ما
+              {L("تماس با ما")}
             </PageLink>
           </nav>
-          <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", "تلفن")}>
+          <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", L("تلفن"))}>
             <a className="brg-help" href={tel}>
-              به کمک نیاز دارید؟ تماس بگیرید: <b dir="ltr">{b.phone}</b>
+              {L("به کمک نیاز دارید؟ تماس بگیرید:")} <b dir="ltr">{b.phone}</b>
             </a>
           </Opt>
         </div>
@@ -566,12 +572,12 @@ function Footer(view: View) {
       {blockOn(data, "newsletter") && (
         <div className="brg-news">
           <div className="brg-wrap brg-news-in">
-            <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", "عنوان خبرنامه")}>
-              <h3 {...ed("site.shop.newsletterTitle", "text", "عنوان خبرنامه")}>{shop.newsletterTitle}</h3>
+            <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", L("عنوان خبرنامه"))}>
+              <h3 {...ed("site.shop.newsletterTitle", "text", L("عنوان خبرنامه"))}>{shop.newsletterTitle}</h3>
             </Opt>
             <div className="brg-news-text">
-              <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "multiline", "متن خبرنامه")}>
-                <p {...ed("site.shop.newsletterText", "multiline", "متن خبرنامه")}>{shop.newsletterText}</p>
+              <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "multiline", L("متن خبرنامه"))}>
+                <p {...ed("site.shop.newsletterText", "multiline", L("متن خبرنامه"))}>{shop.newsletterText}</p>
               </Opt>
             </div>
             <Socials ctx={ctx} editing={editing} className="brg-socials" />
@@ -581,22 +587,22 @@ function Footer(view: View) {
       <div className="brg-wrap brg-foot-cols">
         <div className="brg-foot-about">
           <Logo view={view} />
-          <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "متن پایین صفحه")}>
-            <p {...ed("site.aboutText", "multiline", "متن پایین صفحه")}>{site?.aboutText}</p>
+          <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("متن پایین صفحه"))}>
+            <p {...ed("site.aboutText", "multiline", L("متن پایین صفحه"))}>{site?.aboutText}</p>
           </Opt>
-          <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", "تلفن")}>
-            <a className="brg-foot-phone" href={b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : "#"} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+          <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", L("تلفن"))}>
+            <a className="brg-foot-phone" href={b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : "#"} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
               {b.phone}
             </a>
           </Opt>
-          <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", "ایمیل")}>
-            <a className="brg-foot-mail" href={b.email ? `mailto:${b.email}` : "#"} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+          <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", L("ایمیل"))}>
+            <a className="brg-foot-mail" href={b.email ? `mailto:${b.email}` : "#"} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
               {b.email}
             </a>
           </Opt>
         </div>
         <div>
-          <h4>دسته‌ها</h4>
+          <h4>{L("دسته‌ها")}</h4>
           {catsOf(shop)
             .slice(0, 6)
             .map((c) => (
@@ -606,7 +612,7 @@ function Footer(view: View) {
             ))}
         </div>
         <div>
-          <h4>لینک‌های مفید</h4>
+          <h4>{L("لینک‌های مفید")}</h4>
           {other.map((p) => (
             <PageLink key={p.id} to={`/page/${p.slug}`} link={link}>
               {p.title}
@@ -614,58 +620,58 @@ function Footer(view: View) {
           ))}
           {faq && (
             <PageLink to="/faq" link={link}>
-              سؤالات متداول
+              {L("سؤالات متداول")}
             </PageLink>
           )}
           <PageLink to="/support" link={link}>
-            پشتیبانی
+            {L("پشتیبانی")}
           </PageLink>
         </div>
         <div>
-          <h4>بیشتر بدانید</h4>
+          <h4>{L("بیشتر بدانید")}</h4>
           {about && (
             <PageLink to={`/page/${about.slug}`} link={link}>
               {about.title}
             </PageLink>
           )}
           <PageLink to="/contact" link={link}>
-            نشانی فروشگاه‌ها
+            {L("نشانی فروشگاه‌ها")}
           </PageLink>
           <PageLink to="/shop" link={link}>
-            همه‌ی کتاب‌ها
+            {L("همه‌ی کتاب‌ها")}
           </PageLink>
           {hasBlog(data) && (
             <PageLink to="/blog" link={link}>
-              بلاگ
+              {L("بلاگ")}
             </PageLink>
           )}
         </div>
         <div>
-          <h4>در ارتباط باشید</h4>
+          <h4>{L("در ارتباط باشید")}</h4>
           <PageLink to="/account" link={link}>
-            حساب کاربری
+            {L("حساب کاربری")}
           </PageLink>
           <PageLink to="/account" link={link}>
-            پیگیری سفارش
+            {L("پیگیری سفارش")}
           </PageLink>
           <PageLink to="/wishlist" link={link}>
-            علاقه‌مندی‌ها
+            {L("علاقه‌مندی‌ها")}
           </PageLink>
           <PageLink to="/contact" link={link}>
-            تماس با ما
+            {L("تماس با ما")}
           </PageLink>
         </div>
       </div>
       <div className="brg-wrap brg-foot-end">
         <span>
-          © {fa(new Date().getFullYear())} <b>{b.fullName}</b>. همه‌ی حقوق محفوظ است.
+          © {fa(new Date().getFullYear())} <b>{b.fullName}</b>{L(". همه‌ی حقوق محفوظ است.")}
         </span>
         {blockOn(data, "payments") && (shop.trustLogos ?? []).some((x) => safeUrl(x.image)) && (
           <span className="brg-pays">
             {shop.trustLogos!.filter((x) => safeUrl(x.image)).map((x) => {
               const href = safeUrl(x.link);
               const at = `${item("site.shop.trustLogos", x.id)}.image`;
-              const img = <img src={safeUrl(x.image)} alt={x.title ?? ""} loading="lazy" {...ed(at, "image", "آرم")} />;
+              const img = <img src={safeUrl(x.image)} alt={x.title ?? ""} loading="lazy" {...ed(at, "image", L("آرم"))} />;
               return href ? (
                 <a key={x.id} href={href} {...outside(href)}>
                   {img}
@@ -677,7 +683,7 @@ function Footer(view: View) {
           </span>
         )}
       </div>
-      <a href="#" className="brg-top" aria-label="بالای صفحه">
+      <a href="#" className="brg-top" aria-label={L("بالای صفحه")}>
         <Svg name="up" />
       </a>
     </footer>
@@ -688,12 +694,12 @@ function Footer(view: View) {
 function BottomNav({ link, page, visitor, shop }: View) {
   const count = priceCart(shop, visitor.cart).count;
   const items: [string, string, string][] = [
-    ["/search", "search", "جستجو"],
-    ["/account", "user", "حساب"],
-    ["/cart", "cart", "سبد خرید"],
+    ["/search", "search", L("جستجو")],
+    ["/account", "user", L("حساب")],
+    ["/cart", "cart", L("سبد خرید")],
   ];
   return (
-    <nav className="brg-tabbar" aria-label="منوی پایین">
+    <nav className="brg-tabbar" aria-label={L("منوی پایین")}>
       {items.map(([to, icon, label]) => (
         <PageLink key={to} to={to} link={link} current={page === to} label={label}>
           <Svg name={icon} />
@@ -709,8 +715,8 @@ function BottomNav({ link, page, visitor, shop }: View) {
 /** The wavy round badge of the hero ("۱۵٪ تخفیف"). */
 function Badge({ text, path, editing }: { text?: string; path: string; editing: boolean }) {
   return (
-    <Opt value={text} editing={editing} edit={ed(path, "text", "متن نشان گرد اسلایدر")}>
-      <span className="brg-badge" {...ed(path, "text", "متن نشان گرد اسلایدر")}>
+    <Opt value={text} editing={editing} edit={ed(path, "text", L("متن نشان گرد اسلایدر"))}>
+      <span className="brg-badge" {...ed(path, "text", L("متن نشان گرد اسلایدر"))}>
         <svg viewBox="0 0 100 100" aria-hidden="true">
           <path d={wavy} />
         </svg>
@@ -740,9 +746,9 @@ function Hero({ view }: { view: View }) {
   const n = slides.length;
   return (
     <section className={`brg-hero brg-n${n}`}>
-      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="brg-hero" id={`brg-hero-${k}`} className="brg-dot" aria-label={`اسلاید ${fa(k + 1)}`} />)}
+      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="brg-hero" id={`brg-hero-${k}`} className="brg-dot" aria-label={Lf("اسلاید {0}", fa(k + 1))} />)}
       {/* Checked until a dot is used: the slides then turn by themselves (paused under the pointer). */}
-      {n > 1 && <input type="radio" name="brg-hero" className="brg-dot brg-auto" defaultChecked aria-label="نمایش خودکار اسلایدها" />}
+      {n > 1 && <input type="radio" name="brg-hero" className="brg-dot brg-auto" defaultChecked aria-label={L("نمایش خودکار اسلایدها")} />}
       <div className="brg-slides">
         {slides.map((s, k) => {
           const img = safeUrl(s.image);
@@ -751,24 +757,24 @@ function Hero({ view }: { view: View }) {
             <div key={s.id} className="brg-slide">
               <div className="brg-wrap brg-slide-in">
                 <div className="brg-slide-text">
-                  <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "خط کوچک بالای تیتر")}>
-                    <span className="brg-kicker" {...ed("site.shop.heroKicker", "text", "خط کوچک بالای تیتر")}>
+                  <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("خط کوچک بالای تیتر"))}>
+                    <span className="brg-kicker" {...ed("site.shop.heroKicker", "text", L("خط کوچک بالای تیتر"))}>
                       {shop.heroKicker}
                     </span>
                   </Opt>
-                  <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", "تیتر اسلاید")}>
-                    <H {...ed(at(s.id, "title"), "text", "تیتر اسلاید")}>{s.title}</H>
+                  <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>
+                    <H {...ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>{s.title}</H>
                   </Opt>
-                  <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "multiline", "متن اسلاید")}>
-                    <p {...ed(at(s.id, "text"), "multiline", "متن اسلاید")}>{s.text}</p>
+                  <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "multiline", L("متن اسلاید"))}>
+                    <p {...ed(at(s.id, "text"), "multiline", L("متن اسلاید"))}>{s.text}</p>
                   </Opt>
                   <PageLink to="/shop" link={link} className="brg-pill">
-                    همین حالا ببینید <Svg name="left" />
+                    {L("همین حالا ببینید")} <Svg name="left" />
                   </PageLink>
                 </div>
                 <div className="brg-slide-art">
                   <Badge text={shop.promoText} path="site.shop.promoText" editing={editing} />
-                  <span className="brg-slide-pic" {...ed(at(s.id, "image"), "image", "عکس اسلاید")}>
+                  <span className="brg-slide-pic" {...ed(at(s.id, "image"), "image", L("عکس اسلاید"))}>
                     {img && <img src={img} alt="" loading={k ? "lazy" : undefined} />}
                   </span>
                 </div>
@@ -780,7 +786,7 @@ function Hero({ view }: { view: View }) {
       {n > 1 && (
         <div className="brg-dots">
           {slides.map((s, k) => (
-            <label key={s.id} htmlFor={`brg-hero-${k}`} title={`اسلاید ${fa(k + 1)}`} />
+            <label key={s.id} htmlFor={`brg-hero-${k}`} title={Lf("اسلاید {0}", fa(k + 1))} />
           ))}
         </div>
       )}
@@ -800,8 +806,8 @@ function Ticker({ view }: { view: View }) {
           <i className="brg-star" aria-hidden="true">
             ✱
           </i>
-          <b {...(copy === 0 ? ed(`${at}.value`, "text", "عدد") : {})}>{s.value}</b>
-          <span {...(copy === 0 ? ed(`${at}.label`, "text", "عنوان عدد") : {})}>{s.label}</span>
+          <b {...(copy === 0 ? ed(`${at}.value`, "text", L("عدد")) : {})}>{s.value}</b>
+          <span {...(copy === 0 ? ed(`${at}.label`, "text", L("عنوان عدد")) : {})}>{s.label}</span>
         </span>
       );
     });
@@ -826,19 +832,19 @@ function Banner({ view, b, className }: { view: View; b: BannerT; className?: st
   const { editing } = view;
   const inner = (
     <>
-      <Pic src={b.image} path={`${at}.image`} label="عکس بنر" className="brg-banner-pic" />
+      <Pic src={b.image} path={`${at}.image`} label={L("عکس بنر")} className="brg-banner-pic" />
       <span className="brg-banner-text">
-        <Opt value={b.kicker} editing={editing} edit={ed(`${at}.kicker`, "text", "خط کوچک بنر")}>
-          <small {...ed(`${at}.kicker`, "text", "خط کوچک بنر")}>{b.kicker}</small>
+        <Opt value={b.kicker} editing={editing} edit={ed(`${at}.kicker`, "text", L("خط کوچک بنر"))}>
+          <small {...ed(`${at}.kicker`, "text", L("خط کوچک بنر"))}>{b.kicker}</small>
         </Opt>
-        <Opt value={b.title} editing={editing} edit={ed(`${at}.title`, "text", "عنوان بنر")}>
-          <b {...ed(`${at}.title`, "text", "عنوان بنر")}>{b.title}</b>
+        <Opt value={b.title} editing={editing} edit={ed(`${at}.title`, "text", L("عنوان بنر"))}>
+          <b {...ed(`${at}.title`, "text", L("عنوان بنر"))}>{b.title}</b>
         </Opt>
-        <Opt value={b.text} editing={editing} edit={ed(`${at}.text`, "text", "متن بنر")}>
-          <span {...ed(`${at}.text`, "text", "متن بنر")}>{b.text}</span>
+        <Opt value={b.text} editing={editing} edit={ed(`${at}.text`, "text", L("متن بنر"))}>
+          <span {...ed(`${at}.text`, "text", L("متن بنر"))}>{b.text}</span>
         </Opt>
         <i className="brg-pill small">
-          {className?.includes("wide") ? "همین حالا ببینید" : "خرید کنید"} <Svg name="left" />
+          {className?.includes("wide") ? L("همین حالا ببینید") : L("خرید کنید")} <Svg name="left" />
         </i>
       </span>
     </>
@@ -955,7 +961,7 @@ function Home(view: View) {
                 <article className="brg-pick-big" data-product={big.id}>
                   <PageLink to={productPath(big)} link={link} className="brg-pick-cover" product={big.id}>
                     {pic(big) && <img src={pic(big)} alt={big.name} loading="lazy" />}
-                    {onSale(big) && big.stock !== 0 && <span className="brg-off">{fa(percentOff(big))}٪</span>}
+                    {onSale(big) && big.stock !== 0 && <span className="brg-off">{fa(percentOff(big))}{L("٪")}</span>}
                   </PageLink>
                   <div className="brg-pick-info">
                     <Stars value={view.visitor.ratings?.[big.id]?.avg ?? 5} count={view.visitor.ratings?.[big.id]?.count ?? 0} />
@@ -968,11 +974,11 @@ function Home(view: View) {
                     {big.stock !== 0 &&
                       (hasChoices(big) ? (
                         <PageLink to={productPath(big)} link={link} className="brg-add solid">
-                          <Svg name="plus" /> انتخاب نوع جلد
+                          <Svg name="plus" /> {L("انتخاب نوع جلد")}
                         </PageLink>
                       ) : (
-                        <Act view={view} op="add" id={big.id} className="brg-add solid" label="افزودن به سبد خرید">
-                          <Svg name="plus" /> افزودن به سبد
+                        <Act view={view} op="add" id={big.id} className="brg-add solid" label={L("افزودن به سبد خرید")}>
+                          <Svg name="plus" /> {L("افزودن به سبد")}
                         </Act>
                       ))}
                   </div>
@@ -1001,23 +1007,23 @@ function Home(view: View) {
       {on("authors") && (authors.length > 0 || editing) && (
         <section className="brg-wrap brg-sec brg-rise">
           <Head view={view} title={shop.showcaseTitle} titlePath="site.shop.showcaseTitle" center />
-          <Carousel className="brg-authors" label="نویسندگان">
+          <Carousel className="brg-authors" label={L("نویسندگان")}>
             {authors.map((c) => {
               const at = item("site.clients", c.id);
               return (
                 <form key={c.id} method="get" action={link("/shop")} className="brg-author-card">
                   <input type="hidden" name="author" value={c.name} />
-                  <Pic src={c.image} path={`${at}.image`} label="عکس نویسنده" className="brg-author-pic" />
-                  <button type="submit" {...ed(`${at}.name`, "text", "نام نویسنده")}>
+                  <Pic src={c.image} path={`${at}.image`} label={L("عکس نویسنده")} className="brg-author-pic" />
+                  <button type="submit" {...ed(`${at}.name`, "text", L("نام نویسنده"))}>
                     {c.name}
                   </button>
                 </form>
               );
             })}
             {editing && (
-              <span className="brg-author-card brg-add-new" {...ed("site.clients", "newimage", "افزودن نویسنده")}>
+              <span className="brg-author-card brg-add-new" {...ed("site.clients", "newimage", L("افزودن نویسنده"))}>
                 <span className="brg-author-pic">+</span>
-                <b>افزودن نویسنده</b>
+                <b>{L("افزودن نویسنده")}</b>
               </span>
             )}
           </Carousel>
@@ -1031,27 +1037,27 @@ function Home(view: View) {
             <span className="brg-score">
               <b>
                 {fa(Math.round(avg * 10) / 10)}
-                <small>/۵</small>
+                <small>{L("/۵")}</small>
               </b>
               <Stars value={avg} />
-              <small>از {fa(quotes.length)} نظر</small>
+              <small>{L("از")} {fa(quotes.length)} {L("نظر")}</small>
             </span>
-            <Carousel className="brg-quote-row" label="نظرات">
+            <Carousel className="brg-quote-row" label={L("نظرات")}>
               {quotes.map((t) => {
                 const at = item("site.testimonials", t.id);
                 return (
                   <figure key={t.id} className="brg-quote">
                     <div className="brg-quote-top">
                       <span>
-                        <b {...ed(`${at}.name`, "text", "نام")}>{t.name}</b>
+                        <b {...ed(`${at}.name`, "text", L("نام"))}>{t.name}</b>
                         <Stars value={t.rating ?? 5} />
                       </span>
                       <Svg name="quote" className="brg-ico brg-quote-mark" />
                     </div>
-                    <Opt value={t.role} editing={editing} edit={ed(`${at}.role`, "text", "عنوان نظر")}>
-                      <h3 {...ed(`${at}.role`, "text", "عنوان نظر")}>{t.role}</h3>
+                    <Opt value={t.role} editing={editing} edit={ed(`${at}.role`, "text", L("عنوان نظر"))}>
+                      <h3 {...ed(`${at}.role`, "text", L("عنوان نظر"))}>{t.role}</h3>
                     </Opt>
-                    <blockquote {...ed(`${at}.text`, "multiline", "متن نظر")}>{t.text}</blockquote>
+                    <blockquote {...ed(`${at}.text`, "multiline", L("متن نظر"))}>{t.text}</blockquote>
                   </figure>
                 );
               })}
@@ -1068,9 +1074,9 @@ function Home(view: View) {
             return (
               <div key={x.id} className="brg-perk">
                 {src ? <img src={src} alt="" className="brg-perk-ico" /> : <Svg name={PERK_ICONS[k % 4]!} className="brg-ico brg-perk-ico" />}
-                <b {...ed(`${at}.title`, "text", "عنوان ویژگی")}>{x.title}</b>
-                <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", "توضیح ویژگی")}>
-                  <small {...ed(`${at}.text`, "text", "توضیح ویژگی")}>{x.text}</small>
+                <b {...ed(`${at}.title`, "text", L("عنوان ویژگی"))}>{x.title}</b>
+                <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", L("توضیح ویژگی"))}>
+                  <small {...ed(`${at}.text`, "text", L("توضیح ویژگی"))}>{x.text}</small>
                 </Opt>
               </div>
             );
@@ -1080,7 +1086,7 @@ function Home(view: View) {
 
       {on("news") && hasBlog(data) && posts.length > 0 && (
         <section className="brg-wrap brg-sec brg-rise">
-          <Head view={view} title={site?.styleTitle} titlePath="site.styleTitle" to="/blog" label="همه‌ی نوشته‌ها" />
+          <Head view={view} title={site?.styleTitle} titlePath="site.styleTitle" to="/blog" label={L("همه‌ی نوشته‌ها")} />
           <div className="brg-news-row">
             {posts.map((p) => (
               <PostCard key={p.id} view={view} p={p} />
@@ -1151,22 +1157,22 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
   const min = read(q.min, lo);
   const max = read(q.max, hi);
   return (
-    <Fold title="قیمت">
+    <Fold title={L("قیمت")}>
       <form method="get" action={view.link(here)} className="brg-price-filter">
         <Keep query={q} skip={["min", "max", "page"]} />
         <div className="brg-range" aria-hidden="true">
           <i style={{ ["--a" as string]: `${((min - lo) / (hi - lo)) * 100}%`, ["--b" as string]: `${((max - lo) / (hi - lo)) * 100}%` }} />
         </div>
         <div className="brg-minmax">
-          <input name="min" inputMode="numeric" defaultValue={digits(min)} aria-label="کمترین قیمت" />
-          <span>تا</span>
-          <input name="max" inputMode="numeric" defaultValue={digits(max)} aria-label="بیشترین قیمت" />
+          <input name="min" inputMode="numeric" defaultValue={digits(min)} aria-label={L("کمترین قیمت")} />
+          <span>{L("تا")}</span>
+          <input name="max" inputMode="numeric" defaultValue={digits(max)} aria-label={L("بیشترین قیمت")} />
         </div>
         <div className="brg-range-foot">
           <small>
-            قیمت: <b>{money(view, min)}</b> – <b>{money(view, max)}</b>
+            {L("قیمت:")} <b>{money(view, min)}</b> – <b>{money(view, max)}</b>
           </small>
-          <button type="submit">فیلتر</button>
+          <button type="submit">{L("فیلتر")}</button>
         </div>
       </form>
     </Fold>
@@ -1184,7 +1190,7 @@ function Listing(view: View & { categoryId?: string }) {
   const list = base.list.filter((p) => (!q.genre || genreOf(p) === q.genre) && (!q.format || formatsOf(p).includes(q.format)) && (!q.author || authorOf(p) === q.author));
   const active = base.active || Boolean(q.genre || q.format || q.author);
   const here = view.categoryId ? `/category/${view.categoryId}` : "/shop";
-  const sort = SORTS.find(([k]) => k === (q.sort ?? "new")) ?? SORTS[0]!;
+  const sort = SORTS().find(([k]) => k === (q.sort ?? "new")) ?? SORTS()[0]!;
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const pageNo = Math.min(pages, Math.max(1, Number(q.page) || 1));
   const shown = list.slice((pageNo - 1) * PER_PAGE, pageNo * PER_PAGE);
@@ -1200,7 +1206,7 @@ function Listing(view: View & { categoryId?: string }) {
   const upcoming = [...all].reverse().slice(0, 3);
   const side = (
     <>
-      <Fold title="دسته‌ها">
+      <Fold title={L("دسته‌ها")}>
         <nav className="brg-checks">
           {cats.map((c) => (
             <PageLink key={c.id} to={cat?.id === c.id ? "/shop" : `/category/${c.id}`} link={link} className={`brg-choice${cat?.id === c.id ? " on" : ""}`}>
@@ -1212,7 +1218,7 @@ function Listing(view: View & { categoryId?: string }) {
         </nav>
       </Fold>
       {genres.length > 0 && (
-        <Fold title="ژانر">
+        <Fold title={L("ژانر")}>
           <div className="brg-checks">
             {genres.map(([g, n]) => (
               <Choice key={g} view={view} here={here} name="genre" value={g} label={g} count={n} />
@@ -1221,7 +1227,7 @@ function Listing(view: View & { categoryId?: string }) {
         </Fold>
       )}
       {formats.length > 0 && (
-        <Fold title="نوع جلد">
+        <Fold title={L("نوع جلد")}>
           <div className="brg-checks">
             {formats.map(([g, n]) => (
               <Choice key={g} view={view} here={here} name="format" value={g} label={g} count={n} />
@@ -1230,7 +1236,7 @@ function Listing(view: View & { categoryId?: string }) {
         </Fold>
       )}
       {authors.length > 0 && (
-        <Fold title="نویسنده">
+        <Fold title={L("نویسنده")}>
           <div className="brg-checks">
             {authors.map(([g, n]) => (
               <Choice key={g} view={view} here={here} name="author" value={g} label={g} count={n} />
@@ -1246,16 +1252,16 @@ function Listing(view: View & { categoryId?: string }) {
       {(shop.newText || editing) && (
         <section className="brg-preorder">
           <div className="brg-wrap brg-preorder-in">
-            <Opt value={shop.newText} editing={editing} edit={ed("site.shop.newText", "text", "متن نوار بالای فروشگاه")}>
-              <h2 {...ed("site.shop.newText", "text", "متن نوار بالای فروشگاه")}>{shop.newText}</h2>
+            <Opt value={shop.newText} editing={editing} edit={ed("site.shop.newText", "text", L("متن نوار بالای فروشگاه"))}>
+              <h2 {...ed("site.shop.newText", "text", L("متن نوار بالای فروشگاه"))}>{shop.newText}</h2>
             </Opt>
             <span className="brg-preorder-books" aria-hidden="true">
-              <i className="brg-soon">به‌زودی</i>
+              <i className="brg-soon">{L("به‌زودی")}</i>
               {upcoming.map((p) => pic(p) && <img key={p.id} src={pic(p)} alt="" loading="lazy" />)}
             </span>
             {upcoming[0] && (
               <PageLink to={productPath(upcoming[0])} link={link} className="brg-preorder-go">
-                پیش‌خرید
+                {L("پیش‌خرید")}
               </PageLink>
             )}
           </div>
@@ -1266,7 +1272,7 @@ function Listing(view: View & { categoryId?: string }) {
           <aside className="brg-shop-side">
             <details className="brg-filter-sm">
               <summary>
-                <Svg name="filter" /> فیلتر کتاب‌ها
+                <Svg name="filter" /> {L("فیلتر کتاب‌ها")}
               </summary>
               {side}
             </details>
@@ -1274,14 +1280,14 @@ function Listing(view: View & { categoryId?: string }) {
           </aside>
           <div>
             <div className="brg-shop-head">
-              <Trail view={view} items={cat ? [{ label: "فروشگاه", to: "/shop" }, { label: cat.name }] : [{ label: "فروشگاه" }]} />
-              <h1>{cat ? cat.name : q.author ? `کتاب‌های ${q.author}` : "همه‌ی کتاب‌ها"}</h1>
+              <Trail view={view} items={cat ? [{ label: L("فروشگاه"), to: "/shop" }, { label: cat.name }] : [{ label: L("فروشگاه") }]} />
+              <h1>{cat ? cat.name : q.author ? Lf("کتاب‌های {0}", q.author) : L("همه‌ی کتاب‌ها")}</h1>
               {cat?.text ? (
-                <p {...ed(`${item("site.shop.categories", cat.id)}.text`, "multiline", "توضیح دسته")}>{cat.text}</p>
+                <p {...ed(`${item("site.shop.categories", cat.id)}.text`, "multiline", L("توضیح دسته"))}>{cat.text}</p>
               ) : (
                 !cat && (
-                  <Opt value={shop.bestText} editing={editing} edit={ed("site.shop.bestText", "multiline", "متن بالای فروشگاه")}>
-                    <p {...ed("site.shop.bestText", "multiline", "متن بالای فروشگاه")}>{shop.bestText}</p>
+                  <Opt value={shop.bestText} editing={editing} edit={ed("site.shop.bestText", "multiline", L("متن بالای فروشگاه"))}>
+                    <p {...ed("site.shop.bestText", "multiline", L("متن بالای فروشگاه"))}>{shop.bestText}</p>
                   </Opt>
                 )
               )}
@@ -1292,21 +1298,21 @@ function Listing(view: View & { categoryId?: string }) {
                   <form key={v} method="get" action={link(here)}>
                     <Keep query={q} skip={["view"]} />
                     {v === "list" && <input type="hidden" name="view" value="list" />}
-                    <button type="submit" aria-label={v === "list" ? "نمایش فهرستی" : "نمایش شبکه‌ای"} aria-pressed={(v === "list") === asList} className={(v === "list") === asList ? "on" : undefined}>
+                    <button type="submit" aria-label={v === "list" ? L("نمایش فهرستی") : L("نمایش شبکه‌ای")} aria-pressed={(v === "list") === asList} className={(v === "list") === asList ? "on" : undefined}>
                       <Svg name={v} />
                     </button>
                   </form>
                 ))}
               </div>
               <small>
-                {list.length ? `نمایش ${fa((pageNo - 1) * PER_PAGE + 1)} تا ${fa((pageNo - 1) * PER_PAGE + shown.length)} از ${fa(list.length)} کتاب` : "بدون کتاب"}
+                {list.length ? Lf("نمایش {0} تا {1} از {2} کتاب", fa((pageNo - 1) * PER_PAGE + 1), fa((pageNo - 1) * PER_PAGE + shown.length), fa(list.length)) : L("بدون کتاب")}
               </small>
               <details className="brg-sort">
                 <summary>
                   {sort[1]} <Svg name="down" />
                 </summary>
                 <div>
-                  {SORTS.map(([k, label]) => (
+                  {SORTS().map(([k, label]) => (
                     <form key={k} method="get" action={link(here)}>
                       <Keep query={q} skip={["sort", "page"]} />
                       <input type="hidden" name="sort" value={k} />
@@ -1321,7 +1327,7 @@ function Listing(view: View & { categoryId?: string }) {
             {active && (
               <div className="brg-chips">
                 <PageLink to={here} link={link}>
-                  <Svg name="close" /> حذف همه‌ی فیلترها
+                  <Svg name="close" /> {L("حذف همه‌ی فیلترها")}
                 </PageLink>
               </div>
             )}
@@ -1332,10 +1338,10 @@ function Listing(view: View & { categoryId?: string }) {
                 ))}
               </div>
             ) : (
-              <p className="brg-notice">{active ? "کتابی با این فیلترها پیدا نشد؛ فیلترها را تغییر دهید." : "هنوز کتابی اضافه نشده است."}</p>
+              <p className="brg-notice">{active ? L("کتابی با این فیلترها پیدا نشد؛ فیلترها را تغییر دهید.") : L("هنوز کتابی اضافه نشده است.")}</p>
             )}
             {pages > 1 && (
-              <nav className="brg-pages" aria-label="صفحه‌ها">
+              <nav className="brg-pages" aria-label={L("صفحه‌ها")}>
                 {Array.from({ length: pages }, (_, k) => k + 1).map((n) => (
                   <form key={n} method="get" action={link(here)}>
                     <Keep query={q} skip={["page"]} />
@@ -1349,7 +1355,7 @@ function Listing(view: View & { categoryId?: string }) {
                   <form method="get" action={link(here)}>
                     <Keep query={q} skip={["page"]} />
                     <input type="hidden" name="page" value={pageNo + 1} />
-                    <button type="submit" aria-label="صفحه‌ی بعد">
+                    <button type="submit" aria-label={L("صفحه‌ی بعد")}>
                       <Svg name="left" />
                     </button>
                   </form>
@@ -1382,7 +1388,7 @@ function ProductPage(view: View & { id: string }) {
   return (
     <>
       <section className="brg-wrap brg-inner">
-        <Trail view={view} items={[...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : [{ label: "فروشگاه", to: "/shop" }]), { label: p.name }]} />
+        <Trail view={view} items={[...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : [{ label: L("فروشگاه"), to: "/shop" }]), { label: p.name }]} />
         <div className="brg-product" data-product={p.id}>
           {/* Gallery: the thumbnails pick the large picture; the large picture opens full screen. */}
           <div className="brg-gallery">
@@ -1398,13 +1404,13 @@ function ProductPage(view: View & { id: string }) {
                   <span key={k} className="brg-gal" />
                 ),
               )}
-              {onSale(p) && !soldOut && <span className="brg-off">{fa(percentOff(p))}٪</span>}
+              {onSale(p) && !soldOut && <span className="brg-off">{fa(percentOff(p))}{L("٪")}</span>}
             </div>
             {imgs.length > 1 && (
               <div className="brg-thumbs">
                 {imgs.map((src, k) => (
                   <label key={k} className="brg-thumb">
-                    <input type="radio" name="brg-gal" defaultChecked={k === 0} aria-label={`عکس ${fa(k + 1)}`} />
+                    <input type="radio" name="brg-gal" defaultChecked={k === 0} aria-label={Lf("عکس {0}", fa(k + 1))} />
                     <img src={src} alt="" />
                   </label>
                 ))}
@@ -1417,19 +1423,19 @@ function ProductPage(view: View & { id: string }) {
                 <Stars value={rating.avg} count={rating.count} />
               </span>
             ) : (
-              <small className="brg-muted">هنوز نظری ثبت نشده</small>
+              <small className="brg-muted">{L("هنوز نظری ثبت نشده")}</small>
             )}
             <h1>{p.name}</h1>
             {author && (
               <form method="get" action={link("/shop")} className="brg-by">
                 <input type="hidden" name="author" value={author} />
-                نوشته‌ی <button type="submit">{author}</button>
+                {L("نوشته‌ی")} <button type="submit">{author}</button>
               </form>
             )}
             <Price view={view} p={p} />
             {p.description && <p className="brg-pdesc">{p.description.split(/\n/)[0]}</p>}
             {soldOut ? (
-              <p className="brg-notice">این کتاب فعلاً ناموجود است.</p>
+              <p className="brg-notice">{L("این کتاب فعلاً ناموجود است.")}</p>
             ) : (
               <form method="post" action={link("/_cart")} className="brg-buy">
                 <input type="hidden" name="op" value="add" />
@@ -1438,27 +1444,27 @@ function ProductPage(view: View & { id: string }) {
                 <OptionPicker p={p} />
                 <div className="brg-buy-row">
                   <label className="brg-qty">
-                    <span className="sr-only">تعداد</span>
+                    <span className="sr-only">{L("تعداد")}</span>
                     <input type="number" name="qty" min={1} max={p.stock ?? 50} defaultValue={1} />
                   </label>
                   <button type="submit" className="brg-btn">
-                    <Svg name="cart" /> افزودن به سبد
+                    <Svg name="cart" /> {L("افزودن به سبد")}
                   </button>
                 </div>
               </form>
             )}
             <div className="brg-plinks">
-              <Act view={view} op="wish" id={p.id} className={`brg-plink${wished ? " on" : ""}`} label="علاقه‌مندی">
-                <Svg name="heart" /> {wished ? "در علاقه‌مندی‌های شماست" : "افزودن به علاقه‌مندی‌ها"}
+              <Act view={view} op="wish" id={p.id} className={`brg-plink${wished ? " on" : ""}`} label={L("علاقه‌مندی")}>
+                <Svg name="heart" /> {wished ? L("در علاقه‌مندی‌های شماست") : L("افزودن به علاقه‌مندی‌ها")}
               </Act>
               <a className="brg-plink" href={`https://t.me/share/url?text=${share}`} target="_blank" rel="noopener noreferrer">
-                <Icon name="telegram" className="brg-ico" /> اشتراک‌گذاری
+                <Icon name="telegram" className="brg-ico" /> {L("اشتراک‌گذاری")}
               </a>
             </div>
             <dl className="brg-facts">
               {cat && (
                 <>
-                  <dt>دسته</dt>
+                  <dt>{L("دسته")}</dt>
                   <dd>
                     <PageLink to={`/category/${cat.id}`} link={link}>
                       {cat.name}
@@ -1468,11 +1474,11 @@ function ProductPage(view: View & { id: string }) {
               )}
               {genreOf(p) && (
                 <>
-                  <dt>ژانر</dt>
+                  <dt>{L("ژانر")}</dt>
                   <dd>{genreOf(p)}</dd>
                 </>
               )}
-              <dt>کد کتاب</dt>
+              <dt>{L("کد کتاب")}</dt>
               <dd dir="ltr">{p.id.toUpperCase()}</dd>
             </dl>
           </div>
@@ -1482,8 +1488,8 @@ function ProductPage(view: View & { id: string }) {
           <input type="radio" name="brg-tab" id="brg-tab-1" defaultChecked />
           <input type="radio" name="brg-tab" id="brg-tab-2" />
           <div className="brg-tab-heads">
-            <label htmlFor="brg-tab-1">معرفی کتاب</label>
-            <label htmlFor="brg-tab-2">نظرات ({fa(rating?.count ?? 0)})</label>
+            <label htmlFor="brg-tab-1">{L("معرفی کتاب")}</label>
+            <label htmlFor="brg-tab-2">{Lf("نظرات ({0})", fa(rating?.count ?? 0))}</label>
           </div>
           <div className="brg-tab brg-tab-desc">
             {(p.description ?? "")
@@ -1501,7 +1507,7 @@ function ProductPage(view: View & { id: string }) {
       </section>
       {related.length > 0 && (
         <section className="brg-wrap brg-sec">
-          <Head view={view} title="کتاب‌های مرتبط" />
+          <Head view={view} title={L("کتاب‌های مرتبط")} />
           <div className="brg-books">
             {related.map((x) => (
               <Card key={x.id} view={view} p={x} />
@@ -1525,7 +1531,7 @@ function PostTag({ p }: { p: PostT }) {
     <span className="brg-post-tag">
       {p.category && (
         <>
-          در <b>{p.category}</b>
+          {L("در")} <b>{p.category}</b>
         </>
       )}
       {p.date && <i>{day(p.date)}</i>}
@@ -1539,11 +1545,11 @@ function PostCard({ view, p }: { view: View; p: PostT }) {
   return (
     <article className="brg-post-card">
       <PageLink to={`/blog/${p.id}`} link={view.link} className="brg-post-pic">
-        <span {...ed(`${at}.image`, "image", "عکس نوشته")}>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
+        <span {...ed(`${at}.image`, "image", L("عکس نوشته"))}>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
         <PostTag p={p} />
       </PageLink>
       <PageLink to={`/blog/${p.id}`} link={view.link}>
-        <h3 {...ed(`${at}.title`, "text", "عنوان نوشته")}>{p.title}</h3>
+        <h3 {...ed(`${at}.title`, "text", L("عنوان نوشته"))}>{p.title}</h3>
       </PageLink>
     </article>
   );
@@ -1558,13 +1564,13 @@ function BlogSide({ view, skip }: { view: View; skip?: string }) {
   return (
     <aside className="brg-blog-side">
       <form method="get" action={view.link("/blog")} className="brg-side-search">
-        <input name="q" placeholder="جستجو…" aria-label="جستجو در بلاگ" defaultValue={view.page === "/blog" ? view.visitor.query.q : undefined} />
-        <button type="submit" aria-label="جستجو">
+        <input name="q" placeholder={L("جستجو…")} aria-label={L("جستجو در بلاگ")} defaultValue={view.page === "/blog" ? view.visitor.query.q : undefined} />
+        <button type="submit" aria-label={L("جستجو")}>
           <Svg name="search" />
         </button>
       </form>
       <div className="brg-side-box">
-        <h3>آخرین نوشته‌ها</h3>
+        <h3>{L("آخرین نوشته‌ها")}</h3>
         {recent.map((p) => (
           <PageLink key={p.id} to={`/blog/${p.id}`} link={view.link} className="brg-mini-post">
             <span className="brg-mini-pic">{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
@@ -1577,7 +1583,7 @@ function BlogSide({ view, skip }: { view: View; skip?: string }) {
       </div>
       {cats.size > 0 && (
         <div className="brg-side-box">
-          <h3>دسته‌های بلاگ</h3>
+          <h3>{L("دسته‌های بلاگ")}</h3>
           <div className="brg-blog-cats">
             {[...cats.entries()].map(([c, n]) => (
               <form key={c} method="get" action={view.link("/blog")}>
@@ -1593,7 +1599,7 @@ function BlogSide({ view, skip }: { view: View; skip?: string }) {
       )}
       {gallery.length > 0 && (
         <div className="brg-side-box">
-          <h3>گالری</h3>
+          <h3>{L("گالری")}</h3>
           <div className="brg-side-gallery">
             {gallery.map((src, k) => (
               <img key={k} src={src} alt="" loading="lazy" />
@@ -1608,10 +1614,10 @@ function BlogSide({ view, skip }: { view: View; skip?: string }) {
 function BlogTop({ view, title }: { view: View; title: string }) {
   const img = safeUrl(view.ctx.data.site?.heroImage);
   return (
-    <section className="brg-blog-top" {...ed("site.heroImage", "image", "عکس بالای بلاگ")}>
+    <section className="brg-blog-top" {...ed("site.heroImage", "image", L("عکس بالای بلاگ"))}>
       {img && <img src={img} alt="" />}
       <div className="brg-blog-top-in">
-        <Trail view={view} items={[{ label: "بلاگ" }]} />
+        <Trail view={view} items={[{ label: L("بلاگ") }]} />
         <h1>{title}</h1>
       </div>
     </section>
@@ -1628,31 +1634,31 @@ function Blog(view: View) {
   const pageNo = Math.min(pages, Math.max(1, Number(q.page) || 1));
   return (
     <>
-      <BlogTop view={view} title={q.cat ? q.cat : "بلاگ"} />
+      <BlogTop view={view} title={q.cat ? q.cat : L("بلاگ")} />
       <section className="brg-wrap brg-inner">
         <div className="brg-blog">
           <div className="brg-posts">
-            {posts.length === 0 && <p className="brg-notice">نوشته‌ای پیدا نشد.</p>}
+            {posts.length === 0 && <p className="brg-notice">{L("نوشته‌ای پیدا نشد.")}</p>}
             {posts.slice((pageNo - 1) * POSTS_PER_PAGE, pageNo * POSTS_PER_PAGE).map((p) => {
               const at = item("site.shop.posts", p.id);
               return (
                 <article key={p.id} className="brg-post">
                   <PageLink to={`/blog/${p.id}`} link={view.link} className="brg-post-pic">
-                    <span {...ed(`${at}.image`, "image", "عکس نوشته")}>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
+                    <span {...ed(`${at}.image`, "image", L("عکس نوشته"))}>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
                     <PostTag p={p} />
                   </PageLink>
                   <PageLink to={`/blog/${p.id}`} link={view.link}>
-                    <h2 {...ed(`${at}.title`, "text", "عنوان نوشته")}>{p.title}</h2>
+                    <h2 {...ed(`${at}.title`, "text", L("عنوان نوشته"))}>{p.title}</h2>
                   </PageLink>
-                  <p {...ed(p.excerpt ? `${at}.excerpt` : `${at}.text`, "multiline", p.excerpt ? "خلاصه‌ی نوشته" : "متن نوشته")}>{excerptOf(p)}</p>
+                  <p {...ed(p.excerpt ? `${at}.excerpt` : `${at}.text`, "multiline", p.excerpt ? L("خلاصه‌ی نوشته") : L("متن نوشته"))}>{excerptOf(p)}</p>
                   <PageLink to={`/blog/${p.id}`} link={view.link} className="brg-more">
-                    ادامه‌ی مطلب
+                    {L("ادامه‌ی مطلب")}
                   </PageLink>
                 </article>
               );
             })}
             {pages > 1 && (
-              <nav className="brg-pages" aria-label="صفحه‌ها">
+              <nav className="brg-pages" aria-label={L("صفحه‌ها")}>
                 {Array.from({ length: pages }, (_, k) => k + 1).map((n) => (
                   <form key={n} method="get" action={view.link("/blog")}>
                     <Keep query={q} skip={["page"]} />
@@ -1677,15 +1683,15 @@ function Post(view: View & { id: string }) {
   const at = item("site.shop.posts", p.id);
   return (
     <section className="brg-wrap brg-inner">
-      <Trail view={view} items={[{ label: "بلاگ", to: "/blog" }, { label: p.title }]} />
+      <Trail view={view} items={[{ label: L("بلاگ"), to: "/blog" }, { label: p.title }]} />
       <div className="brg-blog">
         <article className="brg-post brg-post-full">
-          <span className="brg-post-pic" {...ed(`${at}.image`, "image", "عکس نوشته")}>
+          <span className="brg-post-pic" {...ed(`${at}.image`, "image", L("عکس نوشته"))}>
             {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" />}
             <PostTag p={p} />
           </span>
-          <h1 {...ed(`${at}.title`, "text", "عنوان نوشته")}>{p.title}</h1>
-          <div className="brg-post-text" {...ed(`${at}.text`, "multiline", "متن نوشته")}>
+          <h1 {...ed(`${at}.title`, "text", L("عنوان نوشته"))}>{p.title}</h1>
+          <div className="brg-post-text" {...ed(`${at}.text`, "multiline", L("متن نوشته"))}>
             {p.text
               .split(/\n\s*\n|\n/)
               .filter((x) => x.trim())
@@ -1694,7 +1700,7 @@ function Post(view: View & { id: string }) {
               ))}
           </div>
           <PageLink to="/blog" link={view.link} className="brg-more">
-            <Svg name="right" /> بازگشت به بلاگ
+            <Svg name="right" /> {L("بازگشت به بلاگ")}
           </PageLink>
         </article>
         <BlogSide view={view} skip={p.id} />
@@ -1713,48 +1719,48 @@ function Contact(view: View) {
   const stores = (site?.gallery ?? []).filter((g) => g.title.trim());
   return (
     <section className="brg-wrap brg-inner">
-      <Trail view={view} items={[{ label: "تماس با ما" }]} />
+      <Trail view={view} items={[{ label: L("تماس با ما") }]} />
       {embed ? (
-        <div className="brg-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-          <iframe src={embed} title="نقشه‌ی محل فروشگاه" loading="lazy" referrerPolicy="no-referrer" />
+        <div className="brg-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+          <iframe src={embed} title={L("نقشه‌ی محل فروشگاه")} loading="lazy" referrerPolicy="no-referrer" />
         </div>
       ) : (
-        <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", "لینک نقشه")}>
-          <a href={map ?? "#"} {...outside(map)} className="brg-btn ghost" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان یا بلد)")}>
-            <Svg name="pin" /> مسیریابی روی نقشه
+        <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", L("لینک نقشه"))}>
+          <a href={map ?? "#"} {...outside(map)} className="brg-btn ghost" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان یا بلد)"))}>
+            <Svg name="pin" /> {L("مسیریابی روی نقشه")}
           </a>
         </Opt>
       )}
       <div className="brg-contact">
         <div className="brg-contact-form">
-          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر فرم تماس")}>
-            <h1 {...ed("site.contactTitle", "text", "تیتر فرم تماس")}>{site?.contactTitle}</h1>
+          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر فرم تماس"))}>
+            <h1 {...ed("site.contactTitle", "text", L("تیتر فرم تماس"))}>{site?.contactTitle}</h1>
           </Opt>
-          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن فرم تماس")}>
-            <p {...ed("site.contactText", "multiline", "متن فرم تماس")}>{site?.contactText}</p>
+          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن فرم تماس"))}>
+            <p {...ed("site.contactText", "multiline", L("متن فرم تماس"))}>{site?.contactText}</p>
           </Opt>
           <form method="post" action={view.link("/_form")}>
             <FormMeta kind="contact" back={view.page} />
             <label className="full">
-              موضوع و پیام
+              {L("موضوع و پیام")}
               <textarea name="message" required rows={4} />
             </label>
             <label>
-              نام شما
+              {L("نام شما")}
               <input name="name" autoComplete="name" />
             </label>
             <label>
-              ایمیل یا تلفن شما
+              {L("ایمیل یا تلفن شما")}
               <input name="email" dir="ltr" autoComplete="email" />
             </label>
             <button type="submit" className="brg-btn">
-              ارسال درخواست <Svg name="left" />
+              {L("ارسال درخواست")} <Svg name="left" />
             </button>
           </form>
         </div>
         <div className="brg-stores">
-          <Opt value={site?.aboutTitle} editing={editing} edit={ed("site.aboutTitle", "text", "تیتر فروشگاه‌ها")}>
-            <h2 {...ed("site.aboutTitle", "text", "تیتر فروشگاه‌ها")}>{site?.aboutTitle}</h2>
+          <Opt value={site?.aboutTitle} editing={editing} edit={ed("site.aboutTitle", "text", L("تیتر فروشگاه‌ها"))}>
+            <h2 {...ed("site.aboutTitle", "text", L("تیتر فروشگاه‌ها"))}>{site?.aboutTitle}</h2>
           </Opt>
           <div className="brg-store-row">
             {stores.map((g) => {
@@ -1762,9 +1768,9 @@ function Contact(view: View) {
               const lines = (g.description ?? "").split("\n").filter((x) => x.trim());
               return (
                 <div key={g.id} className="brg-store">
-                  <Pic src={g.image} path={`${at}.image`} label="عکس فروشگاه" className="brg-store-pic" />
-                  <b {...ed(`${at}.title`, "text", "نام فروشگاه")}>{g.title}</b>
-                  <div className="brg-store-lines" {...ed(`${at}.description`, "multiline", "نشانی، تلفن و ساعت کاری (هر کدام در یک خط)")}>
+                  <Pic src={g.image} path={`${at}.image`} label={L("عکس فروشگاه")} className="brg-store-pic" />
+                  <b {...ed(`${at}.title`, "text", L("نام فروشگاه"))}>{g.title}</b>
+                  <div className="brg-store-lines" {...ed(`${at}.description`, "multiline", L("نشانی، تلفن و ساعت کاری (هر کدام در یک خط)"))}>
                     {lines.map((l, k) => (
                       <span key={k}>{l}</span>
                     ))}
@@ -1773,8 +1779,8 @@ function Contact(view: View) {
               );
             })}
             {editing && (
-              <span className="brg-store brg-add-new" {...ed("site.gallery.store", "newimage", "افزودن فروشگاه")}>
-                + افزودن فروشگاه
+              <span className="brg-store brg-add-new" {...ed("site.gallery.store", "newimage", L("افزودن فروشگاه"))}>
+                {L("+ افزودن فروشگاه")}
               </span>
             )}
           </div>
@@ -1800,12 +1806,12 @@ function Cart(view: View) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <section className="brg-wrap brg-inner">
-      <PageHead view={view} title="سبد خرید" />
+      <PageHead view={view} title={L("سبد خرید")} />
       {cart.lines.length === 0 ? (
         <div className="brg-empty">
-          <p>سبد خرید شما خالی است.</p>
+          <p>{L("سبد خرید شما خالی است.")}</p>
           <PageLink to="/shop" link={link} className="brg-btn">
-            رفتن به فروشگاه
+            {L("رفتن به فروشگاه")}
           </PageLink>
         </div>
       ) : (
@@ -1822,47 +1828,47 @@ function Cart(view: View) {
                   </PageLink>
                   {l.size && (
                     <small>
-                      {l.product.options?.[0]?.name || l.product.optionLabel || "نوع"}: {l.size}
+                      {l.product.options?.[0]?.name || l.product.optionLabel || L("نوع")}: {l.size}
                     </small>
                   )}
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="brg-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     <Svg name="plus" />
                   </Act>
                   <span>{fa(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     <Svg name="minus" />
                   </Act>
                 </div>
                 <b className="brg-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="brg-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="brg-remove" label={L("حذف از سبد")}>
                   <Svg name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="brg-sum">
-            <h2>خلاصه‌ی سفارش</h2>
+            <h2>{L("خلاصه‌ی سفارش")}</h2>
             <dl>
-              <dt>جمع کتاب‌ها ({fa(cart.count)})</dt>
+              <dt>{Lf("جمع کتاب‌ها ({0})", fa(cart.count))}</dt>
               <dd>{money(view, cart.subtotal)}</dd>
               {cart.discount > 0 && (
                 <>
-                  <dt>کد تخفیف</dt>
+                  <dt>{L("کد تخفیف")}</dt>
                   <dd className="brg-minus">− {money(view, cart.discount)}</dd>
                 </>
               )}
-              <dt>هزینه‌ی ارسال</dt>
-              <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-              <dt className="total">مبلغ قابل پرداخت</dt>
+              <dt>{L("هزینه‌ی ارسال")}</dt>
+              <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+              <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
               <dd className="total">{money(view, cart.total)}</dd>
             </dl>
-            {shop.freeShippingFrom && cart.shipping > 0 ? <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small> : null}
+            {shop.freeShippingFrom && cart.shipping > 0 ? <small>{L("برای خریدهای بالای")} {money(view, shop.freeShippingFrom)} {L("ارسال رایگان است.")}</small> : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="brg-btn wide">
-              ادامه‌ی خرید
+              {L("ادامه‌ی خرید")}
             </PageLink>
           </aside>
         </div>
@@ -1876,9 +1882,9 @@ function Wishlist(view: View) {
   const items = visible(view.shop).filter((p) => view.visitor.wishlist.includes(p.id));
   return (
     <section className="brg-wrap brg-inner">
-      <Trail view={view} items={[{ label: "علاقه‌مندی‌ها" }]} />
+      <Trail view={view} items={[{ label: L("علاقه‌مندی‌ها") }]} />
       {items.length === 0 ? (
-        <p className="brg-wish-empty">هیچ کتابی در فهرست علاقه‌مندی‌ها نیست!</p>
+        <p className="brg-wish-empty">{L("هیچ کتابی در فهرست علاقه‌مندی‌ها نیست!")}</p>
       ) : (
         <div className="brg-wish">
           {items.map((p) => (
@@ -1895,17 +1901,17 @@ function Wishlist(view: View) {
               </div>
               <div className="brg-wish-do">
                 {p.stock === 0 ? (
-                  <span className="brg-muted">ناموجود</span>
+                  <span className="brg-muted">{L("ناموجود")}</span>
                 ) : hasChoices(p) ? (
                   <PageLink to={productPath(p)} link={view.link} className="brg-btn">
-                    انتخاب نوع جلد
+                    {L("انتخاب نوع جلد")}
                   </PageLink>
                 ) : (
-                  <Act view={view} op="add" id={p.id} className="brg-btn" label="افزودن به سبد خرید">
-                    افزودن به سبد
+                  <Act view={view} op="add" id={p.id} className="brg-btn" label={L("افزودن به سبد خرید")}>
+                    {L("افزودن به سبد")}
                   </Act>
                 )}
-                <Act view={view} op="wish" id={p.id} className="brg-remove" label="حذف از علاقه‌مندی‌ها">
+                <Act view={view} op="wish" id={p.id} className="brg-remove" label={L("حذف از علاقه‌مندی‌ها")}>
                   <Svg name="close" />
                 </Act>
               </div>
@@ -1923,11 +1929,11 @@ function Search(view: View) {
   const found = words.length ? visible(view.shop).filter((p) => words.every((w) => `${p.name} ${authorOf(p) ?? ""} ${p.description ?? ""}`.includes(w))) : [];
   return (
     <section className="brg-wrap brg-inner">
-      <PageHead view={view} title="جستجو" />
+      <PageHead view={view} title={L("جستجو")} />
       <form method="get" action={view.link("/search")} className="brg-search brg-search-big">
-        <input name="q" defaultValue={q} placeholder="نام کتاب یا نویسنده…" aria-label="جستجو" />
+        <input name="q" defaultValue={q} placeholder={L("نام کتاب یا نویسنده…")} aria-label={L("جستجو")} />
         <button type="submit">
-          <Svg name="search" /> جستجو
+          <Svg name="search" /> {L("جستجو")}
         </button>
       </form>
       {words.length > 0 &&
@@ -1938,7 +1944,7 @@ function Search(view: View) {
             ))}
           </div>
         ) : (
-          <p className="brg-notice">کتابی با «{q}» پیدا نشد.</p>
+          <p className="brg-notice">{L("کتابی با «")}{q}{L("» پیدا نشد.")}</p>
         ))}
     </section>
   );
@@ -1955,63 +1961,63 @@ function Checkout(view: View) {
   if (cart.lines.length === 0)
     return (
       <section className="brg-wrap brg-inner">
-        <PageHead view={view} title="ثبت سفارش" />
+        <PageHead view={view} title={L("ثبت سفارش")} />
         <div className="brg-empty">
-          <p>سبد خرید شما خالی است؛ اول چند کتاب اضافه کنید.</p>
+          <p>{L("سبد خرید شما خالی است؛ اول چند کتاب اضافه کنید.")}</p>
           <PageLink to="/shop" link={link} className="brg-btn">
-            رفتن به فروشگاه
+            {L("رفتن به فروشگاه")}
           </PageLink>
         </div>
       </section>
     );
   return (
     <section className="brg-wrap brg-inner">
-      <PageHead view={view} title="ثبت سفارش" trail={[{ label: "سبد خرید", to: "/cart" }, { label: "ثبت سفارش" }]} />
+      <PageHead view={view} title={L("ثبت سفارش")} trail={[{ label: L("سبد خرید"), to: "/cart" }, { label: L("ثبت سفارش") }]} />
       <div className="brg-cart">
         <form method="post" action={link("/_order")} className="brg-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="brg-error">{error}</p>}
           {!me && (
             <p className="full brg-muted">
-              قبلاً خرید کرده‌اید؟{" "}
+              {L("قبلاً خرید کرده‌اید؟")}{" "}
               <PageLink to="/account" link={link}>
-                وارد شوید
+                {L("وارد شوید")}
               </PageLink>{" "}
-              تا سفارش در حسابتان ثبت شود.
+              {L("تا سفارش در حسابتان ثبت شود.")}
             </p>
           )}
           <label>
-            نام و نام خانوادگی *
+            {L("نام و نام خانوادگی *")}
             <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
+            {L("شماره‌ی موبایل *")}
             <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
+            {L("شهر")}
             <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
+            {L("کد پستی")}
             <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
+            {L("نشانی کامل *")}
             <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
+            {L("توضیحات سفارش")}
             <textarea name="note" maxLength={400} rows={2} />
           </label>
           {/* Left empty by people; filled only by spam robots. */}
           <input name="website" tabIndex={-1} autoComplete="off" className="brg-trap" aria-hidden="true" />
           <button type="submit" className="brg-btn full">
-            ثبت سفارش
+            {L("ثبت سفارش")}
           </button>
         </form>
         <aside className="brg-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="brg-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
@@ -2026,17 +2032,17 @@ function Checkout(view: View) {
           <dl>
             {cart.discount > 0 && (
               <>
-                <dt>کد تخفیف «{cart.coupon}»</dt>
+                <dt>{Lf("کد تخفیف «{0}»", cart.coupon ?? "")}</dt>
                 <dd className="brg-minus">− {money(view, cart.discount)}</dd>
               </>
             )}
-            <dt>هزینه‌ی ارسال</dt>
-            <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-            <dt className="total">مبلغ قابل پرداخت</dt>
+            <dt>{L("هزینه‌ی ارسال")}</dt>
+            <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+            <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
             <dd className="total">{money(view, cart.total)}</dd>
           </dl>
           {shop.paymentNote && (
-            <p className="brg-pay-note" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>
+            <p className="brg-pay-note" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>
               {shop.paymentNote}
             </p>
           )}
@@ -2049,7 +2055,7 @@ function Checkout(view: View) {
 function Account(view: View) {
   return (
     <section className="brg-wrap brg-inner">
-      <PageHead view={view} title={view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام"} />
+      <PageHead view={view} title={view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام")} />
       <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
     </section>
   );
@@ -2064,16 +2070,16 @@ function Thanks(view: View) {
         <span className="brg-done" aria-hidden="true">
           <Svg name="check" />
         </span>
-        <h1>سفارش شما ثبت شد</h1>
+        <h1>{L("سفارش شما ثبت شد")}</h1>
         {code && (
           <p>
-            کد پیگیری سفارش: <b dir="ltr">{code}</b>
+            {L("کد پیگیری سفارش:")} <b dir="ltr">{code}</b>
           </p>
         )}
-        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
         {shop.paymentNote && <p className="brg-pay-note">{shop.paymentNote}</p>}
         <PageLink to="/shop" link={view.link} className="brg-btn">
-          بازگشت به فروشگاه
+          {L("بازگشت به فروشگاه")}
         </PageLink>
       </div>
     </section>
@@ -2083,6 +2089,7 @@ function Thanks(view: View) {
 /* ───────────── Example content (in Persian) ───────────── */
 
 export function bargSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return bargSampleEn();
   const base = sampleResume(locale);
   const book = (n: string) => sampleImage(`brg-book-${n}`);
   const img = (n: string) => sampleImage(`brg-${n}`);

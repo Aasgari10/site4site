@@ -1123,7 +1123,7 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
 /** "Sort: newest ▾": a short list; each choice is a tiny form, so no script is needed. */
 function SortMenu({ view, here }: { view: View; here: string }) {
   const q = view.visitor.query;
-  const now = SORTS.find(([k]) => k === (q.sort ?? "new")) ?? SORTS[0]!;
+  const now = SORTS().find(([k]) => k === (q.sort ?? "new")) ?? SORTS()[0]!;
   return (
     <details className="sn-sort">
       <summary>
@@ -1131,7 +1131,7 @@ function SortMenu({ view, here }: { view: View; here: string }) {
         <Svg name="down" className="sn-ico sn-caret" />
       </summary>
       <div className="sn-sort-list">
-        {SORTS.map(([k, label]) => (
+        {SORTS().map(([k, label]) => (
           <form key={k} method="get" action={view.link(here)}>
             <Keep query={q} skip={["sort", "p"]} />
             <input type="hidden" name="sort" value={k} />

@@ -59,7 +59,7 @@ function VariantTable({ p }: { p: Product }) {
         {rows.map((r) => (
           <tr key={r.k} className={r.stock === 0 ? "out" : undefined}>
             <td>{r.k}</td>
-            <td>{formatToman(r.unit)}</td>
+            <td>{formatToman(r.unit, templateLocale())}</td>
             <td>{r.stock === 0 ? L("ناموجود") : r.stock !== undefined ? Lf("{0} عدد", fa(r.stock)) : L("موجود")}</td>
           </tr>
         ))}
@@ -304,7 +304,7 @@ export function AccountPage({ link, visitor, bookings }: Base & { bookings?: "on
                   <td dir="ltr">#{o.code}</td>
                   <td>{date(o.at)}</td>
                   <td>{o.items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ""} × ${fa(i.qty)}`).join(L("، "))}</td>
-                  <td>{formatToman(o.total)}</td>
+                  <td>{formatToman(o.total, templateLocale())}</td>
                   <td>
                     <span className={`sk-status st-${o.status.toLowerCase()}`}>{SHOP_ORDER_STATUS_LABELS[o.status]}</span>
                   </td>
@@ -394,7 +394,7 @@ export function saleProducts(products: Product[]): Product[] {
   return products.filter(onSale).sort((a, b) => end(a) - end(b) || percentOff(b) - percentOff(a));
 }
 
-export const SORTS: [string, string][] = [
+export const SORTS = (): [string, string][] => [
   ["new", L("جدیدترین")],
   ["cheap", L("ارزان‌ترین")],
   ["dear", L("گران‌ترین")],
@@ -508,7 +508,7 @@ export function FilterForm({ link, here, query, cats, fixedCategory, className, 
       <label>
         {L("مرتب‌سازی")}
         <select name="sort" defaultValue={query.sort ?? "new"}>
-          {SORTS.map(([v, l]) => (
+          {SORTS().map(([v, l]) => (
             <option key={v} value={v}>
               {l}
             </option>

@@ -17,27 +17,30 @@ import type { TemplateProps } from "../types";
 import { FormMeta, Opt, PageLink, blockOn, ed, item, outside, partsCss } from "./parts";
 import { mapEmbed } from "./golsara";
 import { AccountPage, shopkitCss } from "./shopkit";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { TANIN_EN } from "./tanin.en";
+import { taninSampleEn } from "./tanin.sample-en";
 import { BookingPicker, TrackBooking, bookingCss } from "./booking";
 import { TANIN_SCRIPT, inlineScript } from "./scripts";
 
 export const TANIN_BLOCKS = [
-  { key: "hero", label: "تصویر بزرگ و آهنگ تازه" },
-  { key: "records", label: "تازه‌ترین آثار" },
-  { key: "logos", label: "لوگوی همکاران" },
-  { key: "studio", label: "استودیو برای موسیقی‌دان‌ها" },
-  { key: "features", label: "ویژگی‌ها" },
-  { key: "services", label: "نوار خدمات" },
-  { key: "studios", label: "انتخاب استودیو" },
-  { key: "artists", label: "هنرمندان" },
-  { key: "booking", label: "فرم رزرو" },
-  { key: "reviews", label: "نظر هنرمندان" },
-  { key: "news", label: "بلاگ و اخبار" },
+  { key: "hero", label: L("تصویر بزرگ و آهنگ تازه") },
+  { key: "records", label: L("تازه‌ترین آثار") },
+  { key: "logos", label: L("لوگوی همکاران") },
+  { key: "studio", label: L("استودیو برای موسیقی‌دان‌ها") },
+  { key: "features", label: L("ویژگی‌ها") },
+  { key: "services", label: L("نوار خدمات") },
+  { key: "studios", label: L("انتخاب استودیو") },
+  { key: "artists", label: L("هنرمندان") },
+  { key: "booking", label: L("فرم رزرو") },
+  { key: "reviews", label: L("نظر هنرمندان") },
+  { key: "news", label: L("بلاگ و اخبار") },
 ] as const;
 
 export const TANIN_OPTIONAL_PAGES = [
-  { path: "/about", label: "صفحه‌ی درباره‌ی ما" },
-  { path: "/services", label: "صفحه‌ی خدمات" },
-  { path: "/blog", label: "صفحه‌ی بلاگ" },
+  { path: "/about", label: L("صفحه‌ی درباره‌ی ما") },
+  { path: "/services", label: L("صفحه‌ی خدمات") },
+  { path: "/blog", label: L("صفحه‌ی بلاگ") },
 ] as const;
 
 const pageOn = (data: ResumeData, path: string) => !(data.site?.hiddenPages ?? []).includes(path);
@@ -54,6 +57,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function TaninSite(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, TANIN_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = taninPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), page, visitor: props.visitor ?? emptyVisitor() };
@@ -82,11 +86,13 @@ export function TaninSite(props: TemplateProps) {
 
 /* ───────────── Small pieces ───────────── */
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(n);
-const faDigits = (v: string) => v.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
+/** A page title in two words (the second coloured): Persian and English word order differ. */
+const two = (fa: [string, string], en: [string, string]): [string, string] => (templateLocale() === "fa" ? fa : en);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { useGrouping: false }).format(n);
+const faDigits = (v: string) => (templateLocale() === "fa" ? v.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!) : v);
 const telHref = (v: string) => `tel:${v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^\d+]/g, "")}`;
 const Phone = ({ value }: { value: string }) => <bdi dir="ltr">{faDigits(value)}</bdi>;
-const faDate = (day: string) => new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+const faDate = (day: string) => new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString(templateLocale() === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
 const Para = ({ text }: { text?: string }) => (
   <>
     {(text ?? "")
@@ -165,7 +171,7 @@ const ICONS: Record<string, string> = {
   rew: "M11 6l-7 6 7 6zM20 6l-7 6 7 6z",
 };
 const Svg = ({ name, className = "tn-ico" }: { name: string; className?: string }) => (
-  <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+  <svg viewBox="0 0 24 24" className={className} data-ico={name} aria-hidden="true">
     <path d={ICONS[name]} />
   </svg>
 );
@@ -175,8 +181,13 @@ const Vinyl = () => (
   <svg viewBox="0 0 40 40" className="tn-vinyl" aria-hidden="true">
     <circle cx="20" cy="20" r="18" />
     <circle cx="20" cy="20" r="12.5" className="ring" />
-    <circle cx="20" cy="20" r="6" className="label" />
-    <circle cx="20" cy="20" r="1.6" className="hole" />
+    <circle cx="20" cy="20" r={templateLocale() === "en" ? 8 : 6} className="label" />
+    {templateLocale() === "en" ? (
+      // Echofield: a sound wave on the record's label instead of the hole
+      <path d="M15 20h1.5M17.5 17v6M20 15v10M22.5 17.5v5M25 20h-0.5" className="wave" fill="none" stroke="#111" strokeWidth="1.6" strokeLinecap="round" />
+    ) : (
+      <circle cx="20" cy="20" r="1.6" className="hole" />
+    )}
   </svg>
 );
 
@@ -185,19 +196,19 @@ function Logo({ view, big }: { view: View; big?: boolean }) {
   return (
     <PageLink to="/" link={view.link} className={`tn-logo${big ? " big" : ""}`}>
       <Vinyl />
-      <b {...ed("basics.fullName", "text", "نام")}>{b.fullName}</b>
+      <b {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</b>
     </PageLink>
   );
 }
 
-const SOCIAL_NAMES: Record<string, string> = { instagram: "اینستاگرام", telegram: "تلگرام", whatsapp: "واتس‌اپ", eitaa: "ایتا", rubika: "روبیکا", website: "وب‌سایت", linkedin: "لینکدین", github: "گیت‌هاب", behance: "بهنس", dribbble: "دریبل" };
+const SOCIAL_NAMES = (): Record<string, string> => ({ instagram: L("اینستاگرام"), telegram: L("تلگرام"), whatsapp: L("واتس‌اپ"), eitaa: L("ایتا"), rubika: L("روبیکا"), website: L("وب‌سایت"), linkedin: L("لینکدین"), github: L("گیت‌هاب"), behance: L("بهنس"), dribbble: L("دریبل") });
 function Socials({ view }: { view: View }) {
   const links = view.ctx.data.basics.links.filter((l) => safeUrl(l.url));
   return (
     <span className="tn-socials">
       {links.map((l) => {
         const href = safeUrl(l.url)!;
-        const name = SOCIAL_NAMES[l.type] ?? "لینک";
+        const name = SOCIAL_NAMES()[l.type] ?? L("لینک");
         return (
           <a key={l.id} href={href} {...outside(href)} aria-label={name} title={name} {...ed(`basics.links[${l.id}].url`, "url", name)}>
             {name}
@@ -205,7 +216,7 @@ function Socials({ view }: { view: View }) {
         );
       })}
       {view.editing && (
-        <span className="p-ghost" {...ed("basics.links", "newlink", "شبکه‌ی اجتماعی")}>
+        <span className="p-ghost" {...ed("basics.links", "newlink", L("شبکه‌ی اجتماعی"))}>
           +
         </span>
       )}
@@ -217,15 +228,15 @@ function Header(view: View) {
   const { ctx, link, page } = view;
   const data = ctx.data;
   const items = [
-    { to: "/", label: "خانه" },
-    ...(pageOn(data, "/about") ? [{ to: "/about", label: "درباره‌ی ما" }] : []),
-    ...(pageOn(data, "/services") ? [{ to: "/services", label: "خدمات" }] : []),
+    { to: "/", label: L("خانه") },
+    ...(pageOn(data, "/about") ? [{ to: "/about", label: L("درباره‌ی ما") }] : []),
+    ...(pageOn(data, "/services") ? [{ to: "/services", label: L("خدمات") }] : []),
   ];
   const pages = [
-    { to: "/studios", label: "استودیوها" },
-    { to: "/booking", label: "رزرو استودیو" },
-    { to: "/track", label: "پیگیری رزرو" },
-    { to: "/account", label: view.visitor.customer ? "رزروهای من" : "ورود / ثبت‌نام" },
+    { to: "/studios", label: L("استودیوها") },
+    { to: "/booking", label: L("رزرو استودیو") },
+    { to: "/track", label: L("پیگیری رزرو") },
+    { to: "/account", label: view.visitor.customer ? L("رزروهای من") : L("ورود / ثبت‌نام") },
   ];
   const inPages = pages.some((p) => p.to === page);
   const blogOn = hasBlog(data);
@@ -241,7 +252,7 @@ function Header(view: View) {
           ))}
           <span className={`tn-drop${inPages ? " on" : ""}`}>
             <button type="button" aria-haspopup="true">
-              صفحه‌ها <Svg name="down" />
+              {L("صفحه‌ها")} <Svg name="down" />
             </button>
             <span className="tn-drop-menu">
               {pages.map((m) => (
@@ -253,19 +264,19 @@ function Header(view: View) {
           </span>
           {blogOn && (
             <PageLink to="/blog" link={link} current={page.startsWith("/blog")}>
-              بلاگ
+              {L("بلاگ")}
             </PageLink>
           )}
         </nav>
         <PageLink to="/contact" link={link} className="tn-head-contact" current={page === "/contact"}>
-          تماس با ما
+          {L("تماس با ما")}
         </PageLink>
         <details className="tn-burger">
-          <summary aria-label="منو">
+          <summary aria-label={L("منو")}>
             <span />
           </summary>
           <nav className="tn-drawer">
-            {[...items, ...pages.slice(0, 2), ...(blogOn ? [{ to: "/blog", label: "بلاگ" }] : []), { to: "/contact", label: "تماس با ما" }, ...pages.slice(2)].map((m) => (
+            {[...items, ...pages.slice(0, 2), ...(blogOn ? [{ to: "/blog", label: L("بلاگ") }] : []), { to: "/contact", label: L("تماس با ما") }, ...pages.slice(2)].map((m) => (
               <PageLink key={m.to} to={m.to} link={link} current={page === m.to}>
                 {m.label}
               </PageLink>
@@ -295,13 +306,13 @@ function Footer(view: View) {
     <footer className="tn-foot">
       <div className="tn-wrap">
         <div className="tn-foot-top">
-          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
             <span>
-              <Svg name="pin" /> <span {...ed("site.address", "text", "نشانی")}>{site?.address}</span>
+              <Svg name="pin" /> <span {...ed("site.address", "text", L("نشانی"))}>{site?.address}</span>
             </span>
           </Opt>
           {b.phone && (
-            <a href={telHref(b.phone)} {...ed("basics.phone", "text", "تلفن")}>
+            <a href={telHref(b.phone)} {...ed("basics.phone", "text", L("تلفن"))}>
               <Svg name="phone" /> <Phone value={b.phone} />
             </a>
           )}
@@ -309,8 +320,8 @@ function Footer(view: View) {
         </div>
         <div className="tn-foot-mid">
           <div className="tn-tags-box">
-            <h4>برچسب‌ها</h4>
-            <div className="tn-tags" {...ed("site.shop.bandItems", "lines", "برچسب‌ها (هر خط یکی)")}>
+            <h4>{L("برچسب‌ها")}</h4>
+            <div className="tn-tags" {...ed("site.shop.bandItems", "lines", L("برچسب‌ها (هر خط یکی)"))}>
               {tags.map((t, k) =>
                 hasBlog(ctx.data) ? (
                   <a key={k} href={`${link("/blog")}?tag=${encodeURIComponent(t)}`} className={k === 1 ? "on" : undefined}>
@@ -323,9 +334,9 @@ function Footer(view: View) {
             </div>
           </div>
           <div className="tn-foot-mail">
-            <small>راه ارتباط</small>
+            <small>{L("راه ارتباط")}</small>
             {b.email && (
-              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", "ایمیل")}>
+              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", L("ایمیل"))}>
                 {b.email}
               </a>
             )}
@@ -337,7 +348,7 @@ function Footer(view: View) {
             {photos.map((p) => {
               const pic = safeUrl(p.image);
               return (
-                <span key={p.id} {...ed(`${item("site.shop.trustLogos", p.id)}.image`, "image", "عکس")}>
+                <span key={p.id} {...ed(`${item("site.shop.trustLogos", p.id)}.image`, "image", L("عکس"))}>
                   {pic && <img src={pic} alt="" loading="lazy" />}
                 </span>
               );
@@ -345,7 +356,7 @@ function Footer(view: View) {
           </div>
         </div>
         <p className="tn-copy">
-          © {fa(new Date().getFullYear() - 621)} {b.fullName}؛ همه‌ی حقوق محفوظ است.
+          © {fa(new Date().getFullYear() - 621)} {b.fullName}{L("؛ همه‌ی حقوق محفوظ است.")}
         </p>
       </div>
     </footer>
@@ -356,7 +367,7 @@ function Footer(view: View) {
  * The top of an inner page: its name in two giant words cut around a picture, a trail back home and
  * the address, email and phone. The words come in from the sides as the page opens.
  */
-function PageTop({ view, words, image, path, label = "عکس بالای صفحه" }: { view: View; words: [string, string]; image?: string; path: string; label?: string }) {
+function PageTop({ view, words, image, path, label = L("عکس بالای صفحه") }: { view: View; words: [string, string]; image?: string; path: string; label?: string }) {
   const b = view.ctx.data.basics;
   const site = view.ctx.data.site;
   const pic = safeUrl(image);
@@ -375,7 +386,7 @@ function PageTop({ view, words, image, path, label = "عکس بالای صفحه
       <div className="tn-wrap tn-ptop-bar">
         <nav className="tn-crumbs">
           <PageLink to="/" link={view.link}>
-            خانه
+            {L("خانه")}
           </PageLink>
           <span>/</span>
           <em>{title}</em>
@@ -424,22 +435,22 @@ function Home(view: View) {
     <>
       {on("hero") && (
         <section className="tn-hero">
-          <span className="tn-hero-pic" {...ed("site.shop.heroImage", "image", "عکس بزرگ")}>
+          <span className="tn-hero-pic" {...ed("site.shop.heroImage", "image", L("عکس بزرگ"))}>
             {hero && <img src={hero} alt="" />}
           </span>
           <div className="tn-wrap tn-hero-in">
-            <h1 className="tn-in-up" {...ed("site.shop.heroTitle", "multiline", "عنوان (کلمه‌ی رنگی بین دو ستاره؛ هر خط یک سطر)")}>
+            <h1 className="tn-in-up" {...ed("site.shop.heroTitle", "multiline", L("عنوان (کلمه‌ی رنگی بین دو ستاره؛ هر خط یک سطر)"))}>
               <Brush text={shop.heroTitle} />
             </h1>
-            <p className="tn-in-up d2" {...ed("site.shop.heroText", "multiline", "متن")}>
+            <p className="tn-in-up d2" {...ed("site.shop.heroText", "multiline", L("متن"))}>
               {shop.heroText}
             </p>
             <div className="tn-hero-btns">
               <PageLink to="/booking" link={link} className="tn-btn tn-in-start d3">
-                رزرو استودیو
+                {L("رزرو استودیو")}
               </PageLink>
               <PageLink to="/studios" link={link} className="tn-btn line tn-in-end d3">
-                دیدن استودیوها
+                {L("دیدن استودیوها")}
               </PageLink>
             </div>
             {song && <Player view={view} song={song} />}
@@ -450,12 +461,12 @@ function Home(view: View) {
       {on("records") && data.projects.length > 0 && (
         <section className="tn-sec tn-wrap tn-records">
           <div className="tn-records-head tn-from-start">
-            <h2 {...ed("site.shop.newTitle", "text", "عنوان (کلمه‌ی رنگی بین دو ستاره)")}>
+            <h2 {...ed("site.shop.newTitle", "text", L("عنوان (کلمه‌ی رنگی بین دو ستاره)"))}>
               <Brush text={shop.newTitle} />
             </h2>
-            <p {...ed("site.shop.newText", "multiline", "متن")}>{shop.newText}</p>
+            <p {...ed("site.shop.newText", "multiline", L("متن"))}>{shop.newText}</p>
             <PageLink to="/studios" link={link} className="tn-link">
-              دیدن استودیوها
+              {L("دیدن استودیوها")}
             </PageLink>
           </div>
           {data.projects.slice(0, 3).map((p, k) => {
@@ -464,11 +475,11 @@ function Home(view: View) {
             const href = safeUrl(p.url);
             return (
               <article key={p.id} className={`tn-record tn-rise r${k}`}>
-                <span className="tn-record-pic" {...ed(`${at}.images.0`, "image", "عکس")}>
+                <span className="tn-record-pic" {...ed(`${at}.images.0`, "image", L("عکس"))}>
                   {pic && <img src={pic} alt="" loading="lazy" />}
                   <span className="tn-record-over">
                     {href ? (
-                      <a href={href} {...outside(href)} className="tn-round" aria-label={`شنیدن ${p.title}`}>
+                      <a href={href} {...outside(href)} className="tn-round" aria-label={Lf("شنیدن {0}", p.title)}>
                         <Svg name="arrow" />
                       </a>
                     ) : (
@@ -476,22 +487,22 @@ function Home(view: View) {
                         <Svg name="arrow" />
                       </span>
                     )}
-                    <small {...ed(`${at}.description`, "multiline", "توضیح")}>{p.description}</small>
+                    <small {...ed(`${at}.description`, "multiline", L("توضیح"))}>{p.description}</small>
                   </span>
                 </span>
-                <b {...ed(`${at}.title`, "text", "نام اثر")}>{p.title}</b>
-                <small {...ed(`${at}.role`, "text", "هنرمند")}>{p.role}</small>
+                <b {...ed(`${at}.title`, "text", L("نام اثر"))}>{p.title}</b>
+                <small {...ed(`${at}.role`, "text", L("هنرمند"))}>{p.role}</small>
                 {editing && (
-                  <span className="p-ghost tn-song-edit" {...ed(`${at}.url`, "audio", "آهنگ این اثر")}>
-                    🎵 {href ? "عوض کردن آهنگ" : "+ آهنگ این اثر"}
+                  <span className="p-ghost tn-song-edit" {...ed(`${at}.url`, "audio", L("آهنگ این اثر"))}>
+                    🎵 {href ? L("عوض کردن آهنگ") : L("+ آهنگ این اثر")}
                   </span>
                 )}
               </article>
             );
           })}
           {editing && data.projects.length < 3 && (
-            <span className="p-ghost" {...ed("projects", "newimage", "اثر تازه")}>
-              + اثر تازه
+            <span className="p-ghost" {...ed("projects", "newimage", L("اثر تازه"))}>
+              {L("+ اثر تازه")}
             </span>
           )}
         </section>
@@ -502,23 +513,23 @@ function Home(view: View) {
       {on("studio") && (
         <section className="tn-sec tn-wrap tn-unite">
           <div className="tn-from-start">
-            <h2 {...ed("site.aboutTitle", "text", "عنوان (کلمه‌ی رنگی بین دو ستاره)")}>
+            <h2 {...ed("site.aboutTitle", "text", L("عنوان (کلمه‌ی رنگی بین دو ستاره)"))}>
               <Brush text={site?.aboutTitle} />
             </h2>
-            <p className="tn-body" {...ed("site.aboutText", "multiline", "متن")}>
+            <p className="tn-body" {...ed("site.aboutText", "multiline", L("متن"))}>
               {site?.aboutText}
             </p>
             <ul className="tn-ticks">
               {data.skills.slice(0, 3).map((s) => (
                 <li key={s.id}>
                   <Svg name="head" />
-                  <span {...ed(`${item("skills", s.id)}.name`, "text", "نکته")}>{s.name}</span>
+                  <span {...ed(`${item("skills", s.id)}.name`, "text", L("نکته"))}>{s.name}</span>
                 </li>
               ))}
             </ul>
             <Stats view={view} count={3} />
           </div>
-          <span className="tn-bars tn-from-end" {...ed("site.aboutImage", "image", "عکس")}>
+          <span className="tn-bars tn-from-end" {...ed("site.aboutImage", "image", L("عکس"))}>
             {safeUrl(site?.aboutImage) && <img src={safeUrl(site?.aboutImage)} alt="" loading="lazy" />}
           </span>
         </section>
@@ -535,8 +546,8 @@ function Home(view: View) {
       {on("reviews") && <Reviews view={view} />}
       {on("news") && <News view={view} />}
       {editing && !song && data.projects[0] && (
-        <p className="tn-wrap p-ghost" {...ed(`${item("projects", data.projects[0].id)}.url`, "audio", "آهنگ")}>
-          🎵 + آهنگ برای پخش‌کننده‌ی بالای صفحه (آهنگ اولین اثر پخش می‌شود)
+        <p className="tn-wrap p-ghost" {...ed(`${item("projects", data.projects[0].id)}.url`, "audio", L("آهنگ"))}>
+          {L("🎵 + آهنگ برای پخش‌کننده‌ی بالای صفحه (آهنگ اولین اثر پخش می‌شود)")}
         </p>
       )}
     </>
@@ -550,32 +561,32 @@ function Player({ view, song }: { view: View; song: ResumeData["projects"][numbe
   const src = safeUrl(song.url)!;
   return (
     <div className="tn-player-box tn-in-up d4">
-      <small>آخرین آهنگی که این‌جا ضبط شد…</small>
+      <small>{L("آخرین آهنگی که این‌جا ضبط شد…")}</small>
       {/* The page script turns this into the player of the design; without it the browser's own player shows. */}
       <div className="tn-player" data-tn-player>
         <span className="tn-disc">{cover && <img src={cover} alt="" />}</span>
         <span className="tn-song">
-          <b {...ed(`${at}.title`, "text", "نام آهنگ")}>{song.title}</b>
-          <small {...ed(`${at}.role`, "text", "خواننده")}>{song.role}</small>
+          <b {...ed(`${at}.title`, "text", L("نام آهنگ"))}>{song.title}</b>
+          <small {...ed(`${at}.role`, "text", L("خواننده"))}>{song.role}</small>
         </span>
         <span className="tn-ctrl">
-          <button type="button" data-act="back" aria-label="ده ثانیه عقب">
+          <button type="button" data-act="back" aria-label={L("ده ثانیه عقب")}>
             <Svg name="fwd" />
           </button>
-          <button type="button" data-act="play" className="tn-play" aria-label="پخش یا توقف">
+          <button type="button" data-act="play" className="tn-play" aria-label={L("پخش یا توقف")}>
             <Svg name="play" className="tn-ico on-pause" />
             <Svg name="pause" className="tn-ico on-play" />
           </button>
-          <button type="button" data-act="fwd" aria-label="ده ثانیه جلو">
+          <button type="button" data-act="fwd" aria-label={L("ده ثانیه جلو")}>
             <Svg name="rew" />
           </button>
         </span>
         <span className="tn-time">
-          <small data-cur>۰۰:۰۰</small>
-          <span className="tn-bar" data-bar {...(view.editing ? ed(`${at}.url`, "audio", "آهنگ") : {})}>
+          <small data-cur>{L("۰۰:۰۰")}</small>
+          <span className="tn-bar" data-bar {...(view.editing ? ed(`${at}.url`, "audio", L("آهنگ")) : {})}>
             <i data-fill />
           </span>
-          <small data-dur>۰۰:۰۰</small>
+          <small data-dur>{L("۰۰:۰۰")}</small>
         </span>
         <audio controls preload="metadata" src={src} />
       </div>
@@ -588,10 +599,10 @@ function Logos({ view }: { view: View }) {
   if (!list.length) return null;
   // Twice in a row, so the moving strip has no gap.
   return (
-    <section className="tn-logos" aria-label="همکاران">
+    <section className="tn-logos" aria-label={L("همکاران")}>
       <div className="tn-logos-track">
         {[...list, ...list].map((c, k) => (
-          <span key={k} aria-hidden={k >= list.length || undefined} {...(k < list.length ? ed(`${item("site.clients", c.id)}.image`, "image", "لوگو") : {})}>
+          <span key={k} aria-hidden={k >= list.length || undefined} {...(k < list.length ? ed(`${item("site.clients", c.id)}.image`, "image", L("لوگو")) : {})}>
             <img src={safeUrl(c.image)} alt={k < list.length ? c.name : ""} loading="lazy" />
           </span>
         ))}
@@ -610,10 +621,10 @@ function Stats({ view, count }: { view: View; count: number }) {
         return (
           <div key={s.id} className="tn-rise">
             <b>
-              <span {...ed(`${at}.value`, "text", "عدد")}>{s.value}</span>
+              <span {...ed(`${at}.value`, "text", L("عدد"))}>{s.value}</span>
               <i>+</i>
             </b>
-            <small {...ed(`${at}.label`, "text", "عنوان")}>{s.label}</small>
+            <small {...ed(`${at}.label`, "text", L("عنوان"))}>{s.label}</small>
           </div>
         );
       })}
@@ -631,14 +642,14 @@ function Features({ view, wide = true }: { view: View; wide?: boolean }) {
         const icon = safeUrl(p.image);
         return (
           <article key={p.id} className={`tn-rise r${k}`}>
-            <span className="tn-feat-ico" {...ed(`${at}.image`, "image", "آیکون")}>
+            <span className="tn-feat-ico" {...ed(`${at}.image`, "image", L("آیکون"))}>
               {icon && <img src={icon} alt="" loading="lazy" />}
             </span>
-            <h3 {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</h3>
-            <p {...ed(`${at}.text`, "multiline", "متن")}>{p.text}</p>
+            <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</h3>
+            <p {...ed(`${at}.text`, "multiline", L("متن"))}>{p.text}</p>
             {wide && pageOn(view.ctx.data, "/services") && (
               <PageLink to="/services" link={view.link} className="tn-link">
-                بیشتر بخوانید
+                {L("بیشتر بخوانید")}
               </PageLink>
             )}
           </article>
@@ -663,10 +674,10 @@ function ServiceStrip({ view }: { view: View }) {
         return (
           <PageLink key={c.id} to={pageOn(view.ctx.data, "/services") ? "/services" : "/booking"} link={view.link} className={`tn-strip-col${k === Math.min(2, list.length - 1) ? " def" : ""}`}>
             <span className="tn-strip-pic" style={{ ["--k" as string]: k }}>{pic && <img src={pic} alt="" loading="lazy" />}</span>
-            <b {...ed(`${at}.name`, "text", "نام خدمت")}>{c.name}</b>
+            <b {...ed(`${at}.name`, "text", L("نام خدمت"))}>{c.name}</b>
             <span className="tn-strip-card">
               <em>{c.name}</em>
-              <small {...ed(`${at}.text`, "multiline", "توضیح")}>{c.text}</small>
+              <small {...ed(`${at}.text`, "multiline", L("توضیح"))}>{c.text}</small>
             </span>
           </PageLink>
         );
@@ -683,7 +694,7 @@ function StudioTabs({ view }: { view: View }) {
   const start = Math.min(3, list.length - 1);
   return (
     <section className="tn-sec tn-wrap tn-choose">
-      <Head title="استودیوی‌تان را *انتخاب* کنید" text={shop.showcaseText} center editText={ed("site.shop.showcaseText", "multiline", "متن")} />
+      <Head title={L("استودیوی‌تان را *انتخاب* کنید")} text={shop.showcaseText} center editText={ed("site.shop.showcaseText", "multiline", L("متن"))} />
       <div className="tn-tabs">
         {list.map((s, k) => (
           <input key={s.id} type="radio" name="tn-st" id={`tn-st${k}`} defaultChecked={k === start} className="tn-radio" />
@@ -709,23 +720,23 @@ function StudioTabs({ view }: { view: View }) {
                   <p className="tn-body">{s.description}</p>
                   {s.price > 0 && (
                     <p className="tn-price">
-                      <b>{formatToman(s.salePrice ?? s.price, ctx.data.locale)}</b> / ساعت
+                      <b>{formatToman(s.salePrice ?? s.price, ctx.data.locale)}</b> {L("/ ساعت")}
                     </p>
                   )}
                   <p className="tn-facts">
-                    {spec("متراژ") && (
+                    {spec(L("متراژ")) && (
                       <span>
-                        <Svg name="area" /> {spec("متراژ")}
+                        <Svg name="area" /> {spec(L("متراژ"))}
                       </span>
                     )}
-                    {spec("ظرفیت") && (
+                    {spec(L("ظرفیت")) && (
                       <span>
-                        <Svg name="people" /> {spec("ظرفیت")}
+                        <Svg name="people" /> {spec(L("ظرفیت"))}
                       </span>
                     )}
                   </p>
                   <a href={`${link("/booking")}?studio=${encodeURIComponent(s.id)}`} className="tn-btn">
-                    رزرو همین استودیو
+                    {L("رزرو همین استودیو")}
                   </a>
                 </div>
               </div>
@@ -748,9 +759,9 @@ function Artists({ view }: { view: View }) {
     <section className="tn-sec tn-artists">
       <div className="tn-wrap tn-artists-head">
         <h2 className="tn-from-start">
-          <Brush text="*هنرمندانی* که به ما اعتماد کردند" />
+          <Brush text={L("*هنرمندانی* که به ما اعتماد کردند")} />
         </h2>
-        <p className="tn-from-end" {...ed("site.shop.discountTitle", "multiline", "متن")}>
+        <p className="tn-from-end" {...ed("site.shop.discountTitle", "multiline", L("متن"))}>
           {view.shop.discountTitle}
         </p>
       </div>
@@ -764,10 +775,10 @@ function Artists({ view }: { view: View }) {
               const at = item("site.gallery", g.id);
               return (
                 <article key={g.id} className={`tn-artist tn-rise r${k % 4}`}>
-                  <span className="tn-artist-pic" {...ed(`${at}.image`, "image", "عکس")}>
+                  <span className="tn-artist-pic" {...ed(`${at}.image`, "image", L("عکس"))}>
                     <img src={safeUrl(g.image)} alt={g.title} loading="lazy" />
                   </span>
-                  <b {...ed(`${at}.title`, "text", "نام هنرمند")}>{g.title}</b>
+                  <b {...ed(`${at}.title`, "text", L("نام هنرمند"))}>{g.title}</b>
                   {g.description && <small>{g.description}</small>}
                 </article>
               );
@@ -778,10 +789,10 @@ function Artists({ view }: { view: View }) {
           <div className="tn-arrows">
             {Array.from({ length: pages }, (_, k) => (
               <span key={k} className="tn-arrow-set">
-                <label htmlFor={`tn-ar${Math.max(0, k - 1)}`} aria-label="قبلی" className={k === 0 ? "off" : undefined}>
+                <label htmlFor={`tn-ar${Math.max(0, k - 1)}`} aria-label={L("قبلی")} className={k === 0 ? "off" : undefined}>
                   <Svg name="prev" />
                 </label>
-                <label htmlFor={`tn-ar${Math.min(pages - 1, k + 1)}`} aria-label="بعدی" className={k === pages - 1 ? "off" : undefined}>
+                <label htmlFor={`tn-ar${Math.min(pages - 1, k + 1)}`} aria-label={L("بعدی")} className={k === pages - 1 ? "off" : undefined}>
                   <Svg name="next" />
                 </label>
               </span>
@@ -790,8 +801,8 @@ function Artists({ view }: { view: View }) {
         )}
         <style>{Array.from({ length: pages }, (_, k) => `#tn-ar${k}:checked ~ .tn-slider-view .tn-slider-track { transform: translateX(calc(${k} * (var(--tn-card) + var(--tn-gap)))); } #tn-ar${k}:checked ~ .tn-arrows .tn-arrow-set:nth-child(${k + 1}) { display: flex; }`).join("\n")}</style>
         {view.editing && (
-          <span className="p-ghost" {...ed("site.gallery", "newimage", "افزودن هنرمند")}>
-            + افزودن هنرمند
+          <span className="p-ghost" {...ed("site.gallery", "newimage", L("افزودن هنرمند"))}>
+            {L("+ افزودن هنرمند")}
           </span>
         )}
       </div>
@@ -811,30 +822,30 @@ function BookingBand({ view, full, tall }: { view: View; full?: boolean; tall?: 
   const q = view.visitor.query;
   return (
     <section className={`tn-sec tn-band${full ? " full" : ""}${tall ? " tall" : ""}`}>
-      <span className="tn-band-pic" {...ed("site.accentImage", "image", "عکس پس‌زمینه")}>
+      <span className="tn-band-pic" {...ed("site.accentImage", "image", L("عکس پس‌زمینه"))}>
         {bg && <img src={bg} alt="" loading="lazy" />}
       </span>
       <div className="tn-wrap tn-band-in">
         <div className="tn-band-text tn-from-start">
-          <h2 {...ed("site.shop.promoTitle", "text", "عنوان (کلمه‌ی رنگی بین دو ستاره)")}>
+          <h2 {...ed("site.shop.promoTitle", "text", L("عنوان (کلمه‌ی رنگی بین دو ستاره)"))}>
             <Brush text={shop.promoTitle} />
           </h2>
           <dl>
             {site?.address && (
               <>
-                <dt>نشانی</dt>
+                <dt>{L("نشانی")}</dt>
                 <dd>{site.address}</dd>
               </>
             )}
             {b.email && (
               <>
-                <dt>ایمیل</dt>
+                <dt>{L("ایمیل")}</dt>
                 <dd>{b.email}</dd>
               </>
             )}
             {b.phone && (
               <>
-                <dt>تلفن</dt>
+                <dt>{L("تلفن")}</dt>
                 <dd>
                   <Phone value={b.phone} />
                 </dd>
@@ -845,41 +856,41 @@ function BookingBand({ view, full, tall }: { view: View; full?: boolean; tall?: 
         <form method="get" action={link("/booking")} className="tn-form tn-from-end">
           <label>
             <span>
-              نام و نام خانوادگی<i>*</i>
+              {L("نام و نام خانوادگی")}<i>*</i>
             </span>
-            <input name="name" required placeholder="نام شما" autoComplete="name" defaultValue={q.name ?? view.visitor.customer?.name} />
+            <input name="name" required placeholder={L("نام شما")} autoComplete="name" defaultValue={q.name ?? view.visitor.customer?.name} />
           </label>
           <label>
             <span>
-              شماره‌ی موبایل<i>*</i>
+              {L("شماره‌ی موبایل")}<i>*</i>
             </span>
             <input name="phone" required inputMode="tel" dir="ltr" placeholder="09xx xxx xxxx" autoComplete="tel" defaultValue={q.phone ?? view.visitor.customer?.phone} />
           </label>
           <label>
             <span>
-              تاریخ رزرو<i>*</i>
+              {L("تاریخ رزرو")}<i>*</i>
             </span>
             <input name="day" type="date" required dir="ltr" />
           </label>
           <label>
             <span>
-              مدت جلسه<i>*</i>
+              {L("مدت جلسه")}<i>*</i>
             </span>
             <select name="hours" defaultValue="2">
               {HOURS.map((h) => (
                 <option key={h} value={h}>
-                  {fa(h)} ساعت
+                  {fa(h)} {L("ساعت")}
                 </option>
               ))}
             </select>
           </label>
           <label className="wide">
             <span>
-              انتخاب استودیو<i>*</i>
+              {L("انتخاب استودیو")}<i>*</i>
             </span>
             <select name="studio" required defaultValue="">
               <option value="" disabled>
-                استودیو را انتخاب کنید
+                {L("استودیو را انتخاب کنید")}
               </option>
               {list.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -889,11 +900,11 @@ function BookingBand({ view, full, tall }: { view: View; full?: boolean; tall?: 
             </select>
           </label>
           <label className="wide">
-            <span>پیام</span>
-            <textarea name="body" rows={3} placeholder="اگر توضیحی دارید بنویسید" />
+            <span>{L("پیام")}</span>
+            <textarea name="body" rows={3} placeholder={L("اگر توضیحی دارید بنویسید")} />
           </label>
           <button type="submit" className="tn-btn">
-            دیدن ساعت‌های خالی
+            {L("دیدن ساعت‌های خالی")}
           </button>
         </form>
       </div>
@@ -906,7 +917,7 @@ function Reviews({ view }: { view: View }) {
   if (!list.length) return null;
   return (
     <section className="tn-sec tn-reviews">
-      <Head title="هنرمندان ما *چه می‌گویند*" text={view.shop.bestText} center editText={ed("site.shop.bestText", "multiline", "متن")} />
+      <Head title={L("هنرمندان ما *چه می‌گویند*")} text={view.shop.bestText} center editText={ed("site.shop.bestText", "multiline", L("متن"))} />
       <div className="tn-wrap tn-review-wrap">
       <div className="tn-review-list" data-tn-snap>
         {list.slice(0, 4).map((t, k) => {
@@ -917,20 +928,20 @@ function Reviews({ view }: { view: View }) {
           return (
             <article key={t.id} className={`tn-review tn-rise r${k}`}>
               <header>
-                <span className="tn-face" {...ed(`${at}.image`, "image", "عکس")}>
+                <span className="tn-face" {...ed(`${at}.image`, "image", L("عکس"))}>
                   {face && <img src={face} alt="" loading="lazy" />}
                 </span>
                 <span>
-                  <b {...ed(`${at}.name`, "text", "نام")}>{t.name}</b>
-                  <small {...ed(`${at}.role`, "text", "سمت")}>{t.role}</small>
+                  <b {...ed(`${at}.name`, "text", L("نام"))}>{t.name}</b>
+                  <small {...ed(`${at}.role`, "text", L("سمت"))}>{t.role}</small>
                 </span>
               </header>
-              <span className="tn-stars" aria-label={`${fa(stars)} از ۵`}>
+              <span className="tn-stars" aria-label={Lf("{0} از ۵", fa(stars))}>
                 {[1, 2, 3, 4, 5].map((n) => (
                   <Svg key={n} name="star" className={`tn-ico${n <= stars ? " on" : ""}`} />
                 ))}
               </span>
-              <div {...ed(`${at}.text`, "multiline", "متن نظر (خط اول عنوان است)")}>
+              <div {...ed(`${at}.text`, "multiline", L("متن نظر (خط اول عنوان است)"))}>
                 <h3>{rest.length ? title : ""}</h3>
                 <p>{rest.length ? rest.join(" ") : title}</p>
               </div>
@@ -953,9 +964,9 @@ function News({ view }: { view: View }) {
     <section className="tn-sec tn-wrap tn-news">
       <div className="tn-split-head">
         <h2 className="tn-from-start">
-          <Brush text="تازه‌ترین *بلاگ و اخبار*" />
+          <Brush text={L("تازه‌ترین *بلاگ و اخبار*")} />
         </h2>
-        <p className="tn-from-end" {...ed("site.shop.lookText", "multiline", "متن")}>
+        <p className="tn-from-end" {...ed("site.shop.lookText", "multiline", L("متن"))}>
           {view.shop.lookText}
         </p>
       </div>
@@ -964,7 +975,7 @@ function News({ view }: { view: View }) {
           <PostCard key={p.id} view={view} p={p} className={`tn-rise r${k}`} />
         ))}
         <aside className="tn-news-list tn-from-end">
-          <em>اخبار</em>
+          <em>{L("اخبار")}</em>
           {posts.slice(2, 6).map((p) => (
             <PageLink key={p.id} to={`/blog/${p.id}`} link={view.link}>
               <b>{p.title}</b>
@@ -977,7 +988,7 @@ function News({ view }: { view: View }) {
           ))}
           {hasBlog(view.ctx.data) && (
             <PageLink to="/blog" link={view.link} className="tn-btn line">
-              رفتن به بلاگ
+              {L("رفتن به بلاگ")}
             </PageLink>
           )}
         </aside>
@@ -1018,7 +1029,7 @@ function PostCard({ view, p, className = "", more }: { view: View; p: PostT; cla
       {p.excerpt && <p>{p.excerpt}</p>}
       {more && (
         <PageLink to={`/blog/${p.id}`} link={view.link} className="tn-link">
-          ادامه‌ی مطلب
+          {L("ادامه‌ی مطلب")}
         </PageLink>
       )}
     </article>
@@ -1035,14 +1046,14 @@ function About(view: View) {
   const team = (shop.banners ?? []).filter((x) => !x.hidden);
   return (
     <>
-      <PageTop view={view} words={["درباره‌ی", "ما"]} image={data.site?.heroImage} path="site.heroImage" />
+      <PageTop view={view} words={two(["درباره‌ی", "ما"], ["About", "us"])} image={data.site?.heroImage} path="site.heroImage" />
       <section className="tn-sec tn-wrap tn-haven">
         <div className="tn-split-head">
           <h2 className="tn-from-start">
-            <Brush text="خانه‌ی خلاقیت شما برای *موسیقی ناب*" />
+            <Brush text={L("خانه‌ی خلاقیت شما برای *موسیقی ناب*")} />
           </h2>
           <div className="tn-from-end">
-            <p {...ed("basics.summary", "multiline", "متن")}>{b.summary}</p>
+            <p {...ed("basics.summary", "multiline", L("متن"))}>{b.summary}</p>
             {b.email && (
               <a href={`mailto:${b.email}`} className="tn-mail">
                 {b.email}
@@ -1053,12 +1064,12 @@ function About(view: View) {
         </div>
         <div className="tn-haven-grid">
           {pic1 && (
-            <span className="tn-haven-a tn-from-start" {...ed(`${item("site.shop.slides", pic1.s.id)}.image`, "image", "عکس")}>
+            <span className="tn-haven-a tn-from-start" {...ed(`${item("site.shop.slides", pic1.s.id)}.image`, "image", L("عکس"))}>
               {pic1.url && <img src={pic1.url} alt="" loading="lazy" />}
             </span>
           )}
           {pic2 && (
-            <span className="tn-haven-b tn-from-end" {...ed(`${item("site.shop.slides", pic2.s.id)}.image`, "image", "عکس")}>
+            <span className="tn-haven-b tn-from-end" {...ed(`${item("site.shop.slides", pic2.s.id)}.image`, "image", L("عکس"))}>
               {pic2.url && <img src={pic2.url} alt="" loading="lazy" />}
             </span>
           )}
@@ -1071,7 +1082,7 @@ function About(view: View) {
       <ServiceStrip view={view} />
       {team.length > 0 && (
         <section className="tn-sec tn-wrap tn-team">
-          <Head title="ذهن‌های *پشت این موسیقی*" text={shop.newsletterText} center editText={ed("site.shop.newsletterText", "multiline", "متن")} />
+          <Head title={L("ذهن‌های *پشت این موسیقی*")} text={shop.newsletterText} center editText={ed("site.shop.newsletterText", "multiline", L("متن"))} />
           <div className="tn-team-in">
             {team.map((m, k) => (
               <input key={m.id} type="radio" name="tn-tm" id={`tn-tm${k}`} defaultChecked={k === 0} className="tn-radio" />
@@ -1083,9 +1094,9 @@ function About(view: View) {
                 const href = safeUrl(m.link);
                 return (
                   <label key={m.id} htmlFor={`tn-tm${k}`} className={`tn-member tn-rise r${k % 4}`}>
-                    <span {...ed(`${at}.image`, "image", "عکس")}>{pic && <img src={pic} alt={m.title ?? ""} loading="lazy" />}</span>
+                    <span {...ed(`${at}.image`, "image", L("عکس"))}>{pic && <img src={pic} alt={m.title ?? ""} loading="lazy" />}</span>
                     {href && (
-                      <a href={href} {...outside(href)} className="tn-member-social" aria-label="اینستاگرام">
+                      <a href={href} {...outside(href)} className="tn-member-social" aria-label={L("اینستاگرام")}>
                         <Svg name="insta" />
                       </a>
                     )}
@@ -1098,19 +1109,19 @@ function About(view: View) {
                 const at = item("site.shop.banners", m.id);
                 return (
                   <div key={m.id} className="tn-team-card">
-                    <h3 {...ed(`${at}.title`, "text", "نام")}>{m.title}</h3>
-                    <small {...ed(`${at}.kicker`, "text", "سمت")}>{m.kicker}</small>
-                    <p {...ed(`${at}.text`, "multiline", "معرفی")}>{m.text}</p>
+                    <h3 {...ed(`${at}.title`, "text", L("نام"))}>{m.title}</h3>
+                    <small {...ed(`${at}.kicker`, "text", L("سمت"))}>{m.kicker}</small>
+                    <p {...ed(`${at}.text`, "multiline", L("معرفی"))}>{m.text}</p>
                     <PageLink to="/contact" link={view.link} className="tn-link">
-                      همکاری با ما
+                      {L("همکاری با ما")}
                     </PageLink>
                   </div>
                 );
               })}
             </div>
             {view.editing && (
-              <span className="p-ghost" {...ed("site.shop.banners", "newimage", "عضو تازه")}>
-                + عضو تازه
+              <span className="p-ghost" {...ed("site.shop.banners", "newimage", L("عضو تازه"))}>
+                {L("+ عضو تازه")}
               </span>
             )}
             <style>{team.map((_, k) => `#tn-tm${k}:checked ~ .tn-team-info .tn-team-card:nth-child(${k + 1}) { opacity: 1; visibility: visible; transform: none; } #tn-tm${k}:checked ~ .tn-team-pics .tn-member:nth-child(${k + 1}) { flex-grow: 1.6; filter: none; }`).join("\n")}</style>
@@ -1128,23 +1139,23 @@ function Newsletter({ view }: { view: View }) {
   return (
     <section className="tn-sec tn-wrap tn-news-letter">
       <div className="tn-from-start">
-        <h2 {...ed("site.shop.newsletterTitle", "text", "عنوان (کلمه‌ی رنگی بین دو ستاره)")}>
-          <Brush text={view.shop.newsletterTitle || "از *تازه‌ترین آهنگ‌ها* باخبر شوید!"} />
+        <h2 {...ed("site.shop.newsletterTitle", "text", L("عنوان (کلمه‌ی رنگی بین دو ستاره)"))}>
+          <Brush text={view.shop.newsletterTitle || L("از *تازه‌ترین آهنگ‌ها* باخبر شوید!")} />
         </h2>
-        <p className="tn-body">برای خبر آهنگ‌های تازه، نکته‌های ضبط و پیشنهادهای ویژه عضو خبرنامه شوید.</p>
+        <p className="tn-body">{L("برای خبر آهنگ‌های تازه، نکته‌های ضبط و پیشنهادهای ویژه عضو خبرنامه شوید.")}</p>
         <form method="post" action={view.link("/_form")} className="tn-subscribe">
           <FormMeta kind="newsletter" back={view.page} />
-          <input name="email" type="email" required placeholder="ایمیل شما" aria-label="ایمیل شما" dir="auto" />
-          <button type="submit" aria-label="عضویت">
+          <input name="email" type="email" required placeholder={L("ایمیل شما")} aria-label={L("ایمیل شما")} dir="auto" />
+          <button type="submit" aria-label={L("عضویت")}>
             <Svg name="arrow" />
           </button>
         </form>
         <p className="tn-follow">
-          <b>ما را دنبال کنید:</b> <Socials view={view} />
+          <b>{L("ما را دنبال کنید:")}</b> <Socials view={view} />
         </p>
       </div>
       {vinyl && (
-        <span className="tn-frame tn-from-end" {...ed(`${item("site.shop.slides", vinyl.id)}.image`, "image", "عکس")}>
+        <span className="tn-frame tn-from-end" {...ed(`${item("site.shop.slides", vinyl.id)}.image`, "image", L("عکس"))}>
           {pic && <img src={pic} alt="" loading="lazy" />}
         </span>
       )}
@@ -1160,19 +1171,19 @@ function Services(view: View) {
   const list = shop.categories.filter((c) => c.name.trim());
   return (
     <>
-      <PageTop view={view} words={["خدمات", "ما"]} image={shop.trendImage} path="site.shop.trendImage" />
+      <PageTop view={view} words={two(["خدمات", "ما"], ["Our", "services"])} image={shop.trendImage} path="site.shop.trendImage" />
       <section className="tn-sec tn-wrap">
-        <Head title="خدمتی را که *لازم دارید* پیدا کنید" text={shop.discoverTitle} center editText={ed("site.shop.discoverTitle", "multiline", "متن")} />
+        <Head title={L("خدمتی را که *لازم دارید* پیدا کنید")} text={shop.discoverTitle} center editText={ed("site.shop.discoverTitle", "multiline", L("متن"))} />
         <div className="tn-services">
           {list.map((c, k) => {
             const at = item("site.shop.categories", c.id);
             const pic = safeUrl(c.image);
             return (
               <PageLink key={c.id} to="/booking" link={link} className={`tn-service tn-rise r${k % 2}`}>
-                <span {...ed(`${at}.image`, "image", "عکس")}>{pic && <img src={pic} alt="" loading="lazy" />}</span>
-                <b {...ed(`${at}.name`, "text", "نام خدمت")}>{c.name}</b>
+                <span {...ed(`${at}.image`, "image", L("عکس"))}>{pic && <img src={pic} alt="" loading="lazy" />}</span>
+                <b {...ed(`${at}.name`, "text", L("نام خدمت"))}>{c.name}</b>
                 <small>
-                  <Svg name="arrow" /> رزرو این خدمت
+                  <Svg name="arrow" /> {L("رزرو این خدمت")}
                 </small>
               </PageLink>
             );
@@ -1183,9 +1194,9 @@ function Services(view: View) {
         <section className="tn-sec tn-wrap tn-how">
           <div className="tn-split-head">
             <h2 className="tn-from-start">
-              <Brush text="ما چطور *کار می‌کنیم*؟" />
+              <Brush text={L("ما چطور *کار می‌کنیم*؟")} />
             </h2>
-            <p className="tn-from-end" {...ed("site.contactTitle", "multiline", "متن")}>
+            <p className="tn-from-end" {...ed("site.contactTitle", "multiline", L("متن"))}>
               {data.site?.contactTitle}
             </p>
           </div>
@@ -1196,9 +1207,9 @@ function Services(view: View) {
               return (
                 <article key={e.id} className={`tn-step s${k} tn-rise r${k}`}>
                   <img src={icon} alt="" loading="lazy" />
-                  <h3 {...ed(`${at}.institution`, "text", "عنوان")}>{e.institution}</h3>
-                  <p {...ed(`${at}.description`, "multiline", "متن")}>{e.description}</p>
-                  <i>{fa(k + 1).padStart(2, "۰")}</i>
+                  <h3 {...ed(`${at}.institution`, "text", L("عنوان"))}>{e.institution}</h3>
+                  <p {...ed(`${at}.description`, "multiline", L("متن"))}>{e.description}</p>
+                  <i>{fa(k + 1).padStart(2, templateLocale() === "fa" ? "۰" : "0")}</i>
                 </article>
               );
             })}
@@ -1219,7 +1230,7 @@ function Services(view: View) {
 function Studios(view: View) {
   return (
     <>
-      <PageTop view={view} words={["استودیوهای", "ما"]} image={view.shop.lookImage} path="site.shop.lookImage" />
+      <PageTop view={view} words={two(["استودیوهای", "ما"], ["Our", "studios"])} image={view.shop.lookImage} path="site.shop.lookImage" />
       <StudioTabs view={view} />
       <Features view={view} />
       <Newsletter view={view} />
@@ -1242,9 +1253,9 @@ function Booking(view: View) {
   const bg = safeUrl(site?.accentImage);
   return (
     <>
-      <PageTop view={view} words={["رزرو", "استودیو"]} image={shop.newImage} path="site.shop.newImage" />
+      <PageTop view={view} words={two(["رزرو", "استودیو"], ["Book a", "studio"])} image={shop.newImage} path="site.shop.newImage" />
       <section className="tn-sec tn-band full">
-        <span className="tn-band-pic" {...ed("site.accentImage", "image", "عکس پس‌زمینه")}>
+        <span className="tn-band-pic" {...ed("site.accentImage", "image", L("عکس پس‌زمینه"))}>
           {bg && <img src={bg} alt="" loading="lazy" />}
         </span>
         <div className="tn-wrap tn-band-in">
@@ -1255,19 +1266,19 @@ function Booking(view: View) {
             <dl>
               {site?.address && (
                 <>
-                  <dt>نشانی</dt>
+                  <dt>{L("نشانی")}</dt>
                   <dd>{site.address}</dd>
                 </>
               )}
               {b.email && (
                 <>
-                  <dt>ایمیل</dt>
+                  <dt>{L("ایمیل")}</dt>
                   <dd>{b.email}</dd>
                 </>
               )}
               {b.phone && (
                 <>
-                  <dt>تلفن</dt>
+                  <dt>{L("تلفن")}</dt>
                   <dd>
                     <Phone value={b.phone} />
                   </dd>
@@ -1283,32 +1294,32 @@ function Booking(view: View) {
                   {q.phone && <input type="hidden" name="phone" value={q.phone} />}
                   {q.body && <input type="hidden" name="body" value={q.body} />}
                   <label>
-                    <span>استودیو</span>
+                    <span>{L("استودیو")}</span>
                     <select name="studio" defaultValue={studio.id}>
                       {list.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
-                          {s.price > 0 ? ` (${formatToman(s.salePrice ?? s.price, ctx.data.locale)} / ساعت)` : ""}
+                          {s.price > 0 ? Lf(" ({0} / ساعت)", formatToman(s.salePrice ?? s.price, ctx.data.locale)) : ""}
                         </option>
                       ))}
                     </select>
                   </label>
                   <label>
-                    <span>مدت جلسه</span>
+                    <span>{L("مدت جلسه")}</span>
                     <select name="hours" defaultValue={String(hours)}>
                       {HOURS.map((h) => (
                         <option key={h} value={h}>
-                          {fa(h)} ساعت
+                          {fa(h)} {L("ساعت")}
                         </option>
                       ))}
                     </select>
                   </label>
                   <button type="submit" className="tn-btn line">
-                    نمایش روزهای خالی
+                    {L("نمایش روزهای خالی")}
                   </button>
                 </form>
                 <p className="tn-book-note">
-                  روزهای پررنگ تقویم، روزهایی‌اند که «{studio.name}» دست‌کم {fa(hours)} ساعت پشت سر هم خالی است.
+                  {Lf("روزهای پررنگ تقویم، روزهایی‌اند که «{0}» دست‌کم {1} ساعت پشت سر هم خالی است.", studio.name, fa(hours))}
                 </p>
                 <BookingPicker
                   link={link}
@@ -1318,41 +1329,41 @@ function Booking(view: View) {
                   query={q}
                   length={hours}
                   keep={{ studio: studio.id, hours: String(hours), name: q.name, phone: q.phone, body: q.body }}
-                  button="ثبت رزرو"
+                  button={L("ثبت رزرو")}
                 >
                   <input type="hidden" name="service" value={studio.name} />
                   <input type="hidden" name="guests" value={hours} />
                   <p className="tn-book-sum">
-                    {studio.name} · {fa(hours)} ساعت
+                    {studio.name} · {fa(hours)} {L("ساعت")}
                     {studio.price > 0 && <> · {formatToman((studio.salePrice ?? studio.price) * hours, ctx.data.locale)}</>}
                   </p>
                   <label className="half">
-                    نام و نام خانوادگی *
+                    {L("نام و نام خانوادگی *")}
                     <input name="name" required autoComplete="name" defaultValue={q.name ?? visitor.customer?.name} />
                   </label>
                   <label className="half">
-                    شماره‌ی موبایل *
+                    {L("شماره‌ی موبایل *")}
                     <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={q.phone ?? visitor.customer?.phone} />
                   </label>
                   <label>
-                    پیام (اختیاری)
+                    {L("پیام (اختیاری)")}
                     <textarea name="body" rows={2} defaultValue={q.body} />
                   </label>
                 </BookingPicker>
                 <p className="tn-mine">
                   <PageLink to="/account" link={link}>
-                    {visitor.customer ? "رزروهای من" : "ورود یا ثبت‌نام"}
+                    {visitor.customer ? L("رزروهای من") : L("ورود یا ثبت‌نام")}
                   </PageLink>
                   <span>·</span>
                   <PageLink to="/track" link={link}>
-                    پیگیری رزرو با کد
+                    {L("پیگیری رزرو با کد")}
                   </PageLink>
                 </p>
               </>
             ) : (
-              <p>فعلاً استودیویی برای رزرو نیست؛ لطفاً تماس بگیرید.</p>
+              <p>{L("فعلاً استودیویی برای رزرو نیست؛ لطفاً تماس بگیرید.")}</p>
             )}
-            {editing && <p className="tn-muted">ساعت‌های کاری، واحد رزرو و تعطیلی‌ها را در «⚙️ مدیریت ← ساعت کاری و ظرفیت» و استودیوها را در «استودیوها» تعیین کنید.</p>}
+            {editing && <p className="tn-muted">{L("ساعت‌های کاری، واحد رزرو و تعطیلی‌ها را در «⚙️ مدیریت ← ساعت کاری و ظرفیت» و استودیوها را در «استودیوها» تعیین کنید.")}</p>}
           </div>
         </div>
       </section>
@@ -1363,7 +1374,7 @@ function Booking(view: View) {
 function Account(view: View) {
   return (
     <>
-      <PageTop view={view} words={view.visitor.customer ? ["رزروهای", "من"] : ["ورود", "و ثبت‌نام"]} image={view.shop.newImage} path="site.shop.newImage" />
+      <PageTop view={view} words={view.visitor.customer ? two(["رزروهای", "من"], ["My", "bookings"]) : two(["ورود", "و ثبت‌نام"], ["Sign in", "or join"])} image={view.shop.newImage} path="site.shop.newImage" />
       <section className="tn-sec tn-wrap tn-visitor">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} bookings="only" />
       </section>
@@ -1374,7 +1385,7 @@ function Account(view: View) {
 function Track(view: View) {
   return (
     <>
-      <PageTop view={view} words={["پیگیری", "رزرو"]} image={view.shop.newImage} path="site.shop.newImage" />
+      <PageTop view={view} words={two(["پیگیری", "رزرو"], ["Track a", "booking"])} image={view.shop.newImage} path="site.shop.newImage" />
       <section className="tn-sec tn-wrap tn-visitor">
         <TrackBooking link={view.link} visitor={view.visitor} />
       </section>
@@ -1392,19 +1403,19 @@ function Blog(view: View) {
   const list = all.filter((p) => (!cat || p.category === cat) && (!tag || `${p.title} ${p.category ?? ""} ${p.text}`.includes(tag)));
   return (
     <>
-      <PageTop view={view} words={["بلاگ", "و اخبار"]} image={shop.discoverImage} path="site.shop.discoverImage" />
+      <PageTop view={view} words={two(["بلاگ", "و اخبار"], ["Blog", "& news"])} image={shop.discoverImage} path="site.shop.discoverImage" />
       <section className="tn-sec tn-wrap">
         <div className="tn-split-head">
           <h2 className="tn-from-start">
-            <Brush text="تازه‌ترین *بلاگ و اخبار*" />
+            <Brush text={L("تازه‌ترین *بلاگ و اخبار*")} />
           </h2>
-          <p className="tn-from-end">{cat || tag ? `مطالب «${cat ?? tag}»` : shop.lookText}</p>
+          <p className="tn-from-end">{cat || tag ? Lf("مطالب «{0}»", cat ?? tag ?? "") : shop.lookText}</p>
         </div>
         <div className="tn-blog">
           {list.map((p, k) => (
             <PostCard key={p.id} view={view} p={p} more className={`tn-rise b${k % 4}`} />
           ))}
-          {!list.length && <p className="tn-muted">مطلبی پیدا نشد.</p>}
+          {!list.length && <p className="tn-muted">{L("مطلبی پیدا نشد.")}</p>}
         </div>
       </section>
     </>
@@ -1418,11 +1429,11 @@ function Post(view: View & { id: string }) {
   const pic = safeUrl(p.image);
   const cats = [...new Set(all.map((x) => x.category).filter(Boolean))] as string[];
   const more = all.filter((x) => x.id !== p.id).slice(0, 3);
-  const top = (p.title.split(/\s+/).length > 2 ? p.title.split(/[:؛،]/)[0]! : p.title).split(/\s+/);
+  const top = (p.title.split(/\s+/).length > 2 ? p.title.split(/[:؛،]/)[0]! : p.title).split(/\\s+/);
   const words: [string, string] = [top.slice(0, Math.ceil(top.length / 2)).join(" "), top.slice(Math.ceil(top.length / 2)).join(" ")];
   return (
     <>
-      <PageTop view={view} words={words} image={p.image} path={`${item("site.shop.posts", p.id)}.image`} label="عکس مطلب" />
+      <PageTop view={view} words={words} image={p.image} path={`${item("site.shop.posts", p.id)}.image`} label={L("عکس مطلب")} />
       <section className="tn-sec tn-wrap tn-article-grid">
         <article className="tn-article">
           <span className="tn-post-pic big">
@@ -1441,16 +1452,16 @@ function Post(view: View & { id: string }) {
           <footer>
             {p.category && (
               <span className="tn-tags">
-                <b>برچسب:</b> <a href={`${link("/blog")}?cat=${encodeURIComponent(p.category)}`}>{p.category}</a>
+                <b>{L("برچسب:")}</b> <a href={`${link("/blog")}?cat=${encodeURIComponent(p.category)}`}>{p.category}</a>
               </span>
             )}
             <span className="tn-share">
-              <b>اشتراک:</b> <Socials view={view} />
+              <b>{L("اشتراک:")}</b> <Socials view={view} />
             </span>
           </footer>
           {more.length > 0 && (
             <section className="tn-more">
-              <h3>پیشنهاد برای خواندن</h3>
+              <h3>{L("پیشنهاد برای خواندن")}</h3>
               <div className="tn-blog small">
                 {more.slice(0, 2).map((x) => (
                   <PostCard key={x.id} view={view} p={x} />
@@ -1462,7 +1473,7 @@ function Post(view: View & { id: string }) {
         <aside className="tn-side">
           {(shop.bandItems ?? []).length > 0 && (
             <section>
-              <h3>برچسب‌ها</h3>
+              <h3>{L("برچسب‌ها")}</h3>
               <div className="tn-tags">
                 {(shop.bandItems ?? []).map((t, k) => (
                   <a key={k} href={`${link("/blog")}?tag=${encodeURIComponent(t)}`}>
@@ -1473,7 +1484,7 @@ function Post(view: View & { id: string }) {
             </section>
           )}
           <section>
-            <h3>مطالب تازه</h3>
+            <h3>{L("مطالب تازه")}</h3>
             {all
               .filter((x) => x.id !== p.id)
               .slice(0, 4)
@@ -1490,7 +1501,7 @@ function Post(view: View & { id: string }) {
           </section>
           {cats.length > 0 && (
             <section>
-              <h3>دسته‌ها</h3>
+              <h3>{L("دسته‌ها")}</h3>
               <ul className="tn-cats">
                 {cats.map((c) => (
                   <li key={c} className={c === p.category ? "on" : undefined}>
@@ -1519,39 +1530,39 @@ function Contact(view: View) {
     return i > 0 ? [x.slice(0, i).trim(), x.slice(i + 1).trim()] : [x.trim(), ""];
   });
   const faq = shop.faq ?? [];
-  const cats = [...new Set(faq.map((f) => f.category || "سؤال‌های عمومی"))];
+  const cats = [...new Set(faq.map((f) => f.category || L("سؤال‌های عمومی")))];
   return (
     <>
-      <PageTop view={view} words={["تماس", "با ما"]} image={site?.signatureImage} path="site.signatureImage" label="عکس بالای صفحه‌ی تماس" />
+      <PageTop view={view} words={two(["تماس", "با ما"], ["Get in", "touch"])} image={site?.signatureImage} path="site.signatureImage" label={L("عکس بالای صفحه‌ی تماس")} />
       <section className="tn-sec tn-wrap tn-contact">
         <div>
           <form method="post" action={link("/_form")} className="tn-form tn-rise">
             <FormMeta kind="contact" back="/contact" />
             <label className="wide">
               <span>
-                نام و نام خانوادگی<i>*</i>
+                {L("نام و نام خانوادگی")}<i>*</i>
               </span>
-              <input name="name" required placeholder="نام شما" autoComplete="name" defaultValue={view.visitor.customer?.name} />
+              <input name="name" required placeholder={L("نام شما")} autoComplete="name" defaultValue={view.visitor.customer?.name} />
             </label>
             <label className="wide">
               <span>
-                ایمیل یا شماره‌ی تماس<i>*</i>
+                {L("ایمیل یا شماره‌ی تماس")}<i>*</i>
               </span>
-              <input name="bcc" required placeholder="ایمیل یا موبایل" dir="auto" />
+              <input name="bcc" required placeholder={L("ایمیل یا موبایل")} dir="auto" />
             </label>
             <label className="wide">
               <span>
-                پیام<i>*</i>
+                {L("پیام")}<i>*</i>
               </span>
-              <textarea name="body" required rows={4} placeholder="پیام شما" />
+              <textarea name="body" required rows={4} placeholder={L("پیام شما")} />
             </label>
             <button type="submit" className="tn-btn">
-              ارسال پیام
+              {L("ارسال پیام")}
             </button>
           </form>
           <div className="tn-main-studio tn-rise">
-            <h3 {...ed("site.shop.showcaseTitle", "text", "عنوان")}>{shop.showcaseTitle || "استودیوی اصلی"}</h3>
-            <p {...ed("site.contactText", "multiline", "متن")}>{site?.contactText}</p>
+            <h3 {...ed("site.shop.showcaseTitle", "text", L("عنوان"))}>{shop.showcaseTitle || L("استودیوی اصلی")}</h3>
+            <p {...ed("site.contactText", "multiline", L("متن"))}>{site?.contactText}</p>
             <ul className="tn-info">
               {b.email && (
                 <li>
@@ -1573,20 +1584,20 @@ function Contact(view: View) {
         </div>
         <div>
           <h2 className="tn-from-end">
-            <Brush text="با ما *در ارتباط* باشید" />
+            <Brush text={L("با ما *در ارتباط* باشید")} />
           </h2>
-          <p className="tn-body">برای آشنایی بیشتر با استودیو، پرسیدن سؤال یا پیشنهاد همکاری، پیام بدهید یا سری به ما بزنید.</p>
+          <p className="tn-body">{L("برای آشنایی بیشتر با استودیو، پرسیدن سؤال یا پیشنهاد همکاری، پیام بدهید یا سری به ما بزنید.")}</p>
           {embed ? (
-            <iframe className="tn-map" src={embed} title="نقشه" loading="lazy" />
+            <iframe className="tn-map" src={embed} title={L("نقشه")} loading="lazy" />
           ) : (
             editing && (
-              <span className="p-ghost" {...ed("site.mapUrl", "url", "لینک نقشه")}>
-                + لینک نقشه
+              <span className="p-ghost" {...ed("site.mapUrl", "url", L("لینک نقشه"))}>
+                {L("+ لینک نقشه")}
               </span>
             )
           )}
-          <h3 className="tn-hours-title">ساعت کاری</h3>
-          <dl className="tn-hours" {...ed("site.contactNote", "multiline", "ساعت کاری (هر خط: روزها: ساعت)")}>
+          <h3 className="tn-hours-title">{L("ساعت کاری")}</h3>
+          <dl className="tn-hours" {...ed("site.contactNote", "multiline", L("ساعت کاری (هر خط: روزها: ساعت)"))}>
             {hours.map(([d, h], k) => (
               <div key={k}>
                 <dt>{d}</dt>
@@ -1599,13 +1610,13 @@ function Contact(view: View) {
       <Logos view={view} />
       {faq.length > 0 && (
         <section className="tn-sec tn-wrap tn-faq">
-          <Head title={shop.faqTitle || "سؤال‌های *پرتکرار*"} text={shop.promoText} center editTitle={ed("site.shop.faqTitle", "text", "عنوان")} editText={ed("site.shop.promoText", "multiline", "متن")} />
+          <Head title={shop.faqTitle || L("سؤال‌های *پرتکرار*")} text={shop.promoText} center editTitle={ed("site.shop.faqTitle", "text", L("عنوان"))} editText={ed("site.shop.promoText", "multiline", L("متن"))} />
           <div className="tn-faq-in">
             {cats.map((c, k) => (
               <input key={c} type="radio" name="tn-fq" id={`tn-fq${k}`} defaultChecked={k === 0} className="tn-radio" />
             ))}
             <div className="tn-faq-cats tn-from-start">
-              <h3>دسته‌ها</h3>
+              <h3>{L("دسته‌ها")}</h3>
               {cats.map((c, k) => (
                 <label key={c} htmlFor={`tn-fq${k}`}>
                   {c}
@@ -1614,21 +1625,21 @@ function Contact(view: View) {
               ))}
             </div>
             <div className="tn-faq-box tn-from-end">
-              <h3>سؤال‌ها</h3>
+              <h3>{L("سؤال‌ها")}</h3>
               {cats.map((c) => (
                 <div key={c} className="tn-faq-group">
                   {faq
-                    .filter((f) => (f.category || "سؤال‌های عمومی") === c)
+                    .filter((f) => (f.category || L("سؤال‌های عمومی")) === c)
                     .map((f, k) => {
                       const at = item("site.shop.faq", f.id);
                       return (
                         <details key={f.id} open={k === 0}>
                           <summary>
-                            <span {...ed(`${at}.q`, "text", "سؤال")}>{f.q}</span>
+                            <span {...ed(`${at}.q`, "text", L("سؤال"))}>{f.q}</span>
                             <Svg name="plus" className="tn-ico plus" />
                             <Svg name="minus" className="tn-ico minus" />
                           </summary>
-                          <div {...ed(`${at}.a`, "multiline", "پاسخ")}>
+                          <div {...ed(`${at}.a`, "multiline", L("پاسخ"))}>
                             <Para text={f.a} />
                           </div>
                         </details>
@@ -1648,6 +1659,7 @@ function Contact(view: View) {
 /* ───────────── Example content (in Persian) ───────────── */
 
 export function taninSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return taninSampleEn();
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`rs-${n}`);
   const png = (n: string) => sampleImage(`rs-${n}`, "png");

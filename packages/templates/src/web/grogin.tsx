@@ -1131,7 +1131,7 @@ function Listing(view: View & { categoryId?: string }) {
   const q = visitor.query;
   const { list, cats, cat, active } = filterProducts(visible(shop), shop.categories ?? [], q, view.categoryId);
   const here = view.categoryId ? `/category/${view.categoryId}` : "/shop";
-  const sort = SORTS.find(([k]) => k === (q.sort ?? "new")) ?? SORTS[0]!;
+  const sort = SORTS().find(([k]) => k === (q.sort ?? "new")) ?? SORTS()[0]!;
   const chips: { label: string; drop: string[] }[] = [
     ...(q.q ? [{ label: `«${q.q}»`, drop: ["q"] }] : []),
     ...(q.min || q.max ? [{ label: "محدوده‌ی قیمت", drop: ["min", "max"] }] : []),
@@ -1231,7 +1231,7 @@ function Listing(view: View & { categoryId?: string }) {
                 مرتب‌سازی: <b>{sort[1]}</b> <Svg name="down" />
               </summary>
               <div>
-                {SORTS.map(([k, label]) => (
+                {SORTS().map(([k, label]) => (
                   <form key={k} method="get" action={link(here)}>
                     <Keep query={q} skip={["sort"]} />
                     <input type="hidden" name="sort" value={k} />
