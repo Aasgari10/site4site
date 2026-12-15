@@ -37,7 +37,7 @@ test("multi-page templates render every page and reject unknown ones", () => {
 });
 
 // Templates translated to English: in English, every page of the English sample shows no Persian text.
-const ENGLISH_READY = ["escape-site", "pardeh-site", "barg-shop"];
+const ENGLISH_READY = ["escape-site", "pardeh-site", "barg-shop", "tanin-site"];
 test("English templates show no Persian on any page", () => {
   for (const id of ENGLISH_READY) {
     const t = TEMPLATES[id]!;

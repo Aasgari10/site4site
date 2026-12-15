@@ -169,6 +169,8 @@ export function Certificates({ ctx, editing, className, addLabel = L("افزود
 
 /** Shared styles: placeholders, icons, social buttons and certificate cards. */
 export const partsCss = /* css */ `
+/* Arrows are drawn for right-to-left pages; an English (left-to-right) page mirrors them. */
+.w-page[dir="ltr"] svg[data-ico="left"], .w-page[dir="ltr"] svg[data-ico="right"], .w-page[dir="ltr"] svg[data-ico="arrow"] { transform: scaleX(-1); }
 .p-ghost { display: inline-flex; align-items: center; justify-content: center; padding: 2px 10px; border: 1px dashed currentColor; border-radius: 999px; font-size: .8em; opacity: .7; }
 .p-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .p-socials { display: flex; flex-wrap: wrap; gap: 10px; }

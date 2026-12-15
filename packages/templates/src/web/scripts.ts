@@ -6,7 +6,8 @@
 
 /** Tanin (music studio): the hero's song player, and studio tabs that follow the pointer. */
 export const TANIN_SCRIPT = `
-var fa = function (n) { return String(n).replace(/\\d/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹"[d]; }); };
+var ltr = !!document.querySelector('.w-page[dir="ltr"]'); // an English site shows Latin digits
+  var fa = function (n) { return ltr ? String(n) : String(n).replace(/\\d/g, function (d) { return "\\u06f0\\u06f1\\u06f2\\u06f3\\u06f4\\u06f5\\u06f6\\u06f7\\u06f8\\u06f9"[d]; }); };
 var time = function (s) { s = Math.max(0, Math.floor(s || 0)); return fa(String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0")); };
 document.querySelectorAll("[data-tn-player]").forEach(function (box) {
   if (box.getAttribute("data-on")) return;
