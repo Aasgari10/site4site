@@ -22,6 +22,7 @@ import { ShopApiContext } from "./shop/shopApi";
 import { TryTour, tourIsOff } from "./TryTour";
 import { trackVisit } from "../lib/visit";
 import { api } from "../api";
+import { useLang } from "../site4site/lang";
 
 type Device = "desktop" | "mobile";
 
@@ -57,6 +58,7 @@ type Props = {
 };
 
 export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, resumeId, onRestart }: Props) {
+  const { t } = useLang();
   const site = getTemplate(theme.templateId);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [formNote, setFormNote] = useState<string | null>(null);
@@ -401,17 +403,17 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
       // Demo: bookings, messages and sign-ups join the sample inbox (with the server's checks), so the
       // manager shows them right away; nothing reaches the real site.
       const r = sampleSiteForm(demoShop, fields, Boolean(site.shop), hasBookings);
-      const where = site.shop ? "«⚙️ مدیریت»" : "«📥 پیام‌ها»";
+      const where = site.shop ? t("“⚙️ Manage”", "«⚙️ مدیریت»") : t("“📥 Messages”", "«📥 پیام‌ها»");
       setFormNote(
         r.sent === "booking"
-          ? `درخواست نوبت ثبت شد؛ کد پیگیری ${r.code}. آن را در ${where} ببینید و تأیید یا لغو کنید.`
+          ? t(`Booking sent — code ${r.code}. Find it under ${where} to confirm or cancel it.`, `درخواست نوبت ثبت شد؛ کد پیگیری ${r.code}. آن را در ${where} ببینید و تأیید یا لغو کنید.`)
           : r.sent === "full"
-            ? "این زمان دیگر خالی نیست؛ لطفاً زمان دیگری انتخاب کنید."
+            ? t("That time was just taken — please pick another.", "این زمان دیگر خالی نیست؛ لطفاً زمان دیگری انتخاب کنید.")
             : r.sent === "error"
-              ? "فرستاده نشد؛ لطفاً فیلدهای لازم را کامل کنید."
+              ? t("Not sent — please fill in the required fields.", "فرستاده نشد؛ لطفاً فیلدهای لازم را کامل کنید.")
               : r.sent === "newsletter"
-                ? `عضویت خبرنامه ثبت شد؛ در ${where} می‌بینیدش.`
-                : `پیام فرستاده شد؛ در ${where} می‌بینیدش.`,
+                ? t(`Newsletter sign-up saved — see it under ${where}.`, `عضویت خبرنامه ثبت شد؛ در ${where} می‌بینیدش.`)
+                : t(`Message sent — see it under ${where}.`, `پیام فرستاده شد؛ در ${where} می‌بینیدش.`),
       );
       window.setTimeout(() => setFormNote(null), 7000);
       if (r.sent === "booking" || r.sent === "contact" || r.sent === "newsletter") {
@@ -445,23 +447,24 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
       role="switch"
       aria-checked={editing}
       className={`ws-edit${where ? ` ${where}` : ""}${editing ? " on" : ""}`}
-      title={editing ? "ویرایش روشن است: روی هر متن یا تصویر کلیک کنید. برای امتحان دکمه‌ها و لینک‌ها خاموشش کنید." : "ویرایش خاموش است: دکمه‌ها و لینک‌ها مثل سایت واقعی کار می‌کنند."}
+      title={editing ? t("Editing is on: click any text or image. Turn it off to try buttons and links.", "ویرایش روشن است: روی هر متن یا تصویر کلیک کنید. برای امتحان دکمه‌ها و لینک‌ها خاموشش کنید.") : t("Editing is off: buttons and links work like the real site.", "ویرایش خاموش است: دکمه‌ها و لینک‌ها مثل سایت واقعی کار می‌کنند.")}
       onClick={() => setEditing(!editing)}
     >
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z" />
         <path d="M13.5 6.5l4 4" />
       </svg>
-      ویرایش
+      {t("Edit", "ویرایش")}
       <i aria-hidden="true" />
     </button>
   );
   const barTakesEdit = typeof bar === "function";
   // what the manager holds, for its button and for the guide
-  const manageTitle = site.shop
+  const manageTitleFa = site.shop
     ? site.cinema ? "مدیریت سایت: فیلم‌ها، ژانرها، نظر تماشاگران، اعضا، مقاله‌ها و سئو" : site.stay ? "مدیریت اقامتگاه: رزروها، اتاق‌ها، خدمات اضافه، کدهای تخفیف و بلاگ" : site.rental ? "مدیریت استودیو: رزروها، ساعت کاری، استودیوها، خدمات و بلاگ" : site.escape ? "مدیریت اتاق فرار: رزروها، تقویم سانس‌ها، اتاق‌ها، کارت‌های هدیه و گزارش‌ها" : site.clinic ? "مدیریت مطب: نوبت‌ها، ساعت کاری، تعرفه‌ها، رویدادها و بلاگ" : site.studio ? "مدیریت آتلیه: پیام‌ها و رزروها، پکیج‌ها، تیم، بلاگ" : site.services ? "مدیریت سایت: خدمات، فروشگاه، سفارش‌ها و بلاگ" : site.menu && site.sells ? "مدیریت سایت: منو، فروشگاه، سفارش‌ها و QR کد" : site.menu ? "مدیریت سایت: منو، QR کد و محتوای صفحه‌ها" : site.gym ? "مدیریت باشگاه: رزرو کلاس‌ها، برنامه‌ی هفتگی، اشتراک‌ها، فروشگاه، رویدادها و بلاگ" : site.cake ? "مدیریت شیرینی‌پزی: سفارش‌ها، کیک‌های سفارشی، محصولات، کدهای تخفیف و بلاگ" : site.gold ? "مدیریت طلافروشی: نرخ روز طلا، محصولات، سفارش‌ها، کدهای تخفیف و گزارش‌ها" : "مدیریت فروشگاه: سفارش‌ها، محصولات، تیکت‌ها و گزارش‌ها"
     : "مدیریت سایت: سئو و پیام‌های فرم تماس";
-  const firstTry = site.escape ? "یک سانس رزرو کنید" : site.cinema ? "فیلم‌ها را ببینید و نظر بدهید" : site.clinic || site.studio || site.rental || site.stay || site.gym || site.bookings ? "یک نوبت یا رزرو ثبت کنید" : site.shop ? "محصولی به سبد اضافه کنید و سفارش دهید" : "فرم تماس را امتحان کنید";
+  const manageTitle = t(site.shop ? "Manage the site: bookings, orders, items, content and reports" : "Manage the site: SEO and contact-form messages", manageTitleFa);
+  const firstTry = site.escape ? t("book a session", "یک سانس رزرو کنید") : site.cinema ? t("browse the films and leave a review", "فیلم‌ها را ببینید و نظر بدهید") : site.clinic || site.studio || site.rental || site.stay || site.gym || site.bookings ? t("make a booking", "یک نوبت یا رزرو ثبت کنید") : site.shop ? t("add something to the cart and order it", "محصولی به سبد اضافه کنید و سفارش دهید") : t("try the contact form", "فرم تماس را امتحان کنید");
   // the guide for a template being tried: every visit, until the visitor asks it not to come back
   const [tour, setTour] = useState(() => !resumeId && !tourIsOff());
   // trying a template counts as a visit to it (the admin overview lists the templates people try)
@@ -469,9 +472,9 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     if (!resumeId) trackVisit(`/try/${theme.templateId}`);
   }, [resumeId, theme.templateId]);
   const showButton = (where: string) => (
-    <button type="button" className={`ws-chip primary ${where}`} title="دیدن سایت در کل صفحه" onClick={() => setFull(true)}>
+    <button type="button" className={`ws-chip primary ${where}`} title={t("See the site full screen", "دیدن سایت در کل صفحه")} onClick={() => setFull(true)}>
       {icon("M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z")}
-      نمایش
+      {t("View", "نمایش")}
     </button>
   );
 
@@ -483,7 +486,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
   const workspace = (
     <div className={`ws${full ? " full" : ""}${full && barOpen ? " bar-open" : ""}`} dir="rtl">
       {full && !barOpen && (
-        <button type="button" className="ws-float" title="نمایش ابزارها" aria-label="نمایش ابزارها" onClick={() => setBarOpen(true)}>
+        <button type="button" className="ws-float" title={t("Show tools", "نمایش ابزارها")} aria-label={t("Show tools", "نمایش ابزارها")} onClick={() => setBarOpen(true)}>
           {icon("M4 7h16 M4 12h16 M4 17h16")}
         </button>
       )}
@@ -491,10 +494,10 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
       <div className="ws-bar">
         {full ? (
           <>
-            <button type="button" className="ws-icon" title="پایان نمایش" aria-label="پایان نمایش" onClick={() => setFull(false)}>
+            <button type="button" className="ws-icon" title={t("Exit full view", "پایان نمایش")} aria-label={t("Exit full view", "پایان نمایش")} onClick={() => setFull(false)}>
               {icon("M9 6l6 6-6 6")}
             </button>
-            <button type="button" className="ws-icon" title="پنهان کردن ابزارها" aria-label="پنهان کردن ابزارها" onClick={() => setBarOpen(false)}>
+            <button type="button" className="ws-icon" title={t("Hide tools", "پنهان کردن ابزارها")} aria-label={t("Hide tools", "پنهان کردن ابزارها")} onClick={() => setBarOpen(false)}>
               {icon("M6 6l12 12 M18 6L6 18")}
             </button>
           </>
@@ -505,7 +508,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
         <span className="ws-gap" />
         <button type="button" className="ws-chip ws-more" aria-expanded={toolsOpen} onClick={() => setToolsOpen(!toolsOpen)}>
           {icon(toolsOpen ? "M6 6l12 12 M18 6L6 18" : "M4 7h16 M4 12h16 M4 17h16")}
-          ابزارها
+          {t("Tools", "ابزارها")}
         </button>
         {/* a chosen tool closes the phone menu (the page list and the edit switch keep it open) */}
         <div
@@ -516,19 +519,19 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
           }}
         >
         {pages.length > 1 && (
-          <select className="ws-select" value={page} onChange={(e) => setPage(e.target.value)} aria-label="صفحه">
+          <select className="ws-select" value={page} onChange={(e) => setPage(e.target.value)} aria-label={t("Page", "صفحه")}>
             {pages.map((p) => (
               <option key={p} value={p}>
-                {p === "/" ? "صفحه‌ی اصلی" : pageTitle(data, p) || p}
+                {p === "/" ? t("Home page", "صفحه‌ی اصلی") : pageTitle(data, p) || p}
               </option>
             ))}
           </select>
         )}
-        <div className="ws-seg" role="group" aria-label="اندازه‌ی نمایش">
-          <button type="button" aria-pressed={device === "desktop"} title="دسکتاپ" aria-label="دسکتاپ" onClick={() => setDevice("desktop")}>
+        <div className="ws-seg" role="group" aria-label={t("Screen size", "اندازه‌ی نمایش")}>
+          <button type="button" aria-pressed={device === "desktop"} title={t("Desktop", "دسکتاپ")} aria-label={t("Desktop", "دسکتاپ")} onClick={() => setDevice("desktop")}>
             {icon("M3.5 5h17v11h-17z M9 20h6 M12 16v4")}
           </button>
-          <button type="button" aria-pressed={device === "mobile"} title="موبایل" aria-label="موبایل" onClick={() => setDevice("mobile")}>
+          <button type="button" aria-pressed={device === "mobile"} title={t("Phone", "موبایل")} aria-label={t("Phone", "موبایل")} onClick={() => setDevice("mobile")}>
             {icon("M8 3h8a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z M11 18h2")}
           </button>
         </div>
@@ -538,16 +541,16 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
           type="button"
           className="ws-chip"
           aria-pressed={panel}
-          title={panel ? "بستن کشوی دستیار هوشمند" : "باز کردن کشوی دستیار هوشمند"}
+          title={panel ? t("Close the AI assistant", "بستن کشوی دستیار هوشمند") : t("Open the AI assistant", "باز کردن کشوی دستیار هوشمند")}
           onClick={() => (panel ? setPanel(false) : openPanel("assistant"))}
         >
           {icon("M4 4.5h16v15H4z M9.5 4.5v15 M6 8h1.5 M6 11h1.5")}
-          دستیار
+          {t("Assistant", "دستیار")}
         </button>
         )}
         {site.shop && (
           <button type="button" className="ws-chip ws-try-manage" title={manageTitle} onClick={() => { setShopFocus(undefined); setShopOpen(true); }}>
-            ⚙️ مدیریت
+            {t("⚙️ Manage", "⚙️ مدیریت")}
           </button>
         )}
         {!site.shop && (site.pages || site.kind === "PORTFOLIO") && (
@@ -557,7 +560,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
                 const r = e.currentTarget.getBoundingClientRect();
                 setManageOpen(manageOpen ? null : { top: r.bottom + 6, left: r.left });
               }}>
-              ⚙️ مدیریت
+              {t("⚙️ Manage", "⚙️ مدیریت")}
             </button>
             {manageOpen && (
               <span className="ws-menu" role="menu" style={{ top: manageOpen.top, left: manageOpen.left }} onClick={() => setManageOpen(null)}>
@@ -615,7 +618,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
       {tour && !full && <TryTour firstTry={firstTry} manages={manageTitle.split(": ")[1] ?? manageTitle} onTools={setToolsOpen} onClose={() => setTour(false)} />}
       {formNote && (
         <div className="ws-form-note" role="status">
-          <b>پیش‌نمایش:</b> {formNote}
+          <b>{t("Preview:", "پیش‌نمایش:")}</b> {formNote}
         </div>
       )}
       {inboxOpen &&

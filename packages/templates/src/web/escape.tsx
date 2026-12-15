@@ -14,26 +14,29 @@ import { WebPage, webCtx, type Ctx } from "./kit";
 import { safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
+import { L, Lf, digits, templateLocale, useTemplateLang } from "../i18n";
+import { ESCAPE_EN } from "./escape.en";
+import { escapeSampleEn } from "./escape.sample-en";
 import { FormMeta, Opt, PageLink, blockOn, ed, item, outside, partsCss } from "./parts";
 import { mapEmbed } from "./golsara";
 import { AccountPage, shopkitCss } from "./shopkit";
 import { BookingPicker, TrackBooking, bookingCss } from "./booking";
 
 export const ESCAPE_BLOCKS = [
-  { key: "hero", label: "تصویر بزرگ بالای صفحه" },
-  { key: "welcome", label: "خوش آمدید (سه نکته)" },
-  { key: "rooms", label: "اتاق‌ها" },
-  { key: "corporate", label: "نوار سازمانی" },
-  { key: "perfect", label: "مناسب برای" },
-  { key: "video", label: "نوار ویدیو" },
-  { key: "reviews", label: "نظر بازیکن‌ها" },
-  { key: "faq", label: "سؤال‌های پرتکرار" },
-  { key: "gift", label: "کارت هدیه" },
+  { key: "hero", label: L("تصویر بزرگ بالای صفحه") },
+  { key: "welcome", label: L("خوش آمدید (سه نکته)") },
+  { key: "rooms", label: L("اتاق‌ها") },
+  { key: "corporate", label: L("نوار سازمانی") },
+  { key: "perfect", label: L("مناسب برای") },
+  { key: "video", label: L("نوار ویدیو") },
+  { key: "reviews", label: L("نظر بازیکن‌ها") },
+  { key: "faq", label: L("سؤال‌های پرتکرار") },
+  { key: "gift", label: L("کارت هدیه") },
 ] as const;
 
 export const ESCAPE_OPTIONAL_PAGES = [
-  { path: "/events", label: "صفحه‌ی رویدادها" },
-  { path: "/about", label: "صفحه‌ی درباره‌ی ما" },
+  { path: "/events", label: L("صفحه‌ی رویدادها") },
+  { path: "/about", label: L("صفحه‌ی درباره‌ی ما") },
 ] as const;
 
 const pageOn = (data: ResumeData, path: string) => !(data.site?.hiddenPages ?? []).includes(path);
@@ -49,6 +52,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function EscapeSite(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, ESCAPE_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = escapePages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), page, visitor: props.visitor ?? emptyVisitor() };
@@ -76,8 +80,8 @@ export function EscapeSite(props: TemplateProps) {
 
 /* ───────────── Small pieces ───────────── */
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(n);
-const faDate = (day: string) => new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+const fa = (n: number) => (templateLocale() === "fa" ? new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(n) : String(n));
+const faDate = (day: string) => new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString(templateLocale() === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
 const Para = ({ text }: { text?: string }) => (
   <>
     {(text ?? "")
@@ -89,7 +93,7 @@ const Para = ({ text }: { text?: string }) => (
   </>
 );
 /** A phone number in Persian digits; its groups keep their order inside right-to-left text. */
-const faDigits = (v: string) => v.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
+const faDigits = (v: string) => digits(v);
 const telHref = (v: string) => `tel:${v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^\d+]/g, "")}`;
 const Phone = ({ value }: { value: string }) => <bdi dir="ltr">{faDigits(value)}</bdi>;
 /** A decorative picture of the template (the red numbers behind some sections). */
@@ -139,22 +143,26 @@ function Logo({ view }: { view: View }) {
   const icon = safeUrl(view.ctx.data.site?.signatureImage);
   return (
     <PageLink to="/" link={view.link} className="eg-logo">
-      <span className="eg-logo-icon" {...ed("site.signatureImage", "image", "نشان")}>
+      <span className="eg-logo-icon" {...ed("site.signatureImage", "image", L("نشان"))}>
         {icon ? (
           <img src={icon} alt="" />
         ) : (
           <svg viewBox="0 0 40 48" aria-hidden="true">
             <path className="sh" d="M20 3c6 0 9 3 9 6 5 1 8 4 8 9 0 3-2 5-2 7s3 4 3 8c0 6-5 9-10 9-2 3-5 4-8 4s-6-1-8-4C7 42 2 39 2 33c0-4 3-6 3-8s-2-4-2-7c0-5 3-8 8-9 0-3 3-6 9-6z" />
             <path className="bd" d="M19 2c6 0 9 3 9 6 5 1 8 4 8 9 0 3-2 5-2 7s3 4 3 8c0 6-5 9-10 9-2 3-5 4-8 4s-6-1-8-4c-5 0-10-3-10-9 0-4 3-6 3-8s-2-4-2-7c0-5 3-8 8-9 0-3 3-6 9-6z" />
-            <path className="kh" d="M19 15a5 5 0 0 0-2.5 9.3L15 33h8l-1.5-8.7A5 5 0 0 0 19 15z" />
+            {templateLocale() === "en" ? (
+              <path className="kh" d="M22 13l-8 12h5l-3 10 9-13h-5l2-9z" />
+            ) : (
+              <path className="kh" d="M19 15a5 5 0 0 0-2.5 9.3L15 33h8l-1.5-8.7A5 5 0 0 0 19 15z" />
+            )}
           </svg>
         )}
       </span>
       <span className="eg-logo-text">
-        <b {...ed("basics.fullName", "text", "نام")} data-text={b.fullName}>
+        <b {...ed("basics.fullName", "text", L("نام"))} data-text={b.fullName}>
           {b.fullName}
         </b>
-        <small {...ed("basics.jobTitle", "text", "زیر نام")}>{b.jobTitle}</small>
+        <small {...ed("basics.jobTitle", "text", L("زیر نام"))}>{b.jobTitle}</small>
       </span>
     </PageLink>
   );
@@ -162,30 +170,30 @@ function Logo({ view }: { view: View }) {
 
 const menuItems = (view: View) =>
   [
-    { to: "/", label: "خانه" },
-    { to: "/events", label: "رویدادها", on: pageOn(view.ctx.data, "/events") },
-    { to: "/about", label: "درباره‌ی ما", on: pageOn(view.ctx.data, "/about") },
-    { to: "/contact", label: "تماس با ما" },
-    { to: "/appointment", label: "رزرو اتاق" },
+    { to: "/", label: L("خانه") },
+    { to: "/events", label: L("رویدادها"), on: pageOn(view.ctx.data, "/events") },
+    { to: "/about", label: L("درباره‌ی ما"), on: pageOn(view.ctx.data, "/about") },
+    { to: "/contact", label: L("تماس با ما") },
+    { to: "/appointment", label: L("رزرو اتاق") },
   ].filter((m) => m.on !== false);
 const isCurrent = (view: View, to: string) => (to === "/" ? view.page === "/" : view.page === to || (to === "/appointment" && view.page === "/rooms"));
 
 function SocialText({ view }: { view: View }) {
   const links = view.ctx.data.basics.links.filter((l) => safeUrl(l.url));
-  const NAMES: Record<string, string> = { instagram: "اینستاگرام", telegram: "تلگرام", whatsapp: "واتس‌اپ", eitaa: "ایتا", rubika: "روبیکا", website: "وب‌سایت", linkedin: "لینکدین", github: "گیت‌هاب", behance: "بهنس", dribbble: "دریبل" };
+  const NAMES: Record<string, string> = { instagram: L("اینستاگرام"), telegram: L("تلگرام"), whatsapp: L("واتس‌اپ"), eitaa: L("ایتا"), rubika: L("روبیکا"), website: L("وب‌سایت"), linkedin: L("لینکدین"), github: L("گیت‌هاب"), behance: L("بهنس"), dribbble: L("دریبل") };
   return (
     <>
       {links.map((l) => {
         const href = safeUrl(l.url)!;
         return (
-          <a key={l.id} href={href} {...outside(href)} {...ed(`basics.links[${l.id}].url`, "url", NAMES[l.type] ?? "لینک")}>
-            {NAMES[l.type] ?? "لینک"}
+          <a key={l.id} href={href} {...outside(href)} {...ed(`basics.links[${l.id}].url`, "url", NAMES[l.type] ?? L("لینک"))}>
+            {NAMES[l.type] ?? L("لینک")}
           </a>
         );
       })}
       {view.editing && (
-        <span className="p-ghost" {...ed("basics.links", "newlink", "شبکه‌ی اجتماعی")}>
-          + شبکه‌ی اجتماعی
+        <span className="p-ghost" {...ed("basics.links", "newlink", L("شبکه‌ی اجتماعی"))}>
+          {L("+ شبکه‌ی اجتماعی")}
         </span>
       )}
     </>
@@ -206,12 +214,12 @@ function Header(view: View) {
         <div className="eg-top-in">
           <span className="eg-top-info">
             {b.phone && (
-              <a href={telHref(b.phone)} {...ed("basics.phone", "text", "تلفن")}>
+              <a href={telHref(b.phone)} {...ed("basics.phone", "text", L("تلفن"))}>
                 <Phone value={b.phone} />
               </a>
             )}
             {b.email && (
-              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", "ایمیل")}>
+              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", L("ایمیل"))}>
                 {b.email}
               </a>
             )}
@@ -225,15 +233,15 @@ function Header(view: View) {
         <Logo view={view} />
         <nav className="eg-nav">{nav}</nav>
         <div className="eg-tools">
-          <PageLink to="/account" link={link} className="eg-acc" current={view.page === "/account" || view.page === "/track"} label={view.visitor.customer ? "رزروهای من" : "ورود و رزروهای من"}>
+          <PageLink to="/account" link={link} className="eg-acc" current={view.page === "/account" || view.page === "/track"} label={view.visitor.customer ? L("رزروهای من") : L("ورود و رزروهای من")}>
             <Svg name="user" />
           </PageLink>
           <PageLink to="/appointment" link={link} className="eg-btn small eg-book">
-            همین حالا رزرو کنید
+            {L("همین حالا رزرو کنید")}
           </PageLink>
         </div>
         <details className="eg-burger">
-          <summary aria-label="منو">
+          <summary aria-label={L("منو")}>
             <span />
             <i className="eg-x" aria-hidden="true" />
           </summary>
@@ -244,10 +252,10 @@ function Header(view: View) {
             <nav>
               {nav}
               <PageLink to="/rooms" link={link} current={view.page === "/rooms"}>
-                اتاق‌ها
+                {L("اتاق‌ها")}
               </PageLink>
               <PageLink to="/account" link={link} current={view.page === "/account"}>
-                {view.visitor.customer ? "رزروهای من" : "ورود / ثبت‌نام"}
+                {view.visitor.customer ? L("رزروهای من") : L("ورود / ثبت‌نام")}
               </PageLink>
             </nav>
           </div>
@@ -268,48 +276,48 @@ function Footer(view: View) {
           <Logo view={view} />
         </div>
         <div>
-          <h4>منوی سایت</h4>
+          <h4>{L("منوی سایت")}</h4>
           <nav className="eg-foot-list">
             <PageLink to="/rooms" link={link}>
-              اتاق‌ها
+              {L("اتاق‌ها")}
             </PageLink>
             {pageOn(ctx.data, "/events") && (
               <PageLink to="/events" link={link}>
-                رویدادها
+                {L("رویدادها")}
               </PageLink>
             )}
             {pageOn(ctx.data, "/about") && (
               <PageLink to="/about" link={link}>
-                درباره‌ی ما
+                {L("درباره‌ی ما")}
               </PageLink>
             )}
             <PageLink to="/appointment" link={link}>
-              رزرو اتاق
+              {L("رزرو اتاق")}
             </PageLink>
             <PageLink to="/track" link={link}>
-              پیگیری رزرو
+              {L("پیگیری رزرو")}
             </PageLink>
           </nav>
         </div>
         <div>
-          <h4>ما را دنبال کنید</h4>
+          <h4>{L("ما را دنبال کنید")}</h4>
           <div className="eg-foot-list">
             <SocialText view={view} />
           </div>
         </div>
         <div>
-          <h4>تماس</h4>
+          <h4>{L("تماس")}</h4>
           <div className="eg-foot-list">
-            <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-              <span {...ed("site.address", "text", "نشانی")}>{site?.address}</span>
+            <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+              <span {...ed("site.address", "text", L("نشانی"))}>{site?.address}</span>
             </Opt>
             {b.phone && (
-              <a href={telHref(b.phone)} {...ed("basics.phone", "text", "تلفن")}>
+              <a href={telHref(b.phone)} {...ed("basics.phone", "text", L("تلفن"))}>
                 <Phone value={b.phone} />
               </a>
             )}
             {b.email && (
-              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", "ایمیل")}>
+              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", L("ایمیل"))}>
                 {b.email}
               </a>
             )}
@@ -319,7 +327,7 @@ function Footer(view: View) {
       <div className="eg-copy">
         <span className="eg-copy-bg" style={{ backgroundImage: `url(${sampleImage("eg-foot")})` }} />
         <p>
-          © {fa(new Date().getFullYear() - 621)} <b>{b.fullName}</b>. همه‌ی حقوق محفوظ است.
+          © {templateLocale() === "fa" ? fa(new Date().getFullYear() - 621) : new Date().getFullYear()} <b>{b.fullName}</b>{L(". همه‌ی حقوق محفوظ است.")}
         </p>
       </div>
     </footer>
@@ -331,14 +339,14 @@ function PageTop({ view, title, trail }: { view: View; title: string; trail?: { 
   const url = safeUrl(view.shop.discoverImage);
   return (
     <section className="eg-ptop">
-      <span className="eg-ptop-pic" {...ed("site.shop.discoverImage", "image", "عکس بالای صفحه‌ها")}>
+      <span className="eg-ptop-pic" {...ed("site.shop.discoverImage", "image", L("عکس بالای صفحه‌ها"))}>
         {url && <img src={url} alt="" />}
       </span>
       <div className="eg-ptop-in">
         <h1>{title}</h1>
         <nav className="eg-crumbs">
           <PageLink to="/" link={view.link}>
-            خانه
+            {L("خانه")}
           </PageLink>
           {trail && (
             <>
@@ -378,16 +386,16 @@ function Home(view: View) {
     <>
       {on("hero") && (
         <section className="eg-hero">
-          <span className="eg-hero-pic" {...ed("site.shop.heroImage", "image", "عکس بزرگ")}>
+          <span className="eg-hero-pic" {...ed("site.shop.heroImage", "image", L("عکس بزرگ"))}>
             {hero && <img src={hero} alt="" style={shop.heroFocus ? { objectPosition: `${shop.heroFocus.x}% ${shop.heroFocus.y}%` } : undefined} />}
           </span>
           <div className="eg-hero-in">
-            <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "جمله‌ی کوچک")}>
-              <Kicker edit={ed("site.shop.heroKicker", "text", "جمله‌ی کوچک")}>{shop.heroKicker}</Kicker>
+            <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("جمله‌ی کوچک"))}>
+              <Kicker edit={ed("site.shop.heroKicker", "text", L("جمله‌ی کوچک"))}>{shop.heroKicker}</Kicker>
             </Opt>
-            <h1 {...ed("site.shop.heroTitle", "text", "عنوان بزرگ")}>{shop.heroTitle || "بهترین بازی‌های فرار"}</h1>
+            <h1 {...ed("site.shop.heroTitle", "text", L("عنوان بزرگ"))}>{shop.heroTitle || L("بهترین بازی‌های فرار")}</h1>
             <PageLink to="/rooms" link={link} className="eg-btn">
-              انتخاب ماجرا
+              {L("انتخاب ماجرا")}
             </PageLink>
           </div>
         </section>
@@ -398,14 +406,14 @@ function Home(view: View) {
           <div className="eg-wrap eg-split">
             <div className="eg-split-pic">
               <div className="eg-headline over">
-                <Kicker>خوش آمدید!</Kicker>
-                <h2 {...ed("site.aboutTitle", "text", "عنوان")}>{site?.aboutTitle}</h2>
+                <Kicker>{L("خوش آمدید!")}</Kicker>
+                <h2 {...ed("site.aboutTitle", "text", L("عنوان"))}>{site?.aboutTitle}</h2>
               </div>
-              <span className="eg-frame" {...ed("site.aboutImage", "image", "عکس")}>
+              <span className="eg-frame" {...ed("site.aboutImage", "image", L("عکس"))}>
                 {safeUrl(site?.aboutImage) && <img src={safeUrl(site?.aboutImage)} alt="" loading="lazy" />}
               </span>
             </div>
-            <ol className="eg-points" {...ed("site.aboutText", "multiline", "نکته‌ها (هر خط یک نکته)")}>
+            <ol className="eg-points" {...ed("site.aboutText", "multiline", L("نکته‌ها (هر خط یک نکته)"))}>
               {points.map((x, k) => (
                 <li key={k}>
                   <b>{fa(k + 1)}</b>
@@ -419,11 +427,11 @@ function Home(view: View) {
 
       {on("rooms") && (
         <section className="eg-sec">
-          <Head kicker="یکی را انتخاب کنید" title="اتاق‌های ما" center />
+          <Head kicker={L("یکی را انتخاب کنید")} title={L("اتاق‌های ما")} center />
           <RoomGrid view={view} limit={6} />
           <p className="eg-center">
             <PageLink to="/rooms" link={link} className="eg-btn">
-              همه‌ی اتاق‌ها
+              {L("همه‌ی اتاق‌ها")}
             </PageLink>
           </p>
         </section>
@@ -431,35 +439,35 @@ function Home(view: View) {
 
       {on("corporate") && (
         <section className="eg-sec eg-corp">
-          <span className="eg-corp-bg" {...ed("site.shop.newImage", "image", "عکس پس‌زمینه")}>
+          <span className="eg-corp-bg" {...ed("site.shop.newImage", "image", L("عکس پس‌زمینه"))}>
             {corp && <img src={corp} alt="" loading="lazy" />}
           </span>
           <div className="eg-wrap eg-corp-in">
             <div>
-              <Head kicker="سازمانی" title={shop.newTitle} editTitle={ed("site.shop.newTitle", "text", "عنوان")} />
+              <Head kicker={L("سازمانی")} title={shop.newTitle} editTitle={ed("site.shop.newTitle", "text", L("عنوان"))} />
               <PageLink to="/appointment" link={link} className="eg-btn">
-                رزرو کنید
+                {L("رزرو کنید")}
               </PageLink>
             </div>
             <div className="eg-body">
-              <div {...ed("site.shop.newText", "multiline", "متن")}>
+              <div {...ed("site.shop.newText", "multiline", L("متن"))}>
                 <Para text={shop.newText} />
               </div>
               {b.phone && (
                 <p className="eg-ask">
-                  <span className="eg-ask-q">؟</span>
+                  <span className="eg-ask-q">{L("؟")}</span>
                   <span>
-                    می‌خواهید تیم‌تان را بیاورید؟
+                    {L("می‌خواهید تیم‌تان را بیاورید؟")}
                     <br />
-                    با ما تماس بگیرید:{" "}
+                    {L("با ما تماس بگیرید:")}{" "}
                     <a href={telHref(b.phone)}>
                       <Phone value={b.phone} />
                     </a>
                     {b.email && (
                       <>
                         {" "}
-                        یا{" "}
-                        <a href={`mailto:${b.email}`}>ایمیل بزنید</a>
+                        {L("یا")}{" "}
+                        <a href={`mailto:${b.email}`}>{L("ایمیل بزنید")}</a>
                       </>
                     )}
                   </span>
@@ -472,7 +480,7 @@ function Home(view: View) {
 
       {on("perfect") && (shop.perks ?? []).length > 0 && (
         <section className="eg-sec">
-          <Head kicker="اتاقی برای هر سلیقه!" title="بازی‌های ما مناسب‌اند برای" center />
+          <Head kicker={L("اتاقی برای هر سلیقه!")} title={L("بازی‌های ما مناسب‌اند برای")} center />
           <div className="eg-wrap eg-perks">
             {(shop.perks ?? []).slice(0, 4).map((p, k) => {
               const at = item("site.shop.perks", p.id);
@@ -480,8 +488,8 @@ function Home(view: View) {
               return (
                 <article key={p.id}>
                   {pic ? <img src={pic} alt="" className="eg-ico big" /> : <Svg name={PERK_ICONS[k % 4]!} className="eg-ico big" />}
-                  <h3 {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</h3>
-                  <p {...ed(`${at}.text`, "multiline", "متن")}>{p.text}</p>
+                  <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</h3>
+                  <p {...ed(`${at}.text`, "multiline", L("متن"))}>{p.text}</p>
                 </article>
               );
             })}
@@ -494,7 +502,7 @@ function Home(view: View) {
 
       {on("faq") && (shop.faq ?? []).length > 0 && (
         <section className="eg-sec">
-          <Head kicker="سؤال‌های پرتکرار" title={shop.faqTitle || "پاسخ همه‌ی سؤال‌هایتان این‌جاست"} editTitle={ed("site.shop.faqTitle", "text", "عنوان")} center />
+          <Head kicker={L("سؤال‌های پرتکرار")} title={shop.faqTitle || L("پاسخ همه‌ی سؤال‌هایتان این‌جاست")} editTitle={ed("site.shop.faqTitle", "text", L("عنوان"))} center />
           <div className="eg-wrap eg-faq">
             {[0, 1].map((col) => (
               <div key={col}>
@@ -505,10 +513,10 @@ function Home(view: View) {
                     return (
                       <details key={x.id} open={col === 0 && k === 0}>
                         <summary>
-                          <span {...ed(`${at}.q`, "text", "سؤال")}>{x.q}</span>
+                          <span {...ed(`${at}.q`, "text", L("سؤال"))}>{x.q}</span>
                           <Svg name="down" className="eg-ico arrow" />
                         </summary>
-                        <div {...ed(`${at}.a`, "multiline", "پاسخ")}>
+                        <div {...ed(`${at}.a`, "multiline", L("پاسخ"))}>
                           <Para text={x.a} />
                         </div>
                       </details>
@@ -538,7 +546,7 @@ function RoomGrid({ view, limit }: { view: View; limit?: number }) {
           </PageLink>
         );
       })}
-      {rooms.length === 0 && view.editing && <p className="eg-muted">اتاق‌ها را در «⚙️ مدیریت ← اتاق‌ها» اضافه کنید.</p>}
+      {rooms.length === 0 && view.editing && <p className="eg-muted">{L("اتاق‌ها را در «⚙️ مدیریت ← اتاق‌ها» اضافه کنید.")}</p>}
     </div>
   );
 }
@@ -551,20 +559,20 @@ function VideoBand({ view }: { view: View }) {
   const video = safeUrl(band.link);
   return (
     <section className="eg-video">
-      <span className="eg-video-bg" {...ed(`${at}.image`, "image", "عکس پس‌زمینه")}>
+      <span className="eg-video-bg" {...ed(`${at}.image`, "image", L("عکس پس‌زمینه"))}>
         {pic && <img src={pic} alt="" loading="lazy" />}
       </span>
       <div className="eg-video-in">
-        <Kicker edit={ed(`${at}.kicker`, "text", "جمله‌ی کوچک")}>{band.kicker}</Kicker>
-        <h2 {...ed(`${at}.title`, "text", "عنوان")}>{band.title}</h2>
+        <Kicker edit={ed(`${at}.kicker`, "text", L("جمله‌ی کوچک"))}>{band.kicker}</Kicker>
+        <h2 {...ed(`${at}.title`, "text", L("عنوان"))}>{band.title}</h2>
         {video ? (
-          <a href={video} {...outside(video)} className="eg-btn" {...(view.editing ? ed(`${at}.link`, "url", "لینک ویدیو") : {})}>
-            پخش ویدیو
+          <a href={video} {...outside(video)} className="eg-btn" {...(view.editing ? ed(`${at}.link`, "url", L("لینک ویدیو")) : {})}>
+            {L("پخش ویدیو")}
           </a>
         ) : (
           view.editing && (
-            <span className="p-ghost" {...ed(`${at}.link`, "url", "لینک ویدیو")}>
-              + لینک ویدیو
+            <span className="p-ghost" {...ed(`${at}.link`, "url", L("لینک ویدیو"))}>
+              {L("+ لینک ویدیو")}
             </span>
           )
         )}
@@ -582,10 +590,10 @@ function Reviews({ view }: { view: View }) {
       <div className="eg-wrap eg-split">
         <div className="eg-split-pic">
           <div className="eg-headline over">
-            <Kicker>نظرها</Kicker>
-            <h2>بازیکن‌ها چه می‌گویند</h2>
+            <Kicker>{L("نظرها")}</Kicker>
+            <h2>{L("بازیکن‌ها چه می‌گویند")}</h2>
           </div>
-          <span className="eg-frame" {...ed("site.shop.trendImage", "image", "عکس")}>
+          <span className="eg-frame" {...ed("site.shop.trendImage", "image", L("عکس"))}>
             {pic && <img src={pic} alt="" loading="lazy" />}
           </span>
         </div>
@@ -599,8 +607,8 @@ function Reviews({ view }: { view: View }) {
               return (
                 <blockquote key={t.id} className="eg-quote">
                   <Svg name="quote" className="eg-ico mark" />
-                  <p {...ed(`${at}.text`, "multiline", "متن نظر")}>«{t.text}»</p>
-                  <cite {...ed(`${at}.name`, "text", "نام")}>{t.name}</cite>
+                  <p {...ed(`${at}.text`, "multiline", L("متن نظر"))}>«{t.text}»</p>
+                  <cite {...ed(`${at}.name`, "text", L("نام"))}>{t.name}</cite>
                 </blockquote>
               );
             })}
@@ -608,7 +616,7 @@ function Reviews({ view }: { view: View }) {
           {list.length > 1 && (
             <div className="eg-dots">
               {list.map((t, k) => (
-                <label key={t.id} htmlFor={`eg-q${k}`} aria-label={`نظر ${fa(k + 1)}`} />
+                <label key={t.id} htmlFor={`eg-q${k}`} aria-label={Lf("نظر {0}", fa(k + 1))} />
               ))}
             </div>
           )}
@@ -628,17 +636,17 @@ function GiftBand({ view }: { view: View }) {
   const href = safeUrl(band.link);
   return (
     <section className="eg-gift">
-      <span className="eg-gift-bg" {...ed("site.shop.lookImage", "image", "عکس پس‌زمینه")}>
+      <span className="eg-gift-bg" {...ed("site.shop.lookImage", "image", L("عکس پس‌زمینه"))}>
         {bg && <img src={bg} alt="" loading="lazy" />}
       </span>
       <div className="eg-wrap eg-gift-in">
-        <span className="eg-gift-pic" {...ed(`${at}.image`, "image", "عکس")}>
+        <span className="eg-gift-pic" {...ed(`${at}.image`, "image", L("عکس"))}>
           {pic && <img src={pic} alt="" loading="lazy" />}
         </span>
         <div>
-          <Kicker edit={ed(`${at}.kicker`, "text", "جمله‌ی کوچک")}>{band.kicker}</Kicker>
-          <h2 {...ed(`${at}.title`, "text", "عنوان")}>{band.title}</h2>
-          <p className="eg-body" {...ed(`${at}.text`, "multiline", "متن")}>
+          <Kicker edit={ed(`${at}.kicker`, "text", L("جمله‌ی کوچک"))}>{band.kicker}</Kicker>
+          <h2 {...ed(`${at}.title`, "text", L("عنوان"))}>{band.title}</h2>
+          <p className="eg-body" {...ed(`${at}.text`, "multiline", L("متن"))}>
             {band.text}
           </p>
           {/* Without a link of its own the button leads to the gift card page; in the editor a click sets the link. */}
@@ -646,9 +654,9 @@ function GiftBand({ view }: { view: View }) {
             href={href ?? view.link("/gift")}
             {...(href ? outside(href) : { "data-page": "/gift" })}
             className="eg-btn"
-            {...(view.editing ? ed(`${at}.link`, "url", "لینک خرید کارت هدیه") : {})}
+            {...(view.editing ? ed(`${at}.link`, "url", L("لینک خرید کارت هدیه")) : {})}
           >
-            خرید کارت هدیه
+            {L("خرید کارت هدیه")}
           </a>
         </div>
       </div>
@@ -665,18 +673,18 @@ function Rooms(view: View) {
   const video = safeUrl(shop.banners?.[0]?.link);
   return (
     <>
-      <PageTop view={view} title="اتاق‌ها" />
+      <PageTop view={view} title={L("اتاق‌ها")} />
       <section className="eg-sec eg-numbers" style={{ backgroundImage: `url(${DIGITS})` }}>
         <div className="eg-wrap eg-split">
           <div className="eg-split-pic">
             <div className="eg-headline over">
-              <Kicker>آماده‌ی چالش هستید؟</Kicker>
-              <h2 {...ed("site.shop.showcaseTitle", "text", "عنوان")}>{shop.showcaseTitle}</h2>
+              <Kicker>{L("آماده‌ی چالش هستید؟")}</Kicker>
+              <h2 {...ed("site.shop.showcaseTitle", "text", L("عنوان"))}>{shop.showcaseTitle}</h2>
             </div>
-            <span className="eg-frame" {...ed("site.accentImage", "image", "عکس")}>
+            <span className="eg-frame" {...ed("site.accentImage", "image", L("عکس"))}>
               {clock && <img src={clock} alt="" loading="lazy" />}
               {video && (
-                <a href={video} {...outside(video)} className="eg-play" aria-label="پخش ویدیو">
+                <a href={video} {...outside(video)} className="eg-play" aria-label={L("پخش ویدیو")}>
                   <Svg name="play" />
                 </a>
               )}
@@ -686,34 +694,34 @@ function Rooms(view: View) {
             {data.skills.slice(0, 3).map((s, k) => (
               <li key={s.id}>
                 <Svg name={POINT_ICONS[k % 3]!} className="eg-ico ring" />
-                <p {...ed(`${item("skills", s.id)}.description`, "multiline", "متن")}>{s.description || s.name}</p>
+                <p {...ed(`${item("skills", s.id)}.description`, "multiline", L("متن"))}>{s.description || s.name}</p>
               </li>
             ))}
           </ul>
         </div>
       </section>
       <section className="eg-sec">
-        <Head kicker="یکی را انتخاب کنید" title="اتاق‌های ما" center />
+        <Head kicker={L("یکی را انتخاب کنید")} title={L("اتاق‌های ما")} center />
         <RoomGrid view={view} />
       </section>
       {data.education.length > 0 && (
         <section className="eg-sec">
-          <Head kicker="راهنمای رزرو" title="چطور رزرو کنیم" center />
+          <Head kicker={L("راهنمای رزرو")} title={L("چطور رزرو کنیم")} center />
           <div className="eg-wrap eg-perks">
             {data.education.slice(0, 4).map((e, k) => {
               const at = item("education", e.id);
               return (
                 <article key={e.id}>
                   <Svg name={STEP_ICONS[k % 4]!} className="eg-ico big" />
-                  <h3 {...ed(`${at}.institution`, "text", "عنوان")}>{e.institution}</h3>
-                  <p {...ed(`${at}.description`, "multiline", "متن")}>{e.description}</p>
+                  <h3 {...ed(`${at}.institution`, "text", L("عنوان"))}>{e.institution}</h3>
+                  <p {...ed(`${at}.description`, "multiline", L("متن"))}>{e.description}</p>
                 </article>
               );
             })}
           </div>
           <p className="eg-center">
             <PageLink to="/appointment" link={link} className="eg-btn">
-              همین حالا رزرو کنید
+              {L("همین حالا رزرو کنید")}
             </PageLink>
           </p>
         </section>
@@ -729,31 +737,31 @@ function Events(view: View) {
   const list = ctx.data.projects;
   return (
     <>
-      <PageTop view={view} title="رویدادها" />
+      <PageTop view={view} title={L("رویدادها")} />
       <section className="eg-sec eg-wrap eg-events">
         {list.map((p) => {
           const at = item("projects", p.id);
           const pic = safeUrl(p.images[0]);
           return (
             <article key={p.id} className="eg-event">
-              <span className="eg-frame" {...ed(`${at}.images.0`, "image", "عکس")}>
+              <span className="eg-frame" {...ed(`${at}.images.0`, "image", L("عکس"))}>
                 {pic && <img src={pic} alt="" loading="lazy" />}
               </span>
               <div>
-                <h2 {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</h2>
-                <div className="eg-body" {...ed(`${at}.description`, "multiline", "متن")}>
+                <h2 {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</h2>
+                <div className="eg-body" {...ed(`${at}.description`, "multiline", L("متن"))}>
                   <Para text={p.description} />
                 </div>
                 <PageLink to="/contact" link={link} className="eg-btn">
-                  هماهنگی و رزرو
+                  {L("هماهنگی و رزرو")}
                 </PageLink>
               </div>
             </article>
           );
         })}
         {editing && (
-          <span className="p-ghost" {...ed("projects", "newimage", "رویداد تازه")}>
-            + رویداد تازه
+          <span className="p-ghost" {...ed("projects", "newimage", L("رویداد تازه"))}>
+            {L("+ رویداد تازه")}
           </span>
         )}
       </section>
@@ -772,7 +780,7 @@ function About(view: View) {
   const posts = livePosts(shop).slice(0, 3);
   return (
     <>
-      <PageTop view={view} title="درباره‌ی ما" />
+      <PageTop view={view} title={L("درباره‌ی ما")} />
       <section className="eg-sec eg-wrap narrow eg-about">
         {gallery.length > 0 && (
           <div className="eg-gallery">
@@ -782,11 +790,11 @@ function About(view: View) {
             <div className="eg-gallery-main">
               {gallery.map((g, k) => (
                 <figure key={g.id}>
-                  <img src={safeUrl(g.image)} alt={g.title} loading={k ? "lazy" : undefined} {...ed(`${item("site.gallery", g.id)}.image`, "image", "عکس")} />
-                  <label htmlFor={`eg-g${(k - 1 + gallery.length) % gallery.length}`} className="eg-arrow prev" aria-label="عکس قبلی">
+                  <img src={safeUrl(g.image)} alt={g.title} loading={k ? "lazy" : undefined} {...ed(`${item("site.gallery", g.id)}.image`, "image", L("عکس"))} />
+                  <label htmlFor={`eg-g${(k - 1 + gallery.length) % gallery.length}`} className="eg-arrow prev" aria-label={L("عکس قبلی")}>
                     <Svg name="prev" />
                   </label>
-                  <label htmlFor={`eg-g${(k + 1) % gallery.length}`} className="eg-arrow next" aria-label="عکس بعدی">
+                  <label htmlFor={`eg-g${(k + 1) % gallery.length}`} className="eg-arrow next" aria-label={L("عکس بعدی")}>
                     <Svg name="next" />
                   </label>
                 </figure>
@@ -803,17 +811,17 @@ function About(view: View) {
           </div>
         )}
         {view.editing && (
-          <span className="p-ghost eg-add" {...ed("site.gallery", "newimage", "افزودن عکس به گالری")}>
-            + افزودن عکس به گالری
+          <span className="p-ghost eg-add" {...ed("site.gallery", "newimage", L("افزودن عکس به گالری"))}>
+            {L("+ افزودن عکس به گالری")}
           </span>
         )}
-        <div className="eg-body" {...ed("basics.summary", "multiline", "متن درباره‌ی ما")}>
+        <div className="eg-body" {...ed("basics.summary", "multiline", L("متن درباره‌ی ما"))}>
           <Para text={data.basics.summary} />
         </div>
       </section>
       {stats.length > 0 && (
         <section className="eg-stats">
-          <span className="eg-stats-bg" {...ed("site.heroImage", "image", "عکس پس‌زمینه")}>
+          <span className="eg-stats-bg" {...ed("site.heroImage", "image", L("عکس پس‌زمینه"))}>
             {statsBg && <img src={statsBg} alt="" loading="lazy" />}
           </span>
           <div className="eg-wrap eg-stats-in">
@@ -822,8 +830,8 @@ function About(view: View) {
               return (
                 <div key={s.id}>
                   <Svg name={["team", "alarm", "check"][k % 3]!} className="eg-ico" />
-                  <b {...ed(`${at}.value`, "text", "عدد")}>{s.value}</b>
-                  <span {...ed(`${at}.label`, "text", "عنوان")}>{s.label}</span>
+                  <b {...ed(`${at}.value`, "text", L("عدد"))}>{s.value}</b>
+                  <span {...ed(`${at}.label`, "text", L("عنوان"))}>{s.label}</span>
                 </div>
               );
             })}
@@ -833,7 +841,7 @@ function About(view: View) {
       <Reviews view={view} />
       {posts.length > 0 && (
         <section className="eg-sec">
-          <Head kicker="خبرها" title="بلاگ ما" center />
+          <Head kicker={L("خبرها")} title={L("بلاگ ما")} center />
           <div className="eg-wrap eg-posts">
             {posts.map((p) => (
               <article key={p.id}>
@@ -843,7 +851,7 @@ function About(view: View) {
                 {p.date && <Kicker>{faDate(p.date)}</Kicker>}
                 <h3>{p.title}</h3>
                 <PageLink to={`/blog/${p.id}`} link={view.link} className="eg-btn small">
-                  ادامه‌ی مطلب
+                  {L("ادامه‌ی مطلب")}
                 </PageLink>
               </article>
             ))}
@@ -886,7 +894,7 @@ function Post(view: View & { id: string }) {
   const pic = safeUrl(p.image);
   return (
     <>
-      <PageTop view={view} title={p.title} trail={pageOn(view.ctx.data, "/about") ? { label: "درباره‌ی ما", to: "/about" } : undefined} />
+      <PageTop view={view} title={p.title} trail={pageOn(view.ctx.data, "/about") ? { label: L("درباره‌ی ما"), to: "/about" } : undefined} />
       <section className="eg-sec eg-wrap narrow eg-post">
         {pic && (
           <span className="eg-frame">
@@ -898,7 +906,7 @@ function Post(view: View & { id: string }) {
           <Para text={p.text} />
         </div>
         <PageLink to="/appointment" link={view.link} className="eg-btn">
-          رزرو اتاق
+          {L("رزرو اتاق")}
         </PageLink>
       </section>
     </>
@@ -915,18 +923,18 @@ function Contact(view: View) {
   const embed = mapEmbed(map);
   return (
     <>
-      <PageTop view={view} title="تماس با ما" />
+      <PageTop view={view} title={L("تماس با ما")} />
       <section className="eg-sec eg-wrap eg-contact">
         <div>
           <ul className="eg-info">
             <li>
               <Svg name="pin" />
-              <span {...ed("site.address", "text", "نشانی")}>{site?.address}</span>
+              <span {...ed("site.address", "text", L("نشانی"))}>{site?.address}</span>
             </li>
             {b.phone && (
               <li>
                 <Svg name="phone" />
-                <a href={telHref(b.phone)} {...ed("basics.phone", "text", "تلفن")}>
+                <a href={telHref(b.phone)} {...ed("basics.phone", "text", L("تلفن"))}>
                 <Phone value={b.phone} />
               </a>
               </li>
@@ -934,44 +942,44 @@ function Contact(view: View) {
             {b.email && (
               <li>
                 <Svg name="mail" />
-                <a href={`mailto:${b.email}`} {...ed("basics.email", "text", "ایمیل")}>
+                <a href={`mailto:${b.email}`} {...ed("basics.email", "text", L("ایمیل"))}>
                   {b.email}
                 </a>
               </li>
             )}
-            <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", "ساعات کاری")}>
+            <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", L("ساعات کاری"))}>
               <li>
                 <Svg name="clock" />
-                <span className="eg-lines" {...ed("site.contactNote", "multiline", "ساعات کاری")}>
+                <span className="eg-lines" {...ed("site.contactNote", "multiline", L("ساعات کاری"))}>
                   {site?.contactNote}
                 </span>
               </li>
             </Opt>
           </ul>
           {embed ? (
-            <iframe className="eg-map" src={embed} title="نقشه" loading="lazy" {...ed("site.mapUrl", "url", "لینک نقشه")} />
+            <iframe className="eg-map" src={embed} title={L("نقشه")} loading="lazy" {...ed("site.mapUrl", "url", L("لینک نقشه"))} />
           ) : (
             editing && (
-              <span className="p-ghost" {...ed("site.mapUrl", "url", "لینک نقشه")}>
-                + لینک نقشه
+              <span className="p-ghost" {...ed("site.mapUrl", "url", L("لینک نقشه"))}>
+                {L("+ لینک نقشه")}
               </span>
             )
           )}
         </div>
         <form method="post" action={link("/_form")} className="eg-msg">
           <FormMeta kind="contact" back="/contact" />
-          <h2 {...ed("site.contactTitle", "text", "عنوان فرم")}>{site?.contactTitle || "برای ما پیام بفرستید"}</h2>
-          <p className="eg-body" {...ed("site.contactText", "multiline", "متن بالای فرم")}>
+          <h2 {...ed("site.contactTitle", "text", L("عنوان فرم"))}>{site?.contactTitle || L("برای ما پیام بفرستید")}</h2>
+          <p className="eg-body" {...ed("site.contactText", "multiline", L("متن بالای فرم"))}>
             {site?.contactText}
           </p>
-          <input name="name" placeholder="نام شما" required aria-label="نام شما" autoComplete="name" defaultValue={view.visitor.customer?.name} />
-          <input name="bcc" placeholder="ایمیل یا شماره‌ی تماس" required aria-label="ایمیل یا شماره‌ی تماس" dir="auto" />
-          <textarea name="body" placeholder="پیام شما" rows={6} required aria-label="پیام شما" />
+          <input name="name" placeholder={L("نام شما")} required aria-label={L("نام شما")} autoComplete="name" defaultValue={view.visitor.customer?.name} />
+          <input name="bcc" placeholder={L("ایمیل یا شماره‌ی تماس")} required aria-label={L("ایمیل یا شماره‌ی تماس")} dir="auto" />
+          <textarea name="body" placeholder={L("پیام شما")} rows={6} required aria-label={L("پیام شما")} />
           <label className="eg-agree">
-            <input type="checkbox" required /> موافقم که اطلاعات این فرم برای پاسخ به من ذخیره شود.
+            <input type="checkbox" required /> {L("موافقم که اطلاعات این فرم برای پاسخ به من ذخیره شود.")}
           </label>
           <button type="submit" className="eg-btn">
-            ارسال پیام
+            {L("ارسال پیام")}
           </button>
         </form>
       </section>
@@ -999,7 +1007,7 @@ function Gift(view: View) {
   const months = g?.months ?? 3;
   return (
     <>
-      <PageTop view={view} title="کارت هدیه" />
+      <PageTop view={view} title={L("کارت هدیه")} />
       <section className="eg-sec eg-wrap eg-contact eg-giftpage">
         <div>
           {pic && (
@@ -1007,39 +1015,39 @@ function Gift(view: View) {
               <img src={pic} alt="" loading="lazy" />
             </span>
           )}
-          <Kicker>{band?.kicker || "کارت هدیه"}</Kicker>
-          <h2>{band?.title || "تجربه، بهترین هدیه است!"}</h2>
+          <Kicker>{band?.kicker || L("کارت هدیه")}</Kicker>
+          <h2>{band?.title || L("تجربه، بهترین هدیه است!")}</h2>
           <p className="eg-body">{band?.text}</p>
           <ul className="eg-points eg-giftpoints">
             <li>
-              <b>۱</b>
-              <p>هر کارت {fa(months)} ماه اعتبار دارد و برای هر اتاقی که دوست دارید استفاده می‌شود.</p>
+              <b>{digits(1)}</b>
+              <p>{Lf("هر کارت {0} ماه اعتبار دارد و برای هر اتاقی که دوست دارید استفاده می‌شود.", fa(months))}</p>
             </li>
             <li>
-              <b>۲</b>
-              <p>کد کارت را هنگام رزرو در فرم «رزرو اتاق» بنویسید.</p>
+              <b>{digits(2)}</b>
+              <p>{L("کد کارت را هنگام رزرو در فرم «رزرو اتاق» بنویسید.")}</p>
             </li>
           </ul>
         </div>
         <form method="post" action={link("/_form")} className="eg-msg">
           <FormMeta kind="contact" back="/gift" />
-          <h2>خرید کارت هدیه</h2>
-          <p className="eg-body">{g?.note || "بعد از ثبت درخواست، برای پرداخت و تحویل کارت با شما تماس می‌گیریم."}</p>
-          <select name="subject" aria-label="مبلغ کارت" defaultValue={`کارت هدیه ${formatToman(amounts[0]!, view.ctx.data.locale)}`}>
+          <h2>{L("خرید کارت هدیه")}</h2>
+          <p className="eg-body">{g?.note || L("بعد از ثبت درخواست، برای پرداخت و تحویل کارت با شما تماس می‌گیریم.")}</p>
+          <select name="subject" aria-label={L("مبلغ کارت")} defaultValue={Lf("کارت هدیه {0}", formatToman(amounts[0]!, view.ctx.data.locale))}>
             {amounts.map((a) => (
-              <option key={a} value={`کارت هدیه ${formatToman(a, view.ctx.data.locale)}`}>
-                کارت هدیه {formatToman(a, view.ctx.data.locale)}
+              <option key={a} value={Lf("کارت هدیه {0}", formatToman(a, view.ctx.data.locale))}>
+                {L("کارت هدیه")} {formatToman(a, view.ctx.data.locale)}
               </option>
             ))}
           </select>
-          <input name="name" placeholder="نام شما" required aria-label="نام شما" autoComplete="name" defaultValue={view.visitor.customer?.name} />
-          <input name="phone" placeholder="شماره‌ی موبایل" required aria-label="شماره‌ی موبایل" inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={view.visitor.customer?.phone} />
-          <textarea name="body" rows={4} placeholder="نام گیرنده و پیامی که روی کارت نوشته شود" aria-label="نام گیرنده و پیام" />
+          <input name="name" placeholder={L("نام شما")} required aria-label={L("نام شما")} autoComplete="name" defaultValue={view.visitor.customer?.name} />
+          <input name="phone" placeholder={L("شماره‌ی موبایل")} required aria-label={L("شماره‌ی موبایل")} inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={view.visitor.customer?.phone} />
+          <textarea name="body" rows={4} placeholder={L("نام گیرنده و پیامی که روی کارت نوشته شود")} aria-label={L("نام گیرنده و پیام")} />
           <button type="submit" className="eg-btn">
-            ثبت درخواست کارت هدیه
+            {L("ثبت درخواست کارت هدیه")}
           </button>
         </form>
-        {editing && <p className="eg-muted">مبلغ‌ها، مدت اعتبار و توضیح پرداخت را در «⚙️ مدیریت ← کارت‌های هدیه» تعیین کنید؛ درخواست‌ها در «پیام‌ها و نوبت‌ها» می‌آیند.</p>}
+        {editing && <p className="eg-muted">{L("مبلغ‌ها، مدت اعتبار و توضیح پرداخت را در «⚙️ مدیریت ← کارت‌های هدیه» تعیین کنید؛ درخواست‌ها در «پیام‌ها و نوبت‌ها» می‌آیند.")}</p>}
       </section>
     </>
   );
@@ -1057,9 +1065,9 @@ function Appointment(view: View) {
   const facts = (r: Product) => (r.description ?? "").split("\n").filter((x) => x.trim()).slice(0, 3);
   return (
     <>
-      <PageTop view={view} title="رزرو اتاق" />
+      <PageTop view={view} title={L("رزرو اتاق")} />
       <section className="eg-sec eg-wrap eg-appt">
-        <h2 className="eg-step">۱. اتاق را انتخاب کنید</h2>
+        <h2 className="eg-step">{L("۱. اتاق را انتخاب کنید")}</h2>
         <div className="eg-pick">
           {rooms.map((r) => {
             const pic = safeUrl(r.images[0]);
@@ -1072,7 +1080,7 @@ function Appointment(view: View) {
                   {fromPrice(r) > 0 && (
                     <>
                       {facts(r).length ? " · " : ""}
-                      {r.groupPrices?.length ? "از " : ""}
+                      {r.groupPrices?.length ? L("از ") : ""}
                       {formatToman(fromPrice(r), view.ctx.data.locale)}
                     </>
                   )}
@@ -1084,21 +1092,21 @@ function Appointment(view: View) {
         {room ? (
           <>
             <h2 className="eg-step" id="eg-cal">
-              ۲. روز و سانس «{room.name}» را انتخاب کنید
+              {Lf("۲. روز و سانس «{0}» را انتخاب کنید", room.name)}
             </h2>
             {(room.groupPrices?.length || room.hours) && (
               <div className="eg-room-info">
                 {room.groupPrices?.length ? (
-                  <ul className="eg-prices" aria-label="قیمت بر اساس تعداد نفرات">
+                  <ul className="eg-prices" aria-label={L("قیمت بر اساس تعداد نفرات")}>
                     {[...room.groupPrices].sort((a, b) => a.players - b.players).map((g) => (
                       <li key={g.players}>
-                        <b>{fa(g.players)} نفر</b>
+                        <b>{fa(g.players)} {L("نفر")}</b>
                         <span>{formatToman(g.price, view.ctx.data.locale)}</span>
                       </li>
                     ))}
                   </ul>
                 ) : null}
-                {room.hours && <p className="eg-muted">سانس‌های این اتاق: {faDigits(own.start)} تا {faDigits(own.end)}، هر سانس {fa(own.slot)} دقیقه</p>}
+                {room.hours && <p className="eg-muted">{Lf("سانس‌های این اتاق: {0} تا {1}، هر سانس {2} دقیقه", faDigits(own.start), faDigits(own.end), fa(own.slot))}</p>}
               </div>
             )}
             <BookingPicker
@@ -1108,55 +1116,55 @@ function Appointment(view: View) {
               taken={taken}
               query={q}
               keep={{ room: room.id }}
-              button="ثبت رزرو"
-              hint={<p>روزهای پررنگ سانس خالی دارند. بعد از انتخاب روز، سانس‌های خالی همین اتاق و فرم رزرو این‌جا می‌آید.</p>}
+              button={L("ثبت رزرو")}
+              hint={<p>{L("روزهای پررنگ سانس خالی دارند. بعد از انتخاب روز، سانس‌های خالی همین اتاق و فرم رزرو این‌جا می‌آید.")}</p>}
             >
               <input type="hidden" name="service" value={room.name} />
               <label className="half">
-                تعداد بازیکن‌ها
+                {L("تعداد بازیکن‌ها")}
                 <select name="guests" defaultValue={q.guests ?? "4"}>
                   {PLAYERS.map((n) => (
                     <option key={n} value={n}>
-                      {fa(n)} نفر
+                      {fa(n)} {L("نفر")}
                     </option>
                   ))}
                 </select>
               </label>
               <label className="half">
-                نام و نام خانوادگی *
+                {L("نام و نام خانوادگی *")}
                 <input name="name" required autoComplete="name" defaultValue={visitor.customer?.name} />
               </label>
               <label className="half">
-                شماره‌ی موبایل *
+                {L("شماره‌ی موبایل *")}
                 <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={visitor.customer?.phone} />
               </label>
               <label className="half">
-                ایمیل (اختیاری)
+                {L("ایمیل (اختیاری)")}
                 <input name="email" type="email" dir="auto" autoComplete="email" />
               </label>
               <label className="half">
-                کد کارت هدیه (اختیاری)
+                {L("کد کارت هدیه (اختیاری)")}
                 <input name="gift" dir="ltr" maxLength={30} autoComplete="off" />
               </label>
               <label>
-                توضیحات (اختیاری)
-                <textarea name="body" rows={2} placeholder="مثلاً جشن تولد یا بازی سازمانی" />
+                {L("توضیحات (اختیاری)")}
+                <textarea name="body" rows={2} placeholder={L("مثلاً جشن تولد یا بازی سازمانی")} />
               </label>
             </BookingPicker>
             <p className="eg-mine">
               <PageLink to="/account" link={link}>
-                {visitor.customer ? "رزروهای من" : "ورود یا ثبت‌نام"}
+                {visitor.customer ? L("رزروهای من") : L("ورود یا ثبت‌نام")}
               </PageLink>
               <span>·</span>
               <PageLink to="/track" link={link}>
-                پیگیری رزرو با کد
+                {L("پیگیری رزرو با کد")}
               </PageLink>
             </p>
           </>
         ) : (
-          <p className="eg-muted">فعلاً اتاقی برای رزرو نیست؛ لطفاً تماس بگیرید.</p>
+          <p className="eg-muted">{L("فعلاً اتاقی برای رزرو نیست؛ لطفاً تماس بگیرید.")}</p>
         )}
-        {editing && <p className="eg-muted">روزها و ساعت‌های کاری، طول هر سانس و تعطیلی‌ها را در «⚙️ مدیریت ← ساعت کاری و ظرفیت» و اتاق‌ها را در «اتاق‌ها» تعیین کنید.</p>}
+        {editing && <p className="eg-muted">{L("روزها و ساعت‌های کاری، طول هر سانس و تعطیلی‌ها را در «⚙️ مدیریت ← ساعت کاری و ظرفیت» و اتاق‌ها را در «اتاق‌ها» تعیین کنید.")}</p>}
       </section>
     </>
   );
@@ -1165,16 +1173,16 @@ function Appointment(view: View) {
 function Account(view: View) {
   return (
     <>
-      <PageTop view={view} title={view.visitor.customer ? "رزروهای من" : "ورود یا ثبت‌نام"} />
+      <PageTop view={view} title={view.visitor.customer ? L("رزروهای من") : L("ورود یا ثبت‌نام")} />
       <section className="eg-sec eg-wrap eg-visitor">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} bookings="only" />
         {!view.visitor.customer && (
           <p className="eg-muted eg-center">
-            بدون حساب هم می‌توانید رزرو کنید و آن را با{" "}
+            {L("بدون حساب هم می‌توانید رزرو کنید و آن را با")}{" "}
             <PageLink to="/track" link={view.link}>
-              کد پیگیری
+              {L("کد پیگیری")}
             </PageLink>{" "}
-            دنبال کنید.
+            {L("دنبال کنید.")}
           </p>
         )}
       </section>
@@ -1185,7 +1193,7 @@ function Account(view: View) {
 function Track(view: View) {
   return (
     <>
-      <PageTop view={view} title="پیگیری رزرو" />
+      <PageTop view={view} title={L("پیگیری رزرو")} />
       <section className="eg-sec eg-wrap eg-visitor">
         <TrackBooking link={view.link} visitor={view.visitor} />
       </section>
@@ -1196,6 +1204,7 @@ function Track(view: View) {
 /* ───────────── Example content (in Persian) ───────────── */
 
 export function escapeSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return escapeSampleEn();
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`eg-${n}`);
   const room = (id: string, name: string, pic: string, price: number, facts: string): Product => ({ id, name, price, images: [img(`room-${pic}`)], description: facts });

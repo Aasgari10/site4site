@@ -9,6 +9,7 @@ import type { ResumeData } from "@rb/schema";
 import { isDummyUrl, linkLabel, safeUrl } from "../format";
 import type { Ctx } from "./kit";
 import { ZoomOpen } from "./zoom";
+import { L } from "../i18n";
 
 /* ───────────── Click-to-edit markers ───────────── */
 
@@ -122,7 +123,7 @@ export function Socials({ ctx, editing, className = "" }: { ctx: Ctx; editing: b
         );
       })}
       {editing && (
-        <span className="p-ghost" {...ed("basics.links", "newlink", "افزودن راه ارتباطی")}>
+        <span className="p-ghost" {...ed("basics.links", "newlink", L("افزودن راه ارتباطی"))}>
           +
         </span>
       )}
@@ -136,7 +137,7 @@ export function Socials({ ctx, editing, className = "" }: { ctx: Ctx; editing: b
  * Certificate pictures. Project rule: clicking a certificate always shows it large over the page
  * (see ./zoom; the large views themselves are added once by WebPage).
  */
-export function Certificates({ ctx, editing, className, addLabel = "افزودن مدرک" }: { ctx: Ctx; editing: boolean; className: string; addLabel?: string }) {
+export function Certificates({ ctx, editing, className, addLabel = L("افزودن مدرک") }: { ctx: Ctx; editing: boolean; className: string; addLabel?: string }) {
   const items = (ctx.data.site?.gallery ?? []).filter((g) => safeUrl(g.image));
   return (
     <div className={className} id="certs">
@@ -144,13 +145,13 @@ export function Certificates({ ctx, editing, className, addLabel = "افزودن
         const at = item("site.gallery", g.id);
         return (
           <ZoomOpen key={g.id} id={g.id} className="p-cert">
-            <span className="p-cert-pic" {...ed(`${at}.image`, "image", "تصویر مدرک")}>
+            <span className="p-cert-pic" {...ed(`${at}.image`, "image", L("تصویر مدرک"))}>
               <img src={safeUrl(g.image)} alt={g.title} loading="lazy" />
             </span>
             <span className="p-cert-text">
-              <strong {...ed(`${at}.title`, "text", "عنوان مدرک")}>{g.title}</strong>
-              <Opt value={g.description} editing={editing} edit={ed(`${at}.description`, "text", "صادرکننده یا توضیح")}>
-                <small {...ed(`${at}.description`, "text", "صادرکننده یا توضیح")}>{g.description}</small>
+              <strong {...ed(`${at}.title`, "text", L("عنوان مدرک"))}>{g.title}</strong>
+              <Opt value={g.description} editing={editing} edit={ed(`${at}.description`, "text", L("صادرکننده یا توضیح"))}>
+                <small {...ed(`${at}.description`, "text", L("صادرکننده یا توضیح"))}>{g.description}</small>
               </Opt>
             </span>
           </ZoomOpen>

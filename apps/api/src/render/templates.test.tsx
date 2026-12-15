@@ -35,3 +35,25 @@ test("multi-page templates render every page and reject unknown ones", () => {
     assert.equal(resolvePage(t, emptyResume("fa"), "/projects/none"), null);
   }
 });
+
+// Templates translated to English: in English, every page of the English sample shows no Persian text.
+const ENGLISH_READY = ["escape-site"];
+test("English templates show no Persian on any page", () => {
+  for (const id of ENGLISH_READY) {
+    const t = TEMPLATES[id]!;
+    const data = t.sample!("en");
+    for (const page of t.pages ? t.pages(data) : ["/"]) {
+      const html = renderToStaticMarkup(<t.component data={data} theme={defaultTheme(id, "en")} page={page} link={(p) => `/s/x${p}`} />);
+      const text = html.replace(/<style[\s\S]*?<\/style>/g, "").replace(/<[^>]+>/g, " ");
+      const persian = text.match(/[؀-ۿ][؀-ۿ‌ ]*/g);
+      assert.equal(persian, null, `${id} ${page}: ${persian?.slice(0, 5).join(" | ")}`);
+    }
+  }
+});
+
+test("an English render does not leak into the next Persian one", () => {
+  const t = TEMPLATES["escape-site"]!;
+  renderToStaticMarkup(<t.component data={t.sample!("en")} theme={defaultTheme(t.id, "en")} page="/appointment" link={(p) => p} />);
+  const fa = renderToStaticMarkup(<t.component data={t.sample!("fa")} theme={defaultTheme(t.id, "fa")} page="/appointment" link={(p) => p} />);
+  assert.ok(!fa.includes("Pick a day") && fa.includes("یک روز را انتخاب کنید"));
+});

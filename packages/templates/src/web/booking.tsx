@@ -10,13 +10,15 @@ import { addDay, freeFor, openDays, slotsOf, todayTehran, type Schedule } from "
 import type { Visitor } from "@rb/schema";
 import { FormMeta } from "./parts";
 import { BookingTable } from "./shopkit";
+import { L, digits, templateLocale } from "../i18n";
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
-export const faDay = (day: string, o: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "UTC", ...o });
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
+// Persian sites use the Persian calendar; in English the calendar is the Gregorian one.
+export const faDay = (day: string, o: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00Z`).toLocaleDateString(templateLocale() === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { timeZone: "UTC", ...o });
 
 /** Persian calendar parts of a "yyyy-mm-dd" day. */
 export function jalali(day: string): { y: number; m: number; d: number } {
-  const parts = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(`${day}T12:00:00Z`));
+  const parts = new Intl.DateTimeFormat(`en-u-ca-${templateLocale() === "fa" ? "persian" : "gregory"}-nu-latn`, { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(`${day}T12:00:00Z`));
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return { y: get("year"), m: get("month"), d: get("day") };
 }
@@ -28,8 +30,8 @@ export function monthOf(anyDay: string): { first: string; days: string[] } {
   for (let d = addDay(first, 1); jalali(d).d !== 1; d = addDay(d, 1)) days.push(d);
   return { first, days };
 }
-const faTime = (t: string) => `${fa(Number(t.slice(0, 2))).padStart(2, "۰")}:${fa(Number(t.slice(3))).padStart(2, "۰")}`;
-const WEEK = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+const faTime = (t: string) => digits(t.slice(0, 5));
+const WEEK = () => [L("شنبه"), L("یکشنبه"), L("دوشنبه"), L("سه‌شنبه"), L("چهارشنبه"), L("پنجشنبه"), L("جمعه")];
 
 type Props = {
   /** Href of a page path (adds the site's base). */
@@ -78,7 +80,7 @@ export function BookingPicker({ link, path, schedule: s, taken, query, need = 1,
       <div className="bk-cal">
         <div className="bk-cal-head">
           {m > 0 ? (
-            <a href={href({ m: m - 1 })} className="bk-arrow" aria-label="ماه قبل">
+            <a href={href({ m: m - 1 })} className="bk-arrow" aria-label={L("ماه قبل")}>
               ›
             </a>
           ) : (
@@ -86,7 +88,7 @@ export function BookingPicker({ link, path, schedule: s, taken, query, need = 1,
           )}
           <b>{faDay(first, { month: "long", year: "numeric" })}</b>
           {m < months.length - 1 ? (
-            <a href={href({ m: m + 1 })} className="bk-arrow" aria-label="ماه بعد">
+            <a href={href({ m: m + 1 })} className="bk-arrow" aria-label={L("ماه بعد")}>
               ‹
             </a>
           ) : (
@@ -94,7 +96,7 @@ export function BookingPicker({ link, path, schedule: s, taken, query, need = 1,
           )}
         </div>
         <div className="bk-week">
-          {WEEK.map((w) => (
+          {WEEK().map((w) => (
             <span key={w}>{w}</span>
           ))}
         </div>
@@ -117,16 +119,16 @@ export function BookingPicker({ link, path, schedule: s, taken, query, need = 1,
           })}
         </div>
         <p className="bk-legend">
-          <i className="open" /> دارای زمان خالی <i className="off" /> تعطیل یا پر
+          <i className="open" /> {L("دارای زمان خالی")} <i className="off" /> {L("تعطیل یا پر")}
         </p>
       </div>
       <div className="bk-side" id="bk-times">
         {!picked ? (
           <div className="bk-hint">
             {hint}
-            <b>یک روز را انتخاب کنید</b>
-            <p>روزهایی که زمان خالی دارند در تقویم پررنگ‌اند؛ بعد از انتخاب، ساعت‌های خالی همان روز این‌جا نمایش داده می‌شود.</p>
-            {open.size === 0 && <p className="bk-warn">در حال حاضر زمان خالی نداریم؛ لطفاً تماس بگیرید.</p>}
+            <b>{L("یک روز را انتخاب کنید")}</b>
+            <p>{L("روزهایی که زمان خالی دارند در تقویم پررنگ‌اند؛ بعد از انتخاب، ساعت‌های خالی همان روز این‌جا نمایش داده می‌شود.")}</p>
+            {open.size === 0 && <p className="bk-warn">{L("در حال حاضر زمان خالی نداریم؛ لطفاً تماس بگیرید.")}</p>}
           </div>
         ) : (
           <form method="post" action={link("/_form")} className="bk-form">
@@ -134,7 +136,7 @@ export function BookingPicker({ link, path, schedule: s, taken, query, need = 1,
             <input type="hidden" name="date" value={picked} />
             <b className="bk-day-title">{faDay(picked, { weekday: "long", day: "numeric", month: "long" })}</b>
             <fieldset className="bk-times">
-              <legend>ساعت</legend>
+              <legend>{L("ساعت")}</legend>
               {times.map((t, k) => (
                 <label key={t}>
                   <input type="radio" name="time" value={t} required defaultChecked={k === 0} />
@@ -146,7 +148,7 @@ export function BookingPicker({ link, path, schedule: s, taken, query, need = 1,
             <button type="submit" className="bk-btn">
               {button}
             </button>
-            <small className="bk-note">پس از ثبت، کد پیگیری نمایش داده می‌شود و برای تأیید با شما تماس می‌گیریم.</small>
+            <small className="bk-note">{L("پس از ثبت، کد پیگیری نمایش داده می‌شود و برای تأیید با شما تماس می‌گیریم.")}</small>
           </form>
         )}
       </div>
@@ -164,18 +166,18 @@ export function TrackBooking({ link, visitor }: { link: (path: string) => string
       {q.error && <p className="sk-err">{q.error}</p>}
       <form method="get" action={link("/track")} className="bk-form bk-track-form">
         <label className="half">
-          کد پیگیری
+          {L("کد پیگیری")}
           <input name="code" required dir="ltr" defaultValue={q.code} placeholder="B123456" />
         </label>
         <label className="half">
-          شماره‌ی موبایلی که با آن نوبت گرفتید
+          {L("شماره‌ی موبایلی که با آن نوبت گرفتید")}
           <input name="phone" required inputMode="tel" dir="ltr" defaultValue={q.phone} />
         </label>
         <button type="submit" className="bk-btn">
-          پیگیری
+          {L("پیگیری")}
         </button>
       </form>
-      {looked && (visitor.tracked ? <BookingTable list={[visitor.tracked]} link={link} back="/track" phone={q.phone} /> : <p className="sk-err">نوبتی با این کد و شماره پیدا نشد.</p>)}
+      {looked && (visitor.tracked ? <BookingTable list={[visitor.tracked]} link={link} back="/track" phone={q.phone} /> : <p className="sk-err">{L("نوبتی با این کد و شماره پیدا نشد.")}</p>)}
     </div>
   );
 }

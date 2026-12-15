@@ -4,6 +4,7 @@
 // and style them for the screen; layout adapts to the container width (container queries),
 // so the editor preview can emulate mobile.
 
+import { useTemplateLang } from "../i18n";
 import { ZoomLayers, zoomCss } from "./zoom";
 import { siteTheme } from "../palettes";
 import type { CSSProperties, ReactNode } from "react";
@@ -40,7 +41,12 @@ export function WebPage({ ctx, className, css, children }: { ctx: Ctx; className
 }
 
 // Website templates are drawn with their own designed page colors until the user picks others.
-export const webCtx = ({ data, theme }: TemplateProps) => makeCtx(data, siteTheme(theme));
+// Every template starts here, so it also sets the language of the shared parts (booking, shop, account)
+// for this render; a translated template then adds its own English with useTemplateLang.
+export const webCtx = ({ data, theme }: TemplateProps) => {
+  useTemplateLang(data.locale);
+  return makeCtx(data, siteTheme(theme));
+};
 
 /** Social and website links as pills. */
 export function Links({ ctx, className = "" }: { ctx: Ctx; className?: string }) {

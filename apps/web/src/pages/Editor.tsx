@@ -11,6 +11,7 @@ import { Preview } from "../components/Preview";
 import { SAVE_LABELS, useResumeDoc } from "../components/editor/useResumeDoc";
 import { OrderDialog } from "../components/siteOrders";
 import { toast } from "../lib/toast";
+import { useLang } from "../site4site/lang";
 
 export function Editor() {
   const { id } = useParams<{ id: string }>();
@@ -19,11 +20,12 @@ export function Editor() {
   const [ordering, setOrdering] = useState(false);
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { t } = useLang();
   const location = useLocation();
   /** A guest trying a template: sign in first, then come back to this draft. */
   const needSignIn = () => {
     if (user) return false;
-    toast("برای ثبت سفارش، وارد شوید؛ تغییراتتان می‌ماند");
+    toast(t("Sign in to place your order — your changes are kept", "برای ثبت سفارش، وارد شوید؛ تغییراتتان می‌ماند"));
     navigate("/login", { state: { from: location.pathname + location.search } });
     return true;
   };
@@ -34,20 +36,20 @@ export function Editor() {
   }, [theme, setTheme]);
 
   if (loadError) return <p className="error">{loadError}</p>;
-  if (!data || !theme) return <p className="muted">در حال بارگذاری…</p>;
+  if (!data || !theme) return <p className="muted">{t("Loading…", "در حال بارگذاری…")}</p>;
 
   const bar = (editSwitch: ReactNode) => (
     <>
-      <Link to="/templates" className="ws-chip ws-back" title="بازگشت به قالب‌ها">
+      <Link to="/templates" className="ws-chip ws-back" title={t("Back to templates", "بازگشت به قالب‌ها")}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9 6l6 6-6 6" />
         </svg>
-        <span>قالب‌ها</span>
+        <span>{t("Templates", "قالب‌ها")}</span>
       </Link>
-      <Link to="/" className="ws-logo" aria-label="site4site، صفحه‌ی اصلی">
+      <Link to="/" className="ws-logo" aria-label={t("site4site home", "site4site، صفحه‌ی اصلی")}>
         site<b>4</b>site
       </Link>
-      <input className="ws-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} aria-label="نام سایت" />
+      <input className="ws-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80} aria-label={t("Site name", "نام سایت")} />
       {SAVE_LABELS[saveState] && <span className={`save-badge ${saveState}`}>{SAVE_LABELS[saveState]}</span>}
       {/* a template being tried has no Save: its changes stay in this browser for a while, and ordering keeps them */}
       {editSwitch}
@@ -57,14 +59,14 @@ export function Editor() {
         </Link>
       )}
       <button className="btn small so-order-btn" onClick={() => !needSignIn() && setOrdering(true)}>
-        ثبت سفارش
+        {t("Order", "ثبت سفارش")}
       </button>
     </>
   );
 
   return (
     <div className="site-editor" dir={data.locale === "fa" ? "rtl" : "ltr"}>
-      {saveError && <p className="error">ذخیره نشد: {saveError}</p>}
+      {saveError && <p className="error">{t("Not saved:", "ذخیره نشد:")} {saveError}</p>}
       <Preview data={data} theme={theme} onThemeChange={setTheme} onDataChange={setData} bar={bar} resumeId={isDraft ? undefined : id} onRestart={isDraft ? doc.restart : undefined} />
       {ordering && (
         <OrderDialog

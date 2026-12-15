@@ -9,6 +9,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { PRIMARY_SWATCHES, defaultTheme, emptyResume, themeSchema, type ResumeData, type Theme } from "@rb/schema";
 import { DEFAULT_PORTFOLIO_TEMPLATE_ID, TEMPLATES, getPdfTemplate } from "@rb/templates";
 import { ApiError, api } from "../../api";
+import { useLang, type Lang } from "../../site4site/lang";
 
 export type SaveState = "idle" | "draft" | "pending" | "saving" | "saved" | "error";
 
@@ -18,7 +19,8 @@ export const DRAFT_ID = "new";
 type StoredDraft = { title: string; data: ResumeData; theme: Theme };
 /** After this long with no page of the draft open, the template starts fresh. */
 const AWAY = 10 * 60000;
-const draftKey = (params: URLSearchParams) => `s4-draft:${params.get("site") ?? params.get("template") ?? ""}`;
+/** One draft per template and language: the EN button shows the template in English with its own sample. */
+const draftKey = (params: URLSearchParams, lang: Lang) => `s4-draft:${params.get("site") ?? params.get("template") ?? ""}${lang === "en" ? ":en" : ""}`;
 function readDraft(key: string): StoredDraft | null {
   try {
     const raw = localStorage.getItem(key);
@@ -45,16 +47,17 @@ function writeDraft(key: string, d: StoredDraft | null) {
 const HEX = /^#[0-9A-F]{6}$/;
 
 /** Theme and title for a draft, from the template and color chosen in the gallery (?template, ?site, ?color). */
-function draftFromParams(params: URLSearchParams) {
+function draftFromParams(params: URLSearchParams, lang: Lang) {
   const siteId = params.get("site");
   const site = siteId && TEMPLATES[siteId]?.kind === "PORTFOLIO" ? TEMPLATES[siteId]! : null;
   const pdf = getPdfTemplate(params.get("template") ?? undefined);
   const requested = params.get("color")?.toUpperCase() ?? "";
   const color = HEX.test(requested) ? requested : PRIMARY_SWATCHES[0].value;
-  const base = defaultTheme(site?.id ?? DEFAULT_PORTFOLIO_TEMPLATE_ID, "fa");
+  const base = defaultTheme(site?.id ?? DEFAULT_PORTFOLIO_TEMPLATE_ID, lang);
   return {
     // A site starts with its template's short name ("بوتیک", not "سایت با قالب بوتیک (فروشگاه)").
-    title: site ? site.name.replace(/\s*\(.*\)\s*$/, "") : `رزومه با قالب ${pdf.name}`,
+    // in English, the name of the template's English sample ("Bolthole")
+    title: site ? (lang === "en" && site.sample?.("en").basics.fullName) || site.name.replace(/\s*\(.*\)\s*$/, "") : `رزومه با قالب ${pdf.name}`,
     theme: { ...base, pdfTemplateId: pdf.id, colors: { ...base.colors, primary: color } } satisfies Theme,
   };
 }
@@ -65,6 +68,7 @@ function draftFromParams(params: URLSearchParams) {
  */
 export function useResumeDoc(id: string | undefined, editorPath: (id: string) => string) {
   const [params] = useSearchParams();
+  const { lang } = useLang();
   const navigate = useNavigate();
   const isDraft = id === DRAFT_ID;
   const [title, setTitle] = useState("");
@@ -82,10 +86,10 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
     if (!id) return;
     skipNextSave.current = true;
     if (isDraft) {
-      const kept = readDraft(draftKey(params));
-      const draft = draftFromParams(params);
+      const kept = readDraft(draftKey(params, lang));
+      const draft = draftFromParams(params, lang);
       setTitle(kept?.title ?? draft.title);
-      setData(kept?.data ?? emptyResume("fa"));
+      setData(kept?.data ?? emptyResume(lang));
       setTheme(kept?.theme ?? draft.theme);
       setSaveState("draft");
       return;
@@ -100,7 +104,7 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
       })
       .catch((e) => setLoadError(e instanceof ApiError ? e.message : "خطا در بارگذاری"));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
+  }, [id, isDraft ? lang : ""]);
 
   /* Autosave 800 ms after the last change; a draft is only kept in this browser */
   useEffect(() => {
@@ -110,7 +114,7 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
       return;
     }
     if (isDraft) {
-      if (theme) writeDraft(draftKey(params), { title, data, theme });
+      if (theme) writeDraft(draftKey(params, lang), { title, data, theme });
       return;
     }
     setSaveState("pending");
@@ -122,7 +126,7 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
   /* While a draft is open it is not "away": its time is renewed every minute */
   useEffect(() => {
     if (!isDraft || !data || !theme) return;
-    const key = draftKey(params);
+    const key = draftKey(params, lang);
     const t = window.setInterval(() => {
       const kept = readDraft(key);
       if (kept) writeDraft(key, kept);
@@ -155,7 +159,7 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
         const { resume } = await api.createResume(body.title, data.locale);
         await api.updateResume(resume.id, body);
         savedId = resume.id;
-        writeDraft(draftKey(params), null);
+        writeDraft(draftKey(params, lang), null);
         skipNextSave.current = true; // reloading under the new id is not an edit
         navigate(editorPath(savedId), { replace: true });
       } else {
@@ -179,11 +183,11 @@ export function useResumeDoc(id: string | undefined, editorPath: (id: string) =>
   /** A template being tried starts over: its kept changes are dropped and it is as the template comes. */
   function restart() {
     if (!isDraft) return;
-    writeDraft(draftKey(params), null);
-    const fresh = draftFromParams(params);
+    writeDraft(draftKey(params, lang), null);
+    const fresh = draftFromParams(params, lang);
     skipNextSave.current = true;
     setTitle(fresh.title);
-    setData(emptyResume(data?.locale ?? "fa"));
+    setData(emptyResume(lang));
     setTheme(fresh.theme);
   }
 

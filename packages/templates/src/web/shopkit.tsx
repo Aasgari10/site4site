@@ -6,11 +6,12 @@
 import { SHOP_ORDER_STATUS_LABELS, allVariantKeys, formatToman, productOptions, saleEnded, unitPrice, variantOf, type Product, type ResumeData, type Shop, type Visitor, type BookingView } from "@rb/schema";
 import { safeUrl } from "../format";
 import { Opt, PageLink, ed, item, outside } from "./parts";
+import { L, Lf, digits, templateLocale } from "../i18n";
 
 type Link = (p: string) => string;
 type Base = { link: Link; page: string; visitor: Visitor };
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 const date = (iso: string) => new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium" }).format(new Date(iso));
 
 /** Radio groups for the product's options (colour swatches or labels), named opt0 / opt1 for the cart form. */
@@ -59,7 +60,7 @@ function VariantTable({ p }: { p: Product }) {
           <tr key={r.k} className={r.stock === 0 ? "out" : undefined}>
             <td>{r.k}</td>
             <td>{formatToman(r.unit)}</td>
-            <td>{r.stock === 0 ? "ناموجود" : r.stock !== undefined ? `${fa(r.stock)} عدد` : "موجود"}</td>
+            <td>{r.stock === 0 ? L("ناموجود") : r.stock !== undefined ? Lf("{0} عدد", fa(r.stock)) : L("موجود")}</td>
           </tr>
         ))}
       </tbody>
@@ -78,14 +79,14 @@ export function CouponBox({ link, page, visitor, applied, error }: Base & { appl
       <input type="hidden" name="back" value={page} />
       {applied ? (
         <>
-          <span className="sk-ok">کد «{applied}» اعمال شد.</span>
+          <span className="sk-ok">{L("کد «")}{applied}{L("» اعمال شد.")}</span>
           <input type="hidden" name="code" value="" />
-          <button type="submit">حذف کد</button>
+          <button type="submit">{L("حذف کد")}</button>
         </>
       ) : (
         <>
-          <input name="code" defaultValue={visitor.coupon} placeholder="کد تخفیف دارید؟" aria-label="کد تخفیف" dir="ltr" />
-          <button type="submit">اعمال</button>
+          <input name="code" defaultValue={visitor.coupon} placeholder={L("کد تخفیف دارید؟")} aria-label={L("کد تخفیف")} dir="ltr" />
+          <button type="submit">{L("اعمال")}</button>
           {error && <span className="sk-err">{error}</span>}
         </>
       )}
@@ -99,7 +100,7 @@ const STAR = "M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 
 export function Stars({ value, count }: { value: number; count?: number }) {
   const v = Math.round(value * 2) / 2;
   return (
-    <span className="sk-stars" title={`${fa(Math.round(value * 10) / 10)} از ۵`}>
+    <span className="sk-stars" title={Lf("{0} از ۵", fa(Math.round(value * 10) / 10))}>
       {[1, 2, 3, 4, 5].map((s) => (
         <svg key={s} viewBox="0 0 24 24" aria-hidden="true" className={s <= v ? "on" : s - 0.5 === v ? "half" : undefined}>
           <path d={STAR} />
@@ -119,11 +120,11 @@ export function Reviews({ p, link, visitor }: Base & { p: Product }) {
   return (
     <section className="sk-reviews" id="sk-reviews">
       <h2>
-        نظرات کاربران {r && <Stars value={r.avg} count={r.count} />}
+        {L("نظرات کاربران")} {r && <Stars value={r.avg} count={r.count} />}
       </h2>
       {msg && <p className="sk-ok">{msg}</p>}
       {error && <p className="sk-err">{error}</p>}
-      {list.length === 0 && <p className="sk-muted">هنوز نظری برای این محصول ثبت نشده است.</p>}
+      {list.length === 0 && <p className="sk-muted">{L("هنوز نظری برای این محصول ثبت نشده است.")}</p>}
       {list.map((x) => (
         <article key={x.id} className="sk-review">
           <header>
@@ -134,33 +135,33 @@ export function Reviews({ p, link, visitor }: Base & { p: Product }) {
           <p>{x.text}</p>
           {x.reply && (
             <p className="sk-reply">
-              <b>پاسخ فروشگاه:</b> {x.reply}
+              <b>{L("پاسخ فروشگاه:")}</b> {x.reply}
             </p>
           )}
         </article>
       ))}
       {/* Signed-in customers comment under their account; visitors give their name and mobile number. */}
       <form method="post" action={link("/_account")} className="sk-form">
-          <h3 className="sk-form-title">نظر خود را بنویسید</h3>
+          <h3 className="sk-form-title">{L("نظر خود را بنویسید")}</h3>
           <input type="hidden" name="op" value="review" />
           <input type="hidden" name="productId" value={p.id} />
           {!visitor.customer && (
             <div className="sk-two-fields">
               <label>
-                نام شما
+                {L("نام شما")}
                 <input name="name" required minLength={2} maxLength={80} autoComplete="name" />
               </label>
               <label>
-                شماره‌ی موبایل (نمایش داده نمی‌شود)
+                {L("شماره‌ی موبایل (نمایش داده نمی‌شود)")}
                 <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
               </label>
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
             </div>
           )}
           <fieldset className="sk-rate">
-            <legend>امتیاز شما:</legend>
+            <legend>{L("امتیاز شما:")}</legend>
             {[5, 4, 3, 2, 1].map((n) => (
-              <label key={n} title={`${fa(n)} ستاره`}>
+              <label key={n} title={Lf("{0} ستاره", fa(n))}>
                 <input type="radio" name="rating" value={n} defaultChecked={n === 5} />
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                   <path d={STAR} />
@@ -168,15 +169,15 @@ export function Reviews({ p, link, visitor }: Base & { p: Product }) {
               </label>
             ))}
           </fieldset>
-          <textarea name="text" required minLength={3} maxLength={1000} rows={3} placeholder="نظر خود را درباره‌ی این محصول بنویسید..." aria-label="متن نظر" />
+          <textarea name="text" required minLength={3} maxLength={1000} rows={3} placeholder={L("نظر خود را درباره‌ی این محصول بنویسید...")} aria-label={L("متن نظر")} />
           <button type="submit" className="sk-btn">
-            ثبت نظر
+            {L("ثبت نظر")}
           </button>
           {!visitor.customer && (
             <small className="sk-muted">
-              نظر پس از تأیید فروشگاه نمایش داده می‌شود. حساب دارید؟{" "}
+              {L("نظر پس از تأیید فروشگاه نمایش داده می‌شود. حساب دارید؟")}{" "}
               <PageLink to="/account" link={link}>
-                وارد شوید
+                {L("وارد شوید")}
               </PageLink>
             </small>
           )}
@@ -186,10 +187,10 @@ export function Reviews({ p, link, visitor }: Base & { p: Product }) {
 }
 
 /** Customer account: sign in / sign up, or the customer's orders, addresses and support tickets. */
-const BOOKING_STATUS: Record<BookingView["status"], string> = { NEW: "در انتظار تأیید", SEEN: "در حال بررسی", CONFIRMED: "تأیید شد", DONE: "انجام شد", CANCELED: "لغو شد" };
-const bookingDay = (d?: string) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) : "—");
-const bookingTime = (t?: string) => (t ? t.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!) : "");
-const bookingWhat = (b: BookingView) => [b.service, b.guests ? `${fa(b.guests)} نفر` : ""].filter(Boolean).join("، ") || "—";
+const BOOKING_STATUS = (): Record<BookingView["status"], string> => ({ NEW: L("در انتظار تأیید"), SEEN: L("در حال بررسی"), CONFIRMED: L("تأیید شد"), DONE: L("انجام شد"), CANCELED: L("لغو شد") });
+const bookingDay = (d?: string) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString(templateLocale() === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" }) : "—");
+const bookingTime = (t?: string) => (t ? digits(t) : "");
+const bookingWhat = (b: BookingView) => [b.service, b.guests ? Lf("{0} نفر", fa(b.guests)) : ""].filter(Boolean).join(L("، ")) || "—";
 /** Whether the visitor may still cancel it (not done, not canceled, not in the past). */
 export const canCancel = (b: BookingView) => b.status !== "CANCELED" && b.status !== "DONE" && (b.date ?? "") >= new Date().toISOString().slice(0, 10);
 
@@ -203,17 +204,17 @@ export function BookingTable({ list, link, back, phone }: { list: BookingView[];
             <b>{bookingDay(b.date)}</b>
             {b.time && (
               <span>
-                ساعت <bdi>{bookingTime(b.time)}</bdi>
+                {L("ساعت")} <bdi>{bookingTime(b.time)}</bdi>
               </span>
             )}
           </div>
           <div className="sk-bk-what">
             {bookingWhat(b) !== "—" && <span>{bookingWhat(b)}</span>}
             <small>
-              کد پیگیری: <span dir="ltr">{b.code}</span>
+              {L("کد پیگیری:")} <span dir="ltr">{b.code}</span>
             </small>
           </div>
-          <span className={`sk-status st-${b.status.toLowerCase()}`}>{BOOKING_STATUS[b.status]}</span>
+          <span className={`sk-status st-${b.status.toLowerCase()}`}>{BOOKING_STATUS()[b.status]}</span>
           {canCancel(b) && (
             <form method="post" action={link("/_account")}>
               <input type="hidden" name="op" value="booking-cancel" />
@@ -221,7 +222,7 @@ export function BookingTable({ list, link, back, phone }: { list: BookingView[];
               <input type="hidden" name="back" value={back} />
               {phone && <input type="hidden" name="phone" value={phone} />}
               <button type="submit" className="sk-link">
-                لغو نوبت
+                {L("لغو نوبت")}
               </button>
             </form>
           )}
@@ -259,22 +260,22 @@ export function AccountPage({ link, visitor, bookings }: Base & { bookings?: "on
       {notes}
       <div className="sk-card sk-hello">
         <div>
-          <h2>سلام، {c.name}</h2>
+          <h2>{L("سلام،")} {c.name}</h2>
           <small dir="ltr">{c.phone}</small>
         </div>
         <form method="post" action={link("/_account")}>
           <input type="hidden" name="op" value="logout" />
           <button type="submit" className="sk-link">
-            خروج از حساب
+            {L("خروج از حساب")}
           </button>
         </form>
       </div>
 
       {bookings && (
         <section className="sk-card">
-          <h2>نوبت‌های من</h2>
+          <h2>{L("نوبت‌های من")}</h2>
           {(visitor.bookings ?? []).length === 0 ? (
-            <p className="sk-muted">هنوز نوبتی نگرفته‌اید. نوبت‌هایی که بعد از ورود بگیرید این‌جا نمایش داده می‌شوند و تا روز نوبت می‌توانید لغوشان کنید.</p>
+            <p className="sk-muted">{L("هنوز نوبتی نگرفته‌اید. نوبت‌هایی که بعد از ورود بگیرید این‌جا نمایش داده می‌شوند و تا روز نوبت می‌توانید لغوشان کنید.")}</p>
           ) : (
             <BookingTable list={visitor.bookings!} link={link} back="/account" />
           )}
@@ -283,18 +284,18 @@ export function AccountPage({ link, visitor, bookings }: Base & { bookings?: "on
       {bookings !== "only" && (
       <>
       <section className="sk-card">
-        <h2>سفارش‌های من</h2>
+        <h2>{L("سفارش‌های من")}</h2>
         {acc.orders.length === 0 ? (
-          <p className="sk-muted">هنوز سفارشی ثبت نکرده‌اید.</p>
+          <p className="sk-muted">{L("هنوز سفارشی ثبت نکرده‌اید.")}</p>
         ) : (
           <table className="sk-orders">
             <thead>
               <tr>
-                <th>کد پیگیری</th>
-                <th>تاریخ</th>
-                <th>کالاها</th>
-                <th>مبلغ</th>
-                <th>وضعیت</th>
+                <th>{L("کد پیگیری")}</th>
+                <th>{L("تاریخ")}</th>
+                <th>{L("کالاها")}</th>
+                <th>{L("مبلغ")}</th>
+                <th>{L("وضعیت")}</th>
               </tr>
             </thead>
             <tbody>
@@ -302,7 +303,7 @@ export function AccountPage({ link, visitor, bookings }: Base & { bookings?: "on
                 <tr key={o.code}>
                   <td dir="ltr">#{o.code}</td>
                   <td>{date(o.at)}</td>
-                  <td>{o.items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ""} × ${fa(i.qty)}`).join("، ")}</td>
+                  <td>{o.items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ""} × ${fa(i.qty)}`).join(L("، "))}</td>
                   <td>{formatToman(o.total)}</td>
                   <td>
                     <span className={`sk-status st-${o.status.toLowerCase()}`}>{SHOP_ORDER_STATUS_LABELS[o.status]}</span>
@@ -315,57 +316,57 @@ export function AccountPage({ link, visitor, bookings }: Base & { bookings?: "on
       </section>
 
       <section className="sk-card">
-        <h2>نشانی‌های من</h2>
+        <h2>{L("نشانی‌های من")}</h2>
         {acc.addresses.map((a) => (
           <div key={a.id} className="sk-address">
             <p>
               {a.title && <b>{a.title}: </b>}
-              {[a.city, a.address].filter(Boolean).join("، ")}
-              {a.postalCode && ` · کد پستی ${a.postalCode}`}
+              {[a.city, a.address].filter(Boolean).join(L("، "))}
+              {a.postalCode && Lf(" · کد پستی {0}", a.postalCode)}
             </p>
             <form method="post" action={link("/_account")}>
               <input type="hidden" name="op" value="address-remove" />
               <input type="hidden" name="id" value={a.id} />
               <button type="submit" className="sk-link">
-                حذف
+                {L("حذف")}
               </button>
             </form>
           </div>
         ))}
         <details className="sk-more">
-          <summary>+ افزودن نشانی</summary>
+          <summary>{L("+ افزودن نشانی")}</summary>
           <form method="post" action={link("/_account")} className="sk-form sk-grid">
             <input type="hidden" name="op" value="address-add" />
             <label>
-              عنوان (مثلاً خانه)
+              {L("عنوان (مثلاً خانه)")}
               <input name="title" maxLength={40} />
             </label>
             <label>
-              شهر
+              {L("شهر")}
               <input name="city" maxLength={60} />
             </label>
             <label className="full">
-              نشانی کامل
+              {L("نشانی کامل")}
               <textarea name="address" required maxLength={400} rows={2} />
             </label>
             <label>
-              کد پستی
+              {L("کد پستی")}
               <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" />
             </label>
             <button type="submit" className="sk-btn">
-              ذخیره‌ی نشانی
+              {L("ذخیره‌ی نشانی")}
             </button>
           </form>
         </details>
       </section>
 
       <section className="sk-card sk-help">
-        <h2>پشتیبانی</h2>
+        <h2>{L("پشتیبانی")}</h2>
         <span className="sk-muted">
-          {acc.tickets.length ? `${acc.tickets.length.toLocaleString("fa-IR")} تیکت دارید${acc.tickets.some((t) => t.status === "ANSWERED") ? "؛ پاسخ تازه رسیده است." : "."}` : "سؤال یا مشکلی دارید؟ برای ما تیکت بفرستید."}
+          {acc.tickets.length ? Lf("{0} تیکت دارید", fa(acc.tickets.length)) + (acc.tickets.some((t) => t.status === "ANSWERED") ? L("؛ پاسخ تازه رسیده است.") : ".") : L("سؤال یا مشکلی دارید؟ برای ما تیکت بفرستید.")}
         </span>
         <PageLink to="/support/tickets" link={link} className="sk-btn">
-          تیکت‌ها و پشتیبانی
+          {L("تیکت‌ها و پشتیبانی")}
         </PageLink>
       </section>
       </>
@@ -394,10 +395,10 @@ export function saleProducts(products: Product[]): Product[] {
 }
 
 export const SORTS: [string, string][] = [
-  ["new", "جدیدترین"],
-  ["cheap", "ارزان‌ترین"],
-  ["dear", "گران‌ترین"],
-  ["sale", "بیشترین تخفیف"],
+  ["new", L("جدیدترین")],
+  ["cheap", L("ارزان‌ترین")],
+  ["dear", L("گران‌ترین")],
+  ["sale", L("بیشترین تخفیف")],
 ];
 
 /** A whole number typed with Persian or Latin digits and separators. */
@@ -457,8 +458,8 @@ export function priceBands(prices: number[]): [number | undefined, number | unde
 export function PriceFilterBox({ link, here, query, prices, className, buttonClass }: { link: Link; here: string; query: Record<string, string>; prices: number[]; className?: string; buttonClass?: string }) {
   if (!prices.length) return null;
   const bands = priceBands(prices);
-  const t = (n: number) => (n >= 1_000_000 && n % 100_000 === 0 ? `${fa(n / 1_000_000)} میلیون` : n >= 1000 && n % 1000 === 0 ? `${fa(n / 1000)} هزار` : fa(n));
-  const label = ([a, b]: [number | undefined, number | undefined]) => (a === undefined ? `تا ${t(b!)} تومان` : b === undefined ? `بالای ${t(a)} تومان` : `${t(a)} تا ${t(b)} تومان`);
+  const t = (n: number) => (n >= 1_000_000 && n % 100_000 === 0 ? Lf("{0} میلیون", fa(n / 1_000_000)) : n >= 1000 && n % 1000 === 0 ? Lf("{0} هزار", fa(n / 1000)) : fa(n));
+  const label = ([a, b]: [number | undefined, number | undefined]) => (a === undefined ? Lf("تا {0} تومان", t(b!)) : b === undefined ? Lf("بالای {0} تومان", t(a)) : Lf("{0} تا {1} تومان", t(a), t(b)));
   const keep = Object.entries(query).filter(([k, v]) => v && !["min", "max", "p"].includes(k));
   const href = (a?: number, b?: number) => {
     const qs = new URLSearchParams([...keep, ...(a !== undefined ? [["min", String(a)]] : []), ...(b !== undefined ? [["max", String(b)]] : [])] as [string, string][]).toString();
@@ -482,15 +483,15 @@ export function PriceFilterBox({ link, here, query, prices, className, buttonCla
           <input key={k} type="hidden" name={k} value={v} />
         ))}
         <label>
-          <small>از</small>
-          <input name="min" inputMode="numeric" placeholder="کمترین" defaultValue={query.min ? fa(cur(query.min) ?? 0) : undefined} aria-label="کمترین قیمت (تومان)" />
+          <small>{L("از")}</small>
+          <input name="min" inputMode="numeric" placeholder={L("کمترین")} defaultValue={query.min ? fa(cur(query.min) ?? 0) : undefined} aria-label={L("کمترین قیمت (تومان)")} />
         </label>
         <label>
-          <small>تا</small>
-          <input name="max" inputMode="numeric" placeholder="بیشترین" defaultValue={query.max ? fa(cur(query.max) ?? 0) : undefined} aria-label="بیشترین قیمت (تومان)" />
+          <small>{L("تا")}</small>
+          <input name="max" inputMode="numeric" placeholder={L("بیشترین")} defaultValue={query.max ? fa(cur(query.max) ?? 0) : undefined} aria-label={L("بیشترین قیمت (تومان)")} />
         </label>
         <button type="submit" className={buttonClass ?? "sk-btn"}>
-          اعمال
+          {L("اعمال")}
         </button>
       </form>
     </div>
@@ -505,7 +506,7 @@ export function FilterForm({ link, here, query, cats, fixedCategory, className, 
   return (
     <form method="get" action={link(here)} className={`sk-filters ${className ?? ""}`}>
       <label>
-        مرتب‌سازی
+        {L("مرتب‌سازی")}
         <select name="sort" defaultValue={query.sort ?? "new"}>
           {SORTS.map(([v, l]) => (
             <option key={v} value={v}>
@@ -515,14 +516,14 @@ export function FilterForm({ link, here, query, cats, fixedCategory, className, 
         </select>
       </label>
       <label>
-        جست‌وجو
-        <input name="q" defaultValue={query.q} placeholder="نام محصول..." />
+        {L("جست‌وجو")}
+        <input name="q" defaultValue={query.q} placeholder={L("نام محصول...")} />
       </label>
       {!fixedCategory && cats.length > 0 && (
         <label>
-          دسته‌بندی
+          {L("دسته‌بندی")}
           <select name="cat" defaultValue={query.cat ?? ""}>
-            <option value="">همه</option>
+            <option value="">{L("همه")}</option>
             {cats.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -532,21 +533,21 @@ export function FilterForm({ link, here, query, cats, fixedCategory, className, 
         </label>
       )}
       <fieldset>
-        <legend>محدوده‌ی قیمت (تومان)</legend>
-        <input name="min" inputMode="numeric" defaultValue={query.min} placeholder="از" aria-label="کمترین قیمت" />
-        <input name="max" inputMode="numeric" defaultValue={query.max} placeholder="تا" aria-label="بیشترین قیمت" />
+        <legend>{L("محدوده‌ی قیمت (تومان)")}</legend>
+        <input name="min" inputMode="numeric" defaultValue={query.min} placeholder={L("از")} aria-label={L("کمترین قیمت")} />
+        <input name="max" inputMode="numeric" defaultValue={query.max} placeholder={L("تا")} aria-label={L("بیشترین قیمت")} />
       </fieldset>
       <label className="sk-check">
-        <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(query.sale)} /> فقط تخفیف‌دارها
+        <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(query.sale)} /> {L("فقط تخفیف‌دارها")}
       </label>
       <label className="sk-check">
-        <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(query.stock)} /> فقط کالاهای موجود
+        <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(query.stock)} /> {L("فقط کالاهای موجود")}
       </label>
       <button type="submit" className={submitClass ?? "sk-btn"}>
-        اعمال فیلترها
+        {L("اعمال فیلترها")}
       </button>
       <PageLink to={here} link={link} className={resetClass ?? "sk-link"}>
-        حذف همه‌ی فیلترها
+        {L("حذف همه‌ی فیلترها")}
       </PageLink>
     </form>
   );
@@ -558,7 +559,7 @@ export function SpecsTable({ p, className }: { p: Product; className?: string })
   if (!specs.length) return null;
   return (
     <section className={`sk-specs ${className ?? ""}`}>
-      <h2>مشخصات</h2>
+      <h2>{L("مشخصات")}</h2>
       <dl>
         {specs.map((s, k) => (
           <div key={k}>
@@ -586,14 +587,14 @@ export function InfoLinks({ shop, link }: { shop: Shop | undefined; link: Link }
   return (
     <>
       <PageLink to="/support" link={link}>
-        پشتیبانی
+        {L("پشتیبانی")}
       </PageLink>
       <PageLink to="/contact" link={link}>
-        تماس با ما
+        {L("تماس با ما")}
       </PageLink>
       {answered(shop).length > 0 && (
         <PageLink to="/faq" link={link}>
-          سؤالات متداول
+          {L("سؤالات متداول")}
         </PageLink>
       )}
       {visiblePages(shop).map((p) => (
@@ -624,56 +625,56 @@ export function InfoPage({ data, page, link, editing, visitor }: { data: ResumeD
     const phone = b.phone?.replace(/[^\d+]/g, "");
     return (
       <div className="sk-info">
-        <h1>تماس با ما</h1>
-        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن صفحه‌ی تماس")}>
-          <p className="sk-muted" {...ed("site.contactText", "multiline", "متن صفحه‌ی تماس")}>
+        <h1>{L("تماس با ما")}</h1>
+        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن صفحه‌ی تماس"))}>
+          <p className="sk-muted" {...ed("site.contactText", "multiline", L("متن صفحه‌ی تماس"))}>
             {site?.contactText}
           </p>
         </Opt>
         <div className="sk-contact">
-          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
             <div className="sk-card">
-              <small className="sk-muted">نشانی</small>
-              <b {...ed("site.address", "text", "نشانی")}>{site?.address}</b>
+              <small className="sk-muted">{L("نشانی")}</small>
+              <b {...ed("site.address", "text", L("نشانی"))}>{site?.address}</b>
               {map && (
                 <a className="sk-btn" href={map} {...outside(map)}>
-                  مسیریابی روی نقشه
+                  {L("مسیریابی روی نقشه")}
                 </a>
               )}
             </div>
           </Opt>
           {b.phone && (
             <div className="sk-card">
-              <small className="sk-muted">تلفن</small>
-              <a href={`tel:${phone}`} {...ed("basics.phone", "text", "تلفن")}>
+              <small className="sk-muted">{L("تلفن")}</small>
+              <a href={`tel:${phone}`} {...ed("basics.phone", "text", L("تلفن"))}>
                 <b dir="ltr">{b.phone}</b>
               </a>
             </div>
           )}
           {b.email && (
             <div className="sk-card">
-              <small className="sk-muted">ایمیل</small>
-              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", "ایمیل")}>
+              <small className="sk-muted">{L("ایمیل")}</small>
+              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", L("ایمیل"))}>
                 <b dir="ltr">{b.email}</b>
               </a>
             </div>
           )}
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", "ساعت کاری")}>
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", L("ساعت کاری"))}>
             <div className="sk-card">
-              <small className="sk-muted">ساعت کاری</small>
-              <b {...ed("site.contactNote", "text", "ساعت کاری")}>{site?.contactNote}</b>
+              <small className="sk-muted">{L("ساعت کاری")}</small>
+              <b {...ed("site.contactNote", "text", L("ساعت کاری"))}>{site?.contactNote}</b>
             </div>
           </Opt>
         </div>
         <div className="sk-card sk-help">
-          <b>پیگیری سفارش یا سؤال درباره‌ی خرید؟</b>
-          <span className="sk-muted">از صفحه‌ی «حساب من» تیکت پشتیبانی بفرستید تا پاسخ را همان‌جا ببینید.</span>
+          <b>{L("پیگیری سفارش یا سؤال درباره‌ی خرید؟")}</b>
+          <span className="sk-muted">{L("از صفحه‌ی «حساب من» تیکت پشتیبانی بفرستید تا پاسخ را همان‌جا ببینید.")}</span>
           <PageLink to="/account" link={link} className="sk-btn">
-            حساب من و تیکت‌ها
+            {L("حساب من و تیکت‌ها")}
           </PageLink>
           {answered(shop).length > 0 && (
             <PageLink to="/faq" link={link} className="sk-link">
-              شاید جواب‌تان در سؤالات متداول باشد
+              {L("شاید جواب‌تان در سؤالات متداول باشد")}
             </PageLink>
           )}
         </div>
@@ -683,19 +684,19 @@ export function InfoPage({ data, page, link, editing, visitor }: { data: ResumeD
   if (page === "/faq") {
     return (
       <div className="sk-info">
-        <h1>{shop?.faqTitle?.trim() || "سؤالات متداول"}</h1>
+        <h1>{shop?.faqTitle?.trim() || L("سؤالات متداول")}</h1>
         <div className="sk-faq">
           {answered(shop).map((x, k) => (
             <details key={x.id} open={k === 0}>
-              <summary {...ed(`${item("site.shop.faq", x.id)}.q`, "text", "سؤال")}>{x.q}</summary>
-              <div {...ed(`${item("site.shop.faq", x.id)}.a`, "multiline", "پاسخ")}>{paragraphs(x.a)}</div>
+              <summary {...ed(`${item("site.shop.faq", x.id)}.q`, "text", L("سؤال"))}>{x.q}</summary>
+              <div {...ed(`${item("site.shop.faq", x.id)}.a`, "multiline", L("پاسخ"))}>{paragraphs(x.a)}</div>
             </details>
           ))}
         </div>
         <p className="sk-muted">
-          جوابتان را پیدا نکردید؟{" "}
+          {L("جوابتان را پیدا نکردید؟")}{" "}
           <PageLink to="/contact" link={link} className="sk-link">
-            با ما تماس بگیرید
+            {L("با ما تماس بگیرید")}
           </PageLink>
         </p>
       </div>
@@ -705,8 +706,8 @@ export function InfoPage({ data, page, link, editing, visitor }: { data: ResumeD
   if (textPage) {
     return (
       <article className="sk-info sk-text">
-        <h1 {...ed(`${item("site.shop.pages", textPage.id)}.title`, "text", "عنوان صفحه")}>{textPage.title}</h1>
-        <div {...ed(`${item("site.shop.pages", textPage.id)}.text`, "multiline", "متن صفحه")}>{paragraphs(textPage.text)}</div>
+        <h1 {...ed(`${item("site.shop.pages", textPage.id)}.title`, "text", L("عنوان صفحه"))}>{textPage.title}</h1>
+        <div {...ed(`${item("site.shop.pages", textPage.id)}.text`, "multiline", L("متن صفحه"))}>{paragraphs(textPage.text)}</div>
       </article>
     );
   }
@@ -718,39 +719,39 @@ function SignInForms({ link, back }: { link: Link; back?: string }) {
   return (
         <div className="sk-two">
           <form method="post" action={link("/_account")} className="sk-card sk-form">
-            <h2>ورود</h2>
+            <h2>{L("ورود")}</h2>
             <input type="hidden" name="op" value="login" />
             {back && <input type="hidden" name="back" value={back} />}
             <label>
-              شماره‌ی موبایل
+              {L("شماره‌ی موبایل")}
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
             </label>
             <label>
-              رمز عبور
+              {L("رمز عبور")}
               <input name="password" type="password" required autoComplete="current-password" />
             </label>
             <button type="submit" className="sk-btn">
-              ورود
+              {L("ورود")}
             </button>
           </form>
           <form method="post" action={link("/_account")} className="sk-card sk-form">
-            <h2>ثبت‌نام</h2>
+            <h2>{L("ثبت‌نام")}</h2>
             <input type="hidden" name="op" value="register" />
             {back && <input type="hidden" name="back" value={back} />}
             <label>
-              نام و نام خانوادگی
+              {L("نام و نام خانوادگی")}
               <input name="name" required maxLength={80} autoComplete="name" />
             </label>
             <label>
-              شماره‌ی موبایل
+              {L("شماره‌ی موبایل")}
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
             </label>
             <label>
-              رمز عبور (دست‌کم ۶ نویسه)
+              {L("رمز عبور (دست‌کم ۶ نویسه)")}
               <input name="password" type="password" required minLength={6} autoComplete="new-password" />
             </label>
             <button type="submit" className="sk-btn">
-              ساخت حساب
+              {L("ساخت حساب")}
             </button>
           </form>
         </div>
@@ -764,35 +765,35 @@ function TicketsBlock({ link, tickets }: { link: Link; tickets: Tickets }) {
   return (
     <>
         <div className="sk-new" id="sk-new">
-          <h2>➕ ثبت تیکت جدید</h2>
+          <h2>{L("➕ ثبت تیکت جدید")}</h2>
           <form method="post" action={link("/_account")} className="sk-form">
             <input type="hidden" name="op" value="ticket-new" />
             <input type="hidden" name="back" value="/support/tickets" />
             <label>
-              موضوع
+              {L("موضوع")}
               <input name="subject" required maxLength={120} />
             </label>
             <label>
-              پیام
+              {L("پیام")}
               <textarea name="text" required maxLength={2000} rows={3} />
             </label>
             <button type="submit" className="sk-btn">
-              ارسال تیکت
+              {L("ارسال تیکت")}
             </button>
           </form>
         </div>
-        {tickets.length > 0 && <h2 className="sk-list-title">تیکت‌های قبلی</h2>}
+        {tickets.length > 0 && <h2 className="sk-list-title">{L("تیکت‌های قبلی")}</h2>}
         {tickets.map((t, k) => (
           <details key={t.id} className="sk-ticket" open={k === 0 || undefined}>
             <summary>
               <b>{t.subject}</b>
-              <span className={`sk-status tk-${t.status.toLowerCase()}`}>{t.status === "OPEN" ? "در انتظار پاسخ" : t.status === "ANSWERED" ? "پاسخ داده شد" : "بسته شد"}</span>
+              <span className={`sk-status tk-${t.status.toLowerCase()}`}>{t.status === "OPEN" ? L("در انتظار پاسخ") : t.status === "ANSWERED" ? L("پاسخ داده شد") : L("بسته شد")}</span>
             </summary>
             {t.messages.map((m, k) => (
               <p key={k} className={`sk-msg ${m.from}`}>
                 {m.text}
                 <small>
-                  {m.from === "shop" ? "فروشگاه" : "شما"} · {date(m.at)}
+                  {m.from === "shop" ? L("فروشگاه") : L("شما")} · {date(m.at)}
                 </small>
               </p>
             ))}
@@ -801,21 +802,21 @@ function TicketsBlock({ link, tickets }: { link: Link; tickets: Tickets }) {
                 <input type="hidden" name="op" value="ticket-reply" />
                 <input type="hidden" name="back" value="/support/tickets" />
                 <input type="hidden" name="ticketId" value={t.id} />
-                <textarea name="text" required maxLength={2000} rows={2} placeholder="پاسخ شما..." aria-label="پاسخ" />
+                <textarea name="text" required maxLength={2000} rows={2} placeholder={L("پاسخ شما...")} aria-label={L("پاسخ")} />
                 <button type="submit" className="sk-btn">
-                  ارسال پاسخ
+                  {L("ارسال پاسخ")}
                 </button>
               </form>
             )}
             {t.status === "CLOSED" ? (
-              <p className="sk-muted">این تیکت بسته شده است.</p>
+              <p className="sk-muted">{L("این تیکت بسته شده است.")}</p>
             ) : (
               <form method="post" action={link("/_account")} className="sk-close">
                 <input type="hidden" name="op" value="ticket-close" />
                 <input type="hidden" name="ticketId" value={t.id} />
                 <input type="hidden" name="back" value="/support/tickets" />
                 <button type="submit" className="sk-link">
-                  بستن تیکت
+                  {L("بستن تیکت")}
                 </button>
               </form>
             )}
@@ -835,9 +836,9 @@ export function SupportPage({ data, page, link, visitor }: { data: ResumeData; p
     return (
       <div className="sk-info sk-support">
         <div className="sk-support-head">
-          <h1>تیکت‌های من</h1>
+          <h1>{L("تیکت‌های من")}</h1>
           <PageLink to="/support" link={link} className="sk-link">
-            بازگشت به پشتیبانی
+            {L("بازگشت به پشتیبانی")}
           </PageLink>
         </div>
         {msg && <p className="sk-ok">{msg}</p>}
@@ -849,8 +850,8 @@ export function SupportPage({ data, page, link, visitor }: { data: ResumeData; p
         ) : (
           <>
             <div className="sk-card sk-help sk-locked">
-              <b>🔒 برای ارسال تیکت اول باید وارد حساب خود شوید</b>
-              <span className="sk-muted">برای استفاده از سیستم پشتیبانی، وارد حساب کاربری خود شوید یا یک حساب تازه بسازید.</span>
+              <b>{L("🔒 برای ارسال تیکت اول باید وارد حساب خود شوید")}</b>
+              <span className="sk-muted">{L("برای استفاده از سیستم پشتیبانی، وارد حساب کاربری خود شوید یا یک حساب تازه بسازید.")}</span>
             </div>
             <SignInForms link={link} back="/support/tickets" />
           </>
@@ -861,31 +862,31 @@ export function SupportPage({ data, page, link, visitor }: { data: ResumeData; p
   const faq = answered(shop).slice(0, 4);
   return (
     <div className="sk-info sk-support">
-      <h1>پشتیبانی</h1>
-      <p className="sk-muted">سؤال یا مشکلی دارید؟ تیکت بفرستید تا همکاران ما پاسخ بدهند؛ پاسخ را در همین بخش می‌بینید.</p>
+      <h1>{L("پشتیبانی")}</h1>
+      <p className="sk-muted">{L("سؤال یا مشکلی دارید؟ تیکت بفرستید تا همکاران ما پاسخ بدهند؛ پاسخ را در همین بخش می‌بینید.")}</p>
       <div className="sk-support-cards">
         <PageLink to="/support/tickets" link={link} className="sk-card sk-support-card">
           <i>✉️</i>
-          <b>ثبت تیکت جدید</b>
-          <span className="sk-muted">ارسال سؤال یا مشکل</span>
+          <b>{L("ثبت تیکت جدید")}</b>
+          <span className="sk-muted">{L("ارسال سؤال یا مشکل")}</span>
         </PageLink>
         <PageLink to="/support/tickets" link={link} className="sk-card sk-support-card">
           <i>🎫</i>
-          <b>تیکت‌های من</b>
-          <span className="sk-muted">{c && visitor.account?.tickets.length ? `${visitor.account.tickets.length.toLocaleString("fa-IR")} تیکت · مشاهده و پیگیری` : "مشاهده و پیگیری"}</span>
+          <b>{L("تیکت‌های من")}</b>
+          <span className="sk-muted">{c && visitor.account?.tickets.length ? Lf("{0} تیکت · مشاهده و پیگیری", fa(visitor.account.tickets.length)) : L("مشاهده و پیگیری")}</span>
         </PageLink>
         <PageLink to="/contact" link={link} className="sk-card sk-support-card">
           <i>📞</i>
-          <b>تماس با ما</b>
-          <span className="sk-muted">تلفن، نشانی و ساعت کاری</span>
+          <b>{L("تماس با ما")}</b>
+          <span className="sk-muted">{L("تلفن، نشانی و ساعت کاری")}</span>
         </PageLink>
       </div>
       {!c && (
         <p className="sk-card sk-help">
           <span>
-            برای ثبت تیکت یا مشاهده‌ی تیکت‌های قبلی، لطفاً{" "}
+            {L("برای ثبت تیکت یا مشاهده‌ی تیکت‌های قبلی، لطفاً")}{" "}
             <PageLink to="/support/tickets" link={link} className="sk-link">
-              وارد شوید یا ثبت‌نام کنید
+              {L("وارد شوید یا ثبت‌نام کنید")}
             </PageLink>
             .
           </span>
@@ -893,7 +894,7 @@ export function SupportPage({ data, page, link, visitor }: { data: ResumeData; p
       )}
       {faq.length > 0 && (
         <section className="sk-faq">
-          <h2>سؤالات متداول</h2>
+          <h2>{L("سؤالات متداول")}</h2>
           {faq.map((x) => (
             <details key={x.id}>
               <summary>{x.q}</summary>
@@ -902,7 +903,7 @@ export function SupportPage({ data, page, link, visitor }: { data: ResumeData; p
           ))}
           {answered(shop).length > faq.length && (
             <PageLink to="/faq" link={link} className="sk-link">
-              همه‌ی سؤالات
+              {L("همه‌ی سؤالات")}
             </PageLink>
           )}
         </section>
