@@ -1,4 +1,5 @@
 // Public entry point of @rb/templates.
+import "./shared.en";
 import { ClassicResume } from "./classic-resume";
 import { MinimalPortfolio } from "./minimal-portfolio";
 import { BannerResume } from "./pdf/banner";

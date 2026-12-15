@@ -30,8 +30,8 @@ import { PaymentResult } from "./pages/PaymentResult";
 import { PdfEditor } from "./pages/PdfEditor";
 import { PrintResume } from "./pages/PrintResume";
 
-/** The public site4site pages follow the visitor's language; everything else (editor, panels, admin) is Persian. */
-const PUBLIC_PAGES = /^\/(templates|about|pricing|support|contact|terms|blog(\/[^/]+)?|login|account(\/(orders|tickets|profile))?)?\/?$/;
+/** The public site4site pages and a template being tried follow the visitor's language; everything else (editor, panels, admin) is Persian. */
+const PUBLIC_PAGES = /^\/(templates|about|pricing|support|contact|terms|blog(\/[^/]+)?|login|account(\/(orders|tickets|profile))?|resumes\/new)?\/?$/;
 
 export function App() {
   const { pathname } = useLocation();

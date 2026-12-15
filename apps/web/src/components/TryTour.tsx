@@ -4,6 +4,7 @@
 // menu, so the guide opens that menu for the steps that point into it.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useLang } from "../site4site/lang";
 
 const OFF_KEY = "s4s-try-tour-off";
 
@@ -67,25 +68,27 @@ function visible(selector: string): HTMLElement | null {
 /** The guide for a template being tried: the site's own buttons, one by one. */
 export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
   const phone = isPhone();
+  const { t: tr } = useLang();
   const steps = useMemo<Step[]>(
     () => [
-      { title: "به نسخه‌ی آزمایشی خوش آمدید 👋", text: `این سایت کاملاً کار می‌کند. صفحه‌ها را بگردید و ${firstTry}؛ هر چیزی که این‌جا تغییر دهید فقط در همین مرورگر می‌ماند.` },
+      { title: tr("Welcome to the live demo 👋", "به نسخه‌ی آزمایشی خوش آمدید 👋"), text: tr(`Everything here really works. Look around and ${firstTry}; anything you change stays in this browser only.`, `این سایت کاملاً کار می‌کند. صفحه‌ها را بگردید و ${firstTry}؛ هر چیزی که این‌جا تغییر دهید فقط در همین مرورگر می‌ماند.`) },
       ...(phone
-        ? [{ target: ".ws-bar .ws-more", title: "🧰 ابزارها", text: "ابزارهای سایت این‌جا جمع شده‌اند: رفتن به صفحه‌های دیگر، پنل مدیریت، ویرایش و نمای موبایل و کامپیوتر. در مرحله‌های بعد یکی‌یکی نشانتان می‌دهیم." }]
+        ? [{ target: ".ws-bar .ws-more", title: tr("🧰 Tools", "🧰 ابزارها"), text: tr("The site's tools live here: other pages, the admin panel, editing, and phone or desktop view. We'll show them one by one.", "ابزارهای سایت این‌جا جمع شده‌اند: رفتن به صفحه‌های دیگر، پنل مدیریت، ویرایش و نمای موبایل و کامپیوتر. در مرحله‌های بعد یکی‌یکی نشانتان می‌دهیم.") }]
         : []),
-      { target: ".ws-bar .ws-try-manage", inTools: true, title: "⚙️ پنل مدیریت", text: `سایت را از دید صاحب کسب‌وکار ببینید: ${manages}.` },
-      { target: phone ? ".ws-tools .ws-edit-tools" : ".ws-bar .ws-edit-bar", inTools: phone, title: "✏️ ویرایش", text: "روشنش کنید و روی هر متن یا عکس بزنید تا همان‌جا تغییرش دهید؛ برای امتحان دکمه‌ها و لینک‌ها خاموشش کنید." },
-      { target: ".ws-bar .ws-seg", inTools: true, title: "📱 موبایل و کامپیوتر", text: "سایت را در اندازه‌ی گوشی و کامپیوتر ببینید." },
-      { target: phone ? ".ws-bar .ws-show-m" : ".ws-tools .ws-show-full", title: "👁 نمایش", text: "سایت را در کل صفحه، بدون نوار ابزار، ببینید؛ درست مثل بازدیدکننده‌های سایت." },
-      { target: ".ws-bar .so-order-btn", title: "🛒 ثبت سفارش", text: "پسندیدید؟ همین قالب را با اسم، رنگ و محتوای کسب‌وکار خودتان سفارش دهید." },
+      { target: ".ws-bar .ws-try-manage", inTools: true, title: tr("⚙️ Admin panel", "⚙️ پنل مدیریت"), text: tr(`See the site the way its owner does. ${manages}.`, `سایت را از دید صاحب کسب‌وکار ببینید: ${manages}.`) },
+      { target: phone ? ".ws-tools .ws-edit-tools" : ".ws-bar .ws-edit-bar", inTools: phone, title: tr("✏️ Edit", "✏️ ویرایش"), text: tr("Switch it on and tap any text or picture to change it in place; switch it off to try buttons and links.", "روشنش کنید و روی هر متن یا عکس بزنید تا همان‌جا تغییرش دهید؛ برای امتحان دکمه‌ها و لینک‌ها خاموشش کنید.") },
+      { target: ".ws-bar .ws-seg", inTools: true, title: tr("📱 Phone & desktop", "📱 موبایل و کامپیوتر"), text: tr("See the site at phone and desktop size.", "سایت را در اندازه‌ی گوشی و کامپیوتر ببینید.") },
+      { target: phone ? ".ws-bar .ws-show-m" : ".ws-tools .ws-show-full", title: tr("👁 View", "👁 نمایش"), text: tr("See the site full screen with no toolbar — just as visitors will.", "سایت را در کل صفحه، بدون نوار ابزار، ببینید؛ درست مثل بازدیدکننده‌های سایت.") },
+      { target: ".ws-bar .so-order-btn", title: tr("🛒 Order", "🛒 ثبت سفارش"), text: tr("Like it? Order this template with your own business name, colours and content.", "پسندیدید؟ همین قالب را با اسم، رنگ و محتوای کسب‌وکار خودتان سفارش دهید.") },
     ],
-    [firstTry, manages, phone],
+    [firstTry, manages, phone, tr],
   );
-  return <Tour steps={steps} offKey={OFF_KEY} label="راهنمای امتحان قالب" onTools={onTools} onClose={onClose} />;
+  return <Tour steps={steps} offKey={OFF_KEY} label={tr("Demo guide", "راهنمای امتحان قالب")} onTools={onTools} onClose={onClose} />;
 }
 
 /** A guide: a see-through layer, the explained element left clear, and a card with the steps. */
 export function Tour({ steps, offKey, label, onTools, onClose }: TourProps) {
+  const { t: tr } = useLang();
   const phone = isPhone();
   const [i, setI] = useState(0);
   const [off, setOff] = useState(false);
@@ -165,12 +168,12 @@ export function Tour({ steps, offKey, label, onTools, onClose }: TourProps) {
         <div className="tt-dim" />
       )}
       <div className={`tt-card${rect ? "" : " mid"}`} style={cardStyle}>
-        <button type="button" className="tt-x" aria-label="بستن راهنما" onClick={close}>
+        <button type="button" className="tt-x" aria-label={tr("Close guide", "بستن راهنما")} onClick={close}>
           ×
         </button>
         <b>{step.title}</b>
         <p>{step.text}</p>
-        <div className="tt-dots" aria-label={`مرحله‌ی ${i + 1} از ${steps.length}`}>
+        <div className="tt-dots" aria-label={tr(`Step ${i + 1} of ${steps.length}`, `مرحله‌ی ${i + 1} از ${steps.length}`)}>
           {steps.map((_, k) => (
             <i key={k} className={k === i ? "on" : ""} />
           ))}
@@ -178,15 +181,15 @@ export function Tour({ steps, offKey, label, onTools, onClose }: TourProps) {
         <div className="tt-acts">
           <label className="tt-off">
             <input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} />
-            دیگر نمایش نده
+            {tr("Don't show again", "دیگر نمایش نده")}
           </label>
           {i > 0 && (
             <button type="button" className="tt-btn ghost" onClick={() => setI(i - 1)}>
-              قبلی
+              {tr("Back", "قبلی")}
             </button>
           )}
           <button type="button" className="tt-btn" onClick={() => (last ? close() : setI(i + 1))}>
-            {last ? "شروع کنید" : "بعدی"}
+            {last ? tr("Let's go", "شروع کنید") : tr("Next", "بعدی")}
           </button>
         </div>
       </div>
