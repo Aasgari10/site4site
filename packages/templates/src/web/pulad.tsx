@@ -18,30 +18,33 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { PULAD_EN } from "./pulad.en";
+import { puladSampleEn } from "./pulad.sample-en";
 import { AccountPage, CouponBox, hasChoices, InfoPage, infoPages, onSale, OptionPicker, percentOff, Reviews, saleProducts, shopkitCss, SORTS, SpecsTable, Stars, timeLeft, filterProducts, PriceFilterBox } from "./shopkit";
 import { mapEmbed } from "./golsara";
 import { TrackBooking, bookingCss } from "./booking";
 
 export const PULAD_BLOCKS = [
-  { key: "services", label: "کاشی‌های خدمات (زیر عکس بزرگ)" },
-  { key: "why", label: "چرا ما (شش‌ضلعی‌های قرمز)" },
-  { key: "classes", label: "کارت کلاس‌ها" },
-  { key: "pricing", label: "تعرفه‌ها" },
-  { key: "shape", label: "عکس گرد و معرفی" },
-  { key: "timetable", label: "برنامه‌ی هفتگی کلاس‌ها" },
-  { key: "trainers", label: "مربیان و فهرست کلاس‌ها" },
-  { key: "bmi", label: "محاسبه‌ی BMI" },
-  { key: "blog", label: "آخرین مطالب بلاگ" },
+  { key: "services", label: L("کاشی‌های خدمات (زیر عکس بزرگ)") },
+  { key: "why", label: L("چرا ما (شش‌ضلعی‌های قرمز)") },
+  { key: "classes", label: L("کارت کلاس‌ها") },
+  { key: "pricing", label: L("تعرفه‌ها") },
+  { key: "shape", label: L("عکس گرد و معرفی") },
+  { key: "timetable", label: L("برنامه‌ی هفتگی کلاس‌ها") },
+  { key: "trainers", label: L("مربیان و فهرست کلاس‌ها") },
+  { key: "bmi", label: L("محاسبه‌ی BMI") },
+  { key: "blog", label: L("آخرین مطالب بلاگ") },
 ] as const;
 
 /** Pages the owner can switch off; their menu items go with them. */
 export const PULAD_OPTIONAL_PAGES = [
-  { path: "/about", label: "صفحه‌ی درباره‌ی ما" },
-  { path: "/trainers", label: "صفحه‌ی مربیان" },
-  { path: "/classes", label: "صفحه‌ی کلاس‌ها" },
-  { path: "/pricing", label: "صفحه‌ی تعرفه‌ها" },
-  { path: "/events", label: "صفحه‌ی رویدادها" },
-  { path: "/blog", label: "صفحه‌ی بلاگ" },
+  { path: "/about", label: L("صفحه‌ی درباره‌ی ما") },
+  { path: "/trainers", label: L("صفحه‌ی مربیان") },
+  { path: "/classes", label: L("صفحه‌ی کلاس‌ها") },
+  { path: "/pricing", label: L("صفحه‌ی تعرفه‌ها") },
+  { path: "/events", label: L("صفحه‌ی رویدادها") },
+  { path: "/blog", label: L("صفحه‌ی بلاگ") },
 ] as const;
 
 /** Goods of the shop: every product but the classes and the plans. */
@@ -88,6 +91,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function PuladShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, PULAD_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = puladPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -117,7 +121,7 @@ export function PuladShop(props: TemplateProps) {
   else
     body = (
       <>
-        <PageTop view={view} title="اطلاعات" />
+        <PageTop view={view} title={L("اطلاعات")} />
         <div className="pl-wrap pl-sec">
           <InfoPage data={ctx.data} page={page} link={view.link} editing={view.editing} visitor={view.visitor} />
         </div>
@@ -200,12 +204,12 @@ function Svg({ name, className = "pl-ico" }: { name: string; className?: string 
   );
 }
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
-const faDec = (n: number) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
+const faDec = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { maximumFractionDigits: 3 }).format(n);
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
 const faDate = (iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => {
   const d = new Date(iso.length <= 10 ? `${iso}T12:00:00Z` : iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "Asia/Tehran", ...opts });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(templateLocale() === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { timeZone: "Asia/Tehran", ...opts });
 };
 const pic = (p: Product, k = 0) => safeUrl(p.images[k]);
 const productPath = (p: Product) => (p.sessions?.length ? `/class/${p.id}` : `/product/${p.id}`);
@@ -250,10 +254,10 @@ function Price({ view, p }: { view: View; p: Product }) {
 
 function Badge({ p }: { p: Product }) {
   const soldOut = p.stock === 0;
-  if (soldOut) return <span className="pl-badge out">ناموجود</span>;
+  if (soldOut) return <span className="pl-badge out">{L("ناموجود")}</span>;
   return (
     <span className="pl-badges">
-      {onSale(p) && <span className="pl-badge off">{fa(percentOff(p))}٪ تخفیف</span>}
+      {onSale(p) && <span className="pl-badge off">{fa(percentOff(p))}{L("٪ تخفیف")}</span>}
       {p.badge && <span className="pl-badge hot">{p.badge}</span>}
     </span>
   );
@@ -276,14 +280,14 @@ function ProductCard({ view, p, i = 0, row }: { view: View; p: Product; i?: numb
         </PageLink>
         <Badge p={p} />
         <div className="pl-card-acts">
-          <Act view={view} op="wish" id={p.id} className={`pl-round${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+          <Act view={view} op="wish" id={p.id} className={`pl-round${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
             <Svg name="heart" />
           </Act>
-          <PageLink to={productPath(p)} link={view.link} className="pl-round" label="دیدن محصول">
+          <PageLink to={productPath(p)} link={view.link} className="pl-round" label={L("دیدن محصول")}>
             <Svg name="eye" />
           </PageLink>
           {!soldOut && !hasChoices(p) && (
-            <Act view={view} op="add" id={p.id} className="pl-round" label="افزودن به سبد خرید">
+            <Act view={view} op="add" id={p.id} className="pl-round" label={L("افزودن به سبد خرید")}>
               <Svg name="bag" />
             </Act>
           )}
@@ -301,11 +305,11 @@ function ProductCard({ view, p, i = 0, row }: { view: View; p: Product; i?: numb
             {!soldOut &&
               (hasChoices(p) ? (
                 <PageLink to={productPath(p)} link={view.link} className="pl-btn small ghost">
-                  انتخاب گزینه‌ها
+                  {L("انتخاب گزینه‌ها")}
                 </PageLink>
               ) : (
-                <Act view={view} op="add" id={p.id} className="pl-btn small ghost" label="افزودن به سبد خرید">
-                  افزودن به سبد
+                <Act view={view} op="add" id={p.id} className="pl-btn small ghost" label={L("افزودن به سبد خرید")}>
+                  {L("افزودن به سبد")}
                 </Act>
               ))}
           </>
@@ -328,15 +332,15 @@ function Pic({ src, path, label, className }: { src?: string; path: string; labe
 /** A centred heading with an optional line of text under it. */
 function Head({ view, title, titlePath, text, textPath, fallback }: { view: View; title?: string; titlePath?: string; text?: string; textPath?: string; fallback?: string }) {
   // A heading without a path is fixed text (nothing to edit on the page).
-  const edit = titlePath ? ed(titlePath, "text", "تیتر") : undefined;
+  const edit = titlePath ? ed(titlePath, "text", L("تیتر")) : undefined;
   return (
     <div className="pl-head-c">
       <Opt value={title || fallback} editing={view.editing} edit={edit}>
         <h2 {...edit}>{title || fallback}</h2>
       </Opt>
       {textPath && (
-        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", "متن زیر تیتر")}>
-          <p {...ed(textPath, "text", "متن زیر تیتر")}>{text}</p>
+        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", L("متن زیر تیتر"))}>
+          <p {...ed(textPath, "text", L("متن زیر تیتر"))}>{text}</p>
         </Opt>
       )}
     </div>
@@ -348,7 +352,7 @@ function Empty({ view, text }: { view: View; text: string }) {
     <div className="pl-wrap pl-empty">
       <p className="pl-notice">{text}</p>
       <PageLink to="/shop" link={view.link} className="pl-btn">
-        بازگشت به فروشگاه
+        {L("بازگشت به فروشگاه")}
       </PageLink>
     </div>
   );
@@ -357,15 +361,16 @@ function Empty({ view, text }: { view: View; text: string }) {
 /* ───────────── Gym data: classes, plans, coaches ───────────── */
 
 const WEEK = [6, 0, 1, 2, 3, 4, 5]; // Saturday first
-const DAY_NAMES = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"];
+const DAY_NAMES = (): string[] => [L("یکشنبه"), L("دوشنبه"), L("سه‌شنبه"), L("چهارشنبه"), L("پنجشنبه"), L("جمعه"), L("شنبه")];
 const allLive = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
 /** The classes: products of the classes category (or any product with weekly sessions). */
 const classesOf = (shop: Shop | undefined) => allLive(shop).filter((p) => (shop?.showcaseCategoryId && p.categoryId === shop.showcaseCategoryId) || (p.sessions?.length ?? 0) > 0);
 const plansOf = (shop: Shop | undefined) => allLive(shop).filter((p) => shop?.plansCategoryId && p.categoryId === shop.plansCategoryId);
 const coachesOf = (data: ResumeData) => (data.site?.gallery ?? []).filter((g) => g.title.trim());
-const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label)?.value;
+// a spec by its Persian label, or the same label in the site's language (the English sample says "Coach")
+const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label || s.label.trim() === L(label))?.value;
 const gymSchedule = (shop: Shop): Schedule => ({ ...gymDefaults(), ...shop.schedule, ...GYM_FIXED });
-const faTime = (t: string) => t.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
+const faTime = (t: string) => (templateLocale() === "fa" ? t.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!) : t);
 const dayLabel = (d: string) => faDate(d, { weekday: "long", day: "numeric", month: "long" });
 
 /** Text with *starred words* in the accent colour (titles such as "Why join *us*"). */
@@ -410,23 +415,23 @@ function menu(view: View): MenuItem[] {
   const data = view.ctx.data;
   const shop = view.shop;
   const about = [
-    pageOn(data, "/about") && { to: "/about", label: "درباره‌ی باشگاه" },
-    pageOn(data, "/trainers") && coachesOf(data).length > 0 && { to: "/trainers", label: "مربیان" },
-    pageOn(data, "/classes") && classesOf(shop).length > 0 && { to: "/classes", label: "کلاس‌ها" },
-    pageOn(data, "/pricing") && plansOf(shop).length > 0 && { to: "/pricing", label: "تعرفه‌ی عضویت" },
-    pageOn(data, "/events") && (shop.events ?? []).some((e) => !e.hidden) && { to: "/events", label: "رویدادها" },
-    visible(shop).length > 0 && { to: "/shop", label: "فروشگاه" },
+    pageOn(data, "/about") && { to: "/about", label: L("درباره‌ی باشگاه") },
+    pageOn(data, "/trainers") && coachesOf(data).length > 0 && { to: "/trainers", label: L("مربیان") },
+    pageOn(data, "/classes") && classesOf(shop).length > 0 && { to: "/classes", label: L("کلاس‌ها") },
+    pageOn(data, "/pricing") && plansOf(shop).length > 0 && { to: "/pricing", label: L("تعرفه‌ی عضویت") },
+    pageOn(data, "/events") && (shop.events ?? []).some((e) => !e.hidden) && { to: "/events", label: L("رویدادها") },
+    visible(shop).length > 0 && { to: "/shop", label: L("فروشگاه") },
   ].filter(Boolean) as { to: string; label: string }[];
   const book = [
-    { to: "/timetable", label: "برنامه‌ی هفتگی کلاس‌ها" },
-    { to: "/track", label: "پیگیری رزرو" },
+    { to: "/timetable", label: L("برنامه‌ی هفتگی کلاس‌ها") },
+    { to: "/track", label: L("پیگیری رزرو") },
   ];
   return [
-    { to: "/", label: "خانه" },
-    { to: about[0]?.to ?? "/contact", label: "درباره‌ی ما", sub: about.length > 1 ? about : undefined },
-    ...(classesOf(shop).length > 0 ? [{ to: "/timetable", label: "رزرو آنلاین", sub: book }] : []),
-    ...(pageOn(data, "/blog") && livePosts(shop).length > 0 ? [{ to: "/blog", label: "بلاگ" }] : []),
-    { to: "/contact", label: "تماس با ما" },
+    { to: "/", label: L("خانه") },
+    { to: about[0]?.to ?? "/contact", label: L("درباره‌ی ما"), sub: about.length > 1 ? about : undefined },
+    ...(classesOf(shop).length > 0 ? [{ to: "/timetable", label: L("رزرو آنلاین"), sub: book }] : []),
+    ...(pageOn(data, "/blog") && livePosts(shop).length > 0 ? [{ to: "/blog", label: L("بلاگ") }] : []),
+    { to: "/contact", label: L("تماس با ما") },
   ];
 }
 
@@ -443,11 +448,11 @@ function Logo({ view, className = "pl-logo" }: { view: View; className?: string 
   const logo = safeUrl(b.avatarUrl);
   return (
     <PageLink to="/" link={view.link} className={className}>
-      {logo && <img src={logo} alt="" {...ed("basics.avatarUrl", "image", "لوگو")} />}
+      {logo && <img src={logo} alt="" {...ed("basics.avatarUrl", "image", L("لوگو"))} />}
       <span>
-        <b {...ed("basics.fullName", "text", "نام باشگاه")}>{b.fullName}</b>
-        <Opt value={b.jobTitle} editing={view.editing} edit={ed("basics.jobTitle", "text", "خط زیر نام")}>
-          <small {...ed("basics.jobTitle", "text", "خط زیر نام")}>{b.jobTitle}</small>
+        <b {...ed("basics.fullName", "text", L("نام باشگاه"))}>{b.fullName}</b>
+        <Opt value={b.jobTitle} editing={view.editing} edit={ed("basics.jobTitle", "text", L("خط زیر نام"))}>
+          <small {...ed("basics.jobTitle", "text", L("خط زیر نام"))}>{b.jobTitle}</small>
         </Opt>
       </span>
     </PageLink>
@@ -488,21 +493,21 @@ function Icons({ view }: { view: View }) {
       <PageLink to="/cart" link={link} className="pl-icon">
         <Svg name="bag" />
         <i>{fa(count)}</i>
-        <span className="sr-only">سبد خرید</span>
+        <span className="sr-only">{L("سبد خرید")}</span>
       </PageLink>
       <PageLink to="/search" link={link} className="pl-icon pl-icon-search">
         <Svg name="search" />
-        <span className="sr-only">جست‌وجو</span>
+        <span className="sr-only">{L("جست‌وجو")}</span>
       </PageLink>
       {visitor.customer ? (
         <PageLink to="/account" link={link} className="pl-icon pl-icon-user">
           <Svg name="user" />
-          <span className="sr-only">حساب {visitor.customer.name}</span>
+          <span className="sr-only">{L("حساب")} {visitor.customer.name}</span>
         </PageLink>
       ) : (
-        <label htmlFor="pl-login" className="pl-icon pl-icon-user" title="ورود / ثبت‌نام">
+        <label htmlFor="pl-login" className="pl-icon pl-icon-user" title={L("ورود / ثبت‌نام")}>
           <Svg name="user" />
-          <span className="sr-only">ورود / ثبت‌نام</span>
+          <span className="sr-only">{L("ورود / ثبت‌نام")}</span>
         </label>
       )}
     </div>
@@ -514,7 +519,7 @@ function Drawer({ view }: { view: View }) {
   const { link } = view;
   return (
     <details className="pl-menu">
-      <summary className="pl-icon pl-burger" aria-label="منو">
+      <summary className="pl-icon pl-burger" aria-label={L("منو")}>
         <Svg name="menu" className="pl-ico pl-burger-ico" />
       </summary>
       <div className="pl-drawer">
@@ -547,11 +552,11 @@ function Drawer({ view }: { view: View }) {
             ),
           )}
           <PageLink to="/account" link={link} className="pl-fold-link">
-            {view.visitor.customer ? "حساب من" : "ورود / ثبت‌نام"}
+            {view.visitor.customer ? L("حساب من") : L("ورود / ثبت‌نام")}
           </PageLink>
         </nav>
         <PageLink to={plansOf(view.shop).length ? "/pricing" : "/contact"} link={link} className="pl-btn wide">
-          عضویت در باشگاه
+          {L("عضویت در باشگاه")}
         </PageLink>
         <Socials ctx={view.ctx} editing={false} className="pl-socials pl-drawer-socials" />
       </div>
@@ -570,22 +575,22 @@ function Header(view: View) {
       </div>
       <div className="pl-head-main">
         <div className="pl-topbar">
-          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
             <span>
               <Svg name="pin" />
-              <span {...ed("site.address", "text", "نشانی")}>{site?.address || b.location}</span>
+              <span {...ed("site.address", "text", L("نشانی"))}>{site?.address || b.location}</span>
             </span>
           </Opt>
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", "ساعت کاری")}>
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", L("ساعت کاری"))}>
             <span>
               <Svg name="clock" />
-              <span {...ed("site.contactNote", "text", "ساعت کاری")}>{site?.contactNote}</span>
+              <span {...ed("site.contactNote", "text", L("ساعت کاری"))}>{site?.contactNote}</span>
             </span>
           </Opt>
           {b.phone && (
             <a href={telHref(b.phone)}>
               <Svg name="phone" />
-              <span dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+              <span dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                 {b.phone}
               </span>
             </a>
@@ -595,7 +600,7 @@ function Header(view: View) {
           <Nav view={view} className="pl-nav" />
           <Icons view={view} />
           <PageLink to={plansOf(view.shop).length ? "/pricing" : "/contact"} link={link} className="pl-btn pl-join">
-            عضویت در باشگاه
+            {L("عضویت در باشگاه")}
           </PageLink>
           <Drawer view={view} />
         </div>
@@ -612,17 +617,17 @@ function OfferBand({ view }: { view: View }) {
     <section className="pl-offer">
       <div className="pl-wrap pl-offer-in">
         <div>
-          <h2 {...ed("site.shop.newsletterTitle", "text", "تیتر پیشنهاد ویژه")}>
+          <h2 {...ed("site.shop.newsletterTitle", "text", L("تیتر پیشنهاد ویژه"))}>
             <Accent text={shop.newsletterTitle} />
           </h2>
-          <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", "متن پیشنهاد")}>
-            <p {...ed("site.shop.newsletterText", "text", "متن پیشنهاد")}>
+          <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", L("متن پیشنهاد"))}>
+            <p {...ed("site.shop.newsletterText", "text", L("متن پیشنهاد"))}>
               <Accent text={shop.newsletterText} />
             </p>
           </Opt>
         </div>
         <PageLink to="/contact" link={link} className="pl-btn">
-          تماس با ما
+          {L("تماس با ما")}
         </PageLink>
       </div>
     </section>
@@ -640,13 +645,13 @@ function Footer(view: View) {
       <div className="pl-wrap pl-foot-cols">
         <div className="pl-foot-brand">
           <Logo view={view} />
-          <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", "معرفی کوتاه")}>
-            <p {...ed("basics.summary", "multiline", "معرفی کوتاه")}>{b.summary}</p>
+          <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", L("معرفی کوتاه"))}>
+            <p {...ed("basics.summary", "multiline", L("معرفی کوتاه"))}>{b.summary}</p>
           </Opt>
           <Socials ctx={ctx} editing={editing} className="pl-socials" />
         </div>
         <div>
-          <h3>اطلاعات</h3>
+          <h3>{L("اطلاعات")}</h3>
           {info.slice(0, 6).map((m) => (
             <PageLink key={m.to} to={m.to} link={link}>
               {m.label}
@@ -654,17 +659,17 @@ function Footer(view: View) {
           ))}
         </div>
         <div>
-          <h3>لینک‌های مفید</h3>
+          <h3>{L("لینک‌های مفید")}</h3>
           {classesOf(shop).length > 0 && (
             <PageLink to="/timetable" link={link}>
-              رزرو آنلاین کلاس
+              {L("رزرو آنلاین کلاس")}
             </PageLink>
           )}
           <PageLink to="/account" link={link}>
-            حساب کاربری
+            {L("حساب کاربری")}
           </PageLink>
           <PageLink to="/track" link={link}>
-            پیگیری رزرو
+            {L("پیگیری رزرو")}
           </PageLink>
           {pages.map((p) => (
             <PageLink key={p.id} to={`/page/${p.slug}`} link={link}>
@@ -673,11 +678,11 @@ function Footer(view: View) {
           ))}
         </div>
         <div className="pl-foot-contact">
-          <h3>تماس با ما</h3>
-          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+          <h3>{L("تماس با ما")}</h3>
+          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
             <p>
               <Svg name="pin" />
-              <span {...ed("site.address", "text", "نشانی")}>{site?.address || b.location}</span>
+              <span {...ed("site.address", "text", L("نشانی"))}>{site?.address || b.location}</span>
             </p>
           </Opt>
           {b.phone && (
@@ -695,8 +700,8 @@ function Footer(view: View) {
         </div>
       </div>
       <div className="pl-wrap pl-foot-bottom">
-        <small>© همه‌ی حقوق برای {b.fullName} محفوظ است.</small>
-        <a href="#" className="pl-top-btn" aria-label="بالای صفحه">
+        <small>{L("© همه‌ی حقوق برای")} {b.fullName} {L("محفوظ است.")}</small>
+        <a href="#" className="pl-top-btn" aria-label={L("بالای صفحه")}>
           <Svg name="up" />
         </a>
       </div>
@@ -713,39 +718,39 @@ function LoginPopup({ view }: { view: View }) {
   return (
     <>
       <input type="checkbox" id="pl-login" className="pl-pop-in" aria-hidden="true" tabIndex={-1} />
-      <div className="pl-pop" role="dialog" aria-label="ورود یا ثبت‌نام">
-        <label htmlFor="pl-login" className="pl-pop-shade" aria-label="بستن" />
+      <div className="pl-pop" role="dialog" aria-label={L("ورود یا ثبت‌نام")}>
+        <label htmlFor="pl-login" className="pl-pop-shade" aria-label={L("بستن")} />
         <div className="pl-pop-box">
-          <label htmlFor="pl-login" className="pl-pop-x" aria-label="بستن">
+          <label htmlFor="pl-login" className="pl-pop-x" aria-label={L("بستن")}>
             <Svg name="close" />
           </label>
           <input type="radio" name="pl-lt" id="pl-lt-1" className="pl-lt" defaultChecked />
           <input type="radio" name="pl-lt" id="pl-lt-2" className="pl-lt" />
           <div className="pl-lt-tabs">
-            <label htmlFor="pl-lt-1">ورود</label>
-            <label htmlFor="pl-lt-2">ثبت‌نام</label>
+            <label htmlFor="pl-lt-1">{L("ورود")}</label>
+            <label htmlFor="pl-lt-2">{L("ثبت‌نام")}</label>
           </div>
           <form method="post" action={link("/_account")} className="pl-pop-form">
             <input type="hidden" name="op" value="login" />
             <label>
               <span>
-                شماره‌ی موبایل <i>*</i>
+                {L("شماره‌ی موبایل")} <i>*</i>
               </span>
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
             </label>
             <label>
               <span>
-                رمز عبور <i>*</i>
+                {L("رمز عبور")} <i>*</i>
               </span>
               <input name="password" type="password" required autoComplete="current-password" />
             </label>
             <button type="submit" className="pl-btn wide">
-              ورود
+              {L("ورود")}
             </button>
             <small>
-              رمز را فراموش کرده‌اید؟{" "}
+              {L("رمز را فراموش کرده‌اید؟")}{" "}
               <PageLink to="/contact" link={link}>
-                با ما تماس بگیرید
+                {L("با ما تماس بگیرید")}
               </PageLink>
             </small>
           </form>
@@ -753,24 +758,24 @@ function LoginPopup({ view }: { view: View }) {
             <input type="hidden" name="op" value="register" />
             <label>
               <span>
-                نام و نام خانوادگی <i>*</i>
+                {L("نام و نام خانوادگی")} <i>*</i>
               </span>
               <input name="name" required maxLength={80} autoComplete="name" />
             </label>
             <label>
               <span>
-                شماره‌ی موبایل <i>*</i>
+                {L("شماره‌ی موبایل")} <i>*</i>
               </span>
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
             </label>
             <label>
               <span>
-                رمز عبور (دست‌کم ۶ نویسه) <i>*</i>
+                {L("رمز عبور (دست‌کم ۶ نویسه)")} <i>*</i>
               </span>
               <input name="password" type="password" required minLength={6} autoComplete="new-password" />
             </label>
             <button type="submit" className="pl-btn wide">
-              ساخت حساب
+              {L("ساخت حساب")}
             </button>
           </form>
         </div>
@@ -788,12 +793,12 @@ function MiniCart({ view }: { view: View }) {
   return (
     <>
       <input type="checkbox" id="pl-mc" className="pl-pop-in pl-mc-in" defaultChecked aria-hidden="true" tabIndex={-1} />
-      <div className="pl-mc" role="dialog" aria-label="سبد خرید">
-        <label htmlFor="pl-mc" className="pl-pop-shade" aria-label="بستن" />
+      <div className="pl-mc" role="dialog" aria-label={L("سبد خرید")}>
+        <label htmlFor="pl-mc" className="pl-pop-shade" aria-label={L("بستن")} />
         <aside className="pl-mc-box">
           <header>
-            <h2>سبد خرید شما ({fa(cart.count)})</h2>
-            <label htmlFor="pl-mc">بستن</label>
+            <h2>{Lf("سبد خرید شما ({0})", fa(cart.count))}</h2>
+            <label htmlFor="pl-mc">{L("بستن")}</label>
           </header>
           <div className="pl-mc-lines">
             {cart.lines.map((l) => (
@@ -807,11 +812,11 @@ function MiniCart({ view }: { view: View }) {
                   </PageLink>
                   {l.size && <small>{l.size}</small>}
                   <div className="pl-stepper">
-                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                       −
                     </Act>
                     <span>{fa(l.qty)}</span>
-                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                       +
                     </Act>
                   </div>
@@ -819,7 +824,7 @@ function MiniCart({ view }: { view: View }) {
                     {fa(l.qty)} × {money(view, l.unit)}
                   </small>
                 </div>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="pl-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="pl-remove" label={L("حذف از سبد")}>
                   <Svg name="close" />
                 </Act>
               </div>
@@ -827,14 +832,14 @@ function MiniCart({ view }: { view: View }) {
           </div>
           <footer>
             <p>
-              <span>جمع کالاها:</span>
+              <span>{L("جمع کالاها:")}</span>
               <b>{money(view, cart.subtotal)}</b>
             </p>
             <PageLink to="/cart" link={link} className="pl-btn ghost wide">
-              دیدن سبد خرید
+              {L("دیدن سبد خرید")}
             </PageLink>
             <PageLink to="/checkout" link={link} className="pl-btn wide">
-              ادامه و پرداخت
+              {L("ادامه و پرداخت")}
             </PageLink>
           </footer>
         </aside>
@@ -847,10 +852,10 @@ function MiniCart({ view }: { view: View }) {
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
-  const text = d ? `${fa(d)} روز${h ? ` و ${fa(h)} ساعت` : ""}` : h ? `${fa(h)} ساعت${m ? ` و ${fa(m)} دقیقه` : ""}` : `${fa(Math.max(1, m))} دقیقه`;
+  const text = d ? (h ? Lf("{0} روز و {1} ساعت", fa(d), fa(h)) : Lf("{0} روز", fa(d))) : h ? (m ? Lf("{0} ساعت و {1} دقیقه", fa(h), fa(m)) : Lf("{0} ساعت", fa(h))) : Lf("{0} دقیقه", fa(Math.max(1, m)));
   return (
     <span className="pl-clock">
-      <Svg name="clock" /> {text} تا پایان حراج
+      <Svg name="clock" /> {text} {L("تا پایان حراج")}
     </span>
   );
 }
@@ -859,12 +864,12 @@ function SaleClock({ p }: { p: Product }) {
 
 const PER_PAGE = 12;
 const VIEWS: [string, string, string][] = [
-  ["list", "list", "نمایش فهرستی"],
-  ["2", "grid2", "دو ستونه"],
-  ["3", "grid3", "سه ستونه"],
-  ["4", "grid4", "چهار ستونه"],
+  ["list", "list", L("نمایش فهرستی")],
+  ["2", "grid2", L("دو ستونه")],
+  ["3", "grid3", L("سه ستونه")],
+  ["4", "grid4", L("چهار ستونه")],
 ];
-const sizesOf = (p: Product) => (p.options ?? []).find((o) => /وزن|سایز|اندازه|طول/.test(o.name))?.values.map((v) => v.label) ?? p.sizes ?? [];
+const sizesOf = (p: Product) => (p.options ?? []).find((o) => /وزن|سایز|اندازه|طول|weight|size|length/i.test(o.name))?.values.map((v) => v.label) ?? p.sizes ?? [];
 
 /** Hidden fields that keep the other filters when one of them changes. */
 function Keep({ query, skip }: { query: Record<string, string>; skip: string[] }) {
@@ -895,7 +900,7 @@ function Listing(view: View & { categoryId?: string }) {
   const base = filterProducts(all, shop.categories ?? [], q, categoryId);
   const list = base.list.filter((p) => !q.size || sizesOf(p).includes(q.size));
   const { cats, cat } = base;
-  const title = cat?.name ?? (q.sale ? "حراج ویژه" : "فروشگاه");
+  const title = cat?.name ?? (q.sale ? L("حراج ویژه") : L("فروشگاه"));
   const here = categoryId ? `/category/${categoryId}` : "/shop";
   const mode = VIEWS.some(([k]) => k === q.view) ? q.view! : "3";
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
@@ -904,15 +909,15 @@ function Listing(view: View & { categoryId?: string }) {
   const from = list.length ? (at - 1) * PER_PAGE + 1 : 0;
   return (
     <>
-      <Banner view={view} title={title} items={cat ? [{ label: "فروشگاه", to: "/shop" }, { label: cat.name }] : [{ label: title }]} />
+      <Banner view={view} title={title} items={cat ? [{ label: L("فروشگاه"), to: "/shop" }, { label: cat.name }] : [{ label: title }]} />
       <section className="pl-wrap pl-plp">
         <div className="pl-plp-main">
           <div className="pl-plp-bar">
             <label htmlFor="pl-ftog" className="pl-ftog-btn">
-              <Svg name="list" /> فیلترها
+              <Svg name="list" /> {L("فیلترها")}
             </label>
             <small>
-              {fa(from)}–{fa(from ? from + shown.length - 1 : 0)} از {fa(list.length)} محصول
+              {fa(from)}–{fa(from ? from + shown.length - 1 : 0)} {L("از")} {fa(list.length)} {L("محصول")}
             </small>
             <SortMenu view={view} here={here} />
             <div className="pl-views">
@@ -930,24 +935,24 @@ function Listing(view: View & { categoryId?: string }) {
               ))}
             </div>
           ) : (
-            <p className="pl-notice">{base.active || list.length !== base.list.length ? "محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید." : "هنوز محصولی اضافه نشده است."}</p>
+            <p className="pl-notice">{base.active || list.length !== base.list.length ? L("محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید.") : L("هنوز محصولی اضافه نشده است.")}</p>
           )}
           {pages > 1 && (
-            <nav className="pl-pager" aria-label="صفحه‌ها">
+            <nav className="pl-pager" aria-label={L("صفحه‌ها")}>
               {Array.from({ length: pages }, (_, k) => k + 1).map((n) => (
                 <a key={n} href={`${link(here)}${qsOf(q, { p: n === 1 ? undefined : String(n) })}`} aria-current={n === at || undefined}>
                   {fa(n)}
                 </a>
               ))}
               {at < pages && (
-                <a href={`${link(here)}${qsOf(q, { p: String(at + 1) })}`} aria-label="صفحه‌ی بعد">
+                <a href={`${link(here)}${qsOf(q, { p: String(at + 1) })}`} aria-label={L("صفحه‌ی بعد")}>
                   <Svg name="left" />
                 </a>
               )}
             </nav>
           )}
         </div>
-        <input type="checkbox" id="pl-ftog" className="pl-ftog" aria-label="نمایش فیلترها" />
+        <input type="checkbox" id="pl-ftog" className="pl-ftog" aria-label={L("نمایش فیلترها")} />
         <Sidebar view={view} here={here} cats={cats} cat={cat} />
       </section>
     </>
@@ -974,10 +979,10 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
   const sizes = [...new Set(inCat.flatMap(sizesOf))];
   return (
     <aside className="pl-side">
-      <SideBox title="دسته‌ها">
+      <SideBox title={L("دسته‌ها")}>
         <nav className="pl-side-cats">
           <PageLink to="/shop" link={link} current={!cat}>
-            همه‌ی محصولات <small>{fa(all.length)}</small>
+            {L("همه‌ی محصولات")} <small>{fa(all.length)}</small>
           </PageLink>
           {cats.map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link} current={cat?.id === c.id}>
@@ -990,7 +995,7 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
       <form method="get" action={link(here)} className="pl-facets">
         <Keep query={q} skip={["size", "sale", "stock", "p"]} />
         {sizes.length > 0 && (
-          <SideBox title="وزن و اندازه">
+          <SideBox title={L("وزن و اندازه")}>
             <div className="pl-sizes">
               {sizes.map((s) => (
                 <label key={s}>
@@ -1001,22 +1006,22 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
             </div>
           </SideBox>
         )}
-        <SideBox title="فقط">
+        <SideBox title={L("فقط")}>
           <label className="pl-check">
             <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(q.sale)} />
-            <span>تخفیف‌دارها</span>
+            <span>{L("تخفیف‌دارها")}</span>
           </label>
           <label className="pl-check">
             <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(q.stock)} />
-            <span>کالاهای موجود</span>
+            <span>{L("کالاهای موجود")}</span>
           </label>
         </SideBox>
         <div className="pl-facets-foot">
           <button type="submit" className="pl-btn small">
-            اعمال فیلترها
+            {L("اعمال فیلترها")}
           </button>
           <a href={link(here)} className="pl-under">
-            حذف فیلترها
+            {L("حذف فیلترها")}
           </a>
         </div>
       </form>
@@ -1031,7 +1036,7 @@ function SortMenu({ view, here }: { view: View; here: string }) {
   return (
     <details className="pl-sort">
       <summary>
-        مرتب‌سازی: <b>{now[1]}</b>
+        {L("مرتب‌سازی:")} <b>{now[1]}</b>
         <Svg name="down" className="pl-ico pl-caret" />
       </summary>
       <div className="pl-sort-list">
@@ -1054,7 +1059,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
   const prices = visible(view.shop).map(unitPrice);
   if (!prices.length) return null;
   return (
-    <SideBox title="قیمت">
+    <SideBox title={L("قیمت")}>
       <PriceFilterBox link={view.link} here={here} query={view.visitor.query} prices={prices} buttonClass="pl-btn tiny" />
     </SideBox>
   );
@@ -1065,7 +1070,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 /** "Arrives between ۲۸ آبان and ۲ آذر": three to seven days from today, in the Persian calendar. */
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
-  return `از فردا، ${faDate(day(1), { weekday: "long", day: "numeric", month: "long" })}`;
+  return Lf("از فردا، {0}", faDate(day(1), { weekday: "long", day: "numeric", month: "long" }));
 }
 
 function ProductPage(view: View & { id: string }) {
@@ -1073,7 +1078,7 @@ function ProductPage(view: View & { id: string }) {
   const all = visible(shop);
   // A plan (or a class without sessions) has a product page too, outside the goods' order.
   const p = allLive(shop).find((x) => x.id === view.id);
-  if (!p) return <Empty view={view} text="این محصول پیدا نشد." />;
+  if (!p) return <Empty view={view} text={L("این محصول پیدا نشد.")} />;
   const k = all.indexOf(p);
   const prev = k > 0 ? all[k - 1] : undefined;
   const next = k >= 0 ? all[k + 1] : undefined;
@@ -1087,21 +1092,21 @@ function ProductPage(view: View & { id: string }) {
   const perks = (shop.perks ?? []).slice(0, 4);
   const hasReturns = (shop.pages ?? []).find((x) => !x.hidden && /return|shipping|send|ersal/.test(x.slug));
   const tabs = [
-    { id: "desc", label: "توضیحات" },
-    { id: "specs", label: "مشخصات" },
-    { id: "reviews", label: `نظرها${rating?.count ? ` (${fa(rating.count)})` : ""}` },
+    { id: "desc", label: L("توضیحات") },
+    { id: "specs", label: L("مشخصات") },
+    { id: "reviews", label: rating?.count ? Lf("نظرها ({0})", fa(rating.count)) : L("نظرها") },
   ];
   return (
     <>
-      <Trail view={view} items={[{ label: "فروشگاه", to: "/shop" }, ...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : []), { label: p.name }]}>
+      <Trail view={view} items={[{ label: L("فروشگاه"), to: "/shop" }, ...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : []), { label: p.name }]}>
         <span className="pl-prevnext">
           {prev && (
-            <PageLink to={productPath(prev)} link={link} label={`قبلی: ${prev.name}`}>
+            <PageLink to={productPath(prev)} link={link} label={Lf("قبلی: {0}", prev.name)}>
               <Svg name="right" />
             </PageLink>
           )}
           {next && (
-            <PageLink to={productPath(next)} link={link} label={`بعدی: ${next.name}`}>
+            <PageLink to={productPath(next)} link={link} label={Lf("بعدی: {0}", next.name)}>
               <Svg name="left" />
             </PageLink>
           )}
@@ -1138,20 +1143,20 @@ function ProductPage(view: View & { id: string }) {
           <h1>{p.name}</h1>
           {rating?.count ? (
             <a href="#pl-tab-reviews" className="pl-rating">
-              <Stars value={rating.avg} /> <small>({fa(rating.count)} نظر)</small>
+              <Stars value={rating.avg} /> <small>({fa(rating.count)} {L("نظر)")}</small>
             </a>
           ) : null}
           <div className="pl-info-price">
             <Price view={view} p={p} />
-            {onSale(p) && !soldOut && <span className="pl-save">{fa(percentOff(p))}٪ تخفیف</span>}
+            {onSale(p) && !soldOut && <span className="pl-save">{fa(percentOff(p))}{L("٪ تخفیف")}</span>}
           </div>
           <SaleClock p={p} />
           {p.description && <p className="pl-desc">{p.description.split("\n")[0]}</p>}
           <p className="pl-avail">
-            وضعیت: {soldOut ? <b className="out">ناموجود</b> : <b className="in">{p.stock !== undefined && p.stock <= 3 ? `فقط ${fa(p.stock)} عدد موجود است` : "موجود"}</b>}
+            {L("وضعیت:")} {soldOut ? <b className="out">{L("ناموجود")}</b> : <b className="in">{p.stock !== undefined && p.stock <= 3 ? Lf("فقط {0} عدد موجود است", fa(p.stock)) : L("موجود")}</b>}
           </p>
           {soldOut ? (
-            <p className="pl-notice">این محصول فعلاً ناموجود است.</p>
+            <p className="pl-notice">{L("این محصول فعلاً ناموجود است.")}</p>
           ) : (
             <form method="post" action={link("/_cart")} className="pl-buy">
               <input type="hidden" name="op" value="add" />
@@ -1159,21 +1164,21 @@ function ProductPage(view: View & { id: string }) {
               <OptionPicker p={p} />
               <div className="pl-buy-row">
                 <label className="pl-qty">
-                  <span className="sr-only">تعداد</span>
+                  <span className="sr-only">{L("تعداد")}</span>
                   <input type="number" name="qty" min={1} max={p.stock ?? 20} defaultValue={1} />
                 </label>
                 <button type="submit" name="back" value={view.page} className="pl-btn">
-                  افزودن به سبد خرید
+                  {L("افزودن به سبد خرید")}
                 </button>
               </div>
               <button type="submit" name="back" value="/checkout" className="pl-btn grey wide">
-                خرید فوری
+                {L("خرید فوری")}
               </button>
             </form>
           )}
           <div className="pl-links">
-            <Act view={view} op="wish" id={p.id} className="pl-linkbtn" label="علاقه‌مندی">
-              <Svg name="heart" /> {wished ? "در فهرست علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+            <Act view={view} op="wish" id={p.id} className="pl-linkbtn" label={L("علاقه‌مندی")}>
+              <Svg name="heart" /> {wished ? L("در فهرست علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}
             </Act>
             {hasReturns && (
               <PageLink to={`/page/${hasReturns.slug}`} link={link} className="pl-linkbtn">
@@ -1181,11 +1186,11 @@ function ProductPage(view: View & { id: string }) {
               </PageLink>
             )}
             <PageLink to="/contact" link={link} className="pl-linkbtn">
-              <Svg name="question" /> سؤال درباره‌ی این محصول
+              <Svg name="question" /> {L("سؤال درباره‌ی این محصول")}
             </PageLink>
           </div>
           <p className="pl-eta">
-            <Svg name="truck" /> زودترین زمان تحویل: <b>{deliveryWindow()}</b>
+            <Svg name="truck" /> {L("زودترین زمان تحویل:")} <b>{deliveryWindow()}</b>
           </p>
           {perks.length > 0 && (
             <ul className="pl-perks">
@@ -1200,7 +1205,7 @@ function ProductPage(view: View & { id: string }) {
           <p className="pl-meta">
             {cat && (
               <>
-                دسته:{" "}
+                {L("دسته:")}{" "}
                 <PageLink to={`/category/${cat.id}`} link={link}>
                   {cat.name}
                 </PageLink>
@@ -1232,7 +1237,7 @@ function ProductPage(view: View & { id: string }) {
           </div>
           <div className="pl-tab-panel">
             <SpecsTable p={p} className="pl-specs" />
-            {!(p.specs ?? []).length && <p className="pl-muted">مشخصاتی برای این محصول ثبت نشده است.</p>}
+            {!(p.specs ?? []).length && <p className="pl-muted">{L("مشخصاتی برای این محصول ثبت نشده است.")}</p>}
           </div>
           <div className="pl-tab-panel">
             <Reviews p={p} link={link} page={view.page} visitor={visitor} />
@@ -1241,7 +1246,7 @@ function ProductPage(view: View & { id: string }) {
       </section>
       {related.length + more.length > 0 && (
         <section className="pl-wrap pl-sec">
-          <Head view={view} title="محصولات مرتبط" />
+          <Head view={view} title={L("محصولات مرتبط")} />
           <div className="pl-slide-row">
             {[...related, ...more].map((x, i) => (
               <ProductCard key={x.id} view={view} p={x} i={i} />
@@ -1261,11 +1266,11 @@ function ShareRow({ view, p }: { view: View; p: Product }) {
   if (!has("telegram") && !has("whatsapp")) return null;
   return (
     <p className="pl-meta pl-share">
-      اشتراک‌گذاری:
-      <a href={`https://t.me/share/url?url=&text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label="تلگرام">
+      {L("اشتراک‌گذاری:")}
+      <a href={`https://t.me/share/url?url=&text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label={L("تلگرام")}>
         <Icon name="telegram" className="pl-ico" />
       </a>
-      <a href={`https://wa.me/?text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label="واتس‌اپ">
+      <a href={`https://wa.me/?text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label={L("واتس‌اپ")}>
         <Icon name="whatsapp" className="pl-ico" />
       </a>
     </p>
@@ -1281,12 +1286,12 @@ function BlogSide({ view }: { view: View }) {
   return (
     <aside className="pl-side pl-blog-side">
       <form method="get" action={link("/search")} className="pl-side-search">
-        <input name="q" placeholder="جست‌وجو..." aria-label="جست‌وجو" />
-        <button type="submit" aria-label="جست‌وجو">
+        <input name="q" placeholder={L("جست‌وجو...")} aria-label={L("جست‌وجو")} />
+        <button type="submit" aria-label={L("جست‌وجو")}>
           <Svg name="search" />
         </button>
       </form>
-      <SideBox title="تازه‌ترین مطالب">
+      <SideBox title={L("تازه‌ترین مطالب")}>
         {posts.slice(0, 3).map((p) => (
           <PageLink key={p.id} to={`/blog/${p.id}`} link={link} className="pl-mini">
             <span>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
@@ -1298,7 +1303,7 @@ function BlogSide({ view }: { view: View }) {
         ))}
       </SideBox>
       {cats.length > 0 && (
-        <SideBox title="برچسب‌ها">
+        <SideBox title={L("برچسب‌ها")}>
           <div className="pl-tags">
             {cats.map((c) => (
               <span key={c}>{c}</span>
@@ -1315,9 +1320,9 @@ function Blog(view: View) {
   const posts = livePosts(shop);
   return (
     <>
-      <Trail view={view} items={[{ label: "بلاگ" }]} />
+      <Trail view={view} items={[{ label: L("بلاگ") }]} />
       <section className="pl-wrap">
-        <h1 className="pl-page-title">بلاگ</h1>
+        <h1 className="pl-page-title">{L("بلاگ")}</h1>
       </section>
       <section className="pl-wrap pl-blog">
         <div className="pl-posts">
@@ -1335,17 +1340,17 @@ function Blog(view: View) {
                 </small>
                 <h2>
                   <PageLink to={`/blog/${p.id}`} link={link}>
-                    <span {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</span>
+                    <span {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</span>
                   </PageLink>
                 </h2>
                 <p>{p.excerpt || p.text.slice(0, 200)}</p>
                 <PageLink to={`/blog/${p.id}`} link={link} className="pl-btn tiny ghost">
-                  ادامه‌ی مطلب
+                  {L("ادامه‌ی مطلب")}
                 </PageLink>
               </article>
             );
           })}
-          {!posts.length && <p className="pl-notice">هنوز مطلبی نوشته نشده است.</p>}
+          {!posts.length && <p className="pl-notice">{L("هنوز مطلبی نوشته نشده است.")}</p>}
         </div>
         <BlogSide view={view} />
       </section>
@@ -1365,23 +1370,23 @@ function Post(view: View & { id: string }) {
   const related = posts.filter((x) => x.id !== p.id).slice(0, 2);
   return (
     <>
-      <Trail view={view} items={[{ label: "بلاگ", to: "/blog" }, { label: p.title }]} />
+      <Trail view={view} items={[{ label: L("بلاگ"), to: "/blog" }, { label: p.title }]} />
       <section className="pl-wrap pl-blog">
         <article className="pl-article">
           {p.category && <span className="pl-badge dark">{p.category}</span>}
-          <h1 {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</h1>
+          <h1 {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</h1>
           <small className="pl-post-meta">
             {p.author && `${p.author} · `}
             {p.date && faDate(p.date)}
           </small>
-          {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" className="pl-article-pic" {...ed(`${at}.image`, "image", "عکس")} />}
-          <div className="pl-text" {...ed(`${at}.text`, "multiline", "متن")}>
+          {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" className="pl-article-pic" {...ed(`${at}.image`, "image", L("عکس"))} />}
+          <div className="pl-text" {...ed(`${at}.text`, "multiline", L("متن"))}>
             <Para text={p.text} />
           </div>
           <nav className="pl-post-nav">
             {prev ? (
               <PageLink to={`/blog/${prev.id}`} link={link}>
-                <small>مطلب قبلی</small>
+                <small>{L("مطلب قبلی")}</small>
                 <b>{prev.title}</b>
               </PageLink>
             ) : (
@@ -1389,14 +1394,14 @@ function Post(view: View & { id: string }) {
             )}
             {next && (
               <PageLink to={`/blog/${next.id}`} link={link}>
-                <small>مطلب بعدی</small>
+                <small>{L("مطلب بعدی")}</small>
                 <b>{next.title}</b>
               </PageLink>
             )}
           </nav>
           {related.length > 0 && (
             <div className="pl-related">
-              <h2>شاید این‌ها را هم دوست داشته باشید</h2>
+              <h2>{L("شاید این‌ها را هم دوست داشته باشید")}</h2>
               <div>
                 {related.map((r) => (
                   <PageLink key={r.id} to={`/blog/${r.id}`} link={link} className="pl-rel">
@@ -1424,19 +1429,19 @@ function Contact(view: View) {
   const map = safeUrl(site?.mapUrl);
   const embed = mapEmbed(map);
   const rows: { icon: string; label: string; value?: string; path: string; href?: string }[] = [
-    { icon: "phone", label: "تلفن", value: b.phone, path: "basics.phone", href: b.phone ? telHref(b.phone) : undefined },
-    { icon: "clock", label: "ساعت کاری", value: site?.contactNote, path: "site.contactNote" },
-    { icon: "pin", label: "نشانی", value: site?.address || b.location, path: "site.address" },
+    { icon: "phone", label: L("تلفن"), value: b.phone, path: "basics.phone", href: b.phone ? telHref(b.phone) : undefined },
+    { icon: "clock", label: L("ساعت کاری"), value: site?.contactNote, path: "site.contactNote" },
+    { icon: "pin", label: L("نشانی"), value: site?.address || b.location, path: "site.address" },
   ];
   return (
     <>
-      <Trail view={view} items={[{ label: "تماس با ما" }]} />
+      <Trail view={view} items={[{ label: L("تماس با ما") }]} />
       <section className="pl-wrap pl-about-top">
-        <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر")}>
-          <h1 {...ed("site.contactTitle", "text", "تیتر")}>{site?.contactTitle}</h1>
+        <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر"))}>
+          <h1 {...ed("site.contactTitle", "text", L("تیتر"))}>{site?.contactTitle}</h1>
         </Opt>
-        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن")}>
-          <p {...ed("site.contactText", "multiline", "متن")}>{site?.contactText}</p>
+        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن"))}>
+          <p {...ed("site.contactText", "multiline", L("متن"))}>{site?.contactText}</p>
         </Opt>
       </section>
       <section className="pl-wrap pl-contact">
@@ -1462,28 +1467,28 @@ function Contact(view: View) {
         </div>
         <form method="post" action={view.link("/_form")} className="pl-message">
           <FormMeta kind="contact" back={view.page} />
-          <h2>برای ما پیام بگذارید</h2>
-          <input name="name" placeholder="نام شما" aria-label="نام شما" />
-          <input name="phone" placeholder="شماره‌ی تماس" aria-label="شماره‌ی تماس" dir="ltr" inputMode="tel" />
-          {view.visitor.query.subject && <input name="subject" defaultValue={view.visitor.query.subject.slice(0, 160)} aria-label="موضوع" />}
-          <textarea name="body" required rows={5} placeholder="پیام شما" aria-label="پیام شما" />
+          <h2>{L("برای ما پیام بگذارید")}</h2>
+          <input name="name" placeholder={L("نام شما")} aria-label={L("نام شما")} />
+          <input name="phone" placeholder={L("شماره‌ی تماس")} aria-label={L("شماره‌ی تماس")} dir="ltr" inputMode="tel" />
+          {view.visitor.query.subject && <input name="subject" defaultValue={view.visitor.query.subject.slice(0, 160)} aria-label={L("موضوع")} />}
+          <textarea name="body" required rows={5} placeholder={L("پیام شما")} aria-label={L("پیام شما")} />
           <button type="submit" className="pl-btn">
-            ارسال پیام
+            {L("ارسال پیام")}
           </button>
         </form>
       </section>
       <section className="pl-wrap pl-sec pl-sec-tight">
         {embed ? (
-          <div className="pl-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-            <iframe src={embed} title="نقشه‌ی محل فروشگاه" loading="lazy" referrerPolicy="no-referrer" />
+          <div className="pl-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+            <iframe src={embed} title={L("نقشه‌ی محل فروشگاه")} loading="lazy" referrerPolicy="no-referrer" />
             <a href={map} {...outside(map)} className="pl-btn small">
-              مسیریابی
+              {L("مسیریابی")}
             </a>
           </div>
         ) : (
-          <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", "لینک نقشه")}>
-            <a href={map ?? "#"} {...outside(map)} className="pl-map-link" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان یا بلد)")}>
-              <Svg name="pin" /> مسیریابی روی نقشه
+          <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", L("لینک نقشه"))}>
+            <a href={map ?? "#"} {...outside(map)} className="pl-map-link" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان یا بلد)"))}>
+              <Svg name="pin" /> {L("مسیریابی روی نقشه")}
             </a>
           </Opt>
         )}
@@ -1499,10 +1504,10 @@ function Cart(view: View) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <>
-      <Trail view={view} items={[{ label: "سبد خرید" }]} />
-      <h1 className="pl-wrap pl-page-title">سبد خرید</h1>
+      <Trail view={view} items={[{ label: L("سبد خرید") }]} />
+      <h1 className="pl-wrap pl-page-title">{L("سبد خرید")}</h1>
       {cart.lines.length === 0 ? (
-        <Empty view={view} text="سبد خرید شما خالی است." />
+        <Empty view={view} text={L("سبد خرید شما خالی است.")} />
       ) : (
         <section className="pl-wrap pl-cart">
           <div className="pl-lines">
@@ -1519,41 +1524,41 @@ function Cart(view: View) {
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="pl-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     −
                   </Act>
                   <span>{fa(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     +
                   </Act>
                 </div>
                 <b className="pl-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="pl-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="pl-remove" label={L("حذف از سبد")}>
                   <Svg name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="pl-sum">
-            <h2>جمع سبد خرید</h2>
+            <h2>{L("جمع سبد خرید")}</h2>
             <dl>
-              <dt>جمع کالاها</dt>
+              <dt>{L("جمع کالاها")}</dt>
               <dd>{money(view, cart.subtotal)}</dd>
               {cart.discount > 0 && (
                 <>
-                  <dt>کد تخفیف</dt>
+                  <dt>{L("کد تخفیف")}</dt>
                   <dd className="pl-off">− {money(view, cart.discount)}</dd>
                 </>
               )}
-              <dt>هزینه‌ی ارسال</dt>
-              <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-              <dt className="total">مبلغ قابل پرداخت</dt>
+              <dt>{L("هزینه‌ی ارسال")}</dt>
+              <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+              <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
               <dd className="total">{money(view, cart.total)}</dd>
             </dl>
-            {shop.freeShippingFrom && cart.shipping > 0 ? <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small> : null}
+            {shop.freeShippingFrom && cart.shipping > 0 ? <small>{L("برای خریدهای بالای")} {money(view, shop.freeShippingFrom)} {L("ارسال رایگان است.")}</small> : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="pl-btn wide">
-              ادامه و ثبت سفارش
+              {L("ادامه و ثبت سفارش")}
             </PageLink>
           </aside>
         </section>
@@ -1566,10 +1571,10 @@ function Wishlist(view: View) {
   const items = visible(view.shop).filter((p) => view.visitor.wishlist.includes(p.id));
   return (
     <>
-      <Trail view={view} items={[{ label: "علاقه‌مندی‌ها" }]} />
-      <h1 className="pl-wrap pl-page-title">علاقه‌مندی‌ها</h1>
+      <Trail view={view} items={[{ label: L("علاقه‌مندی‌ها") }]} />
+      <h1 className="pl-wrap pl-page-title">{L("علاقه‌مندی‌ها")}</h1>
       {items.length === 0 ? (
-        <Empty view={view} text="فهرست علاقه‌مندی‌های شما خالی است." />
+        <Empty view={view} text={L("فهرست علاقه‌مندی‌های شما خالی است.")} />
       ) : (
         <section className="pl-wrap pl-sec pl-sec-tight">
           <div className="pl-grid pl-cols-4">
@@ -1588,18 +1593,18 @@ function Search(view: View) {
   const { list: found, active } = filterProducts(visible(view.shop), view.shop.categories ?? [], view.visitor.query);
   return (
     <>
-      <Trail view={view} items={[{ label: "جست‌وجو" }]} />
+      <Trail view={view} items={[{ label: L("جست‌وجو") }]} />
       <section className="pl-wrap pl-search">
         <form method="get" action={view.link("/search")} className="pl-search-box">
-          <input name="q" defaultValue={q} placeholder="انگشتر، گردنبند، دستبند..." aria-label="جست‌وجو" />
-          <button type="submit" aria-label="جست‌وجو">
+          <input name="q" defaultValue={q} placeholder={L("انگشتر، گردنبند، دستبند...")} aria-label={L("جست‌وجو")} />
+          <button type="submit" aria-label={L("جست‌وجو")}>
             <Svg name="search" />
           </button>
         </form>
         {active &&
           (found.length ? (
             <>
-              <p className="pl-muted">{fa(found.length)} محصول پیدا شد.</p>
+              <p className="pl-muted">{fa(found.length)} {L("محصول پیدا شد.")}</p>
               <div className="pl-grid pl-cols-4">
                 {found.map((p, k) => (
                   <ProductCard key={p.id} view={view} p={p} i={k} />
@@ -1607,7 +1612,7 @@ function Search(view: View) {
               </div>
             </>
           ) : (
-            <p className="pl-notice">{q ? <>محصولی با «{q}» پیدا نشد.</> : "محصولی با این فیلترها وجود ندارد."}</p>
+            <p className="pl-notice">{q ? <>{Lf("محصولی با «{0}» پیدا نشد.", q)}</> : L("محصولی با این فیلترها وجود ندارد.")}</p>
           ))}
       </section>
     </>
@@ -1623,49 +1628,49 @@ function Checkout(view: View) {
   if (cart.lines.length === 0)
     return (
       <>
-        <Trail view={view} items={[{ label: "ثبت سفارش" }]} />
-        <Empty view={view} text="سبد خرید شما خالی است؛ اول چند محصول اضافه کنید." />
+        <Trail view={view} items={[{ label: L("ثبت سفارش") }]} />
+        <Empty view={view} text={L("سبد خرید شما خالی است؛ اول چند محصول اضافه کنید.")} />
       </>
     );
   return (
     <>
-      <Trail view={view} items={[{ label: "سبد خرید", to: "/cart" }, { label: "ثبت سفارش" }]} />
-      <h1 className="pl-wrap pl-page-title">ثبت سفارش</h1>
+      <Trail view={view} items={[{ label: L("سبد خرید"), to: "/cart" }, { label: L("ثبت سفارش") }]} />
+      <h1 className="pl-wrap pl-page-title">{L("ثبت سفارش")}</h1>
       <section className="pl-wrap pl-cart">
         <form method="post" action={link("/_order")} className="pl-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="pl-error">{error}</p>}
           <label>
-            نام و نام خانوادگی *
+            {L("نام و نام خانوادگی *")}
             <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
+            {L("شماره‌ی موبایل *")}
             <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
+            {L("شهر")}
             <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
+            {L("کد پستی")}
             <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
+            {L("نشانی کامل *")}
             <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
-            <textarea name="note" maxLength={400} rows={2} placeholder="ساعت دلخواه تحویل، سایز لباس و..." />
+            {L("توضیحات سفارش")}
+            <textarea name="note" maxLength={400} rows={2} placeholder={L("ساعت دلخواه تحویل، سایز لباس و...")} />
           </label>
           <input name="website" tabIndex={-1} autoComplete="off" className="pl-trap" aria-hidden="true" />
           <button type="submit" className="pl-btn full">
-            ثبت سفارش
+            {L("ثبت سفارش")}
           </button>
         </form>
         <aside className="pl-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="pl-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
@@ -1680,17 +1685,17 @@ function Checkout(view: View) {
           <dl>
             {cart.discount > 0 && (
               <>
-                <dt>کد تخفیف «{cart.coupon}»</dt>
+                <dt>{Lf("کد تخفیف «{0}»", cart.coupon ?? "")}</dt>
                 <dd className="pl-off">− {money(view, cart.discount)}</dd>
               </>
             )}
-            <dt>هزینه‌ی ارسال</dt>
-            <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-            <dt className="total">مبلغ قابل پرداخت</dt>
+            <dt>{L("هزینه‌ی ارسال")}</dt>
+            <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+            <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
             <dd className="total">{money(view, cart.total)}</dd>
           </dl>
           {shop.paymentNote && (
-            <p className="pl-pay" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>
+            <p className="pl-pay" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>
               {shop.paymentNote}
             </p>
           )}
@@ -1703,7 +1708,7 @@ function Checkout(view: View) {
 function Account(view: View) {
   return (
     <>
-      <Trail view={view} items={[{ label: view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام" }]} />
+      <Trail view={view} items={[{ label: view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام") }]} />
       <section className="pl-wrap pl-sec pl-sec-tight">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
       </section>
@@ -1719,16 +1724,16 @@ function Thanks(view: View) {
       <span className="pl-done" aria-hidden="true">
         ✓
       </span>
-      <h1>ممنون از خرید شما!</h1>
+      <h1>{L("ممنون از خرید شما!")}</h1>
       {code && (
         <p>
-          کد پیگیری سفارش: <b dir="ltr">{code}</b>
+          {L("کد پیگیری سفارش:")} <b dir="ltr">{code}</b>
         </p>
       )}
-      {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+      {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
       {shop.paymentNote && <p className="pl-pay">{shop.paymentNote}</p>}
       <PageLink to="/shop" link={view.link} className="pl-btn">
-        بازگشت به فروشگاه
+        {L("بازگشت به فروشگاه")}
       </PageLink>
     </section>
   );
@@ -1746,12 +1751,12 @@ const CLASS_ICONS = ["bike", "muscle", "fire", "dumbbell", "bolt", "heart"];
 function Title({ view, title, titlePath, text, textPath, light }: { view: View; title?: string; titlePath?: string; text?: string; textPath?: string; light?: boolean }) {
   return (
     <div className={`pl-title${light ? " light" : ""}`}>
-      <h2 {...(titlePath ? ed(titlePath, "text", "تیتر (کلمه‌ی قرمز را بین دو ستاره بنویسید)") : {})}>
+      <h2 {...(titlePath ? ed(titlePath, "text", L("تیتر (کلمه‌ی قرمز را بین دو ستاره بنویسید)")) : {})}>
         <Accent text={title} />
       </h2>
       {textPath && (
-        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", "متن زیر تیتر")}>
-          <p {...ed(textPath, "text", "متن زیر تیتر")}>{text}</p>
+        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", L("متن زیر تیتر"))}>
+          <p {...ed(textPath, "text", L("متن زیر تیتر"))}>{text}</p>
         </Opt>
       )}
     </div>
@@ -1763,29 +1768,29 @@ function Hero({ view }: { view: View }) {
   const lines = (shop.heroTitle ?? "").split("\n").map((x) => x.trim()).filter(Boolean);
   const img = safeUrl(shop.heroImage);
   return (
-    <section className="pl-hero" {...ed("site.shop.heroImage", "image", "عکس بزرگ بالای صفحه")}>
+    <section className="pl-hero" {...ed("site.shop.heroImage", "image", L("عکس بزرگ بالای صفحه"))}>
       {img && <img src={img} alt="" className="pl-hero-pic" />}
       <div className="pl-wrap pl-hero-in">
-        <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "خط بالای تیتر")}>
-          <small {...ed("site.shop.heroKicker", "text", "خط بالای تیتر")}>{shop.heroKicker}</small>
+        <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("خط بالای تیتر"))}>
+          <small {...ed("site.shop.heroKicker", "text", L("خط بالای تیتر"))}>{shop.heroKicker}</small>
         </Opt>
-        <h1 {...ed("site.shop.heroTitle", "multiline", "تیتر (سه خط؛ خط دوم توخالی)")}>
+        <h1 {...ed("site.shop.heroTitle", "multiline", L("تیتر (سه خط؛ خط دوم توخالی)"))}>
           {lines.map((l, k) => (
             <span key={k} className={k === 1 ? "pl-outline" : undefined}>
               {l}
             </span>
           ))}
         </h1>
-        <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", "متن زیر تیتر")}>
-          <p {...ed("site.shop.heroText", "text", "متن زیر تیتر")}>{shop.heroText}</p>
+        <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", L("متن زیر تیتر"))}>
+          <p {...ed("site.shop.heroText", "text", L("متن زیر تیتر"))}>{shop.heroText}</p>
         </Opt>
         <div className="pl-hero-btns">
           <PageLink to={classesOf(shop).length ? "/timetable" : "/contact"} link={link} className="pl-btn">
-            رزرو آنلاین کلاس
+            {L("رزرو آنلاین کلاس")}
           </PageLink>
           {plansOf(shop).length > 0 && (
             <PageLink to="/pricing" link={link} className="pl-btn ghost light">
-              تعرفه‌ی عضویت
+              {L("تعرفه‌ی عضویت")}
             </PageLink>
           )}
         </div>
@@ -1803,12 +1808,12 @@ function Services({ view }: { view: View }) {
     const url = safeUrl(b.link);
     const inner = (
       <>
-        <span className="pl-tile-pic" {...ed(`${at}.image`, "image", "عکس")}>
+        <span className="pl-tile-pic" {...ed(`${at}.image`, "image", L("عکس"))}>
           {safeUrl(b.image) && <img src={safeUrl(b.image)} alt="" loading="lazy" />}
         </span>
         <span className="pl-tile-text">
           {k < 2 && <Svg name={["muscle", "lotus"][k]!} className="pl-ico pl-tile-ico" />}
-          <b {...ed(`${at}.title`, "text", "عنوان")}>{b.title}</b>
+          <b {...ed(`${at}.title`, "text", L("عنوان"))}>{b.title}</b>
           {k === 2 && (
             <span className="pl-play" aria-hidden="true">
               <Svg name="play" />
@@ -1830,14 +1835,14 @@ function Services({ view }: { view: View }) {
   return (
     <section className="pl-services">
       <div className="pl-svc-title">
-        <h2 {...ed("site.shop.discoverTitle", "text", "تیتر (کلمه‌های قرمز بین ستاره)")}>
+        <h2 {...ed("site.shop.discoverTitle", "text", L("تیتر (کلمه‌های قرمز بین ستاره)"))}>
           <Accent text={shop.discoverTitle} />
         </h2>
       </div>
       {tiles.map(tile)}
       {editing && tiles.length < 3 && (
-        <span className="pl-add" {...ed("site.shop.banners", "newimage", "افزودن کاشی عکس")}>
-          + افزودن کاشی
+        <span className="pl-add" {...ed("site.shop.banners", "newimage", L("افزودن کاشی عکس"))}>
+          {L("+ افزودن کاشی")}
         </span>
       )}
     </section>
@@ -1850,7 +1855,7 @@ function WhyJoin({ view }: { view: View }) {
   const perks = (shop.perks ?? []).slice(0, 3);
   const bg = safeUrl(shop.lookImage);
   return (
-    <section className="pl-why" {...ed("site.shop.lookImage", "image", "عکس کم‌رنگ پشت بخش")}>
+    <section className="pl-why" {...ed("site.shop.lookImage", "image", L("عکس کم‌رنگ پشت بخش"))}>
       {bg && <img src={bg} alt="" className="pl-why-bg" loading="lazy" />}
       <div className="pl-wrap pl-sec">
         <Title view={view} title={shop.promoTitle} titlePath="site.shop.promoTitle" text={shop.promoText} textPath="site.shop.promoText" />
@@ -1860,8 +1865,8 @@ function WhyJoin({ view }: { view: View }) {
             return (
               <div key={x.id} className={`pl-why-item${k === 1 ? " up" : ""}`}>
                 <span className="pl-hex">{safeUrl(x.image) ? <img src={safeUrl(x.image)} alt="" /> : <Svg name={HEX_ICONS[k % HEX_ICONS.length]!} />}</span>
-                <h3 {...ed(`${at}.title`, "text", "عنوان")}>{x.title}</h3>
-                {x.text && <p {...ed(`${at}.text`, "text", "متن")}>{x.text}</p>}
+                <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{x.title}</h3>
+                {x.text && <p {...ed(`${at}.text`, "text", L("متن"))}>{x.text}</p>}
               </div>
             );
           })}
@@ -1887,7 +1892,7 @@ function ClassCard({ view, p, k }: { view: View; p: Product; k: number }) {
           <span>
             <small>{(p.description ?? "").split("\n")[0]?.slice(0, 110)}</small>
             <em>
-              مشاهده و رزرو <Svg name="left" />
+              {L("مشاهده و رزرو")} <Svg name="left" />
             </em>
           </span>
         </span>
@@ -1908,7 +1913,7 @@ function ClassCards({ view, list }: { view: View; list: Product[] }) {
 
 /** A plan in a row (home): its name and line, the price, the features and a button; rows alternate white and navy. */
 function PlanRow({ view, p, k }: { view: View; p: Product; k: number }) {
-  const feats = (p.specs ?? []).filter((s) => !/^(ندارد|—|-|خیر)$/.test(s.value.trim())).slice(0, 4);
+  const feats = (p.specs ?? []).filter((s) => !/^(ندارد|—|-|خیر|no|none)$/i.test(s.value.trim())).slice(0, 4);
   return (
     <article className={`pl-plan-row${k % 4 === 1 || k % 4 === 2 ? " dark" : ""}`}>
       <div className="pl-plan-name">
@@ -1929,8 +1934,8 @@ function PlanRow({ view, p, k }: { view: View; p: Product; k: number }) {
         </b>
         {unitPrice(p) < p.price && <s>{money(view, p.price)}</s>}
       </div>
-      <Act view={view} op="add" id={p.id} className="pl-btn small ghost-acc" label={`ثبت‌نام ${p.name}`}>
-        شروع کنید
+      <Act view={view} op="add" id={p.id} className="pl-btn small ghost-acc" label={Lf("ثبت‌نام {0}", p.name)}>
+        {L("شروع کنید")}
       </Act>
     </article>
   );
@@ -1952,7 +1957,7 @@ function PlanCard({ view, p, k, hot }: { view: View; p: Product; k: number; hot:
       {price < p.price && <s>{money(view, p.price)}</s>}
       <ul>
         {(p.specs ?? []).map((s) => {
-          const off = /^(ندارد|—|-|خیر)$/.test(s.value.trim());
+          const off = /^(ندارد|—|-|خیر|no|none)$/i.test(s.value.trim());
           return (
             <li key={s.label} className={off ? "off" : undefined}>
               {off ? "—" : s.label}
@@ -1960,8 +1965,8 @@ function PlanCard({ view, p, k, hot }: { view: View; p: Product; k: number; hot:
           );
         })}
       </ul>
-      <Act view={view} op="add" id={p.id} className="pl-btn small" label={`ثبت‌نام ${p.name}`}>
-        شروع کنید
+      <Act view={view} op="add" id={p.id} className="pl-btn small" label={Lf("ثبت‌نام {0}", p.name)}>
+        {L("شروع کنید")}
       </Act>
     </article>
   );
@@ -1975,11 +1980,11 @@ function Shape({ view }: { view: View }) {
   return (
     <section className="pl-wrap pl-sec pl-shape">
       <div className="pl-shape-text">
-        <h2 {...ed("site.aboutTitle", "text", "تیتر (کلمه‌های قرمز بین ستاره)")}>
+        <h2 {...ed("site.aboutTitle", "text", L("تیتر (کلمه‌های قرمز بین ستاره)"))}>
           <Accent text={site?.aboutTitle} />
         </h2>
-        <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "متن")}>
-          <div className="pl-text" {...ed("site.aboutText", "multiline", "متن")}>
+        <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("متن"))}>
+          <div className="pl-text" {...ed("site.aboutText", "multiline", L("متن"))}>
             <Para text={site?.aboutText} />
           </div>
         </Opt>
@@ -1989,8 +1994,8 @@ function Shape({ view }: { view: View }) {
             <div key={f.id} className="pl-feat">
               <Svg name={["dumbbell", "apple"][k]!} className="pl-ico pl-feat-ico" />
               <div>
-                <h3 {...ed(`${at}.title`, "text", "عنوان")}>{f.title}</h3>
-                {f.text && <p {...ed(`${at}.text`, "text", "متن")}>{f.text}</p>}
+                <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{f.title}</h3>
+                {f.text && <p {...ed(`${at}.text`, "text", L("متن"))}>{f.text}</p>}
               </div>
             </div>
           );
@@ -2019,10 +2024,10 @@ function Rings({ view }: { view: View }) {
         <circle cx="200" cy="200" r="192" fill="none" stroke="#F5094B" strokeWidth="7" strokeLinecap="round" strokeDasharray="560 700" transform="rotate(-80 200 200)" />
         <circle cx="152" cy="388" r="7" fill="#F5094B" />
       </svg>
-      <span className="pl-ring-big" {...ed("site.aboutImage", "image", "عکس گرد بزرگ")}>
+      <span className="pl-ring-big" {...ed("site.aboutImage", "image", L("عکس گرد بزرگ"))}>
         {safeUrl(site?.aboutImage) && <img src={safeUrl(site?.aboutImage)} alt="" loading="lazy" />}
       </span>
-      <span className="pl-ring-small" {...ed("site.heroImage", "image", "عکس گرد کوچک")}>
+      <span className="pl-ring-small" {...ed("site.heroImage", "image", L("عکس گرد کوچک"))}>
         {safeUrl(site?.heroImage) && <img src={safeUrl(site?.heroImage)} alt="" loading="lazy" />}
       </span>
     </div>
@@ -2040,9 +2045,9 @@ function Timetable({ view, here }: { view: View; here: string }) {
   const next = (p: Product, day: number, time: string) => meetingsOf(s, [{ day, time }], p.stock ?? s.capacity, takenFor(s, taken, p.name))[0];
   return (
     <div className="pl-tt">
-      <nav className="pl-tt-filter" aria-label="کلاس‌ها">
+      <nav className="pl-tt-filter" aria-label={L("کلاس‌ها")}>
         <PageLink to={here} link={link} current={!pick} className="pl-chip">
-          همه‌ی کلاس‌ها
+          {L("همه‌ی کلاس‌ها")}
         </PageLink>
         {all.map((p) => (
           <PageLink key={p.id} to={`${here}?class=${p.id}`} link={link} current={pick?.id === p.id} className="pl-chip">
@@ -2055,7 +2060,7 @@ function Timetable({ view, here }: { view: View; here: string }) {
           const rows = list.flatMap((p) => (p.sessions ?? []).filter((x) => x.day === d).map((x) => ({ p, time: x.time }))).sort((a, b) => a.time.localeCompare(b.time));
           return (
             <div key={d} className="pl-tt-day">
-              <h3>{DAY_NAMES[d]}</h3>
+              <h3>{DAY_NAMES()[d]}</h3>
               {rows.length === 0 && <p className="pl-tt-off">—</p>}
               {rows.map(({ p, time }) => {
                 const m = next(p, d, time);
@@ -2065,7 +2070,7 @@ function Timetable({ view, here }: { view: View; here: string }) {
                     <time>{faTime(time)}</time>
                     <b>{p.name}</b>
                     {coach && <small>{coach}</small>}
-                    <em>{!m ? "تعطیل" : m.free < 1 ? "ظرفیت پر" : "رزرو"}</em>
+                    <em>{!m ? L("تعطیل") : m.free < 1 ? L("ظرفیت پر") : L("رزرو")}</em>
                   </PageLink>
                 );
               })}
@@ -2085,27 +2090,27 @@ function Trainers({ view }: { view: View }) {
   return (
     <section className="pl-wrap pl-sec pl-trn">
       <div>
-        <h2 {...ed("site.shop.lookTitle", "text", "تیتر (کلمه‌های قرمز بین ستاره)")}>
+        <h2 {...ed("site.shop.lookTitle", "text", L("تیتر (کلمه‌های قرمز بین ستاره)"))}>
           <Accent text={shop.lookTitle} />
         </h2>
-        <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "multiline", "متن")}>
-          <p className="pl-muted" {...ed("site.shop.lookText", "multiline", "متن")}>
+        <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "multiline", L("متن"))}>
+          <p className="pl-muted" {...ed("site.shop.lookText", "multiline", L("متن"))}>
             {shop.lookText}
           </p>
         </Opt>
         <div className="pl-care">
           <div className="pl-care-box">
             <Svg name="muscle" className="pl-ico pl-care-ico" />
-            <b {...ed("site.shop.newText", "text", "متن جعبه‌ی قرمز")}>{shop.newText}</b>
+            <b {...ed("site.shop.newText", "text", L("متن جعبه‌ی قرمز"))}>{shop.newText}</b>
           </div>
-          <span className="pl-care-pic" style={img ? ({ backgroundImage: `url("${img}")` } as CSSProperties) : undefined} {...ed("site.shop.newImage", "image", "عکس کنار جعبه‌ی قرمز")} />
+          <span className="pl-care-pic" style={img ? ({ backgroundImage: `url("${img}")` } as CSSProperties) : undefined} {...ed("site.shop.newImage", "image", L("عکس کنار جعبه‌ی قرمز"))} />
         </div>
       </div>
       <ol className="pl-trn-list">
         {list.map((p, k) => (
           <li key={p.id}>
             <PageLink to={productPath(p)} link={link}>
-              <i>{fa(k + 1).padStart(2, "۰")}.</i>
+              <i>{fa(k + 1).padStart(2, templateLocale() === "fa" ? "۰" : "0")}.</i>
               <b>{p.name}</b>
               <Svg name="arrow" />
             </PageLink>
@@ -2124,40 +2129,40 @@ function Bmi({ view, here }: { view: View; here: string }) {
   const w = Number((q.w ?? "").replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))));
   const ok = h >= 80 && h <= 250 && w >= 20 && w <= 350;
   const bmi = ok ? w / (h / 100) ** 2 : 0;
-  const kind = bmi < 18.5 ? "کمبود وزن" : bmi < 25 ? "وزن مناسب" : bmi < 30 ? "اضافه‌وزن" : "چاقی";
+  const kind = bmi < 18.5 ? L("کمبود وزن") : bmi < 25 ? L("وزن مناسب") : bmi < 30 ? L("اضافه‌وزن") : L("چاقی");
   const lo = Math.round(18.5 * (h / 100) ** 2);
   const hi = Math.round(24.9 * (h / 100) ** 2);
   const img = safeUrl(shop.trendImage);
   return (
-    <section className="pl-bmi" id="bmi" style={img ? ({ "--pl-bmi": `url("${img}")` } as CSSProperties) : undefined} {...ed("site.shop.trendImage", "image", "عکس پشت بخش BMI")}>
+    <section className="pl-bmi" id="bmi" style={img ? ({ "--pl-bmi": `url("${img}")` } as CSSProperties) : undefined} {...ed("site.shop.trendImage", "image", L("عکس پشت بخش BMI"))}>
       <div className="pl-wrap pl-bmi-in">
         <h2>
-          شاخص توده‌ی بدنی <em className="pl-acc">(BMI)</em> شما
+          {L("شاخص توده‌ی بدنی")} <em className="pl-acc">(BMI)</em> {L("شما")}
         </h2>
-        <p>BMI با قد و وزن نشان می‌دهد وزن شما نسبت به قدتان چقدر مناسب است؛ برای بزرگسالان (زن و مرد) معتبر است.</p>
+        <p>{L("BMI با قد و وزن نشان می‌دهد وزن شما نسبت به قدتان چقدر مناسب است؛ برای بزرگسالان (زن و مرد) معتبر است.")}</p>
         <form method="get" action={link(here)} className="pl-bmi-form">
           <label>
-            <span>قد (سانتی‌متر)</span>
-            <input name="h" inputMode="numeric" required defaultValue={q.h} placeholder="مثلاً ۱۷۵" />
+            <span>{L("قد (سانتی‌متر)")}</span>
+            <input name="h" inputMode="numeric" required defaultValue={q.h} placeholder={L("مثلاً ۱۷۵")} />
           </label>
           <label>
-            <span>وزن (کیلوگرم)</span>
-            <input name="w" inputMode="decimal" required defaultValue={q.w} placeholder="مثلاً ۷۲" />
+            <span>{L("وزن (کیلوگرم)")}</span>
+            <input name="w" inputMode="decimal" required defaultValue={q.w} placeholder={L("مثلاً ۷۲")} />
           </label>
           <div className="pl-bmi-btns">
             <PageLink to={here} link={link} className="pl-btn">
-              پاک کردن
+              {L("پاک کردن")}
             </PageLink>
             <button type="submit" className="pl-btn ghost-green">
-              محاسبه
+              {L("محاسبه")}
             </button>
           </div>
           {ok && (
             <output className="pl-bmi-out">
-              BMI شما <b>{faDec(Math.round(bmi * 10) / 10)}</b> است: <b>{kind}</b>. وزن مناسب برای قد شما بین {fa(lo)} تا {fa(hi)} کیلوگرم است.
+              {L("BMI شما")} <b>{faDec(Math.round(bmi * 10) / 10)}</b> {L("است:")} <b>{kind}</b>{L(". وزن مناسب برای قد شما بین")} {fa(lo)} {L("تا")} {fa(hi)} {L("کیلوگرم است.")}
             </output>
           )}
-          {(q.h || q.w) && !ok && <output className="pl-bmi-out">قد را به سانتی‌متر (۸۰ تا ۲۵۰) و وزن را به کیلوگرم بنویسید.</output>}
+          {(q.h || q.w) && !ok && <output className="pl-bmi-out">{L("قد را به سانتی‌متر (۸۰ تا ۲۵۰) و وزن را به کیلوگرم بنویسید.")}</output>}
         </form>
       </div>
     </section>
@@ -2183,7 +2188,7 @@ function PostCards({ view, list }: { view: View; list: NonNullable<Shop["posts"]
             </PageLink>
           </h3>
           <PageLink to={`/blog/${p.id}`} link={view.link} className="pl-read">
-            ادامه‌ی مطلب <Svg name="left" />
+            {L("ادامه‌ی مطلب")} <Svg name="left" />
           </PageLink>
         </article>
       ))}
@@ -2225,7 +2230,7 @@ function Home(view: View) {
       )}
       {on("shape") && <Shape view={view} />}
       {on("timetable") && classes.length > 0 && (
-        <section className="pl-navy pl-tt-sec" style={ttBg ? ({ "--pl-tt": `url("${ttBg}")` } as CSSProperties) : undefined} {...ed("site.shop.discoverImage", "image", "عکس پشت برنامه‌ی کلاس‌ها")}>
+        <section className="pl-navy pl-tt-sec" style={ttBg ? ({ "--pl-tt": `url("${ttBg}")` } as CSSProperties) : undefined} {...ed("site.shop.discoverImage", "image", L("عکس پشت برنامه‌ی کلاس‌ها"))}>
           <div className="pl-wrap pl-sec">
             <Title view={view} title={shop.discountTitle} titlePath="site.shop.discountTitle" light />
             <Timetable view={view} here="/" />
@@ -2236,7 +2241,7 @@ function Home(view: View) {
       {on("bmi") && <Bmi view={view} here="/" />}
       {on("blog") && posts.length > 0 && (
         <section className="pl-wrap pl-sec">
-          <Title view={view} title="آخرین مطالب *بلاگ*" />
+          <Title view={view} title={L("آخرین مطالب *بلاگ*")} />
           <PostCards view={view} list={posts} />
         </section>
       )}
@@ -2255,9 +2260,9 @@ function PageTop({ view, title, items }: { view: View; title: string; items?: { 
       <h1>
         {words.join(" ")} {last && <em className="pl-acc">{last}</em>}
       </h1>
-      <nav className="pl-trail" aria-label="مسیر صفحه">
+      <nav className="pl-trail" aria-label={L("مسیر صفحه")}>
         <PageLink to="/" link={view.link}>
-          خانه
+          {L("خانه")}
         </PageLink>
         {(items ?? [{ label: title }]).map((t, k) => (
           <span key={k}>
@@ -2298,21 +2303,21 @@ function About(view: View) {
   const posts = pageOn(ctx.data, "/blog") ? livePosts(shop).slice(0, 3) : [];
   return (
     <>
-      <PageTop view={view} title="درباره‌ی ما" />
+      <PageTop view={view} title={L("درباره‌ی ما")} />
       <section className="pl-wrap pl-sec pl-intro">
         <div className="pl-intro-box">
-          <h2 {...ed("site.aboutCaption", "text", "متن جعبه‌ی قرمز")}>{site?.aboutCaption}</h2>
+          <h2 {...ed("site.aboutCaption", "text", L("متن جعبه‌ی قرمز"))}>{site?.aboutCaption}</h2>
         </div>
-        <Pic src={shop.lookImage} path="site.shop.lookImage" label="عکس" className="pl-intro-pic" />
+        <Pic src={shop.lookImage} path="site.shop.lookImage" label={L("عکس")} className="pl-intro-pic" />
         <div className="pl-intro-text">
-          <h3 {...ed("site.aboutTitle", "text", "تیتر")}>
+          <h3 {...ed("site.aboutTitle", "text", L("تیتر"))}>
             <Accent text={site?.aboutTitle} />
           </h3>
-          <div className="pl-text" {...ed("site.aboutText", "multiline", "متن")}>
+          <div className="pl-text" {...ed("site.aboutText", "multiline", L("متن"))}>
             <Para text={site?.aboutText} />
           </div>
           <PageLink to={plansOf(shop).length ? "/pricing" : "/contact"} link={view.link} className="pl-btn small">
-            عضویت در باشگاه
+            {L("عضویت در باشگاه")}
           </PageLink>
         </div>
       </section>
@@ -2323,8 +2328,8 @@ function About(view: View) {
             return (
               <div key={s.id}>
                 <Svg name={["bike", "shirt", "muscle", "heart"][k % 4]!} className="pl-ico pl-stat-ico" />
-                <b {...ed(`${at}.value`, "text", "عدد")}>{s.value}</b>
-                <small {...ed(`${at}.label`, "text", "عنوان")}>{s.label}</small>
+                <b {...ed(`${at}.value`, "text", L("عدد"))}>{s.value}</b>
+                <small {...ed(`${at}.label`, "text", L("عنوان"))}>{s.label}</small>
               </div>
             );
           })}
@@ -2350,7 +2355,7 @@ function About(view: View) {
       )}
       {coaches.length > 0 && (
         <section className="pl-wrap pl-sec">
-          <Title view={view} title="مربیان *باشگاه*" text="با مربی‌هایی تمرین کنید که مسیر شما را تا رسیدن به نتیجه همراهی می‌کنند." />
+          <Title view={view} title={L("مربیان *باشگاه*")} text={L("با مربی‌هایی تمرین کنید که مسیر شما را تا رسیدن به نتیجه همراهی می‌کنند.")} />
           <CoachGrid view={view} list={coaches} />
         </section>
       )}
@@ -2359,9 +2364,9 @@ function About(view: View) {
           <div className="pl-wrap pl-sec pl-stories">
             <div>
               <h2>
-                داستان <em className="pl-acc">موفقیت</em> اعضا
+                {L("داستان")} <em className="pl-acc">{L("موفقیت")}</em> {L("اعضا")}
               </h2>
-              <p>شاگردان ما از تجربه‌ی تمرین در باشگاه می‌گویند.</p>
+              <p>{L("شاگردان ما از تجربه‌ی تمرین در باشگاه می‌گویند.")}</p>
             </div>
             {quotes.map((t) => (
               <figure key={t.id} className="pl-story" style={safeUrl(t.image) ? ({ backgroundImage: `url("${safeUrl(t.image)}")` } as CSSProperties) : undefined}>
@@ -2377,7 +2382,7 @@ function About(view: View) {
       )}
       {posts.length > 0 && (
         <section className="pl-wrap pl-sec">
-          <Title view={view} title="آخرین مطالب *بلاگ*" />
+          <Title view={view} title={L("آخرین مطالب *بلاگ*")} />
           <PostCards view={view} list={posts} />
         </section>
       )}
@@ -2396,7 +2401,7 @@ function CoachGrid({ view, list }: { view: View; list: ReturnType<typeof coaches
         return (
           <figure key={g.id} className="pl-coach">
             <span className="pl-coach-pic">
-              <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${at}.image`, "image", "عکس")} />
+              <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${at}.image`, "image", L("عکس"))} />
               <span className="pl-coach-veil">
                 {links.map((u) => (
                   <a key={u} href={u} {...outside(u)} aria-label={socialKind(u)}>
@@ -2404,22 +2409,22 @@ function CoachGrid({ view, list }: { view: View; list: ReturnType<typeof coaches
                   </a>
                 ))}
                 <PageLink to={`/trainer/${g.id}`} link={view.link} className="pl-coach-more">
-                  پروفایل مربی
+                  {L("پروفایل مربی")}
                 </PageLink>
               </span>
             </span>
             <figcaption>
               <PageLink to={`/trainer/${g.id}`} link={view.link}>
-                <b {...ed(`${at}.title`, "text", "نام")}>{g.title}</b>
+                <b {...ed(`${at}.title`, "text", L("نام"))}>{g.title}</b>
               </PageLink>
-              <small {...ed(`${at}.description`, "text", "تخصص (خط اول) و معرفی")}>{(g.description ?? "").split("\n")[0]}</small>
+              <small {...ed(`${at}.description`, "text", L("تخصص (خط اول) و معرفی"))}>{(g.description ?? "").split("\n")[0]}</small>
             </figcaption>
           </figure>
         );
       })}
       {view.editing && (
-        <span className="pl-add" {...ed("site.gallery", "newimage", "افزودن مربی")}>
-          + افزودن مربی
+        <span className="pl-add" {...ed("site.gallery", "newimage", L("افزودن مربی"))}>
+          {L("+ افزودن مربی")}
         </span>
       )}
     </div>
@@ -2429,7 +2434,7 @@ function CoachGrid({ view, list }: { view: View; list: ReturnType<typeof coaches
 function TrainersPage(view: View) {
   return (
     <>
-      <PageTop view={view} title="مربیان باشگاه" />
+      <PageTop view={view} title={L("مربیان باشگاه")} />
       <section className="pl-wrap pl-sec">
         <CoachGrid view={view} list={coachesOf(view.ctx.data)} />
       </section>
@@ -2440,16 +2445,16 @@ function TrainersPage(view: View) {
 function TrainerPage(view: View & { id: string }) {
   const { ctx, shop, link } = view;
   const g = coachesOf(ctx.data).find((x) => x.id === view.id);
-  if (!g) return <Empty view={view} text="این مربی پیدا نشد." />;
+  if (!g) return <Empty view={view} text={L("این مربی پیدا نشد.")} />;
   const [role, ...bio] = (g.description ?? "").split("\n");
   const teaches = classesOf(shop).filter((p) => (specOf(p, "مربی") ?? "").includes(g.title.trim()));
   const at = item("site.gallery", g.id);
   return (
     <>
-      <PageTop view={view} title={g.title} items={[{ label: "مربیان", to: "/trainers" }, { label: g.title }]} />
+      <PageTop view={view} title={g.title} items={[{ label: L("مربیان"), to: "/trainers" }, { label: g.title }]} />
       <section className="pl-wrap pl-sec pl-coach-page">
         <ZoomOpen id={g.id} className="pl-coach-big">
-          <img src={safeUrl(g.image)} alt={g.title} {...ed(`${at}.image`, "image", "عکس")} />
+          <img src={safeUrl(g.image)} alt={g.title} {...ed(`${at}.image`, "image", L("عکس"))} />
         </ZoomOpen>
         <div className="pl-coach-info">
           <h2>{g.title}</h2>
@@ -2468,17 +2473,17 @@ function TrainerPage(view: View & { id: string }) {
           )}
           {teaches.length > 0 && (
             <div className="pl-coach-classes">
-              <h3>کلاس‌های این مربی</h3>
+              <h3>{L("کلاس‌های این مربی")}</h3>
               {teaches.map((p) => (
                 <PageLink key={p.id} to={productPath(p)} link={link} className="pl-mini-class">
                   <b>{p.name}</b>
-                  <small>{(p.sessions ?? []).map((x) => `${DAY_NAMES[x.day]} ${faTime(x.time)}`).join("، ")}</small>
+                  <small>{(p.sessions ?? []).map((x) => `${DAY_NAMES()[x.day]} ${faTime(x.time)}`).join(L("، "))}</small>
                 </PageLink>
               ))}
             </div>
           )}
           <PageLink to={teaches.length ? "/timetable" : "/contact"} link={link} className="pl-btn">
-            رزرو جلسه با این مربی
+            {L("رزرو جلسه با این مربی")}
           </PageLink>
         </div>
       </section>
@@ -2490,7 +2495,7 @@ function ClassesPage(view: View) {
   const list = classesOf(view.shop);
   return (
     <>
-      <PageTop view={view} title="کلاس‌های باشگاه" />
+      <PageTop view={view} title={L("کلاس‌های باشگاه")} />
       <section className="pl-wrap pl-sec">
         <div className="pl-cc-row pl-cc-all">
           {list.map((p, k) => (
@@ -2507,7 +2512,7 @@ function ClassesPage(view: View) {
 function ClassPage(view: View & { id: string }) {
   const { shop, link, visitor, editing } = view;
   const p = classesOf(shop).find((x) => x.id === view.id);
-  if (!p) return <Empty view={view} text="این کلاس پیدا نشد." />;
+  if (!p) return <Empty view={view} text={L("این کلاس پیدا نشد.")} />;
   const s = gymSchedule(shop);
   const places = p.stock ?? s.capacity;
   const meetings = meetingsOf(s, p.sessions, places, takenFor(s, visitor.taken ?? {}, p.name)).slice(0, 12);
@@ -2520,7 +2525,7 @@ function ClassPage(view: View & { id: string }) {
   const text = rest.filter((x) => !x.trim().startsWith("-"));
   return (
     <>
-      <PageTop view={view} title={p.name} items={[{ label: "کلاس‌ها", to: "/classes" }, { label: p.name }]} />
+      <PageTop view={view} title={p.name} items={[{ label: L("کلاس‌ها"), to: "/classes" }, { label: p.name }]} />
       <section className="pl-wrap pl-sec pl-class">
         <div className="pl-class-main">
           <ZoomOpen id={p.id} className="pl-class-pic">
@@ -2535,7 +2540,7 @@ function ClassPage(view: View & { id: string }) {
             <div className="pl-why-need">
               {pic(p, 1) && <img src={pic(p, 1)} alt="" loading="lazy" />}
               <div>
-                <h3>چرا این کلاس؟</h3>
+                <h3>{L("چرا این کلاس؟")}</h3>
                 <ul>
                   {why.map((w) => (
                     <li key={w}>
@@ -2547,18 +2552,18 @@ function ClassPage(view: View & { id: string }) {
             </div>
           )}
           <div className="pl-book" id="book">
-            <h3>رزرو آنلاین یک جلسه</h3>
+            <h3>{L("رزرو آنلاین یک جلسه")}</h3>
             {meetings.length === 0 ? (
-              <p className="pl-notice">فعلاً جلسه‌ای برای رزرو آنلاین باز نیست؛ برای هماهنگی تماس بگیرید.</p>
+              <p className="pl-notice">{L("فعلاً جلسه‌ای برای رزرو آنلاین باز نیست؛ برای هماهنگی تماس بگیرید.")}</p>
             ) : (
               <>
-                <p className="pl-muted">یک جلسه را انتخاب کنید:</p>
+                <p className="pl-muted">{L("یک جلسه را انتخاب کنید:")}</p>
                 <div className="pl-meetings">
                   {meetings.map((m) => (
                     <PageLink key={m.date + m.time} to={`${productPath(p)}?date=${m.date}&time=${m.time}`} link={link} current={chosen === m} className={`pl-meet${m.free < 1 ? " full" : ""}`}>
                       <b>{dayLabel(m.date)}</b>
-                      <span>ساعت {faTime(m.time)}</span>
-                      <small>{m.free < 1 ? "ظرفیت پر" : `${fa(m.free)} جای خالی`}</small>
+                      <span>{L("ساعت")} {faTime(m.time)}</span>
+                      <small>{m.free < 1 ? L("ظرفیت پر") : Lf("{0} جای خالی", fa(m.free))}</small>
                     </PageLink>
                   ))}
                 </div>
@@ -2569,22 +2574,22 @@ function ClassPage(view: View & { id: string }) {
                     <input type="hidden" name="date" value={chosen.date} />
                     <input type="hidden" name="time" value={chosen.time} />
                     <p className="pl-chosen">
-                      جلسه‌ی انتخاب‌شده: <b>{dayLabel(chosen.date)}، ساعت {faTime(chosen.time)}</b>
+                      {L("جلسه‌ی انتخاب‌شده:")} <b>{dayLabel(chosen.date)}{L("، ساعت")} {faTime(chosen.time)}</b>
                     </p>
                     <label>
-                      <span>نام و نام خانوادگی</span>
+                      <span>{L("نام و نام خانوادگی")}</span>
                       <input name="name" required maxLength={80} autoComplete="name" defaultValue={visitor.customer?.name} />
                     </label>
                     <label>
-                      <span>شماره‌ی موبایل</span>
+                      <span>{L("شماره‌ی موبایل")}</span>
                       <input name="phone" required inputMode="tel" dir="ltr" maxLength={20} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={visitor.customer?.phone} />
                     </label>
                     <label className="full">
-                      <span>توضیحات (اختیاری)</span>
-                      <textarea name="body" rows={2} maxLength={1000} placeholder="سابقه‌ی ورزشی، آسیب‌دیدگی و..." />
+                      <span>{L("توضیحات (اختیاری)")}</span>
+                      <textarea name="body" rows={2} maxLength={1000} placeholder={L("سابقه‌ی ورزشی، آسیب‌دیدگی و...")} />
                     </label>
                     <button type="submit" className="pl-btn">
-                      رزرو این جلسه
+                      {L("رزرو این جلسه")}
                     </button>
                   </form>
                 )}
@@ -2594,37 +2599,37 @@ function ClassPage(view: View & { id: string }) {
         </div>
         <aside className="pl-class-side">
           <div className="pl-info-box">
-            <h3>اطلاعات کلاس</h3>
+            <h3>{L("اطلاعات کلاس")}</h3>
             <p>
-              <Svg name="card" /> شهریه: <b>{money(view, unitPrice(p))}</b>
+              <Svg name="card" /> {L("شهریه:")} <b>{money(view, unitPrice(p))}</b>
               {p.badge && <small> / {p.badge}</small>}
             </p>
             {facts.map((f) => (
               <p key={f.label}>
-                <Svg name={f.label === "مربی" ? "user" : f.label.includes("مدت") ? "clock" : "check"} /> {f.label}: <b>{f.value}</b>
+                <Svg name={f.label === L("مربی") ? "user" : f.label.includes(L("مدت")) ? "clock" : "check"} /> {f.label}: <b>{f.value}</b>
               </p>
             ))}
             <p>
-              <Svg name="calendar" /> روزها: <b>{(p.sessions ?? []).map((x) => `${DAY_NAMES[x.day]} ${faTime(x.time)}`).join("، ") || "—"}</b>
+              <Svg name="calendar" /> {L("روزها:")} <b>{(p.sessions ?? []).map((x) => `${DAY_NAMES()[x.day]} ${faTime(x.time)}`).join(L("، ")) || "—"}</b>
             </p>
             {p.stock !== undefined && (
               <p>
-                <Svg name="users" /> ظرفیت هر جلسه: <b>{fa(places)} نفر</b>
+                <Svg name="users" /> {L("ظرفیت هر جلسه:")} <b>{fa(places)} {L("نفر")}</b>
               </p>
             )}
-            <Act view={view} op="add" id={p.id} className="pl-btn wide" label={`ثبت‌نام در ${p.name}`}>
-              ثبت‌نام و پرداخت شهریه
+            <Act view={view} op="add" id={p.id} className="pl-btn wide" label={Lf("ثبت‌نام در {0}", p.name)}>
+              {L("ثبت‌نام و پرداخت شهریه")}
             </Act>
           </div>
           {others.length > 0 && (
             <div className="pl-like">
-              <h3>کلاس‌های دیگر</h3>
+              <h3>{L("کلاس‌های دیگر")}</h3>
               {others.map((o) => (
                 <PageLink key={o.id} to={productPath(o)} link={link} className="pl-like-item">
                   <span>{pic(o) && <img src={pic(o)} alt="" loading="lazy" />}</span>
                   <span>
                     <b>{o.name}</b>
-                    <em>{o.sessions?.[0] ? DAY_NAMES[o.sessions[0].day] : ""}</em>
+                    <em>{o.sessions?.[0] ? DAY_NAMES()[o.sessions[0].day] : ""}</em>
                     <small>{o.sessions?.[0] ? faTime(o.sessions[0].time) : ""}</small>
                   </span>
                 </PageLink>
@@ -2644,7 +2649,7 @@ function PricingPage(view: View) {
   const mid = plans.length >= 3 ? Math.floor((Math.min(plans.length, 3) - 1) / 2) : -1;
   return (
     <>
-      <PageTop view={view} title="تعرفه‌ی عضویت" />
+      <PageTop view={view} title={L("تعرفه‌ی عضویت")} />
       <section className="pl-wrap pl-sec">
         <Title view={view} title={shop.bestTitle} titlePath="site.shop.bestTitle" text={shop.bestText} textPath="site.shop.bestText" />
         <div className="pl-plans">
@@ -2671,17 +2676,17 @@ function PricingPage(view: View) {
 function TimetablePage(view: View) {
   return (
     <>
-      <PageTop view={view} title="رزرو آنلاین کلاس" items={[{ label: "برنامه‌ی هفتگی و رزرو آنلاین" }]} />
+      <PageTop view={view} title={L("رزرو آنلاین کلاس")} items={[{ label: L("برنامه‌ی هفتگی و رزرو آنلاین") }]} />
       <section className="pl-wrap pl-sec">
         <ol className="pl-steps">
           <li>
-            <i>۱</i> کلاس و ساعت را از جدول انتخاب کنید
+            <i>{L("۱")}</i> {L("کلاس و ساعت را از جدول انتخاب کنید")}
           </li>
           <li>
-            <i>۲</i> روز جلسه را بزنید و نام و موبایل را بنویسید
+            <i>{L("۲")}</i> {L("روز جلسه را بزنید و نام و موبایل را بنویسید")}
           </li>
           <li>
-            <i>۳</i> کد پیگیری می‌گیرید؛ وضعیت را در «پیگیری رزرو» ببینید
+            <i>{L("۳")}</i> {L("کد پیگیری می‌گیرید؛ وضعیت را در «پیگیری رزرو» ببینید")}
           </li>
         </ol>
         <div className="pl-tt-light">
@@ -2698,10 +2703,10 @@ function EventsPage(view: View) {
   const list = (shop.events ?? []).filter((e) => !e.hidden && (e.end || e.start) >= today).sort((a, b) => a.start.localeCompare(b.start));
   return (
     <>
-      <PageTop view={view} title="رویدادهای باشگاه" />
+      <PageTop view={view} title={L("رویدادهای باشگاه")} />
       <section className="pl-wrap pl-sec">
         {list.length === 0 ? (
-          <p className="pl-notice">فعلاً رویداد پیش‌رویی نداریم؛ به‌زودی خبر می‌دهیم.</p>
+          <p className="pl-notice">{L("فعلاً رویداد پیش‌رویی نداریم؛ به‌زودی خبر می‌دهیم.")}</p>
         ) : (
           <div className="pl-events">
             {list.map((e) => {
@@ -2719,16 +2724,16 @@ function EventsPage(view: View) {
                     <h3>{e.title}</h3>
                     <small className="pl-muted">
                       {faDate(e.start, { weekday: "long", day: "numeric", month: "long" })}
-                      {e.end && e.end !== e.start && ` تا ${faDate(e.end, { day: "numeric", month: "long" })}`}
+                      {e.end && e.end !== e.start && Lf(" تا {0}", faDate(e.end, { day: "numeric", month: "long" }))}
                     </small>
-                    <p className="pl-event-price">{e.price ? money(view, e.price) : "رایگان"}</p>
+                    <p className="pl-event-price">{e.price ? money(view, e.price) : L("رایگان")}</p>
                     {url ? (
                       <a href={url} {...outside(url)} className="pl-btn small">
-                        ثبت‌نام
+                        {L("ثبت‌نام")}
                       </a>
                     ) : (
-                      <PageLink to={`/contact?subject=${encodeURIComponent(`ثبت‌نام در ${e.title}`)}`} link={link} className="pl-btn small">
-                        ثبت‌نام
+                      <PageLink to={`/contact?subject=${encodeURIComponent(Lf("ثبت‌نام در {0}", e.title))}`} link={link} className="pl-btn small">
+                        {L("ثبت‌نام")}
                       </PageLink>
                     )}
                   </div>
@@ -2745,7 +2750,7 @@ function EventsPage(view: View) {
 function Track(view: View) {
   return (
     <>
-      <PageTop view={view} title="پیگیری رزرو" />
+      <PageTop view={view} title={L("پیگیری رزرو")} />
       <section className="pl-wrap pl-sec">
         <TrackBooking link={view.link} visitor={view.visitor} />
       </section>
@@ -2756,6 +2761,7 @@ function Track(view: View) {
 /* ───────────── Example content ───────────── */
 
 export function puladSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return puladSampleEn();
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`pl-${n}`);
   const png = (n: string) => sampleImage(`pl-${n}`, "png");

@@ -13,16 +13,19 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { HOMEMART_EN } from "./homemart.en";
+import { homemartSampleEn } from "./homemart.sample-en";
 import { AccountPage, CouponBox, InfoPage, OptionPicker, Reviews, SORTS, Stars, filterProducts, infoPages, onSale, percentOff, shopkitCss, timeLeft } from "./shopkit";
 
 /** Home page sections the user can switch off. */
 export const HOMEMART_BLOCKS = [
-  { key: "best", label: "پرفروش‌ترین محصولات" },
-  { key: "banners", label: "بنرهای تبلیغاتی" },
-  { key: "offers", label: "تخفیف‌های ویژه" },
-  { key: "testimonials", label: "نظرات مشتریان" },
-  { key: "showcase", label: "محصولات یک دسته‌ی منتخب" },
-  { key: "newsletter", label: "خبرنامه" },
+  { key: "best", label: L("پرفروش‌ترین محصولات") },
+  { key: "banners", label: L("بنرهای تبلیغاتی") },
+  { key: "offers", label: L("تخفیف‌های ویژه") },
+  { key: "testimonials", label: L("نظرات مشتریان") },
+  { key: "showcase", label: L("محصولات یک دسته‌ی منتخب") },
+  { key: "newsletter", label: L("خبرنامه") },
 ] as const;
 
 const visible = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
@@ -38,6 +41,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function HomeMartShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, HOMEMART_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = homemartPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -104,7 +108,7 @@ function Svg({ name, className = "hm-ico" }: { name: string; className?: string 
   );
 }
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
 const pic = (p: Product) => safeUrl(p.images[0]);
 const productPath = (p: Product) => `/product/${p.id}`;
@@ -133,10 +137,10 @@ function Title({ title, text, path, textPath }: { title?: string; text?: string;
   const last = words.length > 1 ? words.pop() : undefined;
   return (
     <div className="hm-title">
-      <h2 {...(path ? ed(path, "text", "عنوان بخش") : {})}>
+      <h2 {...(path ? ed(path, "text", L("عنوان بخش")) : {})}>
         {words.join(" ")} {last && <em>{last}</em>}
       </h2>
-      {text && <p {...(textPath ? ed(textPath, "text", "زیرعنوان") : {})}>{text}</p>}
+      {text && <p {...(textPath ? ed(textPath, "text", L("زیرعنوان")) : {})}>{text}</p>}
     </div>
   );
 }
@@ -162,10 +166,10 @@ function ProductCard({ view, p, cat }: { view: View; p: Product; cat?: number })
             {img ? <img src={img} alt={p.name} loading="lazy" /> : <b>{p.name.charAt(0)}</b>}
           </span>
         </PageLink>
-        <Act view={view} op="wish" id={p.id} className={`hm-wish${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+        <Act view={view} op="wish" id={p.id} className={`hm-wish${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
           <Svg name="heart" />
         </Act>
-        {soldOut ? <span className="hm-tag dark">ناموجود</span> : onSale(p) ? <span className="hm-tag red">{fa(percentOff(p))}٪ تخفیف</span> : p.badge ? <span className="hm-tag">{p.badge}</span> : null}
+        {soldOut ? <span className="hm-tag dark">{L("ناموجود")}</span> : onSale(p) ? <span className="hm-tag red">{fa(percentOff(p))}{L("٪ تخفیف")}</span> : p.badge ? <span className="hm-tag">{p.badge}</span> : null}
       </div>
       <div className="hm-card-body">
         <PageLink to={productPath(p)} link={view.link} className="hm-card-name">
@@ -175,7 +179,7 @@ function ProductCard({ view, p, cat }: { view: View; p: Product; cat?: number })
         {view.visitor.ratings?.[p.id] && <Stars value={view.visitor.ratings[p.id]!.avg} count={view.visitor.ratings[p.id]!.count} />}
         <div className="hm-card-foot">
           <Price view={view} p={p} />
-          {p.stock !== undefined && <small>موجودی: {fa(p.stock)}</small>}
+          {p.stock !== undefined && <small>{L("موجودی:")} {fa(p.stock)}</small>}
         </div>
       </div>
     </article>
@@ -188,7 +192,7 @@ function Empty({ view, text }: { view: View; text: string }) {
       <Svg name="bag" className="hm-empty-ico" />
       <p>{text}</p>
       <PageLink to="/shop" link={view.link} className="hm-btn">
-        رفتن به فروشگاه
+        {L("رفتن به فروشگاه")}
       </PageLink>
     </div>
   );
@@ -198,7 +202,7 @@ function Trail({ view, items }: { view: View; items: { label: string; to?: strin
   return (
     <nav className="hm-trail">
       <PageLink to="/" link={view.link}>
-        خانه
+        {L("خانه")}
       </PageLink>
       {items.map((t, k) => (
         <span key={k}>
@@ -227,45 +231,45 @@ function Header(view: View) {
       <div className="hm-wrap hm-head-in">
         <nav className="hm-nav">
           <PageLink to="/" link={link} current={view.page === "/"}>
-            خانه
+            {L("خانه")}
           </PageLink>
           <PageLink to="/shop" link={link} current={view.page === "/shop"}>
-            فروشگاه
+            {L("فروشگاه")}
           </PageLink>
           <PageLink to="/contact" link={link} current={view.page === "/contact"}>
-            تماس با ما
+            {L("تماس با ما")}
           </PageLink>
           <PageLink to="/support" link={link} current={view.page.startsWith("/support")}>
-            پشتیبانی
+            {L("پشتیبانی")}
           </PageLink>
           <PageLink to="/cart" link={link} current={view.page === "/cart"}>
-            سبد خرید
+            {L("سبد خرید")}
           </PageLink>
         </nav>
         <PageLink to="/" link={link} className="hm-logo">
-          <b {...ed("basics.fullName", "text", "نام فروشگاه")}>{ctx.data.basics.fullName}</b>
-          <Opt value={ctx.data.site?.tagline} editing={view.editing} edit={ed("site.tagline", "text", "شعار زیر نام")}>
-            <small {...ed("site.tagline", "text", "شعار زیر نام")}>{ctx.data.site?.tagline}</small>
+          <b {...ed("basics.fullName", "text", L("نام فروشگاه"))}>{ctx.data.basics.fullName}</b>
+          <Opt value={ctx.data.site?.tagline} editing={view.editing} edit={ed("site.tagline", "text", L("شعار زیر نام"))}>
+            <small {...ed("site.tagline", "text", L("شعار زیر نام"))}>{ctx.data.site?.tagline}</small>
           </Opt>
         </PageLink>
         <div className="hm-tools">
           <form method="get" action={link("/search")} className="hm-search">
             <Svg name="search" />
-            <input name="q" placeholder="جستجوی محصول..." aria-label="جستجوی محصول" defaultValue={view.page === "/search" ? visitor.query.q : undefined} />
+            <input name="q" placeholder={L("جستجوی محصول...")} aria-label={L("جستجوی محصول")} defaultValue={view.page === "/search" ? visitor.query.q : undefined} />
           </form>
           <PageLink to="/wishlist" link={link} className="hm-icon">
             <Svg name="heart" />
             {wishes > 0 && <b>{fa(wishes)}</b>}
-            <span className="sr-only">علاقه‌مندی‌ها</span>
+            <span className="sr-only">{L("علاقه‌مندی‌ها")}</span>
           </PageLink>
           <PageLink to="/account" link={link} className="hm-icon hm-hide-sm">
             <Svg name="user" />
-            <span className="sr-only">{visitor.customer ? `حساب ${visitor.customer.name}` : "ورود / ثبت‌نام"}</span>
+            <span className="sr-only">{visitor.customer ? Lf("حساب {0}", visitor.customer.name) : L("ورود / ثبت‌نام")}</span>
           </PageLink>
           <PageLink to="/cart" link={link} className="hm-icon">
             <Svg name="cart" />
             {count > 0 && <b>{fa(count)}</b>}
-            <span className="sr-only">سبد خرید</span>
+            <span className="sr-only">{L("سبد خرید")}</span>
           </PageLink>
         </div>
       </div>
@@ -282,17 +286,17 @@ function Footer({ ctx, link, editing, shop, page }: View) {
         <div className="hm-news">
           <div className="hm-wrap hm-news-in">
             <div>
-              <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", "عنوان خبرنامه")}>
-                <h3 {...ed("site.shop.newsletterTitle", "text", "عنوان خبرنامه")}>{shop.newsletterTitle}</h3>
+              <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", L("عنوان خبرنامه"))}>
+                <h3 {...ed("site.shop.newsletterTitle", "text", L("عنوان خبرنامه"))}>{shop.newsletterTitle}</h3>
               </Opt>
-              <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", "متن خبرنامه")}>
-                <p {...ed("site.shop.newsletterText", "text", "متن خبرنامه")}>{shop.newsletterText}</p>
+              <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", L("متن خبرنامه"))}>
+                <p {...ed("site.shop.newsletterText", "text", L("متن خبرنامه"))}>{shop.newsletterText}</p>
               </Opt>
             </div>
             <form method="post" action={link("/_form")} className="hm-news-form">
 <FormMeta kind="newsletter" back={page} />
-              <input name="email" type="email" required placeholder="ایمیل خود را وارد کنید..." aria-label="ایمیل" dir="ltr" />
-              <button type="submit">عضویت</button>
+              <input name="email" type="email" required placeholder={L("ایمیل خود را وارد کنید...")} aria-label={L("ایمیل")} dir="ltr" />
+              <button type="submit">{L("عضویت")}</button>
             </form>
           </div>
         </div>
@@ -305,53 +309,53 @@ function Footer({ ctx, link, editing, shop, page }: View) {
             </span>
             {b.fullName}
           </PageLink>
-          <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "درباره‌ی فروشگاه")}>
-            <p {...ed("site.aboutText", "multiline", "درباره‌ی فروشگاه")}>{site?.aboutText}</p>
+          <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("درباره‌ی فروشگاه"))}>
+            <p {...ed("site.aboutText", "multiline", L("درباره‌ی فروشگاه"))}>{site?.aboutText}</p>
           </Opt>
           <Socials ctx={ctx} editing={editing} className="hm-socials" />
         </div>
         <div>
-          <h4>لینک‌های سریع</h4>
+          <h4>{L("لینک‌های سریع")}</h4>
           <PageLink to="/" link={link}>
-            صفحه‌ی اصلی
+            {L("صفحه‌ی اصلی")}
           </PageLink>
           <PageLink to="/shop" link={link}>
-            فروشگاه
+            {L("فروشگاه")}
           </PageLink>
           <PageLink to="/cart" link={link}>
-            سبد خرید
+            {L("سبد خرید")}
           </PageLink>
           <PageLink to="/wishlist" link={link}>
-            علاقه‌مندی‌ها
+            {L("علاقه‌مندی‌ها")}
           </PageLink>
         </div>
         <div>
-          <h4>خدمات مشتریان</h4>
+          <h4>{L("خدمات مشتریان")}</h4>
           {(shop.perks ?? []).map((x) => (
-            <span key={x.id} {...ed(`${item("site.shop.perks", x.id)}.title`, "text", "خدمت")}>
+            <span key={x.id} {...ed(`${item("site.shop.perks", x.id)}.title`, "text", L("خدمت"))}>
               {x.title}
             </span>
           ))}
         </div>
         <div className="hm-foot-contact">
-          <h4>تماس با ما</h4>
-          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-            <span {...ed("site.address", "text", "نشانی")}>
+          <h4>{L("تماس با ما")}</h4>
+          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+            <span {...ed("site.address", "text", L("نشانی"))}>
               <Svg name="pin" /> {site?.address}
             </span>
           </Opt>
           {b.phone && (
-            <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} {...ed("basics.phone", "text", "تلفن")}>
+            <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} {...ed("basics.phone", "text", L("تلفن"))}>
               <Svg name="phone" /> <bdi dir="ltr">{b.phone}</bdi>
             </a>
           )}
           {b.email && (
-            <a href={`mailto:${b.email}`} {...ed("basics.email", "text", "ایمیل")}>
+            <a href={`mailto:${b.email}`} {...ed("basics.email", "text", L("ایمیل"))}>
               <Svg name="mail" /> <bdi dir="ltr">{b.email}</bdi>
             </a>
           )}
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", "ساعت کاری")}>
-            <span {...ed("site.contactNote", "text", "ساعت کاری")}>
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", L("ساعت کاری"))}>
+            <span {...ed("site.contactNote", "text", L("ساعت کاری"))}>
               <Svg name="clock" /> {site?.contactNote}
             </span>
           </Opt>
@@ -359,7 +363,7 @@ function Footer({ ctx, link, editing, shop, page }: View) {
       </div>
       <div className="hm-wrap hm-foot-end">
         <span>
-          © {fa(new Date().getFullYear())} {b.fullName}. تمامی حقوق محفوظ است.
+          © {fa(new Date().getFullYear())} {b.fullName}{L(". تمامی حقوق محفوظ است.")}
         </span>
       </div>
     </footer>
@@ -370,14 +374,14 @@ function Footer({ ctx, link, editing, shop, page }: View) {
 function BottomNav({ link, page, visitor, shop }: View) {
   const count = priceCart(shop, visitor.cart).count;
   const items: [string, string, string][] = [
-    ["/", "home", "خانه"],
-    ["/shop", "bag", "فروشگاه"],
-    ["/cart", "cart", "سبد خرید"],
-    ["/support", "chat", "پشتیبانی"],
-    ["/account", "user", "حساب"],
+    ["/", "home", L("خانه")],
+    ["/shop", "bag", L("فروشگاه")],
+    ["/cart", "cart", L("سبد خرید")],
+    ["/support", "chat", L("پشتیبانی")],
+    ["/account", "user", L("حساب")],
   ];
   return (
-    <nav className="hm-tabbar" aria-label="منوی پایین">
+    <nav className="hm-tabbar" aria-label={L("منوی پایین")}>
       {items.map(([to, icon, label]) => (
         <PageLink key={to} to={to} link={link} current={page === to || (to === "/support" && page.startsWith("/support"))}>
           <Svg name={icon} />
@@ -411,29 +415,29 @@ function Home(view: View) {
       <section className="hm-hero">
         <div className="hm-wrap hm-hero-in">
           <div className="hm-hero-text">
-            <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "جمله‌ی بالای تیتر")}>
-              <p className="hm-kicker" {...ed("site.shop.heroKicker", "text", "جمله‌ی بالای تیتر")}>
+            <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("جمله‌ی بالای تیتر"))}>
+              <p className="hm-kicker" {...ed("site.shop.heroKicker", "text", L("جمله‌ی بالای تیتر"))}>
                 {shop.heroKicker}
               </p>
             </Opt>
-            <Opt value={shop.heroTitle} editing={editing} edit={ed("site.shop.heroTitle", "text", "تیتر اصلی")}>
-              <h1 {...ed("site.shop.heroTitle", "text", "تیتر اصلی")}>{shop.heroTitle}</h1>
+            <Opt value={shop.heroTitle} editing={editing} edit={ed("site.shop.heroTitle", "text", L("تیتر اصلی"))}>
+              <h1 {...ed("site.shop.heroTitle", "text", L("تیتر اصلی"))}>{shop.heroTitle}</h1>
             </Opt>
-            <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "multiline", "متن زیر تیتر")}>
-              <p className="hm-hero-sub" {...ed("site.shop.heroText", "multiline", "متن زیر تیتر")}>
+            <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "multiline", L("متن زیر تیتر"))}>
+              <p className="hm-hero-sub" {...ed("site.shop.heroText", "multiline", L("متن زیر تیتر"))}>
                 {shop.heroText}
               </p>
             </Opt>
             <div className="hm-hero-btns">
               <PageLink to="/shop" link={link} className="hm-btn">
-                مشاهده‌ی محصولات
+                {L("مشاهده‌ی محصولات")}
               </PageLink>
               <a href="#hm-best" className="hm-btn ghost">
-                پرفروش‌ترین‌ها
+                {L("پرفروش‌ترین‌ها")}
               </a>
             </div>
           </div>
-          <span className="hm-hero-pic" {...ed("site.shop.heroImage", "image", "عکس بالای صفحه")}>
+          <span className="hm-hero-pic" {...ed("site.shop.heroImage", "image", L("عکس بالای صفحه"))}>
             {hero && <img src={hero} alt="" />}
           </span>
         </div>
@@ -444,10 +448,10 @@ function Home(view: View) {
           <div className="hm-wrap">
             <Title title={shop.bestTitle} text={shop.bestText} path="site.shop.bestTitle" textPath="site.shop.bestText" />
             {/* Category pills: each holds its own radio button, so picking one never scrolls the page. */}
-            <div className="hm-pills" role="radiogroup" aria-label="دسته‌ها">
+            <div className="hm-pills" role="radiogroup" aria-label={L("دسته‌ها")}>
               <label className="hm-pill">
                 <input type="radio" name="hm-cat" defaultChecked />
-                همه
+                {L("همه")}
               </label>
               {cats.map((c) => (
                 <label key={c.id} className="hm-pill">
@@ -474,7 +478,7 @@ function Home(view: View) {
       {on("testimonials") && testimonials.length > 0 && (
         <section className="hm-sec hm-quotes">
           <div className="hm-wrap">
-            <Title title="نظرات مشتریان" text="نظرات خریداران واقعی" />
+            <Title title={L("نظرات مشتریان")} text={L("نظرات خریداران واقعی")} />
             {testimonials.length > 1 && testimonials.map((t, k) => <input key={t.id} type="radio" name="hm-quote" id={`hm-quote-${k}`} className="hm-dot" defaultChecked={k === 0} aria-label={t.name} />)}
             <div className="hm-quote-stack">
               {testimonials.map((t, k) => {
@@ -483,16 +487,16 @@ function Home(view: View) {
                   <figure key={t.id} className="hm-quote">
                     <span className="hm-avatar">{safeUrl(t.image) ? <img src={safeUrl(t.image)} alt="" /> : t.name.charAt(0)}</span>
                     <figcaption>
-                      <b {...ed(`${at}.name`, "text", "نام")}>{t.name}</b>
+                      <b {...ed(`${at}.name`, "text", L("نام"))}>{t.name}</b>
                     </figcaption>
-                    <span className="hm-stars" aria-label={`${t.rating ?? 5} از ۵`}>
+                    <span className="hm-stars" aria-label={Lf("{0} از ۵", fa(t.rating ?? 5))}>
                       {Array.from({ length: t.rating ?? 5 }, (_, s) => (
                         <Svg key={s} name="star" />
                       ))}
                     </span>
-                    <blockquote {...ed(`${at}.text`, "multiline", "متن نظر")}>{t.text}</blockquote>
+                    <blockquote {...ed(`${at}.text`, "multiline", L("متن نظر"))}>{t.text}</blockquote>
                     {t.role && (
-                      <small className="hm-chip" {...ed(`${at}.role`, "text", "توضیح")}>
+                      <small className="hm-chip" {...ed(`${at}.role`, "text", L("توضیح"))}>
                         {t.role}
                       </small>
                     )}
@@ -529,7 +533,7 @@ function Home(view: View) {
                     <div className="hm-card-foot">
                       <Price view={view} p={p} />
                       <PageLink to={productPath(p)} link={link} className="hm-more">
-                        ادامه <Svg name="down" />
+                        {L("ادامه")} <Svg name="down" />
                       </PageLink>
                     </div>
                   </div>
@@ -538,7 +542,7 @@ function Home(view: View) {
             </div>
             <div className="hm-center">
               <PageLink to={`/category/${showcaseCat.id}`} link={link} className="hm-btn ghost">
-                مشاهده‌ی همه‌ی {showcaseCat.name}
+                {L("مشاهده‌ی همه‌ی")} {showcaseCat.name}
               </PageLink>
             </div>
           </div>
@@ -557,12 +561,12 @@ function Banners({ view, list, wide }: { view: View; list: NonNullable<Shop["ban
           const img = <img src={safeUrl(x.image)} alt={x.title ?? ""} loading="lazy" />;
           const at = `${item("site.shop.banners", x.id)}.image`;
           return href ? (
-            <a key={x.id} href={href} className="hm-banner" {...outside(href)} {...ed(at, "image", "عکس بنر")}>
+            <a key={x.id} href={href} className="hm-banner" {...outside(href)} {...ed(at, "image", L("عکس بنر"))}>
               {img}
             </a>
           ) : (
             <PageLink key={x.id} to="/shop" link={view.link} className="hm-banner">
-              <span {...ed(at, "image", "عکس بنر")}>{img}</span>
+              <span {...ed(at, "image", L("عکس بنر"))}>{img}</span>
             </PageLink>
           );
         })}
@@ -578,7 +582,7 @@ function Offers({ view, offers }: { view: View; offers: Product[] }) {
   return (
     <section className="hm-sec hm-offers">
       <div className="hm-wrap">
-        <Title title={view.shop.discountTitle} text="فرصت‌های استثنایی خرید" path="site.shop.discountTitle" />
+        <Title title={view.shop.discountTitle} text={L("فرصت‌های استثنایی خرید")} path="site.shop.discountTitle" />
         {n > 1 && offers.map((p, k) => <input key={p.id} type="radio" name="hm-offer" id={`hm-offer-${k}`} className="hm-dot" defaultChecked={k === 0} aria-label={p.name} />)}
         <div className="hm-offer-stack">
           {offers.map((p, k) => {
@@ -587,14 +591,14 @@ function Offers({ view, offers }: { view: View; offers: Product[] }) {
               <article key={p.id} className="hm-offer" data-product={p.id}>
                 <PageLink to={productPath(p)} link={view.link} className="hm-offer-pic">
                   {pic(p) && <img src={pic(p)} alt={p.name} loading="lazy" />}
-                  <span className="hm-tag red">{fa(percentOff(p))}٪</span>
+                  <span className="hm-tag red">{fa(percentOff(p))}{L("٪")}</span>
                 </PageLink>
                 <div className="hm-offer-info">
                   <PageLink to={productPath(p)} link={view.link}>
                     <h3>{p.name}</h3>
                   </PageLink>
                   <span className="hm-chip green">
-                    <Svg name="check" /> تضمین اصالت
+                    <Svg name="check" /> {L("تضمین اصالت")}
                   </span>
                   {(p.specs ?? []).length > 0 && (
                     <div className="hm-specs-chips">
@@ -607,18 +611,18 @@ function Offers({ view, offers }: { view: View; offers: Product[] }) {
                     <s>{money(view, p.price)}</s>
                     <span>
                       <b>{money(view, unitPrice(p))}</b>
-                      <i>{fa(percentOff(p))}٪ تخفیف</i>
+                      <i>{fa(percentOff(p))}{L("٪ تخفیف")}</i>
                     </span>
                   </div>
-                  <div className="hm-timer" title="زمان باقی‌مانده تا پایان تخفیف">
+                  <div className="hm-timer" title={L("زمان باقی‌مانده تا پایان تخفیف")}>
                     <span className="hm-timer-label">
-                      <Svg name="clock" /> باقی‌مانده:
+                      <Svg name="clock" /> {L("باقی‌مانده:")}
                     </span>
                     {(
                       [
-                        [left.m, "دقیقه"],
-                        [left.h, "ساعت"],
-                        [left.d, "روز"],
+                        [left.m, L("دقیقه")],
+                        [left.h, L("ساعت")],
+                        [left.d, L("روز")],
                       ] as [number, string][]
                     ).map(([v, l]) => (
                       <span key={l} className="hm-timer-box">
@@ -630,10 +634,10 @@ function Offers({ view, offers }: { view: View; offers: Product[] }) {
                 </div>
                 {n > 1 && (
                   <>
-                    <label htmlFor={`hm-offer-${(k + n - 1) % n}`} className="hm-arrow prev" title="قبلی">
+                    <label htmlFor={`hm-offer-${(k + n - 1) % n}`} className="hm-arrow prev" title={L("قبلی")}>
                       <Svg name="right" />
                     </label>
-                    <label htmlFor={`hm-offer-${(k + 1) % n}`} className="hm-arrow next" title="بعدی">
+                    <label htmlFor={`hm-offer-${(k + 1) % n}`} className="hm-arrow next" title={L("بعدی")}>
                       <Svg name="left" />
                     </label>
                     <div className="hm-dots">
@@ -662,12 +666,12 @@ function Listing(view: View & { categoryId?: string }) {
   const here = view.categoryId ? `/category/${view.categoryId}` : "/shop";
   return (
     <section className="hm-wrap hm-shop">
-      <Trail view={view} items={cat ? [{ label: "فروشگاه", to: "/shop" }, { label: cat.name }] : [{ label: "فروشگاه" }]} />
+      <Trail view={view} items={cat ? [{ label: L("فروشگاه"), to: "/shop" }, { label: cat.name }] : [{ label: L("فروشگاه") }]} />
       <div className="hm-shop-in">
         <form method="get" action={link(here)} className="hm-box hm-filters">
-          <h2>فیلترها</h2>
+          <h2>{L("فیلترها")}</h2>
           <label>
-            مرتب‌سازی
+            {L("مرتب‌سازی")}
             <select name="sort" defaultValue={q.sort ?? "new"}>
               {SORTS().map(([v, l]) => (
                 <option key={v} value={v}>
@@ -677,14 +681,14 @@ function Listing(view: View & { categoryId?: string }) {
             </select>
           </label>
           <label>
-            جستجو
-            <input name="q" defaultValue={q.q} placeholder="نام محصول..." />
+            {L("جستجو")}
+            <input name="q" defaultValue={q.q} placeholder={L("نام محصول...")} />
           </label>
           {!view.categoryId && (
             <label>
-              دسته‌بندی
+              {L("دسته‌بندی")}
               <select name="cat" defaultValue={q.cat ?? ""}>
-                <option value="">همه</option>
+                <option value="">{L("همه")}</option>
                 {cats.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -694,27 +698,27 @@ function Listing(view: View & { categoryId?: string }) {
             </label>
           )}
           <fieldset>
-            <legend>محدوده‌ی قیمت (تومان)</legend>
-            <input name="min" inputMode="numeric" defaultValue={q.min} placeholder="از" aria-label="کمترین قیمت" />
-            <input name="max" inputMode="numeric" defaultValue={q.max} placeholder="تا" aria-label="بیشترین قیمت" />
+            <legend>{L("محدوده‌ی قیمت (تومان)")}</legend>
+            <input name="min" inputMode="numeric" defaultValue={q.min} placeholder={L("از")} aria-label={L("کمترین قیمت")} />
+            <input name="max" inputMode="numeric" defaultValue={q.max} placeholder={L("تا")} aria-label={L("بیشترین قیمت")} />
           </fieldset>
           <label className="hm-check">
-            <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(q.sale)} /> فقط تخفیف‌دارها
+            <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(q.sale)} /> {L("فقط تخفیف‌دارها")}
           </label>
           <label className="hm-check">
-            <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(q.stock)} /> فقط کالاهای موجود
+            <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(q.stock)} /> {L("فقط کالاهای موجود")}
           </label>
           <button type="submit" className="hm-btn">
-            اعمال فیلترها
+            {L("اعمال فیلترها")}
           </button>
           <PageLink to={here} link={link} className="hm-btn ghost">
-            حذف همه‌ی فیلترها
+            {L("حذف همه‌ی فیلترها")}
           </PageLink>
         </form>
         <div>
           <div className="hm-shop-head">
-            <h1>{cat?.name ?? "همه‌ی محصولات"}</h1>
-            <small>{fa(list.length)} محصول</small>
+            <h1>{cat?.name ?? L("همه‌ی محصولات")}</h1>
+            <small>{fa(list.length)} {L("محصول")}</small>
           </div>
           {list.length ? (
             <div className="hm-grid three">
@@ -723,7 +727,7 @@ function Listing(view: View & { categoryId?: string }) {
               ))}
             </div>
           ) : (
-            <p className="hm-box hm-notice">محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید.</p>
+            <p className="hm-box hm-notice">{L("محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید.")}</p>
           )}
         </div>
       </div>
@@ -747,7 +751,7 @@ function ProductPage(view: View & { id: string }) {
   return (
     <>
       <section className="hm-wrap hm-product">
-        <Trail view={view} items={[{ label: "فروشگاه", to: "/shop" }, ...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : []), { label: p.name }]} />
+        <Trail view={view} items={[{ label: L("فروشگاه"), to: "/shop" }, ...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : []), { label: p.name }]} />
         <div className="hm-product-in" data-product={p.id}>
           {/* Gallery: the thumbnails pick the large picture; the large picture opens full screen. */}
           <div className="hm-box hm-gallery">
@@ -768,7 +772,7 @@ function ProductPage(view: View & { id: string }) {
               <div className="hm-thumbs">
                 {imgs.map((src, k) => (
                   <label key={k} className="hm-thumb">
-                    <input type="radio" name="hm-gal" defaultChecked={k === 0} aria-label={`عکس ${fa(k + 1)}`} />
+                    <input type="radio" name="hm-gal" defaultChecked={k === 0} aria-label={Lf("عکس {0}", fa(k + 1))} />
                     <img src={src} alt="" />
                   </label>
                 ))}
@@ -777,16 +781,16 @@ function ProductPage(view: View & { id: string }) {
           </div>
           <div className="hm-box hm-pinfo">
             <h1>{p.name}</h1>
-            {p.stock !== undefined && <small className="hm-muted">موجودی: {fa(p.stock)}</small>}
+            {p.stock !== undefined && <small className="hm-muted">{L("موجودی:")} {fa(p.stock)}</small>}
             <div className="hm-pprice">
               {onSale(p) && (
                 <span>
                   <s>{money(view, p.price)}</s>
-                  <i className="hm-tag red static">{fa(percentOff(p))}٪ تخفیف</i>
+                  <i className="hm-tag red static">{fa(percentOff(p))}{L("٪ تخفیف")}</i>
                 </span>
               )}
               <b>{money(view, unitPrice(p))}</b>
-              {onSale(p) && <small className="hm-green">قیمت ویژه</small>}
+              {onSale(p) && <small className="hm-green">{L("قیمت ویژه")}</small>}
             </div>
             {p.description && (
               <p className="hm-pdesc">
@@ -804,7 +808,7 @@ function ProductPage(view: View & { id: string }) {
               </dl>
             )}
             {soldOut ? (
-              <p className="hm-stock out">این محصول فعلاً ناموجود است.</p>
+              <p className="hm-stock out">{L("این محصول فعلاً ناموجود است.")}</p>
             ) : (
               <form method="post" action={link("/_cart")} className="hm-buy">
                 <input type="hidden" name="op" value="add" />
@@ -812,34 +816,34 @@ function ProductPage(view: View & { id: string }) {
                 <input type="hidden" name="back" value="/cart" />
                 <OptionPicker p={p} />
                 <p className="hm-stock">
-                  <Svg name="check" /> موجود{p.stock !== undefined && !p.variants?.length && ` — ${fa(p.stock)} عدد`}
+                  <Svg name="check" /> {L("موجود")}{p.stock !== undefined && !p.variants?.length && Lf(" — {0} عدد", fa(p.stock))}
                 </p>
                 <div className="hm-buy-row">
                   <label className="hm-qty">
-                    تعداد:
+                    {L("تعداد:")}
                     <input type="number" name="qty" min={1} max={p.stock ?? 20} defaultValue={1} />
                   </label>
                 </div>
                 <button type="submit" className="hm-btn wide">
-                  <Svg name="cart" /> افزودن به سبد خرید
+                  <Svg name="cart" /> {L("افزودن به سبد خرید")}
                 </button>
               </form>
             )}
-            <Act view={view} op="wish" id={p.id} className={`hm-wish-line${wished ? " on" : ""}`} label="علاقه‌مندی">
-              <Svg name="heart" /> {wished ? "در فهرست علاقه‌مندی‌های شماست" : "افزودن به علاقه‌مندی‌ها"}
+            <Act view={view} op="wish" id={p.id} className={`hm-wish-line${wished ? " on" : ""}`} label={L("علاقه‌مندی")}>
+              <Svg name="heart" /> {wished ? L("در فهرست علاقه‌مندی‌های شماست") : L("افزودن به علاقه‌مندی‌ها")}
             </Act>
             <div className="hm-share">
-              اشتراک‌گذاری:
-              <a href={`https://t.me/share/url?text=${share}`} target="_blank" rel="noopener noreferrer" aria-label="تلگرام">
+              {L("اشتراک‌گذاری:")}
+              <a href={`https://t.me/share/url?text=${share}`} target="_blank" rel="noopener noreferrer" aria-label={L("تلگرام")}>
                 <Icon name="telegram" />
               </a>
-              <a href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener noreferrer" aria-label="واتس‌اپ">
+              <a href={`https://wa.me/?text=${share}`} target="_blank" rel="noopener noreferrer" aria-label={L("واتس‌اپ")}>
                 <Icon name="whatsapp" />
               </a>
             </div>
             {cat && (
               <p className="hm-muted">
-                دسته‌بندی:{" "}
+                {L("دسته‌بندی:")}{" "}
                 <PageLink to={`/category/${cat.id}`} link={link}>
                   {cat.name}
                 </PageLink>
@@ -847,10 +851,10 @@ function ProductPage(view: View & { id: string }) {
             )}
             <ul className="hm-assure">
               <li>
-                <Svg name="truck" /> ارسال به سراسر کشور
+                <Svg name="truck" /> {L("ارسال به سراسر کشور")}
               </li>
               <li>
-                <Svg name="shield" /> ضمانت اصالت کالا
+                <Svg name="shield" /> {L("ضمانت اصالت کالا")}
               </li>
             </ul>
           </div>
@@ -862,7 +866,7 @@ function ProductPage(view: View & { id: string }) {
       {related.length > 0 && (
         <section className="hm-sec">
           <div className="hm-wrap">
-            <Title title="محصولات مشابه" />
+            <Title title={L("محصولات مشابه")} />
             <div className="hm-grid four">
               {related.map((x) => (
                 <ProductCard key={x.id} view={view} p={x} />
@@ -891,9 +895,9 @@ function Cart(view: View) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <section className="hm-wrap hm-inner">
-      <PageHead view={view} title="سبد خرید" />
+      <PageHead view={view} title={L("سبد خرید")} />
       {cart.lines.length === 0 ? (
-        <Empty view={view} text="سبد خرید شما خالی است." />
+        <Empty view={view} text={L("سبد خرید شما خالی است.")} />
       ) : (
         <div className="hm-cart">
           <div className="hm-box hm-lines">
@@ -908,47 +912,47 @@ function Cart(view: View) {
                   </PageLink>
                   {l.size && (
                     <small>
-                      {l.product.optionLabel || "انتخاب"}: {l.size}
+                      {l.product.optionLabel || L("انتخاب")}: {l.size}
                     </small>
                   )}
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="hm-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     +
                   </Act>
                   <span>{fa(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     −
                   </Act>
                 </div>
                 <b className="hm-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="hm-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="hm-remove" label={L("حذف از سبد")}>
                   <Svg name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="hm-box hm-sum">
-            <h2>خلاصه‌ی سفارش</h2>
+            <h2>{L("خلاصه‌ی سفارش")}</h2>
             <dl>
-              <dt>جمع کالاها ({fa(cart.count)})</dt>
+              <dt>{Lf("جمع کالاها ({0})", fa(cart.count))}</dt>
               <dd>{money(view, cart.subtotal)}</dd>
               {cart.discount > 0 && (
                 <>
-                  <dt>کد تخفیف</dt>
+                  <dt>{L("کد تخفیف")}</dt>
                   <dd className="hm-off">− {money(view, cart.discount)}</dd>
                 </>
               )}
-              <dt>هزینه‌ی ارسال</dt>
-              <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-              <dt className="total">مبلغ قابل پرداخت</dt>
+              <dt>{L("هزینه‌ی ارسال")}</dt>
+              <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+              <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
               <dd className="total">{money(view, cart.total)}</dd>
             </dl>
-            {shop.freeShippingFrom && cart.shipping > 0 ? <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small> : null}
+            {shop.freeShippingFrom && cart.shipping > 0 ? <small>{L("برای خریدهای بالای")} {money(view, shop.freeShippingFrom)} {L("ارسال رایگان است.")}</small> : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="hm-btn wide">
-              ادامه‌ی فرایند خرید
+              {L("ادامه‌ی فرایند خرید")}
             </PageLink>
           </aside>
         </div>
@@ -961,9 +965,9 @@ function Wishlist(view: View) {
   const items = visible(view.shop).filter((p) => view.visitor.wishlist.includes(p.id));
   return (
     <section className="hm-wrap hm-inner">
-      <PageHead view={view} title="علاقه‌مندی‌ها" />
+      <PageHead view={view} title={L("علاقه‌مندی‌ها")} />
       {items.length === 0 ? (
-        <Empty view={view} text="فهرست علاقه‌مندی‌های شما خالی است." />
+        <Empty view={view} text={L("فهرست علاقه‌مندی‌های شما خالی است.")} />
       ) : (
         <div className="hm-grid four">
           {items.map((p) => (
@@ -981,11 +985,11 @@ function Search(view: View) {
   const found = words.length ? visible(view.shop).filter((p) => words.every((w) => `${p.name} ${p.description ?? ""}`.includes(w))) : [];
   return (
     <section className="hm-wrap hm-inner">
-      <PageHead view={view} title="جستجو" />
+      <PageHead view={view} title={L("جستجو")} />
       <form method="get" action={view.link("/search")} className="hm-box hm-search-big">
-        <input name="q" defaultValue={q} placeholder="نام محصول را بنویسید..." aria-label="جستجو" />
+        <input name="q" defaultValue={q} placeholder={L("نام محصول را بنویسید...")} aria-label={L("جستجو")} />
         <button type="submit" className="hm-btn">
-          <Svg name="search" /> جستجو
+          <Svg name="search" /> {L("جستجو")}
         </button>
       </form>
       {words.length > 0 &&
@@ -996,7 +1000,7 @@ function Search(view: View) {
             ))}
           </div>
         ) : (
-          <p className="hm-box hm-notice">محصولی با «{q}» یافت نشد.</p>
+          <p className="hm-box hm-notice">{Lf("محصولی با «{0}» یافت نشد.", q)}</p>
         ))}
     </section>
   );
@@ -1013,58 +1017,58 @@ function Checkout(view: View) {
   if (cart.lines.length === 0)
     return (
       <section className="hm-wrap hm-inner">
-        <PageHead view={view} title="ثبت سفارش" />
-        <Empty view={view} text="سبد خرید شما خالی است؛ اول چند محصول اضافه کنید." />
+        <PageHead view={view} title={L("ثبت سفارش")} />
+        <Empty view={view} text={L("سبد خرید شما خالی است؛ اول چند محصول اضافه کنید.")} />
       </section>
     );
   return (
     <section className="hm-wrap hm-inner">
-      <PageHead view={view} title="ثبت سفارش" trail={[{ label: "سبد خرید", to: "/cart" }, { label: "ثبت سفارش" }]} />
+      <PageHead view={view} title={L("ثبت سفارش")} trail={[{ label: L("سبد خرید"), to: "/cart" }, { label: L("ثبت سفارش") }]} />
       <div className="hm-cart">
         <form method="post" action={link("/_order")} className="hm-box hm-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="hm-error">{error}</p>}
           {!me && (
             <p className="full hm-muted">
-              مشتری قبلی هستید؟{" "}
+              {L("مشتری قبلی هستید؟")}{" "}
               <PageLink to="/account" link={link}>
-                وارد شوید
+                {L("وارد شوید")}
               </PageLink>{" "}
-              تا سفارش در حسابتان ثبت شود.
+              {L("تا سفارش در حسابتان ثبت شود.")}
             </p>
           )}
           <label>
-            نام و نام خانوادگی *
+            {L("نام و نام خانوادگی *")}
             <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
+            {L("شماره‌ی موبایل *")}
             <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
+            {L("شهر")}
             <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
+            {L("کد پستی")}
             <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
+            {L("نشانی کامل *")}
             <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
+            {L("توضیحات سفارش")}
             <textarea name="note" maxLength={400} rows={2} />
           </label>
           {/* Left empty by people; filled only by spam robots. */}
           <input name="website" tabIndex={-1} autoComplete="off" className="hm-trap" aria-hidden="true" />
           <button type="submit" className="hm-btn full">
-            ثبت سفارش
+            {L("ثبت سفارش")}
           </button>
         </form>
         <aside className="hm-box hm-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="hm-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
@@ -1079,17 +1083,17 @@ function Checkout(view: View) {
           <dl>
             {cart.discount > 0 && (
               <>
-                <dt>کد تخفیف «{cart.coupon}»</dt>
+                <dt>{Lf("کد تخفیف «{0}»", cart.coupon ?? "")}</dt>
                 <dd className="hm-off">− {money(view, cart.discount)}</dd>
               </>
             )}
-            <dt>هزینه‌ی ارسال</dt>
-            <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-            <dt className="total">مبلغ قابل پرداخت</dt>
+            <dt>{L("هزینه‌ی ارسال")}</dt>
+            <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+            <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
             <dd className="total">{money(view, cart.total)}</dd>
           </dl>
           {shop.paymentNote && (
-            <p className="hm-pay" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>
+            <p className="hm-pay" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>
               {shop.paymentNote}
             </p>
           )}
@@ -1102,7 +1106,7 @@ function Checkout(view: View) {
 function Account(view: View) {
   return (
     <section className="hm-wrap hm-inner">
-      <PageHead view={view} title={view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام"} />
+      <PageHead view={view} title={view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام")} />
       <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
     </section>
   );
@@ -1117,16 +1121,16 @@ function Thanks(view: View) {
         <span className="hm-done" aria-hidden="true">
           <Svg name="check" />
         </span>
-        <h1>سفارش شما ثبت شد</h1>
+        <h1>{L("سفارش شما ثبت شد")}</h1>
         {code && (
           <p>
-            کد پیگیری سفارش: <b dir="ltr">{code}</b>
+            {L("کد پیگیری سفارش:")} <b dir="ltr">{code}</b>
           </p>
         )}
-        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
         {shop.paymentNote && <p className="hm-pay">{shop.paymentNote}</p>}
         <PageLink to="/shop" link={view.link} className="hm-btn">
-          بازگشت به فروشگاه
+          {L("بازگشت به فروشگاه")}
         </PageLink>
       </div>
     </section>
@@ -1136,6 +1140,7 @@ function Thanks(view: View) {
 /* ───────────── Example content (from the user's own HomeMart shop) ───────────── */
 
 export function homemartSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return homemartSampleEn();
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`hm-${n}`);
   const soon = (days: number) => new Date(Date.now() + days * 86400000 + 5 * 3600000).toISOString();

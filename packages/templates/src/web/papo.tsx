@@ -16,31 +16,34 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { PAPO_EN } from "./papo.en";
+import { papoSampleEn } from "./papo.sample-en";
 import { AccountPage, CouponBox, hasChoices, InfoPage, infoPages, onSale, OptionPicker, percentOff, Reviews, saleProducts, shopkitCss, SORTS, SpecsTable, Stars, timeLeft, filterProducts, PriceFilterBox } from "./shopkit";
 import { mapEmbed } from "./golsara";
 import { BookingPicker, TrackBooking, bookingCss } from "./booking";
 
 export const PAPO_BLOCKS = [
-  { key: "sales", label: "کارت‌های حراج رنگی" },
-  { key: "new", label: "محصولات جدید (تب حیوان‌ها)" },
-  { key: "promo", label: "بنر دورنگ پیشنهاد ویژه" },
-  { key: "best", label: "پرفروش‌ها" },
-  { key: "services", label: "خدمات (آرایش، هتل…)" },
-  { key: "quotes", label: "نظر مشتری‌ها" },
-  { key: "newsletter", label: "خبرنامه" },
-  { key: "perks", label: "نوار قهوه‌ای ویژگی‌ها" },
-  { key: "blog", label: "آخرین مطالب بلاگ" },
+  { key: "sales", label: L("کارت‌های حراج رنگی") },
+  { key: "new", label: L("محصولات جدید (تب حیوان‌ها)") },
+  { key: "promo", label: L("بنر دورنگ پیشنهاد ویژه") },
+  { key: "best", label: L("پرفروش‌ها") },
+  { key: "services", label: L("خدمات (آرایش، هتل…)") },
+  { key: "quotes", label: L("نظر مشتری‌ها") },
+  { key: "newsletter", label: L("خبرنامه") },
+  { key: "perks", label: L("نوار قهوه‌ای ویژگی‌ها") },
+  { key: "blog", label: L("آخرین مطالب بلاگ") },
 ] as const;
 
 /** Pages the owner can switch off; their menu items go with them. */
 export const PAPO_OPTIONAL_PAGES = [
-  { path: "/about", label: "صفحه‌ی درباره‌ی ما" },
-  { path: "/pricing", label: "صفحه‌ی تعرفه‌ها" },
-  { path: "/blog", label: "صفحه‌ی بلاگ" },
+  { path: "/about", label: L("صفحه‌ی درباره‌ی ما") },
+  { path: "/pricing", label: L("صفحه‌ی تعرفه‌ها") },
+  { path: "/blog", label: L("صفحه‌ی بلاگ") },
 ] as const;
 
 /** A pet shop's booking hours: Saturday to Thursday, 9 to 20, an hour each, two at a time. */
-const petSchedule = (): Schedule => ({ ...defaultSchedule(), days: [6, 0, 1, 2, 3, 4], start: "09:00", end: "20:00", slot: 60, capacity: 2, ahead: 21 });
+export const petSchedule = (): Schedule => ({ ...defaultSchedule(), days: [6, 0, 1, 2, 3, 4], start: "09:00", end: "20:00", slot: 60, capacity: 2, ahead: 21 });
 
 /** Goods of the shop: every product but the services and the plans. */
 const visible = (shop: Shop | undefined) => {
@@ -83,6 +86,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function PapoShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, PAPO_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = papoPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -109,7 +113,7 @@ export function PapoShop(props: TemplateProps) {
   else
     body = (
       <>
-        <PageTop view={view} title="اطلاعات" />
+        <PageTop view={view} title={L("اطلاعات")} />
         <div className="pp-wrap pp-sec">
           <InfoPage data={ctx.data} page={page} link={view.link} editing={view.editing} visitor={view.visitor} />
         </div>
@@ -193,12 +197,12 @@ function Svg({ name, className = "pp-ico" }: { name: string; className?: string 
   );
 }
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
-const faDec = (n: number) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
+const faDec = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { maximumFractionDigits: 3 }).format(n);
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
 const faDate = (iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => {
   const d = new Date(iso.length <= 10 ? `${iso}T12:00:00Z` : iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "Asia/Tehran", ...opts });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(templateLocale() === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { timeZone: "Asia/Tehran", ...opts });
 };
 const pic = (p: Product, k = 0) => safeUrl(p.images[k]);
 const productPath = (p: Product) => `/product/${p.id}`;
@@ -243,10 +247,10 @@ function Price({ view, p }: { view: View; p: Product }) {
 
 function Badge({ p }: { p: Product }) {
   const soldOut = p.stock === 0;
-  if (soldOut) return <span className="pp-badge out">ناموجود</span>;
+  if (soldOut) return <span className="pp-badge out">{L("ناموجود")}</span>;
   return (
     <span className="pp-badges">
-      {onSale(p) && <span className="pp-badge off">{fa(percentOff(p))}٪ تخفیف</span>}
+      {onSale(p) && <span className="pp-badge off">{fa(percentOff(p))}{L("٪ تخفیف")}</span>}
       {p.badge && <span className="pp-badge hot">{p.badge}</span>}
     </span>
   );
@@ -269,14 +273,14 @@ function ProductCard({ view, p, i = 0, row }: { view: View; p: Product; i?: numb
         </PageLink>
         <Badge p={p} />
         <div className="pp-card-acts">
-          <Act view={view} op="wish" id={p.id} className={`pp-round${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+          <Act view={view} op="wish" id={p.id} className={`pp-round${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
             <Svg name="heart" />
           </Act>
-          <PageLink to={productPath(p)} link={view.link} className="pp-round" label="دیدن محصول">
+          <PageLink to={productPath(p)} link={view.link} className="pp-round" label={L("دیدن محصول")}>
             <Svg name="eye" />
           </PageLink>
           {!soldOut && !hasChoices(p) && (
-            <Act view={view} op="add" id={p.id} className="pp-round" label="افزودن به سبد خرید">
+            <Act view={view} op="add" id={p.id} className="pp-round" label={L("افزودن به سبد خرید")}>
               <Svg name="bag" />
             </Act>
           )}
@@ -294,11 +298,11 @@ function ProductCard({ view, p, i = 0, row }: { view: View; p: Product; i?: numb
             {!soldOut &&
               (hasChoices(p) ? (
                 <PageLink to={productPath(p)} link={view.link} className="pp-btn small ghost">
-                  انتخاب گزینه‌ها
+                  {L("انتخاب گزینه‌ها")}
                 </PageLink>
               ) : (
-                <Act view={view} op="add" id={p.id} className="pp-btn small ghost" label="افزودن به سبد خرید">
-                  افزودن به سبد
+                <Act view={view} op="add" id={p.id} className="pp-btn small ghost" label={L("افزودن به سبد خرید")}>
+                  {L("افزودن به سبد")}
                 </Act>
               ))}
           </>
@@ -321,15 +325,15 @@ function Pic({ src, path, label, className }: { src?: string; path: string; labe
 /** A centred heading with an optional line of text under it. */
 function Head({ view, title, titlePath, text, textPath, fallback }: { view: View; title?: string; titlePath?: string; text?: string; textPath?: string; fallback?: string }) {
   // A heading without a path is fixed text (nothing to edit on the page).
-  const edit = titlePath ? ed(titlePath, "text", "تیتر") : undefined;
+  const edit = titlePath ? ed(titlePath, "text", L("تیتر")) : undefined;
   return (
     <div className="pp-head-c">
       <Opt value={title || fallback} editing={view.editing} edit={edit}>
         <h2 {...edit}>{title || fallback}</h2>
       </Opt>
       {textPath && (
-        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", "متن زیر تیتر")}>
-          <p {...ed(textPath, "text", "متن زیر تیتر")}>{text}</p>
+        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", L("متن زیر تیتر"))}>
+          <p {...ed(textPath, "text", L("متن زیر تیتر"))}>{text}</p>
         </Opt>
       )}
     </div>
@@ -341,7 +345,7 @@ function Empty({ view, text }: { view: View; text: string }) {
     <div className="pp-wrap pp-empty">
       <p className="pp-notice">{text}</p>
       <PageLink to="/shop" link={view.link} className="pp-btn">
-        بازگشت به فروشگاه
+        {L("بازگشت به فروشگاه")}
       </PageLink>
     </div>
   );
@@ -350,22 +354,23 @@ function Empty({ view, text }: { view: View; text: string }) {
 /* ───────────── Pet shop data: animals, services, plans, team ───────────── */
 
 /** The animals a product is for, read from its "مناسب برای" spec ("سگ، گربه"). */
-const PETS: [string, string][] = [
-  ["dog", "سگ"],
-  ["cat", "گربه"],
-  ["bird", "پرنده"],
-  ["rodent", "جوندگان"],
-  ["fish", "ماهی"],
+const PETS = (): [string, string][] => [
+  ["dog", L("سگ")],
+  ["cat", L("گربه")],
+  ["bird", L("پرنده")],
+  ["rodent", L("جوندگان")],
+  ["fish", L("ماهی")],
 ];
 const FOR = "مناسب برای";
 const allLive = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
-const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label)?.value;
+// a spec by its Persian label, or the same label in the site's language (the English sample says "Suitable for")
+const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label || s.label.trim() === L(label))?.value;
 const isFor = (p: Product, pet: string) => {
-  const label = PETS.find(([k]) => k === pet)?.[1];
+  const label = PETS().find(([k]) => k === pet)?.[1];
   return Boolean(label && (specOf(p, FOR) ?? "").includes(label));
 };
 /** Animals that have products in the shop (the menu and the filter show only these). */
-const petsOf = (shop: Shop) => PETS.filter(([k]) => visible(shop).some((p) => isFor(p, k)));
+const petsOf = (shop: Shop) => PETS().filter(([k]) => visible(shop).some((p) => isFor(p, k)));
 /** The services (grooming, hotel…): products of the services category, booked by day and time. */
 const servicesOf = (shop: Shop | undefined) => allLive(shop).filter((p) => shop?.showcaseCategoryId && p.categoryId === shop.showcaseCategoryId);
 const plansOf = (shop: Shop | undefined) => allLive(shop).filter((p) => shop?.plansCategoryId && p.categoryId === shop.plansCategoryId);
@@ -404,38 +409,38 @@ function menu(view: View): MenuItem[] {
   const shop = view.shop;
   const cats = shopCats(shop);
   const shopSub = [
-    ...petsOf(shop).map(([k, label]) => ({ to: `/shop?pet=${k}`, label: `برای ${label}` })),
+    ...petsOf(shop).map(([k, label]) => ({ to: `/shop?pet=${k}`, label: Lf("برای {0}", label) })),
     ...cats.map((c) => ({ to: `/category/${c.id}`, label: c.name })),
-    ...(visible(shop).some(onSale) ? [{ to: "/shop?sale=1", label: "حراج" }] : []),
+    ...(visible(shop).some(onSale) ? [{ to: "/shop?sale=1", label: L("حراج") }] : []),
   ];
   const services = servicesOf(shop);
   const svcSub = [
     ...services.map((p) => ({ to: `/service/${p.id}`, label: p.name })),
-    { to: "/booking", label: "نوبت‌دهی آنلاین" },
-    { to: "/track", label: "پیگیری نوبت" },
+    { to: "/booking", label: L("نوبت‌دهی آنلاین") },
+    { to: "/track", label: L("پیگیری نوبت") },
   ];
   const pages = [
-    pageOn(data, "/about") && { to: "/about", label: "درباره‌ی ما" },
-    pageOn(data, "/pricing") && plansOf(shop).length > 0 && { to: "/pricing", label: "تعرفه‌ها" },
-    { to: "/account", label: "حساب کاربری" },
+    pageOn(data, "/about") && { to: "/about", label: L("درباره‌ی ما") },
+    pageOn(data, "/pricing") && plansOf(shop).length > 0 && { to: "/pricing", label: L("تعرفه‌ها") },
+    { to: "/account", label: L("حساب کاربری") },
     ...(shop.pages ?? []).filter((p) => !p.hidden).map((p) => ({ to: `/page/${p.slug}`, label: p.title })),
   ].filter(Boolean) as { to: string; label: string }[];
   return [
-    { to: "/", label: "خانه" },
-    { to: "/shop", label: "فروشگاه", sub: shopSub.length ? shopSub : undefined },
-    ...(services.length ? [{ to: "/services", label: "خدمات", sub: svcSub }] : []),
-    { to: pages[0]?.to ?? "/account", label: "صفحات", sub: pages },
-    ...(pageOn(data, "/blog") && livePosts(shop).length > 0 ? [{ to: "/blog", label: "بلاگ" }] : []),
-    { to: "/contact", label: "تماس با ما" },
+    { to: "/", label: L("خانه") },
+    { to: "/shop", label: L("فروشگاه"), sub: shopSub.length ? shopSub : undefined },
+    ...(services.length ? [{ to: "/services", label: L("خدمات"), sub: svcSub }] : []),
+    { to: pages[0]?.to ?? "/account", label: L("صفحات"), sub: pages },
+    ...(pageOn(data, "/blog") && livePosts(shop).length > 0 ? [{ to: "/blog", label: L("بلاگ") }] : []),
+    { to: "/contact", label: L("تماس با ما") },
   ];
 }
 
 const isHere = (view: View, m: MenuItem) => {
   const p = view.page;
   if (m.to === "/") return p === "/";
-  if (m.label === "فروشگاه") return p === "/shop" || /^\/(category|product)\//.test(p);
-  if (m.label === "خدمات") return ["/services", "/booking", "/track"].includes(p) || p.startsWith("/service/");
-  if (m.label === "صفحات") return ["/about", "/pricing", "/account"].includes(p) || p.startsWith("/page/");
+  if (m.label === L("فروشگاه")) return p === "/shop" || /^\/(category|product)\//.test(p);
+  if (m.label === L("خدمات")) return ["/services", "/booking", "/track"].includes(p) || p.startsWith("/service/");
+  if (m.label === L("صفحات")) return ["/about", "/pricing", "/account"].includes(p) || p.startsWith("/page/");
   return p === m.to || p.startsWith(`${m.to}/`);
 };
 
@@ -444,8 +449,8 @@ function Logo({ view, className = "pp-logo" }: { view: View; className?: string 
   const logo = safeUrl(b.avatarUrl);
   return (
     <PageLink to="/" link={view.link} className={className}>
-      {logo && <img src={logo} alt="" {...ed("basics.avatarUrl", "image", "لوگو")} />}
-      <b {...ed("basics.fullName", "text", "نام فروشگاه")}>{b.fullName}</b>
+      {logo && <img src={logo} alt="" {...ed("basics.avatarUrl", "image", L("لوگو"))} />}
+      <b {...ed("basics.fullName", "text", L("نام فروشگاه"))}>{b.fullName}</b>
     </PageLink>
   );
 }
@@ -482,19 +487,19 @@ function Icons({ view }: { view: View }) {
   const count = priceCart(shop, visitor.cart).count;
   return (
     <div className="pp-icons">
-      <label htmlFor="pp-find" className="pp-icon" title="جست‌وجو">
+      <label htmlFor="pp-find" className="pp-icon" title={L("جست‌وجو")}>
         <Svg name="search" />
-        <span className="sr-only">جست‌وجو</span>
+        <span className="sr-only">{L("جست‌وجو")}</span>
       </label>
       <PageLink to="/wishlist" link={link} className="pp-icon">
         <Svg name="heart" />
         {visitor.wishlist.length > 0 && <i>{fa(visitor.wishlist.length)}</i>}
-        <span className="sr-only">علاقه‌مندی‌ها</span>
+        <span className="sr-only">{L("علاقه‌مندی‌ها")}</span>
       </PageLink>
       <PageLink to="/cart" link={link} className="pp-icon">
         <Svg name="bag" />
         <i>{fa(count)}</i>
-        <span className="sr-only">سبد خرید</span>
+        <span className="sr-only">{L("سبد خرید")}</span>
       </PageLink>
       {visitor.customer ? (
         <PageLink to="/account" link={link} className="pp-sign">
@@ -504,7 +509,7 @@ function Icons({ view }: { view: View }) {
       ) : (
         <label htmlFor="pp-login" className="pp-sign">
           <Svg name="user" />
-          <span>ورود</span>
+          <span>{L("ورود")}</span>
         </label>
       )}
     </div>
@@ -515,13 +520,13 @@ function Icons({ view }: { view: View }) {
 function FindBar({ view }: { view: View }) {
   return (
     <>
-      <input type="checkbox" id="pp-find" className="pp-find-tog" aria-label="جست‌وجو" />
+      <input type="checkbox" id="pp-find" className="pp-find-tog" aria-label={L("جست‌وجو")} />
       <form method="get" action={view.link("/search")} className="pp-find">
-        <input name="q" type="search" placeholder="دنبال چه می‌گردید؟ غذای گربه، قلاده…" aria-label="جست‌وجو" defaultValue={view.visitor.query.q} />
+        <input name="q" type="search" placeholder={L("دنبال چه می‌گردید؟ غذای گربه، قلاده…")} aria-label={L("جست‌وجو")} defaultValue={view.visitor.query.q} />
         <button type="submit" className="pp-btn small">
-          جست‌وجو
+          {L("جست‌وجو")}
         </button>
-        <label htmlFor="pp-find" className="pp-find-x" aria-label="بستن">
+        <label htmlFor="pp-find" className="pp-find-x" aria-label={L("بستن")}>
           <Svg name="close" />
         </label>
       </form>
@@ -535,7 +540,7 @@ function Drawer({ view }: { view: View }) {
   const b = ctx.data.basics;
   return (
     <details className="pp-menu">
-      <summary className="pp-icon pp-burger" aria-label="منو">
+      <summary className="pp-icon pp-burger" aria-label={L("منو")}>
         <Svg name="menu" className="pp-ico pp-burger-ico" />
       </summary>
       <div className="pp-drawer">
@@ -546,8 +551,8 @@ function Drawer({ view }: { view: View }) {
           </span>
         </div>
         <form method="get" action={link("/search")} className="pp-drawer-find">
-          <input name="q" type="search" placeholder="جست‌وجوی محصول" aria-label="جست‌وجو" />
-          <button type="submit" aria-label="جست‌وجو">
+          <input name="q" type="search" placeholder={L("جست‌وجوی محصول")} aria-label={L("جست‌وجو")} />
+          <button type="submit" aria-label={L("جست‌وجو")}>
             <Svg name="search" />
           </button>
         </form>
@@ -561,7 +566,7 @@ function Drawer({ view }: { view: View }) {
                 </summary>
                 <div>
                   <PageLink to={m.to} link={link}>
-                    همه‌ی {m.label}
+                    {L("همه‌ی")} {m.label}
                   </PageLink>
                   {m.sub.map((x) => (
                     <PageLink key={x.to} to={x.to} link={link} current={view.page === x.to}>
@@ -577,15 +582,15 @@ function Drawer({ view }: { view: View }) {
             ),
           )}
           <PageLink to="/wishlist" link={link} className="pp-fold-link">
-            علاقه‌مندی‌ها ({fa(view.visitor.wishlist.length)})
+            {Lf("علاقه‌مندی‌ها ({0})", fa(view.visitor.wishlist.length))}
           </PageLink>
         </nav>
         <PageLink to="/account" link={link} className="pp-btn wide">
-          {view.visitor.customer ? "حساب من" : "ورود / ثبت‌نام"}
+          {view.visitor.customer ? L("حساب من") : L("ورود / ثبت‌نام")}
         </PageLink>
         {servicesOf(view.shop).length > 0 && (
           <PageLink to="/booking" link={link} className="pp-btn wide ghost">
-            نوبت‌دهی آنلاین
+            {L("نوبت‌دهی آنلاین")}
           </PageLink>
         )}
         <div className="pp-drawer-info">
@@ -628,19 +633,19 @@ function Newsletter({ view }: { view: View }) {
     <section className="pp-news">
       <div className="pp-wrap pp-news-in">
         <div className="pp-news-text">
-          <h2 {...ed("site.shop.newsletterTitle", "text", "تیتر خبرنامه")}>
+          <h2 {...ed("site.shop.newsletterTitle", "text", L("تیتر خبرنامه"))}>
             <Accent text={shop.newsletterTitle} />
           </h2>
-          <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", "متن خبرنامه")}>
-            <p {...ed("site.shop.newsletterText", "text", "متن خبرنامه")}>{shop.newsletterText}</p>
+          <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", L("متن خبرنامه"))}>
+            <p {...ed("site.shop.newsletterText", "text", L("متن خبرنامه"))}>{shop.newsletterText}</p>
           </Opt>
           <form method="post" action={view.link("/_form")} className="pp-news-form">
             <FormMeta kind="newsletter" back={view.page} />
-            <input name="email" type="email" required placeholder="ایمیل شما" aria-label="ایمیل" dir="ltr" />
-            <button type="submit">عضویت</button>
+            <input name="email" type="email" required placeholder={L("ایمیل شما")} aria-label={L("ایمیل")} dir="ltr" />
+            <button type="submit">{L("عضویت")}</button>
           </form>
         </div>
-        <span className="pp-news-pic" {...ed("site.shop.lookImage", "image", "عکس کنار خبرنامه")}>
+        <span className="pp-news-pic" {...ed("site.shop.lookImage", "image", L("عکس کنار خبرنامه"))}>
           {img && <img src={img} alt="" loading="lazy" />}
         </span>
       </div>
@@ -658,38 +663,38 @@ function Footer(view: View) {
       <div className="pp-wrap pp-foot-cols">
         <div className="pp-foot-brand">
           <Logo view={view} />
-          <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", "معرفی کوتاه")}>
-            <p {...ed("basics.summary", "multiline", "معرفی کوتاه")}>{b.summary}</p>
+          <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", L("معرفی کوتاه"))}>
+            <p {...ed("basics.summary", "multiline", L("معرفی کوتاه"))}>{b.summary}</p>
           </Opt>
           <Socials ctx={ctx} editing={editing} className="pp-socials" />
         </div>
         <div>
-          <h3>فروشگاه</h3>
+          <h3>{L("فروشگاه")}</h3>
           {petsOf(shop).map(([k, label]) => (
             <PageLink key={k} to={`/shop?pet=${k}`} link={link}>
-              برای {label}
+              {L("برای")} {label}
             </PageLink>
           ))}
           <PageLink to="/shop?sale=1" link={link}>
-            حراج
+            {L("حراج")}
           </PageLink>
         </div>
         <div>
-          <h3>راهنما</h3>
+          <h3>{L("راهنما")}</h3>
           {servicesOf(shop).length > 0 && (
             <PageLink to="/booking" link={link}>
-              نوبت‌دهی آنلاین
+              {L("نوبت‌دهی آنلاین")}
             </PageLink>
           )}
           <PageLink to="/track" link={link}>
-            پیگیری نوبت
+            {L("پیگیری نوبت")}
           </PageLink>
           <PageLink to="/account" link={link}>
-            حساب کاربری
+            {L("حساب کاربری")}
           </PageLink>
           {pageOn(ctx.data, "/about") && (
             <PageLink to="/about" link={link}>
-              درباره‌ی ما
+              {L("درباره‌ی ما")}
             </PageLink>
           )}
           {pages.map((p) => (
@@ -699,9 +704,9 @@ function Footer(view: View) {
           ))}
         </div>
         <div className="pp-foot-contact">
-          <h3>تماس با ما</h3>
-          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-            <p {...ed("site.address", "text", "نشانی")}>{site?.address || b.location}</p>
+          <h3>{L("تماس با ما")}</h3>
+          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+            <p {...ed("site.address", "text", L("نشانی"))}>{site?.address || b.location}</p>
           </Opt>
           {b.email && (
             <a href={`mailto:${b.email}`} dir="ltr">
@@ -713,13 +718,13 @@ function Footer(view: View) {
               {b.phone}
             </a>
           )}
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", "ساعت کاری")}>
-            <p {...ed("site.contactNote", "text", "ساعت کاری")}>{site?.contactNote}</p>
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", L("ساعت کاری"))}>
+            <p {...ed("site.contactNote", "text", L("ساعت کاری"))}>{site?.contactNote}</p>
           </Opt>
         </div>
       </div>
       <div className="pp-wrap pp-foot-bottom">
-        <small>© همه‌ی حقوق برای {b.fullName} محفوظ است.</small>
+        <small>{L("© همه‌ی حقوق برای")} {b.fullName} {L("محفوظ است.")}</small>
       </div>
       <span className="pp-foot-pet" aria-hidden="true" />
     </footer>
@@ -735,39 +740,39 @@ function LoginPopup({ view }: { view: View }) {
   return (
     <>
       <input type="checkbox" id="pp-login" className="pp-pop-in" aria-hidden="true" tabIndex={-1} />
-      <div className="pp-pop" role="dialog" aria-label="ورود یا ثبت‌نام">
-        <label htmlFor="pp-login" className="pp-pop-shade" aria-label="بستن" />
+      <div className="pp-pop" role="dialog" aria-label={L("ورود یا ثبت‌نام")}>
+        <label htmlFor="pp-login" className="pp-pop-shade" aria-label={L("بستن")} />
         <div className="pp-pop-box">
-          <label htmlFor="pp-login" className="pp-pop-x" aria-label="بستن">
+          <label htmlFor="pp-login" className="pp-pop-x" aria-label={L("بستن")}>
             <Svg name="close" />
           </label>
           <input type="radio" name="pp-lt" id="pp-lt-1" className="pp-lt" defaultChecked />
           <input type="radio" name="pp-lt" id="pp-lt-2" className="pp-lt" />
           <div className="pp-lt-tabs">
-            <label htmlFor="pp-lt-1">ورود</label>
-            <label htmlFor="pp-lt-2">ثبت‌نام</label>
+            <label htmlFor="pp-lt-1">{L("ورود")}</label>
+            <label htmlFor="pp-lt-2">{L("ثبت‌نام")}</label>
           </div>
           <form method="post" action={link("/_account")} className="pp-pop-form">
             <input type="hidden" name="op" value="login" />
             <label>
               <span>
-                شماره‌ی موبایل <i>*</i>
+                {L("شماره‌ی موبایل")} <i>*</i>
               </span>
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
             </label>
             <label>
               <span>
-                رمز عبور <i>*</i>
+                {L("رمز عبور")} <i>*</i>
               </span>
               <input name="password" type="password" required autoComplete="current-password" />
             </label>
             <button type="submit" className="pp-btn wide">
-              ورود
+              {L("ورود")}
             </button>
             <small>
-              رمز را فراموش کرده‌اید؟{" "}
+              {L("رمز را فراموش کرده‌اید؟")}{" "}
               <PageLink to="/contact" link={link}>
-                با ما تماس بگیرید
+                {L("با ما تماس بگیرید")}
               </PageLink>
             </small>
           </form>
@@ -775,24 +780,24 @@ function LoginPopup({ view }: { view: View }) {
             <input type="hidden" name="op" value="register" />
             <label>
               <span>
-                نام و نام خانوادگی <i>*</i>
+                {L("نام و نام خانوادگی")} <i>*</i>
               </span>
               <input name="name" required maxLength={80} autoComplete="name" />
             </label>
             <label>
               <span>
-                شماره‌ی موبایل <i>*</i>
+                {L("شماره‌ی موبایل")} <i>*</i>
               </span>
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
             </label>
             <label>
               <span>
-                رمز عبور (دست‌کم ۶ نویسه) <i>*</i>
+                {L("رمز عبور (دست‌کم ۶ نویسه)")} <i>*</i>
               </span>
               <input name="password" type="password" required minLength={6} autoComplete="new-password" />
             </label>
             <button type="submit" className="pp-btn wide">
-              ساخت حساب
+              {L("ساخت حساب")}
             </button>
           </form>
         </div>
@@ -810,12 +815,12 @@ function MiniCart({ view }: { view: View }) {
   return (
     <>
       <input type="checkbox" id="pp-mc" className="pp-pop-in pp-mc-in" defaultChecked aria-hidden="true" tabIndex={-1} />
-      <div className="pp-mc" role="dialog" aria-label="سبد خرید">
-        <label htmlFor="pp-mc" className="pp-pop-shade" aria-label="بستن" />
+      <div className="pp-mc" role="dialog" aria-label={L("سبد خرید")}>
+        <label htmlFor="pp-mc" className="pp-pop-shade" aria-label={L("بستن")} />
         <aside className="pp-mc-box">
           <header>
-            <h2>سبد خرید شما ({fa(cart.count)})</h2>
-            <label htmlFor="pp-mc">بستن</label>
+            <h2>{Lf("سبد خرید شما ({0})", fa(cart.count))}</h2>
+            <label htmlFor="pp-mc">{L("بستن")}</label>
           </header>
           <div className="pp-mc-lines">
             {cart.lines.map((l) => (
@@ -829,11 +834,11 @@ function MiniCart({ view }: { view: View }) {
                   </PageLink>
                   {l.size && <small>{l.size}</small>}
                   <div className="pp-stepper">
-                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                       −
                     </Act>
                     <span>{fa(l.qty)}</span>
-                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                       +
                     </Act>
                   </div>
@@ -841,7 +846,7 @@ function MiniCart({ view }: { view: View }) {
                     {fa(l.qty)} × {money(view, l.unit)}
                   </small>
                 </div>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="pp-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="pp-remove" label={L("حذف از سبد")}>
                   <Svg name="close" />
                 </Act>
               </div>
@@ -849,14 +854,14 @@ function MiniCart({ view }: { view: View }) {
           </div>
           <footer>
             <p>
-              <span>جمع کالاها:</span>
+              <span>{L("جمع کالاها:")}</span>
               <b>{money(view, cart.subtotal)}</b>
             </p>
             <PageLink to="/cart" link={link} className="pp-btn ghost wide">
-              دیدن سبد خرید
+              {L("دیدن سبد خرید")}
             </PageLink>
             <PageLink to="/checkout" link={link} className="pp-btn wide">
-              ادامه و پرداخت
+              {L("ادامه و پرداخت")}
             </PageLink>
           </footer>
         </aside>
@@ -869,10 +874,10 @@ function MiniCart({ view }: { view: View }) {
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
-  const text = d ? `${fa(d)} روز${h ? ` و ${fa(h)} ساعت` : ""}` : h ? `${fa(h)} ساعت${m ? ` و ${fa(m)} دقیقه` : ""}` : `${fa(Math.max(1, m))} دقیقه`;
+  const text = d ? (h ? Lf("{0} روز و {1} ساعت", fa(d), fa(h)) : Lf("{0} روز", fa(d))) : h ? (m ? Lf("{0} ساعت و {1} دقیقه", fa(h), fa(m)) : Lf("{0} ساعت", fa(h))) : Lf("{0} دقیقه", fa(Math.max(1, m)));
   return (
     <span className="pp-clock">
-      <Svg name="clock" /> {text} تا پایان حراج
+      <Svg name="clock" /> {text} {L("تا پایان حراج")}
     </span>
   );
 }
@@ -881,12 +886,12 @@ function SaleClock({ p }: { p: Product }) {
 
 const PER_PAGE = 12;
 const VIEWS: [string, string, string][] = [
-  ["list", "list", "نمایش فهرستی"],
-  ["2", "grid2", "دو ستونه"],
-  ["3", "grid3", "سه ستونه"],
-  ["4", "grid4", "چهار ستونه"],
+  ["list", "list", L("نمایش فهرستی")],
+  ["2", "grid2", L("دو ستونه")],
+  ["3", "grid3", L("سه ستونه")],
+  ["4", "grid4", L("چهار ستونه")],
 ];
-const sizesOf = (p: Product) => (p.options ?? []).find((o) => /وزن|سایز|اندازه|طول/.test(o.name))?.values.map((v) => v.label) ?? p.sizes ?? [];
+const sizesOf = (p: Product) => (p.options ?? []).find((o) => /وزن|سایز|اندازه|طول|weight|size|length/i.test(o.name))?.values.map((v) => v.label) ?? p.sizes ?? [];
 
 /** Hidden fields that keep the other filters when one of them changes. */
 function Keep({ query, skip }: { query: Record<string, string>; skip: string[] }) {
@@ -917,8 +922,8 @@ function Listing(view: View & { categoryId?: string }) {
   const base = filterProducts(all, shop.categories ?? [], q, categoryId);
   const list = base.list.filter((p) => (!q.size || sizesOf(p).includes(q.size)) && (!q.pet || isFor(p, q.pet)));
   const { cats, cat } = base;
-  const pet = PETS.find(([k]) => k === q.pet)?.[1];
-  const title = cat?.name ?? (q.sale ? "حراج ویژه" : pet ? `محصولات ${pet}` : "فروشگاه");
+  const pet = PETS().find(([k]) => k === q.pet)?.[1];
+  const title = cat?.name ?? (q.sale ? L("حراج ویژه") : pet ? Lf("محصولات {0}", pet) : L("فروشگاه"));
   const here = categoryId ? `/category/${categoryId}` : "/shop";
   const mode = VIEWS.some(([k]) => k === q.view) ? q.view! : "3";
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
@@ -927,15 +932,15 @@ function Listing(view: View & { categoryId?: string }) {
   const from = list.length ? (at - 1) * PER_PAGE + 1 : 0;
   return (
     <>
-      <Banner view={view} title={title} items={cat ? [{ label: "فروشگاه", to: "/shop" }, { label: cat.name }] : [{ label: title }]} />
+      <Banner view={view} title={title} items={cat ? [{ label: L("فروشگاه"), to: "/shop" }, { label: cat.name }] : [{ label: title }]} />
       <section className="pp-wrap pp-plp">
         <div className="pp-plp-main">
           <div className="pp-plp-bar">
             <label htmlFor="pp-ftog" className="pp-ftog-btn">
-              <Svg name="list" /> فیلترها
+              <Svg name="list" /> {L("فیلترها")}
             </label>
             <small>
-              {fa(from)}–{fa(from ? from + shown.length - 1 : 0)} از {fa(list.length)} محصول
+              {fa(from)}–{fa(from ? from + shown.length - 1 : 0)} {L("از")} {fa(list.length)} {L("محصول")}
             </small>
             <SortMenu view={view} here={here} />
             <div className="pp-views">
@@ -953,24 +958,24 @@ function Listing(view: View & { categoryId?: string }) {
               ))}
             </div>
           ) : (
-            <p className="pp-notice">{base.active || list.length !== base.list.length ? "محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید." : "هنوز محصولی اضافه نشده است."}</p>
+            <p className="pp-notice">{base.active || list.length !== base.list.length ? L("محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید.") : L("هنوز محصولی اضافه نشده است.")}</p>
           )}
           {pages > 1 && (
-            <nav className="pp-pager" aria-label="صفحه‌ها">
+            <nav className="pp-pager" aria-label={L("صفحه‌ها")}>
               {Array.from({ length: pages }, (_, k) => k + 1).map((n) => (
                 <a key={n} href={`${link(here)}${qsOf(q, { p: n === 1 ? undefined : String(n) })}`} aria-current={n === at || undefined}>
                   {fa(n)}
                 </a>
               ))}
               {at < pages && (
-                <a href={`${link(here)}${qsOf(q, { p: String(at + 1) })}`} aria-label="صفحه‌ی بعد">
+                <a href={`${link(here)}${qsOf(q, { p: String(at + 1) })}`} aria-label={L("صفحه‌ی بعد")}>
                   <Svg name="left" />
                 </a>
               )}
             </nav>
           )}
         </div>
-        <input type="checkbox" id="pp-ftog" className="pp-ftog" aria-label="نمایش فیلترها" />
+        <input type="checkbox" id="pp-ftog" className="pp-ftog" aria-label={L("نمایش فیلترها")} />
         <Sidebar view={view} here={here} cats={cats} cat={cat} />
       </section>
     </>
@@ -997,10 +1002,10 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
   const sizes = [...new Set(inCat.flatMap(sizesOf))];
   return (
     <aside className="pp-side">
-      <SideBox title="دسته‌ها">
+      <SideBox title={L("دسته‌ها")}>
         <nav className="pp-side-cats">
           <PageLink to="/shop" link={link} current={!cat}>
-            همه‌ی محصولات <small>{fa(all.length)}</small>
+            {L("همه‌ی محصولات")} <small>{fa(all.length)}</small>
           </PageLink>
           {cats.map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link} current={cat?.id === c.id}>
@@ -1013,11 +1018,11 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
       <form method="get" action={link(here)} className="pp-facets">
         <Keep query={q} skip={["size", "sale", "stock", "p", "pet"]} />
         {petsOf(shop).length > 0 && (
-          <SideBox title="برای چه حیوانی؟">
+          <SideBox title={L("برای چه حیوانی؟")}>
             <div className="pp-sizes pp-pets">
               <label>
                 <input type="radio" name="pet" value="" defaultChecked={!q.pet} />
-                <span>همه</span>
+                <span>{L("همه")}</span>
               </label>
               {petsOf(shop).map(([k, label]) => (
                 <label key={k}>
@@ -1029,7 +1034,7 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
           </SideBox>
         )}
         {sizes.length > 0 && (
-          <SideBox title="وزن و اندازه">
+          <SideBox title={L("وزن و اندازه")}>
             <div className="pp-sizes">
               {sizes.map((s) => (
                 <label key={s}>
@@ -1040,22 +1045,22 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
             </div>
           </SideBox>
         )}
-        <SideBox title="فقط">
+        <SideBox title={L("فقط")}>
           <label className="pp-check">
             <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(q.sale)} />
-            <span>تخفیف‌دارها</span>
+            <span>{L("تخفیف‌دارها")}</span>
           </label>
           <label className="pp-check">
             <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(q.stock)} />
-            <span>کالاهای موجود</span>
+            <span>{L("کالاهای موجود")}</span>
           </label>
         </SideBox>
         <div className="pp-facets-foot">
           <button type="submit" className="pp-btn small">
-            اعمال فیلترها
+            {L("اعمال فیلترها")}
           </button>
           <a href={link(here)} className="pp-under">
-            حذف فیلترها
+            {L("حذف فیلترها")}
           </a>
         </div>
       </form>
@@ -1070,7 +1075,7 @@ function SortMenu({ view, here }: { view: View; here: string }) {
   return (
     <details className="pp-sort">
       <summary>
-        مرتب‌سازی: <b>{now[1]}</b>
+        {L("مرتب‌سازی:")} <b>{now[1]}</b>
         <Svg name="down" className="pp-ico pp-caret" />
       </summary>
       <div className="pp-sort-list">
@@ -1093,7 +1098,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
   const prices = visible(view.shop).map(unitPrice);
   if (!prices.length) return null;
   return (
-    <SideBox title="قیمت">
+    <SideBox title={L("قیمت")}>
       <PriceFilterBox link={view.link} here={here} query={view.visitor.query} prices={prices} buttonClass="pp-btn tiny" />
     </SideBox>
   );
@@ -1104,7 +1109,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 /** "Arrives between ۲۸ آبان and ۲ آذر": three to seven days from today, in the Persian calendar. */
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
-  return `از فردا، ${faDate(day(1), { weekday: "long", day: "numeric", month: "long" })}`;
+  return Lf("از فردا، {0}", faDate(day(1), { weekday: "long", day: "numeric", month: "long" }));
 }
 
 function ProductPage(view: View & { id: string }) {
@@ -1112,7 +1117,7 @@ function ProductPage(view: View & { id: string }) {
   const all = visible(shop);
   // A plan (or a class without sessions) has a product page too, outside the goods' order.
   const p = allLive(shop).find((x) => x.id === view.id);
-  if (!p) return <Empty view={view} text="این محصول پیدا نشد." />;
+  if (!p) return <Empty view={view} text={L("این محصول پیدا نشد.")} />;
   const k = all.indexOf(p);
   const prev = k > 0 ? all[k - 1] : undefined;
   const next = k >= 0 ? all[k + 1] : undefined;
@@ -1126,21 +1131,21 @@ function ProductPage(view: View & { id: string }) {
   const perks = (shop.perks ?? []).slice(0, 4);
   const hasReturns = (shop.pages ?? []).find((x) => !x.hidden && /return|shipping|send|ersal/.test(x.slug));
   const tabs = [
-    { id: "desc", label: "توضیحات" },
-    { id: "specs", label: "مشخصات" },
-    { id: "reviews", label: `نظرها${rating?.count ? ` (${fa(rating.count)})` : ""}` },
+    { id: "desc", label: L("توضیحات") },
+    { id: "specs", label: L("مشخصات") },
+    { id: "reviews", label: rating?.count ? Lf("نظرها ({0})", fa(rating.count)) : L("نظرها") },
   ];
   return (
     <>
-      <Trail view={view} items={[{ label: "فروشگاه", to: "/shop" }, ...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : []), { label: p.name }]}>
+      <Trail view={view} items={[{ label: L("فروشگاه"), to: "/shop" }, ...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : []), { label: p.name }]}>
         <span className="pp-prevnext">
           {prev && (
-            <PageLink to={productPath(prev)} link={link} label={`قبلی: ${prev.name}`}>
+            <PageLink to={productPath(prev)} link={link} label={Lf("قبلی: {0}", prev.name)}>
               <Svg name="right" />
             </PageLink>
           )}
           {next && (
-            <PageLink to={productPath(next)} link={link} label={`بعدی: ${next.name}`}>
+            <PageLink to={productPath(next)} link={link} label={Lf("بعدی: {0}", next.name)}>
               <Svg name="left" />
             </PageLink>
           )}
@@ -1148,7 +1153,7 @@ function ProductPage(view: View & { id: string }) {
       </Trail>
       <section className="pp-wrap pp-product" data-product={p.id}>
         <div className={`pp-gallery pp-n${Math.min(imgs.length, 6)}`}>
-          {imgs.length > 1 && imgs.slice(0, 6).map((_, i) => <input key={i} type="radio" name="pp-g" id={`pp-g-${i}`} className="pp-g" defaultChecked={i === 0} aria-label={`عکس ${fa(i + 1)}`} />)}
+          {imgs.length > 1 && imgs.slice(0, 6).map((_, i) => <input key={i} type="radio" name="pp-g" id={`pp-g-${i}`} className="pp-g" defaultChecked={i === 0} aria-label={Lf("عکس {0}", fa(i + 1))} />)}
           <div className="pp-thumbs">
             {imgs.length > 1 &&
               imgs.slice(0, 6).map((src, i) => (
@@ -1177,20 +1182,20 @@ function ProductPage(view: View & { id: string }) {
           <h1>{p.name}</h1>
           {rating?.count ? (
             <a href="#pp-tab-reviews" className="pp-rating">
-              <Stars value={rating.avg} /> <small>({fa(rating.count)} نظر)</small>
+              <Stars value={rating.avg} /> <small>({fa(rating.count)} {L("نظر)")}</small>
             </a>
           ) : null}
           <div className="pp-info-price">
             <Price view={view} p={p} />
-            {onSale(p) && !soldOut && <span className="pp-save">{fa(percentOff(p))}٪ تخفیف</span>}
+            {onSale(p) && !soldOut && <span className="pp-save">{fa(percentOff(p))}{L("٪ تخفیف")}</span>}
           </div>
           <SaleClock p={p} />
           {p.description && <p className="pp-desc">{p.description.split("\n")[0]}</p>}
           <p className="pp-avail">
-            وضعیت: {soldOut ? <b className="out">ناموجود</b> : <b className="in">{p.stock !== undefined && p.stock <= 3 ? `فقط ${fa(p.stock)} عدد موجود است` : "موجود"}</b>}
+            {L("وضعیت:")} {soldOut ? <b className="out">{L("ناموجود")}</b> : <b className="in">{p.stock !== undefined && p.stock <= 3 ? Lf("فقط {0} عدد موجود است", fa(p.stock)) : L("موجود")}</b>}
           </p>
           {soldOut ? (
-            <p className="pp-notice">این محصول فعلاً ناموجود است.</p>
+            <p className="pp-notice">{L("این محصول فعلاً ناموجود است.")}</p>
           ) : (
             <form method="post" action={link("/_cart")} className="pp-buy">
               <input type="hidden" name="op" value="add" />
@@ -1198,21 +1203,21 @@ function ProductPage(view: View & { id: string }) {
               <OptionPicker p={p} />
               <div className="pp-buy-row">
                 <label className="pp-qty">
-                  <span className="sr-only">تعداد</span>
+                  <span className="sr-only">{L("تعداد")}</span>
                   <input type="number" name="qty" min={1} max={p.stock ?? 20} defaultValue={1} />
                 </label>
                 <button type="submit" name="back" value={view.page} className="pp-btn">
-                  افزودن به سبد خرید
+                  {L("افزودن به سبد خرید")}
                 </button>
               </div>
               <button type="submit" name="back" value="/checkout" className="pp-btn grey wide">
-                خرید فوری
+                {L("خرید فوری")}
               </button>
             </form>
           )}
           <div className="pp-links">
-            <Act view={view} op="wish" id={p.id} className="pp-linkbtn" label="علاقه‌مندی">
-              <Svg name="heart" /> {wished ? "در فهرست علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+            <Act view={view} op="wish" id={p.id} className="pp-linkbtn" label={L("علاقه‌مندی")}>
+              <Svg name="heart" /> {wished ? L("در فهرست علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}
             </Act>
             {hasReturns && (
               <PageLink to={`/page/${hasReturns.slug}`} link={link} className="pp-linkbtn">
@@ -1220,11 +1225,11 @@ function ProductPage(view: View & { id: string }) {
               </PageLink>
             )}
             <PageLink to="/contact" link={link} className="pp-linkbtn">
-              <Svg name="question" /> سؤال درباره‌ی این محصول
+              <Svg name="question" /> {L("سؤال درباره‌ی این محصول")}
             </PageLink>
           </div>
           <p className="pp-eta">
-            <Svg name="truck" /> زودترین زمان تحویل: <b>{deliveryWindow()}</b>
+            <Svg name="truck" /> {L("زودترین زمان تحویل:")} <b>{deliveryWindow()}</b>
           </p>
           {perks.length > 0 && (
             <ul className="pp-perks">
@@ -1239,7 +1244,7 @@ function ProductPage(view: View & { id: string }) {
           <p className="pp-meta">
             {cat && (
               <>
-                دسته:{" "}
+                {L("دسته:")}{" "}
                 <PageLink to={`/category/${cat.id}`} link={link}>
                   {cat.name}
                 </PageLink>
@@ -1271,7 +1276,7 @@ function ProductPage(view: View & { id: string }) {
           </div>
           <div className="pp-tab-panel">
             <SpecsTable p={p} className="pp-specs" />
-            {!(p.specs ?? []).length && <p className="pp-muted">مشخصاتی برای این محصول ثبت نشده است.</p>}
+            {!(p.specs ?? []).length && <p className="pp-muted">{L("مشخصاتی برای این محصول ثبت نشده است.")}</p>}
           </div>
           <div className="pp-tab-panel">
             <Reviews p={p} link={link} page={view.page} visitor={visitor} />
@@ -1280,7 +1285,7 @@ function ProductPage(view: View & { id: string }) {
       </section>
       {related.length + more.length > 0 && (
         <section className="pp-wrap pp-sec">
-          <Head view={view} title="محصولات مرتبط" />
+          <Head view={view} title={L("محصولات مرتبط")} />
           <div className="pp-slide-row">
             {[...related, ...more].map((x, i) => (
               <ProductCard key={x.id} view={view} p={x} i={i} />
@@ -1300,11 +1305,11 @@ function ShareRow({ view, p }: { view: View; p: Product }) {
   if (!has("telegram") && !has("whatsapp")) return null;
   return (
     <p className="pp-meta pp-share">
-      اشتراک‌گذاری:
-      <a href={`https://t.me/share/url?url=&text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label="تلگرام">
+      {L("اشتراک‌گذاری:")}
+      <a href={`https://t.me/share/url?url=&text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label={L("تلگرام")}>
         <Icon name="telegram" className="pp-ico" />
       </a>
-      <a href={`https://wa.me/?text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label="واتس‌اپ">
+      <a href={`https://wa.me/?text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label={L("واتس‌اپ")}>
         <Icon name="whatsapp" className="pp-ico" />
       </a>
     </p>
@@ -1320,12 +1325,12 @@ function BlogSide({ view }: { view: View }) {
   return (
     <aside className="pp-side pp-blog-side">
       <form method="get" action={link("/search")} className="pp-side-search">
-        <input name="q" placeholder="جست‌وجو..." aria-label="جست‌وجو" />
-        <button type="submit" aria-label="جست‌وجو">
+        <input name="q" placeholder={L("جست‌وجو...")} aria-label={L("جست‌وجو")} />
+        <button type="submit" aria-label={L("جست‌وجو")}>
           <Svg name="search" />
         </button>
       </form>
-      <SideBox title="تازه‌ترین مطالب">
+      <SideBox title={L("تازه‌ترین مطالب")}>
         {posts.slice(0, 3).map((p) => (
           <PageLink key={p.id} to={`/blog/${p.id}`} link={link} className="pp-mini">
             <span>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
@@ -1337,7 +1342,7 @@ function BlogSide({ view }: { view: View }) {
         ))}
       </SideBox>
       {cats.length > 0 && (
-        <SideBox title="برچسب‌ها">
+        <SideBox title={L("برچسب‌ها")}>
           <div className="pp-tags">
             {cats.map((c) => (
               <span key={c}>{c}</span>
@@ -1354,9 +1359,9 @@ function Blog(view: View) {
   const posts = livePosts(shop);
   return (
     <>
-      <Trail view={view} items={[{ label: "بلاگ" }]} />
+      <Trail view={view} items={[{ label: L("بلاگ") }]} />
       <section className="pp-wrap">
-        <h1 className="pp-page-title">بلاگ</h1>
+        <h1 className="pp-page-title">{L("بلاگ")}</h1>
       </section>
       <section className="pp-wrap pp-blog">
         <div className="pp-posts">
@@ -1374,17 +1379,17 @@ function Blog(view: View) {
                 </small>
                 <h2>
                   <PageLink to={`/blog/${p.id}`} link={link}>
-                    <span {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</span>
+                    <span {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</span>
                   </PageLink>
                 </h2>
                 <p>{p.excerpt || p.text.slice(0, 200)}</p>
                 <PageLink to={`/blog/${p.id}`} link={link} className="pp-btn tiny ghost">
-                  ادامه‌ی مطلب
+                  {L("ادامه‌ی مطلب")}
                 </PageLink>
               </article>
             );
           })}
-          {!posts.length && <p className="pp-notice">هنوز مطلبی نوشته نشده است.</p>}
+          {!posts.length && <p className="pp-notice">{L("هنوز مطلبی نوشته نشده است.")}</p>}
         </div>
         <BlogSide view={view} />
       </section>
@@ -1404,23 +1409,23 @@ function Post(view: View & { id: string }) {
   const related = posts.filter((x) => x.id !== p.id).slice(0, 2);
   return (
     <>
-      <Trail view={view} items={[{ label: "بلاگ", to: "/blog" }, { label: p.title }]} />
+      <Trail view={view} items={[{ label: L("بلاگ"), to: "/blog" }, { label: p.title }]} />
       <section className="pp-wrap pp-blog">
         <article className="pp-article">
           {p.category && <span className="pp-badge dark">{p.category}</span>}
-          <h1 {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</h1>
+          <h1 {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</h1>
           <small className="pp-post-meta">
             {p.author && `${p.author} · `}
             {p.date && faDate(p.date)}
           </small>
-          {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" className="pp-article-pic" {...ed(`${at}.image`, "image", "عکس")} />}
-          <div className="pp-text" {...ed(`${at}.text`, "multiline", "متن")}>
+          {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" className="pp-article-pic" {...ed(`${at}.image`, "image", L("عکس"))} />}
+          <div className="pp-text" {...ed(`${at}.text`, "multiline", L("متن"))}>
             <Para text={p.text} />
           </div>
           <nav className="pp-post-nav">
             {prev ? (
               <PageLink to={`/blog/${prev.id}`} link={link}>
-                <small>مطلب قبلی</small>
+                <small>{L("مطلب قبلی")}</small>
                 <b>{prev.title}</b>
               </PageLink>
             ) : (
@@ -1428,14 +1433,14 @@ function Post(view: View & { id: string }) {
             )}
             {next && (
               <PageLink to={`/blog/${next.id}`} link={link}>
-                <small>مطلب بعدی</small>
+                <small>{L("مطلب بعدی")}</small>
                 <b>{next.title}</b>
               </PageLink>
             )}
           </nav>
           {related.length > 0 && (
             <div className="pp-related">
-              <h2>شاید این‌ها را هم دوست داشته باشید</h2>
+              <h2>{L("شاید این‌ها را هم دوست داشته باشید")}</h2>
               <div>
                 {related.map((r) => (
                   <PageLink key={r.id} to={`/blog/${r.id}`} link={link} className="pp-rel">
@@ -1463,19 +1468,19 @@ function Contact(view: View) {
   const map = safeUrl(site?.mapUrl);
   const embed = mapEmbed(map);
   const rows: { icon: string; label: string; value?: string; path: string; href?: string }[] = [
-    { icon: "phone", label: "تلفن", value: b.phone, path: "basics.phone", href: b.phone ? telHref(b.phone) : undefined },
-    { icon: "clock", label: "ساعت کاری", value: site?.contactNote, path: "site.contactNote" },
-    { icon: "pin", label: "نشانی", value: site?.address || b.location, path: "site.address" },
+    { icon: "phone", label: L("تلفن"), value: b.phone, path: "basics.phone", href: b.phone ? telHref(b.phone) : undefined },
+    { icon: "clock", label: L("ساعت کاری"), value: site?.contactNote, path: "site.contactNote" },
+    { icon: "pin", label: L("نشانی"), value: site?.address || b.location, path: "site.address" },
   ];
   return (
     <>
-      <Trail view={view} items={[{ label: "تماس با ما" }]} />
+      <Trail view={view} items={[{ label: L("تماس با ما") }]} />
       <section className="pp-wrap pp-about-top">
-        <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر")}>
-          <h1 {...ed("site.contactTitle", "text", "تیتر")}>{site?.contactTitle}</h1>
+        <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر"))}>
+          <h1 {...ed("site.contactTitle", "text", L("تیتر"))}>{site?.contactTitle}</h1>
         </Opt>
-        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن")}>
-          <p {...ed("site.contactText", "multiline", "متن")}>{site?.contactText}</p>
+        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن"))}>
+          <p {...ed("site.contactText", "multiline", L("متن"))}>{site?.contactText}</p>
         </Opt>
       </section>
       <section className="pp-wrap pp-contact">
@@ -1501,28 +1506,28 @@ function Contact(view: View) {
         </div>
         <form method="post" action={view.link("/_form")} className="pp-message">
           <FormMeta kind="contact" back={view.page} />
-          <h2>برای ما پیام بگذارید</h2>
-          <input name="name" placeholder="نام شما" aria-label="نام شما" />
-          <input name="phone" placeholder="شماره‌ی تماس" aria-label="شماره‌ی تماس" dir="ltr" inputMode="tel" />
-          {view.visitor.query.subject && <input name="subject" defaultValue={view.visitor.query.subject.slice(0, 160)} aria-label="موضوع" />}
-          <textarea name="body" required rows={5} placeholder="پیام شما" aria-label="پیام شما" />
+          <h2>{L("برای ما پیام بگذارید")}</h2>
+          <input name="name" placeholder={L("نام شما")} aria-label={L("نام شما")} />
+          <input name="phone" placeholder={L("شماره‌ی تماس")} aria-label={L("شماره‌ی تماس")} dir="ltr" inputMode="tel" />
+          {view.visitor.query.subject && <input name="subject" defaultValue={view.visitor.query.subject.slice(0, 160)} aria-label={L("موضوع")} />}
+          <textarea name="body" required rows={5} placeholder={L("پیام شما")} aria-label={L("پیام شما")} />
           <button type="submit" className="pp-btn">
-            ارسال پیام
+            {L("ارسال پیام")}
           </button>
         </form>
       </section>
       <section className="pp-wrap pp-sec pp-sec-tight">
         {embed ? (
-          <div className="pp-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-            <iframe src={embed} title="نقشه‌ی محل فروشگاه" loading="lazy" referrerPolicy="no-referrer" />
+          <div className="pp-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+            <iframe src={embed} title={L("نقشه‌ی محل فروشگاه")} loading="lazy" referrerPolicy="no-referrer" />
             <a href={map} {...outside(map)} className="pp-btn small">
-              مسیریابی
+              {L("مسیریابی")}
             </a>
           </div>
         ) : (
-          <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", "لینک نقشه")}>
-            <a href={map ?? "#"} {...outside(map)} className="pp-map-link" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان یا بلد)")}>
-              <Svg name="pin" /> مسیریابی روی نقشه
+          <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", L("لینک نقشه"))}>
+            <a href={map ?? "#"} {...outside(map)} className="pp-map-link" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان یا بلد)"))}>
+              <Svg name="pin" /> {L("مسیریابی روی نقشه")}
             </a>
           </Opt>
         )}
@@ -1538,10 +1543,10 @@ function Cart(view: View) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <>
-      <Trail view={view} items={[{ label: "سبد خرید" }]} />
-      <h1 className="pp-wrap pp-page-title">سبد خرید</h1>
+      <Trail view={view} items={[{ label: L("سبد خرید") }]} />
+      <h1 className="pp-wrap pp-page-title">{L("سبد خرید")}</h1>
       {cart.lines.length === 0 ? (
-        <Empty view={view} text="سبد خرید شما خالی است." />
+        <Empty view={view} text={L("سبد خرید شما خالی است.")} />
       ) : (
         <section className="pp-wrap pp-cart">
           <div className="pp-lines">
@@ -1558,41 +1563,41 @@ function Cart(view: View) {
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="pp-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     −
                   </Act>
                   <span>{fa(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     +
                   </Act>
                 </div>
                 <b className="pp-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="pp-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="pp-remove" label={L("حذف از سبد")}>
                   <Svg name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="pp-sum">
-            <h2>جمع سبد خرید</h2>
+            <h2>{L("جمع سبد خرید")}</h2>
             <dl>
-              <dt>جمع کالاها</dt>
+              <dt>{L("جمع کالاها")}</dt>
               <dd>{money(view, cart.subtotal)}</dd>
               {cart.discount > 0 && (
                 <>
-                  <dt>کد تخفیف</dt>
+                  <dt>{L("کد تخفیف")}</dt>
                   <dd className="pp-off">− {money(view, cart.discount)}</dd>
                 </>
               )}
-              <dt>هزینه‌ی ارسال</dt>
-              <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-              <dt className="total">مبلغ قابل پرداخت</dt>
+              <dt>{L("هزینه‌ی ارسال")}</dt>
+              <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+              <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
               <dd className="total">{money(view, cart.total)}</dd>
             </dl>
-            {shop.freeShippingFrom && cart.shipping > 0 ? <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small> : null}
+            {shop.freeShippingFrom && cart.shipping > 0 ? <small>{L("برای خریدهای بالای")} {money(view, shop.freeShippingFrom)} {L("ارسال رایگان است.")}</small> : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="pp-btn wide">
-              ادامه و ثبت سفارش
+              {L("ادامه و ثبت سفارش")}
             </PageLink>
           </aside>
         </section>
@@ -1605,10 +1610,10 @@ function Wishlist(view: View) {
   const items = visible(view.shop).filter((p) => view.visitor.wishlist.includes(p.id));
   return (
     <>
-      <Trail view={view} items={[{ label: "علاقه‌مندی‌ها" }]} />
-      <h1 className="pp-wrap pp-page-title">علاقه‌مندی‌ها</h1>
+      <Trail view={view} items={[{ label: L("علاقه‌مندی‌ها") }]} />
+      <h1 className="pp-wrap pp-page-title">{L("علاقه‌مندی‌ها")}</h1>
       {items.length === 0 ? (
-        <Empty view={view} text="فهرست علاقه‌مندی‌های شما خالی است." />
+        <Empty view={view} text={L("فهرست علاقه‌مندی‌های شما خالی است.")} />
       ) : (
         <section className="pp-wrap pp-sec pp-sec-tight">
           <div className="pp-grid pp-cols-4">
@@ -1627,18 +1632,18 @@ function Search(view: View) {
   const { list: found, active } = filterProducts(visible(view.shop), view.shop.categories ?? [], view.visitor.query);
   return (
     <>
-      <Trail view={view} items={[{ label: "جست‌وجو" }]} />
+      <Trail view={view} items={[{ label: L("جست‌وجو") }]} />
       <section className="pp-wrap pp-search">
         <form method="get" action={view.link("/search")} className="pp-search-box">
-          <input name="q" defaultValue={q} placeholder="انگشتر، گردنبند، دستبند..." aria-label="جست‌وجو" />
-          <button type="submit" aria-label="جست‌وجو">
+          <input name="q" defaultValue={q} placeholder={L("انگشتر، گردنبند، دستبند...")} aria-label={L("جست‌وجو")} />
+          <button type="submit" aria-label={L("جست‌وجو")}>
             <Svg name="search" />
           </button>
         </form>
         {active &&
           (found.length ? (
             <>
-              <p className="pp-muted">{fa(found.length)} محصول پیدا شد.</p>
+              <p className="pp-muted">{fa(found.length)} {L("محصول پیدا شد.")}</p>
               <div className="pp-grid pp-cols-4">
                 {found.map((p, k) => (
                   <ProductCard key={p.id} view={view} p={p} i={k} />
@@ -1646,7 +1651,7 @@ function Search(view: View) {
               </div>
             </>
           ) : (
-            <p className="pp-notice">{q ? <>محصولی با «{q}» پیدا نشد.</> : "محصولی با این فیلترها وجود ندارد."}</p>
+            <p className="pp-notice">{q ? <>{Lf("محصولی با «{0}» پیدا نشد.", q)}</> : L("محصولی با این فیلترها وجود ندارد.")}</p>
           ))}
       </section>
     </>
@@ -1662,49 +1667,49 @@ function Checkout(view: View) {
   if (cart.lines.length === 0)
     return (
       <>
-        <Trail view={view} items={[{ label: "ثبت سفارش" }]} />
-        <Empty view={view} text="سبد خرید شما خالی است؛ اول چند محصول اضافه کنید." />
+        <Trail view={view} items={[{ label: L("ثبت سفارش") }]} />
+        <Empty view={view} text={L("سبد خرید شما خالی است؛ اول چند محصول اضافه کنید.")} />
       </>
     );
   return (
     <>
-      <Trail view={view} items={[{ label: "سبد خرید", to: "/cart" }, { label: "ثبت سفارش" }]} />
-      <h1 className="pp-wrap pp-page-title">ثبت سفارش</h1>
+      <Trail view={view} items={[{ label: L("سبد خرید"), to: "/cart" }, { label: L("ثبت سفارش") }]} />
+      <h1 className="pp-wrap pp-page-title">{L("ثبت سفارش")}</h1>
       <section className="pp-wrap pp-cart">
         <form method="post" action={link("/_order")} className="pp-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="pp-error">{error}</p>}
           <label>
-            نام و نام خانوادگی *
+            {L("نام و نام خانوادگی *")}
             <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
+            {L("شماره‌ی موبایل *")}
             <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
+            {L("شهر")}
             <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
+            {L("کد پستی")}
             <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
+            {L("نشانی کامل *")}
             <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
-            <textarea name="note" maxLength={400} rows={2} placeholder="ساعت دلخواه تحویل، سایز لباس و..." />
+            {L("توضیحات سفارش")}
+            <textarea name="note" maxLength={400} rows={2} placeholder={L("ساعت دلخواه تحویل، سایز لباس و...")} />
           </label>
           <input name="website" tabIndex={-1} autoComplete="off" className="pp-trap" aria-hidden="true" />
           <button type="submit" className="pp-btn full">
-            ثبت سفارش
+            {L("ثبت سفارش")}
           </button>
         </form>
         <aside className="pp-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="pp-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
@@ -1719,17 +1724,17 @@ function Checkout(view: View) {
           <dl>
             {cart.discount > 0 && (
               <>
-                <dt>کد تخفیف «{cart.coupon}»</dt>
+                <dt>{Lf("کد تخفیف «{0}»", cart.coupon ?? "")}</dt>
                 <dd className="pp-off">− {money(view, cart.discount)}</dd>
               </>
             )}
-            <dt>هزینه‌ی ارسال</dt>
-            <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-            <dt className="total">مبلغ قابل پرداخت</dt>
+            <dt>{L("هزینه‌ی ارسال")}</dt>
+            <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+            <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
             <dd className="total">{money(view, cart.total)}</dd>
           </dl>
           {shop.paymentNote && (
-            <p className="pp-pay" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>
+            <p className="pp-pay" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>
               {shop.paymentNote}
             </p>
           )}
@@ -1742,7 +1747,7 @@ function Checkout(view: View) {
 function Account(view: View) {
   return (
     <>
-      <Trail view={view} items={[{ label: view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام" }]} />
+      <Trail view={view} items={[{ label: view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام") }]} />
       <section className="pp-wrap pp-sec pp-sec-tight">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
       </section>
@@ -1758,16 +1763,16 @@ function Thanks(view: View) {
       <span className="pp-done" aria-hidden="true">
         ✓
       </span>
-      <h1>ممنون از خرید شما!</h1>
+      <h1>{L("ممنون از خرید شما!")}</h1>
       {code && (
         <p>
-          کد پیگیری سفارش: <b dir="ltr">{code}</b>
+          {L("کد پیگیری سفارش:")} <b dir="ltr">{code}</b>
         </p>
       )}
-      {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+      {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
       {shop.paymentNote && <p className="pp-pay">{shop.paymentNote}</p>}
       <PageLink to="/shop" link={view.link} className="pp-btn">
-        بازگشت به فروشگاه
+        {L("بازگشت به فروشگاه")}
       </PageLink>
     </section>
   );
@@ -1782,13 +1787,13 @@ function Thanks(view: View) {
 function Title({ view, title, titlePath, text, textPath }: { view: View; title?: string; titlePath?: string; text?: string; textPath?: string }) {
   return (
     <div className="pp-title">
-      <h2 {...(titlePath ? ed(titlePath, "text", "تیتر (کلمه‌ی رنگی بین دو ستاره)") : {})}>
+      <h2 {...(titlePath ? ed(titlePath, "text", L("تیتر (کلمه‌ی رنگی بین دو ستاره)")) : {})}>
         <Accent text={title} />
       </h2>
       <Squiggle />
       {textPath && (
-        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", "متن زیر تیتر")}>
-          <p {...ed(textPath, "text", "متن زیر تیتر")}>{text}</p>
+        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", L("متن زیر تیتر"))}>
+          <p {...ed(textPath, "text", L("متن زیر تیتر"))}>{text}</p>
         </Opt>
       )}
     </div>
@@ -1798,29 +1803,40 @@ function Title({ view, title, titlePath, text, textPath }: { view: View; title?:
 function Hero({ view }: { view: View }) {
   const { shop, editing, link } = view;
   const img = safeUrl(shop.heroImage);
+  // the English look is drawn for the sample photo only (Persian, or a customer's own photo, stay as they are)
+  const enArt = templateLocale() === "en" && Boolean(img?.includes("pa-hero"));
   return (
-    <section className="pp-hero">
-      <div className="pp-hero-art" {...ed("site.shop.heroImage", "image", "عکس بزرگ بالای صفحه")}>
+    <section className={`pp-hero${enArt ? " pp-hero-en" : ""}`}>
+      <div className="pp-hero-art" {...ed("site.shop.heroImage", "image", L("عکس بزرگ بالای صفحه"))}>
         {img && <img src={img} alt="" />}
-        <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "متن حباب زرد")}>
-          <b className="pp-hero-bubble" {...ed("site.shop.heroKicker", "text", "متن حباب زرد")}>
+        {enArt && (
+          <>
+            {/* English only, over the sample photo: a new wave shape and the meowing cat as a swinging sticker */}
+            <svg className="pp-en-wave" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 0H100V18C99 18.2 96.3 18.4 94 19C91.7 19.6 89 21.7 86 21.5C83 21.3 79 19.5 76 18C73 16.5 70.3 13.7 68 12.6C65.7 11.5 64 11.6 62 11.4C60 11.2 58 11.2 56 11.2C54 11.2 52 11.4 50 11.6C48 11.8 46.7 11.7 44 12.6C41.3 13.5 37.7 15.3 34 17C30.3 18.7 26 21.7 22 23C18 24.3 13.7 25.2 10 25C6.3 24.8 1.7 22.5 0 22Z" />
+            </svg>
+            <span className="pp-en-cat" aria-hidden="true" style={{ backgroundImage: `url(${img})` }} />
+          </>
+        )}
+        <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("متن حباب زرد"))}>
+          <b className="pp-hero-bubble" {...ed("site.shop.heroKicker", "text", L("متن حباب زرد"))}>
             {shop.heroKicker}
           </b>
         </Opt>
       </div>
       <div className="pp-wrap pp-hero-in">
         <div className="pp-hero-text">
-          <h1 {...ed("site.shop.heroTitle", "multiline", "تیتر")}>{shop.heroTitle}</h1>
-          <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", "خط زرد زیر تیتر")}>
-            <p {...ed("site.shop.heroText", "text", "خط زرد زیر تیتر")}>{shop.heroText}</p>
+          <h1 {...ed("site.shop.heroTitle", "multiline", L("تیتر"))}>{shop.heroTitle}</h1>
+          <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", L("خط زرد زیر تیتر"))}>
+            <p {...ed("site.shop.heroText", "text", L("خط زرد زیر تیتر"))}>{shop.heroText}</p>
           </Opt>
           <div className="pp-hero-btns">
             <PageLink to="/shop" link={link} className="pp-btn white">
-              خرید کنید
+              {L("خرید کنید")}
             </PageLink>
             {servicesOf(shop).length > 0 && (
               <PageLink to="/booking" link={link} className="pp-btn ghost light">
-                نوبت آرایش و هتل
+                {L("نوبت آرایش و هتل")}
               </PageLink>
             )}
           </div>
@@ -1842,12 +1858,12 @@ function SaleCards({ view }: { view: View }) {
           const url = safeUrl(b.link);
           const inner = (
             <>
-              {safeUrl(b.image) && <img src={safeUrl(b.image)} alt="" loading="lazy" {...ed(`${at}.image`, "image", "عکس")} />}
+              {safeUrl(b.image) && <img src={safeUrl(b.image)} alt="" loading="lazy" {...ed(`${at}.image`, "image", L("عکس"))} />}
               <span className="pp-sale-text">
-                {b.kicker && <small {...ed(`${at}.kicker`, "text", "خط بالا")}>{b.kicker}</small>}
-                <b {...ed(`${at}.title`, "text", "عدد یا تیتر")}>{b.title}</b>
-                {b.text && <em {...ed(`${at}.text`, "text", "خط زیر")}>{b.text}</em>}
-                <i>خرید کنید</i>
+                {b.kicker && <small {...ed(`${at}.kicker`, "text", L("خط بالا"))}>{b.kicker}</small>}
+                <b {...ed(`${at}.title`, "text", L("عدد یا تیتر"))}>{b.title}</b>
+                {b.text && <em {...ed(`${at}.text`, "text", L("خط زیر"))}>{b.text}</em>}
+                <i>{L("خرید کنید")}</i>
               </span>
             </>
           );
@@ -1862,8 +1878,8 @@ function SaleCards({ view }: { view: View }) {
           );
         })}
         {view.editing && list.length < 6 && (
-          <span className="pp-add" {...ed("site.shop.banners", "newimage", "افزودن کارت حراج")}>
-            + کارت حراج
+          <span className="pp-add" {...ed("site.shop.banners", "newimage", L("افزودن کارت حراج"))}>
+            {L("+ کارت حراج")}
           </span>
         )}
       </div>
@@ -1875,7 +1891,7 @@ function SaleCards({ view }: { view: View }) {
 function NewArrivals({ view }: { view: View }) {
   const { shop, link } = view;
   const goods = [...visible(shop)].reverse();
-  const tabs: [string, string, Product[]][] = [["all", "همه", goods], ...petsOf(shop).map(([k, label]) => [k, label, goods.filter((p) => isFor(p, k))] as [string, string, Product[]])];
+  const tabs: [string, string, Product[]][] = [["all", L("همه"), goods], ...petsOf(shop).map(([k, label]) => [k, label, goods.filter((p) => isFor(p, k))] as [string, string, Product[]])];
   return (
     <section className="pp-wrap pp-sec">
       <Title view={view} title={shop.showcaseTitle} titlePath="site.shop.showcaseTitle" text={shop.showcaseText} textPath="site.shop.showcaseText" />
@@ -1898,7 +1914,7 @@ function NewArrivals({ view }: { view: View }) {
               ))}
             </div>
             <PageLink to={k === "all" ? "/shop" : `/shop?pet=${k}`} link={link} className="pp-btn ghost pp-more">
-              {k === "all" ? "همه‌ی محصولات" : `همه‌ی محصولات ${label}`}
+              {k === "all" ? L("همه‌ی محصولات") : Lf("همه‌ی محصولات {0}", label)}
             </PageLink>
           </div>
         ))}
@@ -1916,19 +1932,19 @@ function Promo({ view }: { view: View }) {
   const img = safeUrl(shop.newImage);
   return (
     <section className="pp-wrap pp-promo">
-      <span className="pp-promo-art" {...ed("site.shop.newImage", "image", "تصویر بنر")}>
+      <span className="pp-promo-art" {...ed("site.shop.newImage", "image", L("تصویر بنر"))}>
         {img && <img src={img} alt="" loading="lazy" />}
       </span>
       <div className="pp-promo-text">
-        <h2 {...ed("site.shop.promoTitle", "text", "تیتر بنر")}>
+        <h2 {...ed("site.shop.promoTitle", "text", L("تیتر بنر"))}>
           <Accent text={shop.promoTitle} />
         </h2>
-        <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "text", "متن بنر")}>
-          <p {...ed("site.shop.promoText", "text", "متن بنر")}>{shop.promoText}</p>
+        <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "text", L("متن بنر"))}>
+          <p {...ed("site.shop.promoText", "text", L("متن بنر"))}>{shop.promoText}</p>
         </Opt>
         {ending && <SaleClock p={ending} />}
         <PageLink to="/shop?sale=1" link={link} className="pp-btn yellow">
-          دیدن حراج
+          {L("دیدن حراج")}
         </PageLink>
       </div>
     </section>
@@ -1938,7 +1954,7 @@ function Promo({ view }: { view: View }) {
 /** A service card: its colour, its illustration, name, a line and a booking button. */
 function ServiceCard({ view, p, k }: { view: View; p: Product; k: number }) {
   const art = pic(p);
-  const color = specOf(p, "رنگ کارت") ?? SERVICE_COLORS[k % SERVICE_COLORS.length];
+  const color = specOf(p, L("رنگ کارت")) ?? SERVICE_COLORS[k % SERVICE_COLORS.length];
   return (
     <article className={`pp-svc s${(k % 4) + 1}`} style={{ "--c": color } as CSSProperties}>
       <PageLink to={`/service/${p.id}`} link={view.link} className="pp-svc-art">
@@ -1952,7 +1968,7 @@ function ServiceCard({ view, p, k }: { view: View; p: Product; k: number }) {
         </h3>
         <p>{(p.description ?? "").split("\n")[0]?.slice(0, 90)}</p>
         <PageLink to={`/booking?service=${encodeURIComponent(p.name)}`} link={view.link} className="pp-btn white small">
-          رزرو نوبت
+          {L("رزرو نوبت")}
         </PageLink>
       </div>
     </article>
@@ -1975,7 +1991,7 @@ function Quotes({ view }: { view: View }) {
   if (!list.length) return null;
   return (
     <section className="pp-wrap pp-sec">
-      <Title view={view} title="مشتری‌ها *چه می‌گویند*؟" />
+      <Title view={view} title={L("مشتری‌ها *چه می‌گویند*؟")} />
       <div className="pp-quotes">
         {list.map((t) => (
           <figure key={t.id} className="pp-quote">
@@ -1985,7 +2001,7 @@ function Quotes({ view }: { view: View }) {
                 <b>{t.name}</b>
                 {t.role && <small>{t.role}</small>}
               </span>
-              <span className="pp-stars" aria-label={`${fa(t.rating ?? 5)} ستاره`}>
+              <span className="pp-stars" aria-label={Lf("{0} ستاره", fa(t.rating ?? 5))}>
                 {"★".repeat(Math.max(1, Math.min(5, t.rating ?? 5)))}
               </span>
             </figcaption>
@@ -2012,8 +2028,8 @@ function Perks({ view }: { view: View }) {
               <span className={`pp-perk-ico c${k + 1}`}>
                 <Svg name={["truck", "clock", "gift"][k]!} />
               </span>
-              <b {...ed(`${at}.title`, "text", "عنوان")}>{x.title}</b>
-              {x.text && <small {...ed(`${at}.text`, "text", "متن")}>{x.text}</small>}
+              <b {...ed(`${at}.title`, "text", L("عنوان"))}>{x.title}</b>
+              {x.text && <small {...ed(`${at}.text`, "text", L("متن"))}>{x.text}</small>}
             </div>
           );
         })}
@@ -2079,7 +2095,7 @@ function Home(view: View) {
       {on("perks") && <Perks view={view} />}
       {on("blog") && posts.length > 0 && (
         <section className="pp-wrap pp-sec">
-          <Title view={view} title="از *بلاگ* ما" />
+          <Title view={view} title={L("از *بلاگ* ما")} />
           <PostCards view={view} list={posts} />
         </section>
       )}
@@ -2096,9 +2112,9 @@ function PageTop({ view, title, items }: { view: View; title: string; items?: { 
       <div className="pp-wrap pp-pagetop-in">
         <div>
           <h1>{title}</h1>
-          <nav className="pp-trail" aria-label="مسیر صفحه">
+          <nav className="pp-trail" aria-label={L("مسیر صفحه")}>
             <PageLink to="/" link={view.link}>
-              خانه
+              {L("خانه")}
             </PageLink>
             {(items ?? [{ label: title }]).map((t, k) => (
               <span key={k}>
@@ -2139,25 +2155,25 @@ function Team({ view }: { view: View }) {
   return (
     <section className="pp-soft pp-wavy">
       <div className="pp-wrap pp-sec">
-        <Title view={view} title="با *تیم ما* آشنا شوید" />
+        <Title view={view} title={L("با *تیم ما* آشنا شوید")} />
         <div className="pp-team">
           {list.map((g, k) => {
             const at = item("site.gallery", g.id);
             return (
               <figure key={g.id} className={`pp-member b${(k % 3) + 1}`}>
                 <span className="pp-blob">
-                  <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${at}.image`, "image", "عکس")} />
+                  <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${at}.image`, "image", L("عکس"))} />
                 </span>
                 <figcaption>
-                  <b {...ed(`${at}.title`, "text", "نام")}>{g.title}</b>
-                  <small {...ed(`${at}.description`, "text", "سمت")}>{g.description}</small>
+                  <b {...ed(`${at}.title`, "text", L("نام"))}>{g.title}</b>
+                  <small {...ed(`${at}.description`, "text", L("سمت"))}>{g.description}</small>
                 </figcaption>
               </figure>
             );
           })}
           {view.editing && (
-            <span className="pp-add" {...ed("site.gallery", "newimage", "افزودن عضو تیم")}>
-              + عضو تیم
+            <span className="pp-add" {...ed("site.gallery", "newimage", L("افزودن عضو تیم"))}>
+              {L("+ عضو تیم")}
             </span>
           )}
         </div>
@@ -2174,15 +2190,15 @@ function Why({ view }: { view: View }) {
   return (
     <section className="pp-soft pp-wavy">
       <div className="pp-wrap pp-sec pp-why">
-        <span className="pp-why-pic" {...ed("site.aboutImage", "image", "عکس")}>
+        <span className="pp-why-pic" {...ed("site.aboutImage", "image", L("عکس"))}>
           {safeUrl(site?.aboutImage) && <img src={safeUrl(site?.aboutImage)} alt="" loading="lazy" />}
         </span>
         <div>
-          <h2 {...ed("site.aboutCaption", "text", "تیتر")}>
+          <h2 {...ed("site.aboutCaption", "text", L("تیتر"))}>
             <Accent text={site?.aboutCaption} />
           </h2>
-          <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "multiline", "متن")}>
-            <p {...ed("site.shop.lookText", "multiline", "متن")}>{shop.lookText}</p>
+          <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "multiline", L("متن"))}>
+            <p {...ed("site.shop.lookText", "multiline", L("متن"))}>{shop.lookText}</p>
           </Opt>
           {bars.map((s) => {
             const at = item("site.shop.stats", s.id);
@@ -2190,8 +2206,8 @@ function Why({ view }: { view: View }) {
             return (
               <div key={s.id} className="pp-bar">
                 <span>
-                  <b {...ed(`${at}.label`, "text", "عنوان")}>{s.label}</b>
-                  <small {...ed(`${at}.value`, "text", "درصد")}>{s.value}</small>
+                  <b {...ed(`${at}.label`, "text", L("عنوان"))}>{s.label}</b>
+                  <small {...ed(`${at}.value`, "text", L("درصد"))}>{s.value}</small>
                 </span>
                 <i style={{ "--n": `${n}%` } as CSSProperties} />
               </div>
@@ -2209,11 +2225,11 @@ function About(view: View) {
   const services = servicesOf(shop);
   return (
     <>
-      <section className="pp-about-hero" {...ed("site.heroImage", "image", "عکس بالای صفحه")}>
+      <section className="pp-about-hero" {...ed("site.heroImage", "image", L("عکس بالای صفحه"))}>
         {safeUrl(site?.heroImage) && <img src={safeUrl(site?.heroImage)} alt="" />}
         <div className="pp-wrap pp-about-in">
-          <h1 {...ed("site.aboutTitle", "text", "تیتر")}>{site?.aboutTitle}</h1>
-          <div className="pp-text" {...ed("site.aboutText", "multiline", "متن")}>
+          <h1 {...ed("site.aboutTitle", "text", L("تیتر"))}>{site?.aboutTitle}</h1>
+          <div className="pp-text" {...ed("site.aboutText", "multiline", L("متن"))}>
             <Para text={site?.aboutText} />
           </div>
         </div>
@@ -2234,7 +2250,7 @@ function About(view: View) {
 function ServicesPage(view: View) {
   return (
     <>
-      <PageTop view={view} title="خدمات ما" />
+      <PageTop view={view} title={L("خدمات ما")} />
       <section className="pp-wrap pp-sec">
         <ServiceCards view={view} list={servicesOf(view.shop)} />
       </section>
@@ -2250,16 +2266,16 @@ function BookFields({ view, service }: { view: View; service?: string }) {
     <>
       {service && <input type="hidden" name="service" value={service} />}
       <label className="half">
-        نام و نام خانوادگی *
+        {L("نام و نام خانوادگی *")}
         <input name="name" required autoComplete="name" maxLength={80} defaultValue={q.name ?? view.visitor.customer?.name} />
       </label>
       <label className="half">
-        شماره‌ی موبایل *
+        {L("شماره‌ی موبایل *")}
         <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" maxLength={20} defaultValue={q.phone ?? view.visitor.customer?.phone} />
       </label>
       <label>
-        نام و نژاد حیوان، سن و توضیحات
-        <textarea name="body" rows={2} maxLength={1000} placeholder="مثلاً: پاپی، سگ پامرانین، ۲ ساله؛ واکسن‌ها کامل" />
+        {L("نام و نژاد حیوان، سن و توضیحات")}
+        <textarea name="body" rows={2} maxLength={1000} placeholder={L("مثلاً: پاپی، سگ پامرانین، ۲ ساله؛ واکسن‌ها کامل")} />
       </label>
     </>
   );
@@ -2269,7 +2285,7 @@ function BookFields({ view, service }: { view: View; service?: string }) {
 function Picker({ view, path, service }: { view: View; path: string; service: string }) {
   const s = view.shop.schedule ?? petSchedule();
   return (
-    <BookingPicker link={view.link} path={path} schedule={s} taken={takenFor(s, view.visitor.taken ?? {}, service)} query={view.visitor.query} keep={path === "/booking" ? { service } : {}} button="ثبت نوبت">
+    <BookingPicker link={view.link} path={path} schedule={s} taken={takenFor(s, view.visitor.taken ?? {}, service)} query={view.visitor.query} keep={path === "/booking" ? { service } : {}} button={L("ثبت نوبت")}>
       <BookFields view={view} service={service} />
     </BookingPicker>
   );
@@ -2280,12 +2296,12 @@ function ServicePage(view: View & { id: string }) {
   const list = servicesOf(shop);
   const k = list.findIndex((x) => x.id === view.id);
   const p = list[k];
-  if (!p) return <Empty view={view} text="این خدمت پیدا نشد." />;
-  const facts = (p.specs ?? []).filter((x) => x.value.trim() && x.label !== "رنگ کارت");
-  const color = specOf(p, "رنگ کارت") ?? SERVICE_COLORS[k % SERVICE_COLORS.length];
+  if (!p) return <Empty view={view} text={L("این خدمت پیدا نشد.")} />;
+  const facts = (p.specs ?? []).filter((x) => x.value.trim() && x.label !== "رنگ کارت" && x.label !== L("رنگ کارت"));
+  const color = specOf(p, L("رنگ کارت")) ?? SERVICE_COLORS[k % SERVICE_COLORS.length];
   return (
     <>
-      <PageTop view={view} title={p.name} items={[{ label: "خدمات", to: "/services" }, { label: p.name }]} />
+      <PageTop view={view} title={p.name} items={[{ label: L("خدمات"), to: "/services" }, { label: p.name }]} />
       <section className="pp-wrap pp-sec pp-service">
         <ZoomOpen id={p.id} className="pp-service-art">
           <span style={{ "--c": color } as CSSProperties}>{pic(p) && <img src={pic(p)} alt={p.name} />}</span>
@@ -2295,10 +2311,10 @@ function ServicePage(view: View & { id: string }) {
           <p className="pp-service-price">
             {p.price > 0 ? (
               <>
-                از <b>{money(view, unitPrice(p))}</b>
+                {L("از")} <b>{money(view, unitPrice(p))}</b>
               </>
             ) : (
-              "قیمت پس از بررسی اعلام می‌شود"
+              L("قیمت پس از بررسی اعلام می‌شود")
             )}
           </p>
           <div className="pp-text">
@@ -2316,11 +2332,11 @@ function ServicePage(view: View & { id: string }) {
         </div>
       </section>
       <section className="pp-wrap pp-book" id="book">
-        <Title view={view} title="رزرو *نوبت*" />
+        <Title view={view} title={L("رزرو *نوبت*")} />
         <Picker view={view} path={`/service/${p.id}`} service={p.name} />
         <p className="pp-mine">
           <PageLink to="/track" link={link}>
-            پیگیری نوبت با کد
+            {L("پیگیری نوبت با کد")}
           </PageLink>
         </p>
       </section>
@@ -2335,36 +2351,36 @@ function BookingPage(view: View) {
   const chosen = list.find((p) => p.name === visitor.query.service) ?? (list.length === 1 ? list[0] : undefined);
   return (
     <>
-      <PageTop view={view} title="نوبت‌دهی آنلاین" />
+      <PageTop view={view} title={L("نوبت‌دهی آنلاین")} />
       <section className="pp-wrap pp-sec pp-booking">
         <ol className="pp-steps">
           <li className={chosen ? "done" : "now"}>
-            <i>۱</i> خدمت
+            <i>{L("۱")}</i> {L("خدمت")}
           </li>
           <li className={chosen && visitor.query.day ? "done" : chosen ? "now" : ""}>
-            <i>۲</i> روز و ساعت
+            <i>{L("۲")}</i> {L("روز و ساعت")}
           </li>
           <li className={chosen && visitor.query.day ? "now" : ""}>
-            <i>۳</i> مشخصات
+            <i>{L("۳")}</i> {L("مشخصات")}
           </li>
         </ol>
-        <nav className="pp-svc-pick" aria-label="خدمت">
+        <nav className="pp-svc-pick" aria-label={L("خدمت")}>
           {list.map((p, k) => (
             <PageLink key={p.id} to={`/booking?service=${encodeURIComponent(p.name)}`} link={link} current={chosen?.id === p.id} className="pp-svc-chip">
-              <span style={{ "--c": specOf(p, "رنگ کارت") ?? SERVICE_COLORS[k % SERVICE_COLORS.length] } as CSSProperties}>{pic(p) && <img src={pic(p)} alt="" loading="lazy" />}</span>
+              <span style={{ "--c": specOf(p, L("رنگ کارت")) ?? SERVICE_COLORS[k % SERVICE_COLORS.length] } as CSSProperties}>{pic(p) && <img src={pic(p)} alt="" loading="lazy" />}</span>
               <b>{p.name}</b>
-              {p.price > 0 && <small>از {money(view, unitPrice(p))}</small>}
+              {p.price > 0 && <small>{L("از")} {money(view, unitPrice(p))}</small>}
             </PageLink>
           ))}
         </nav>
-        {chosen ? <Picker view={view} path="/booking" service={chosen.name} /> : <p className="pp-notice">اول خدمتی را که می‌خواهید انتخاب کنید.</p>}
+        {chosen ? <Picker view={view} path="/booking" service={chosen.name} /> : <p className="pp-notice">{L("اول خدمتی را که می‌خواهید انتخاب کنید.")}</p>}
         <p className="pp-mine">
           <PageLink to="/account" link={link}>
-            {visitor.customer ? "نوبت‌های من" : "ورود یا ثبت‌نام"}
+            {visitor.customer ? L("نوبت‌های من") : L("ورود یا ثبت‌نام")}
           </PageLink>
           <span>·</span>
           <PageLink to="/track" link={link}>
-            پیگیری نوبت با کد
+            {L("پیگیری نوبت با کد")}
           </PageLink>
         </p>
       </section>
@@ -2386,7 +2402,7 @@ function PlanCard({ view, p, k }: { view: View; p: Product; k: number }) {
       {price < p.price && <s>{money(view, p.price)}</s>}
       <ul>
         {(p.specs ?? []).map((s) => {
-          const off = /^(ندارد|—|-|خیر)$/.test(s.value.trim());
+          const off = /^(ندارد|—|-|خیر|no|none)$/i.test(s.value.trim());
           return (
             <li key={s.label} className={off ? "off" : undefined}>
               <Svg name="check" /> {s.label}
@@ -2394,8 +2410,8 @@ function PlanCard({ view, p, k }: { view: View; p: Product; k: number }) {
           );
         })}
       </ul>
-      <Act view={view} op="add" id={p.id} className="pp-plan-btn" label={`انتخاب ${p.name}`}>
-        انتخاب
+      <Act view={view} op="add" id={p.id} className="pp-plan-btn" label={Lf("انتخاب {0}", p.name)}>
+        {L("انتخاب")}
       </Act>
     </article>
   );
@@ -2405,7 +2421,7 @@ function PricingPage(view: View) {
   const { shop } = view;
   return (
     <>
-      <PageTop view={view} title="تعرفه‌ها" />
+      <PageTop view={view} title={L("تعرفه‌ها")} />
       <section className="pp-wrap pp-sec">
         <Title view={view} title={shop.discountTitle} titlePath="site.shop.discountTitle" />
         <div className="pp-plans">
@@ -2421,7 +2437,7 @@ function PricingPage(view: View) {
 function Track(view: View) {
   return (
     <>
-      <PageTop view={view} title="پیگیری نوبت" />
+      <PageTop view={view} title={L("پیگیری نوبت")} />
       <section className="pp-wrap pp-sec">
         <TrackBooking link={view.link} visitor={view.visitor} />
       </section>
@@ -2430,6 +2446,7 @@ function Track(view: View) {
 }
 
 export function papoSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return papoSampleEn();
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`pa-${n}`);
   const png = (n: string) => sampleImage(`pa-${n}`, "png");
@@ -3317,6 +3334,19 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 .pp-hero-btns { display: flex; flex-wrap: wrap; gap: 10px; animation: pp-in .8s .3s both; }
 @keyframes pp-in { from { opacity: 0; transform: translateY(24px); } }
 [dir="rtl"] .pp-hero-in .pp-wrap, .pp-hero-in { direction: ltr; }
+/* English: the text sits on a solid orange panel on the left, which covers the white curve and the
+   doodle that otherwise run under the heading and buttons. Same colours, a calmer hero. */
+.pp-hero-en .pp-hero-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--pp-orange) 0 33%, transparent 45%); -webkit-mask-image: linear-gradient(to bottom, transparent 24%, #000 31%); mask-image: linear-gradient(to bottom, transparent 24%, #000 31%); pointer-events: none; }
+.w-page[dir="ltr"] .pp-hero-text { direction: ltr; margin-inline-start: 5%; width: 36%; }
+.w-page[dir="ltr"] .pp-hero-btns .pp-btn:not(:first-child) { border-color: #fff; color: #fff; }
+.pp-en-wave { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; filter: drop-shadow(0 6px 0 rgba(139, 27, 232, .18)); }
+.pp-en-wave path { fill: var(--pp-purple); }
+/* the cat and its "meow" bubble, cut from the sample photo, on a white round sticker */
+.pp-en-cat { position: absolute; left: 3%; bottom: 3%; z-index: 2; width: 15%; aspect-ratio: 5 / 4; border-radius: 42%; background-color: #fff; background-repeat: no-repeat;
+  background-size: 445% auto; background-position: 4.5% 100%; border: 4px solid #fff; box-shadow: 0 10px 0 rgba(0, 0, 0, .12), 0 0 0 6px var(--pp-yellow);
+  transform-origin: 50% 0; animation: pp-cat-swing 3.2s ease-in-out infinite; }
+@keyframes pp-cat-swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(6deg) translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .pp-en-cat { animation: none; } }
 
 /* Sale cards */
 .pp-sales { margin-top: clamp(10px, 2cqi, 30px); }
@@ -3551,7 +3581,9 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-sign { min-height: 36px; padding: 0 10px; }
   .pp-head.is-home { position: relative; background: var(--pp-purple); }
   .pp-hero-in { position: static; display: block; width: 100%; padding: 26px clamp(16px, 4cqi, 30px) 14px; background: var(--pp-orange); direction: rtl; }
-  .pp-hero-text { width: auto; margin: 0; padding: 0; }
+  .pp-hero-text, .w-page[dir="ltr"] .pp-hero-text { width: auto; margin: 0; padding: 0; }
+  .w-page[dir="ltr"] .pp-hero-in { direction: ltr; }
+  .pp-hero-en .pp-hero-art::after, .pp-en-cat { display: none; }
   .pp-hero-art { order: 2; aspect-ratio: 1920 / 1000; }
   .pp-hero-art > img { object-position: center bottom; }
   .pp-hero { display: flex; flex-direction: column; }
