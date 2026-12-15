@@ -1,0 +1,14 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1b1530}
+.bg{position:absolute;inset:0;background:radial-gradient(520px 520px at 50% 50%,#3a2a5e 0%,#251c40 55%,#1b1530 100%)}
+.ring{position:absolute;left:50%;top:50%;width:640px;height:640px;margin:-320px 0 0 -320px;border-radius:50%;box-shadow:inset 0 0 0 6px rgba(240,107,176,.55),0 0 80px rgba(240,107,176,.25),inset 0 0 90px rgba(240,107,176,.18)}
+svg{position:absolute;left:50%;top:50%;width:400px;height:400px;margin:-200px 0 0 -200px;overflow:visible}
+</style></head><body><div class="bg"></div><div class="ring"></div>
+<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".45" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+ <g filter="url(#g)" stroke-width="1.35">
+  <path d="M12 3 L21 7.5 L12 12 L3 7.5 Z" stroke="#5fe3d4"/>
+  <path d="M3 12 L12 16.5 L21 12" stroke="#f06bb0"/>
+  <path d="M3 16.5 L12 21 L21 16.5" stroke="#f4be6a"/>
+ </g>
+</svg></body></html>

@@ -1,0 +1,151 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:V;src:url(fonts/vazirmatn-arabic-500-normal.woff2);font-weight:500;unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:V;src:url(fonts/vazirmatn-arabic-800-normal.woff2);font-weight:800;unicode-range:U+0600-06FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:V;src:url(fonts/vazirmatn-latin-400-normal.woff2);font-weight:500;unicode-range:U+0000-024F}
+@font-face{font-family:V;src:url(fonts/vazirmatn-latin-700-normal.woff2);font-weight:800;unicode-range:U+0000-024F}
+html,body{margin:0;width:360px;height:640px;overflow:hidden;background:#09090c;font-family:V}
+.bg{position:absolute;inset:0;background:radial-gradient(60% 35% at 50% 18%,rgba(170,20,32,.30),transparent 70%),radial-gradient(70% 40% at 50% 100%,rgba(170,20,32,.22),transparent 70%),#09090c}
+.L{position:absolute;inset:0;display:none}.L.on{display:block}
+.box{position:absolute;overflow:hidden}.box img{position:absolute;left:0;top:0}
+.win{position:absolute;border-radius:10px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -12px rgba(0,0,0,.9),0 0 70px rgba(255,40,60,.14)}
+.win .bar{height:15px;background:#1a1a20;display:flex;gap:4px;align-items:center;padding:0 8px}.win .bar i{width:5px;height:5px;border-radius:50%;background:#45454f}
+.win.light{background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.2),0 30px 60px -12px rgba(0,0,0,.9),0 0 80px rgba(255,255,255,.08)}.win.light .bar{background:#e9e9ee}.win.light .bar i{background:#c4c4cc}
+.chip{position:absolute;left:50%;transform:translateX(-50%);padding:6px 18px;border-radius:99px;background:#d61f35;color:#fff;font-weight:800;font-size:15px;direction:rtl;white-space:nowrap;box-shadow:0 8px 24px rgba(214,31,53,.45)}
+.title{position:absolute;left:0;right:0;text-align:center;direction:rtl}
+.title b{display:block;color:#fff;font-weight:800;font-size:30px;text-shadow:0 0 18px rgba(255,40,60,.35)}
+.title small{display:block;color:#ff4b5c;font-weight:500;font-size:13px;margin-top:2px}
+.persp{position:absolute;left:-6px;right:-6px;perspective:900px}
+.lap{transform-origin:50% 60%}.lap .scr{border:7px solid #18181d;border-bottom-width:9px;border-radius:12px 12px 0 0;overflow:hidden;background:#000}.lap .scr img{display:block;width:100%}
+.lap .base{height:9px;margin:0 -18px;border-radius:0 0 12px 12px;background:linear-gradient(#3a3a42,#1c1c22);box-shadow:0 26px 40px -10px rgba(0,0,0,.8),0 0 60px rgba(255,40,60,.15)}
+.ph{position:absolute;border:6px solid #18181d;border-radius:26px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 30px 60px -10px rgba(0,0,0,.9),0 0 60px rgba(255,40,60,.18)}.ph img{display:block;width:100%}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,12,.55),transparent 22%,transparent 78%,rgba(9,9,12,.6))}
+.end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;direction:rtl;text-align:center}
+.end b{color:#fff;font-weight:800;font-size:44px}.end .k{color:#ff4b5c;font-size:16px;font-weight:500;margin-top:2px}
+.end .ln{width:0;height:2px;background:#d61f35;margin:22px 0 18px;box-shadow:0 0 12px #d61f35}.end .c{color:#c9c9d1;font-size:14px;font-weight:500}
+.end .u{color:#fff;font-size:22px;font-weight:800;direction:ltr;margin-top:4px}.end .u span{color:#ff4b5c}
+.fl{position:absolute;inset:0;background:#ff2a40;opacity:0;mix-blend-mode:screen;pointer-events:none}.blk{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+</style></head><body>
+<div class="bg"></div>
+<div class="L" id="Ltitle"><div class="title" id="bigt" style="top:270px"><b style="font-size:46px">گریزگاه</b><small style="font-size:16px">قالب اتاق فرار</small></div></div>
+<div class="L" id="Llap"><div class="title" id="laptitle" style="top:64px"><b>گریزگاه</b><small>قالب اتاق فرار</small></div><div class="persp" id="persp" style="top:200px"><div class="lap" id="lap"><div class="scr"><img id="lapimg"></div><div class="base"></div></div></div><div class="ph" id="ph2" style="right:16px;top:318px;width:104px;height:216px;border-width:5px;border-radius:18px"><img id="ph2img"></div></div>
+<div class="L" id="Lbleed"><div class="box" id="bleed" style="inset:0"><img id="bleedimg"></div><div class="shade"></div></div>
+<div class="L" id="Lwin"><div class="win" id="win" style="left:14px;right:14px;top:105px"><div class="bar"><i></i><i></i><i></i></div><div class="box" style="position:relative;height:445px"><img id="winimg"></div></div></div>
+<div class="L" id="Lsplit"><div class="win" id="w1" style="left:14px;right:14px;top:72px"><div class="bar"><i></i><i></i><i></i></div><div class="box" style="position:relative;height:215px"><img id="w1img"></div></div>
+ <div class="win" id="w2" style="left:14px;right:14px;top:322px"><div class="bar"><i></i><i></i><i></i></div><div class="box" style="position:relative;height:215px"><img id="w2img"></div></div></div>
+<div class="L" id="Lphones"><div class="ph" id="pa" style="left:22px;top:110px;width:150px;height:318px"><img id="paimg"></div><div class="ph" id="pb" style="right:22px;top:150px;width:150px;height:318px"><img id="pbimg"></div></div>
+<div class="L" id="Lphone"><div class="ph" id="pc" style="left:50%;top:110px;width:200px;height:424px;margin-left:-100px"><img id="pcimg"></div></div>
+<div class="L" id="Lcount"><div class="title" style="top:236px"><b id="cnt" style="font-size:86px;letter-spacing:2px;text-shadow:0 0 30px rgba(255,40,60,.75),0 0 80px rgba(255,40,60,.35)">۶۰:۰۰</b><small id="cntsub" style="font-size:17px;margin-top:6px">زمان شروع شد</small></div></div>
+<div class="L" id="Lkey"><svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;inset:0"><defs><clipPath id="kh"><circle id="khc" cx="0" cy="-26" r="30"/><path id="khp" d="M-15 -2 L15 -2 L26 74 L-26 74 Z"/></clipPath></defs>
+<image id="khimg" href="new/blog1.png" x="0" y="0" width="1100" height="1298" clip-path="url(#kh)" preserveAspectRatio="none"/>
+<g id="khline" fill="none" stroke="#ff3045" stroke-width="2" style="filter:drop-shadow(0 0 8px #ff3045)"><circle cx="0" cy="-26" r="30"/><path d="M-15 -2 L15 -2 L26 74 L-26 74 Z"/></g></svg></div>
+<div class="L" id="Llock"><svg width="360" height="640" viewBox="0 0 360 640" style="position:absolute;inset:0">
+<defs><linearGradient id="met" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a44"/><stop offset=".5" stop-color="#1c1c22"/><stop offset="1" stop-color="#0e0e12"/></linearGradient>
+<radialGradient id="glw" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(255,40,60,.55)"/><stop offset="1" stop-color="rgba(255,40,60,0)"/></radialGradient></defs>
+<circle id="lkglow" cx="180" cy="330" r="170" fill="url(#glw)" opacity=".3"/>
+<g id="lock" transform="translate(180 330)">
+ <path id="shackle" d="M-48 -40 L-48 -95 A48 48 0 0 1 48 -95 L48 -40" fill="none" stroke="#5a5a66" stroke-width="16" stroke-linecap="round"/>
+ <rect x="-78" y="-50" width="156" height="130" rx="18" fill="url(#met)" stroke="#55555f" stroke-width="2"/>
+ <circle cx="0" cy="2" r="13" fill="#050506" stroke="#ff3045" stroke-width="2" style="filter:drop-shadow(0 0 6px #ff3045)"/><path d="M-6 10 L6 10 L9 40 L-9 40 Z" fill="#050506" stroke="#ff3045" stroke-width="2"/>
+</g></svg>
+<div class="title" style="top:500px"><small id="locksub" style="font-size:17px">در قفل است...</small></div></div>
+<div class="L" id="Lposter"><div class="box" style="inset:-30px"><img id="pbg" style="width:420px;height:700px;object-fit:cover;filter:blur(16px) brightness(.38) saturate(1.2)"></div>
+ <div style="position:absolute;inset:0;background:radial-gradient(70% 45% at 50% 35%,transparent,rgba(9,9,12,.75))"></div>
+ <div id="pcard" style="position:absolute;left:12px;right:12px;top:150px;height:213px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 60px -10px rgba(0,0,0,.9),0 0 60px rgba(255,40,60,.22)"><img id="pimg" style="position:absolute;width:100%;height:100%;object-fit:cover"></div>
+ <div class="title" style="top:392px"><small id="pno" style="font-size:13px;letter-spacing:.5px">اتاق ۰۱</small><b id="pname" style="font-size:40px;margin-top:2px;text-shadow:0 0 22px rgba(255,40,60,.5)"></b><small id="pmeta" style="color:#cfcfd6;font-size:14px;margin-top:6px"></small></div></div>
+<div class="L" id="Lcine" style="background:#000"><div style="position:absolute;inset:0;background:radial-gradient(60% 30% at 50% 50%,rgba(170,20,32,.18),transparent 70%)"></div>
+ <div id="band" style="position:absolute;left:0;right:0;top:205px;height:222px;overflow:hidden;box-shadow:0 0 60px rgba(255,40,60,.15)"><img id="cimg" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>
+ <div class="title" style="top:452px"><small id="ccap" style="font-size:16px;letter-spacing:.3px;color:#e9e9ee"></small></div></div>
+<div class="L" id="Lend"><div class="end"><b id="e1">گریزگاه</b><div class="k" id="e2">قالب اتاق فرار</div><div class="ln" id="e3"></div><div class="c" id="e4">امتحان رایگان در</div><div class="u" id="e5">site<span>4</span>site.ir</div></div></div>
+<div class="chip" id="chip" style="top:582px;display:none"></div>
+<div class="fl" id="fl"></div><div class="blk" id="blk"></div>
+<script>
+const $=id=>document.getElementById(id), pad=n=>String(n).padStart(4,'0');
+const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2, cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)), lerp=(a,b,k)=>a+(b-a)*k, outc=k=>1-Math.pow(1-cl(k),3);
+async function setImg(el,src){ if(el.getAttribute('src')!==src){ el.src=src; await el.decode().catch(()=>{}); } }
+function show(id){ for(const s of document.querySelectorAll('.L')) s.classList.toggle('on',s.id===id); }
+function cam(el,W,H,z,cx,cy,r){ const w=z*W,h=w*r; el.style.width=w+'px'; el.style.left=Math.min(0,Math.max(W-w,W/2-cx*w))+'px'; el.style.top=Math.min(0,Math.max(H-h,H/2-cy*h))+'px'; }
+const F=x=>Math.round(x*30);
+const BT=[0.42,0.81,1.18,1.56,1.93,2.3,2.67,3.04,3.41,3.78,4.16,4.53,4.9,5.27,5.64,6.01,6.36,6.73,7.11,7.48,7.85,8.22,8.59,8.96,9.33,9.71,10.08,10.45,10.82,11.19,11.56,11.94,12.31,12.65,13.03,13.4,13.79,14.16,14.54,14.88,15.26,15.63,16.0,16.37,16.74,17.11,17.48,17.86,18.23,18.6,18.97,19.34,19.71,20.09,20.46,20.83,21.2,21.55,21.92,22.29,22.69,23.03,23.41,23.78,24.15,24.52,24.89,25.26,25.63,26.01,26.35,26.73,27.12,27.49,27.84,28.21,28.58,28.96,29.33,29.7,30.07,30.44,30.81,31.18,31.55];
+const bi=t=>{let i=-1; for(let k=0;k<BT.length;k++) if(BT[k]<=t+1e-6) i=k; return i;};
+const R1=1700/1440, R2=900/1440;
+// [first beat, kind, label, data...]; kinds: bleed / win / light / split / lap / phones / edit
+const S=[
+ [23,'bleed','', 't-h1.png',R1,[[2.3,.62,.17],[2.5,.78,.14],[2.5,.42,.17]]],
+ [26,'poster','', ['prison','sherlock','jungle']],
+ [29,'split','', 'new/fit.png','new/puzzle.png',[[1.6,.5,.2],[1.8,.8,.24],[1.8,.3,.24]],[[1.6,.5,.15],[1.8,.3,.17],[1.8,.75,.17]]],
+ [32,'count'],
+ [35,'lap','رزرو آنلاین','s-cal.png'],
+ [38,'poster','', ['bank','maniac','ufo']],
+ [41,'bleed','', 'new/blog1.png',R1,[[3.1,.45,.45],[3.4,.42,.43],[3.1,.5,.47]]],
+ [44,'win','درباره‌ی ما','t-a0.png',R1,[[1.9,.5,.42],[2.1,.62,.5],[2.1,.36,.6]]],
+ [47,'split','', 't-e0.png','t-e0.png',[[2.3,.78,.3],[2.3,.55,.3],[2.3,.35,.32]],[[2.3,.78,.56],[2.3,.55,.56],[2.3,.35,.58]]],
+ [50,'poster','', ['bunker','kids','horror']],
+ [53,'win','درباره‌ی ما','new/about1.png',R1,[[1.8,.5,.06],[2.0,.72,.5],[2.0,.3,.5]]],
+ [56,'edit','ویرایش زنده؛ همین‌جا'],
+ [62,'key'],
+ [65,'bleed','', 'new/blog2.png',R1,[[3.2,.5,.44],[3.0,.48,.45],[3.0,.52,.46]]],
+ [68,'bleed','', 'new/gift.png',R1,[[1.6,.5,.12],[1.8,.76,.15],[1.8,.3,.15]]],
+ [71,'bleed','', 't-r0.png',R1,[[2.8,.8,.48],[3.0,.62,.5]]],
+];
+const EB=[[1,1.9,.5,.56],[2,2.4,.64,.8],[4,2.4,.64,.8],[10,2.4,.64,.8],[13,2.4,.64,.8],[19,2.4,.64,.8]];
+const CNT=['۶۰:۰۰','۵۹:۵۹','۵۹:۵۸'];
+const ROOMS={prison:['فرار از زندان','۲ تا ۶ نفر · ۶۰ دقیقه · سختی: زیاد'],sherlock:['شرلوک هلمز','۲ تا ۵ نفر · ۶۰ دقیقه · سختی: متوسط'],jungle:['راز جنگل','۲ تا ۶ نفر · ۶۰ دقیقه · سختی: متوسط'],
+ bank:['بانک مرکزی','۳ تا ۶ نفر · ۶۰ دقیقه · سختی: خیلی زیاد'],maniac:['دیوانه','۲ تا ۵ نفر · ۶۰ دقیقه · ترسناک'],ufo:['سقوط بشقاب‌پرنده','۲ تا ۶ نفر · ۶۰ دقیقه · سختی: متوسط'],
+ bunker:['پناهگاه','۲ تا ۶ نفر · ۴۵ دقیقه · سختی: متوسط'],kids:['اتاق کودکان','۲ تا ۶ نفر · ۴۵ دقیقه · ۷ تا ۱۲ سال'],horror:['دلقک','۳ تا ۶ نفر · ۶۰ دقیقه · ترسناک']};
+const ROOMNO={prison:1,sherlock:2,jungle:3,bank:4,maniac:5,ufo:6,bunker:7,horror:8,kids:9};
+const faN=n=>String(n).padStart(2,'0').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+const hop=(pts,j,mv,drift)=>{ const p=pts[j], q=j?pts[j-1]:p; return [lerp(q[0],p[0],mv)*drift,lerp(q[1],p[1],mv),lerp(q[2],p[2],mv)]; };
+window.render=async function(f){
+  const t=f/30, k=bi(t), kb=k<0?0:t-BT[k], mv=outc(kb/0.2), drift=1+0.03*cl(kb/0.37);
+  $('fl').style.opacity=0; $('blk').style.opacity=0; $('chip').style.display='none';
+  const flash=(st,a)=>{ const d=f-F(st); if(d>=0&&d<5) $('fl').style.opacity=a*(1-d/5); };
+  const punch=(st)=>{ const q=(f-F(st))/6; return q>=0&&q<1?1.05-0.05*ease(q):1; };
+  if(t<4.53){ show('Llap'); $('laptitle').style.display=''; $('persp').style.top='200px'; $('laptitle').style.opacity=cl((t-0.42)/1.2);
+    const q=ease(cl(t/4.53)); $('lap').style.transform=`rotateX(${18*(1-q)}deg) rotateY(${-30*(1-q)}deg) scale(${0.8+0.2*q})`; await setImg($('lapimg'),'d-home.png'); $('ph2').style.opacity=0;
+  } else if(k>=17&&k<23){ show('Lcine');
+    // trailer build-up: one real photo per beat, faster cuts in the last beat, the neon ENTER right before the drop
+    const sub=k===22 ? (t<8.78?0:1) : 0, start=k===22&&sub ? 8.78 : BT[k];
+    const SEQ={17:['eg/eg-gallery3.jpg',.5,.5],18:['eg/eg-gallery5.jpg',.35,.55],19:['eg/eg-clock.jpg',.4,.45],20:['eg/eg-gift-bg.jpg',.5,.5],21:['eg/eg-gallery4.jpg',.5,.3]};
+    const [src,fx,fy]= k<22 ? SEQ[k] : (sub? ['eg/eg-gallery4.jpg',.5,.25] : ['eg/eg-gallery3.jpg',.5,.5]);
+    await setImg($('cimg'),src); const d=t-start, z=(k===22? 1.25+0.6*cl(d/0.2) : 1.04+0.08*cl(d/0.37)) * (d<0.05?1.06-d:1);
+    $('cimg').style.transformOrigin=`${fx*100}% ${fy*100}%`; $('cimg').style.transform=`scale(${z})`;
+    let br=1; if(k===18) br=0.75+0.25*Math.abs(Math.sin(f*1.7)); if(k===21) br=(f%4<2)?1:0.55;
+    $('cimg').style.filter=`brightness(${br}) contrast(1.1)`;
+    $('ccap').textContent = k<20 ? 'در قفل است...' : 'کلید را پیدا کن'; $('ccap').style.opacity = k===17 ? outc(d/0.35) : 1;
+    $('band').style.opacity = k===17 ? outc(d/0.25) : 1;
+  } else if(k<23){ show('Llap'); $('laptitle').style.display=''; $('persp').style.top='200px'; $('lap').style.transform='none'; $('laptitle').style.opacity=1;
+    const pr=cl((k-11+mv)/12); await setImg($('lapimg'),`dscroll/${pad(Math.round(pr*119))}.png`);
+    const pk=outc(cl((t-4.53)/0.5)); $('ph2').style.opacity=pk; $('ph2').style.transform=`translateY(${30*(1-pk)}px)`; await setImg($('ph2img'),`mscroll/${pad(Math.round(pr*74))}.png`);
+  } else if(k<73){ const sh=[...S].reverse().find(s=>k>=s[0]), j=k-sh[0], kind=sh[1];
+    if(sh[2]){ $('chip').style.display='block'; $('chip').textContent=sh[2]; }
+    flash(BT[sh[0]], sh[0]===23?0.45:0.14);
+    if(kind==='bleed'){ show('Lbleed'); await setImg($('bleedimg'),sh[3]); const [z,x,y]=hop(sh[5],j,mv,drift); cam($('bleedimg'),360,640,z*punch(BT[sh[0]]),x,y,sh[4]); }
+    else if(kind==='win'||kind==='light'){ show('Lwin'); $('win').classList.toggle('light',kind==='light'); await setImg($('winimg'),sh[3]); const [z,x,y]=hop(sh[5],j,mv,drift); cam($('winimg'),332,445,z,x,y,sh[4]); $('win').style.transform=`scale(${punch(BT[sh[0]])})`; }
+    else if(kind==='split'){ show('Lsplit'); await setImg($('w1img'),sh[3]); await setImg($('w2img'),sh[4]);
+      let [z,x,y]=hop(sh[5],j,mv,drift); cam($('w1img'),332,215,z,x,y,R1); [z,x,y]=hop(sh[6],j,mv,drift); cam($('w2img'),332,215,z,x,y,R1);
+      const o=outc((t-BT[sh[0]])/0.25); $('w1').style.transform=`translateX(${-40*(1-o)}px)`; $('w2').style.transform=`translateX(${40*(1-o)}px)`; $('w1').style.opacity=o; $('w2').style.opacity=o; }
+    else if(kind==='lap'){ show('Llap'); $('laptitle').style.display='none'; $('ph2').style.opacity=0; $('persp').style.top='190px'; await setImg($('lapimg'),sh[3]);
+      const q=ease(cl((t-BT[sh[0]])/(BT[sh[0]+3]-BT[sh[0]]))); $('lap').style.transform=`rotateY(${lerp(14,-10,q)}deg) rotateX(${lerp(8,3,q)}deg) scale(${lerp(0.94,1.0,q)})`; }
+    else if(kind==='poster'){ show('Lposter'); const id=sh[3][j], src=`rooms/eg-room-${id}.jpg`; await setImg($('pbg'),src); await setImg($('pimg'),src);
+      const e=outc(kb/0.22); $('pcard').style.transform=`scale(${(1.06-0.06*e)*(1+0.025*cl(kb/0.37))})`; $('pimg').style.transform=`scale(${1.04+0.05*cl(kb/0.37)})`;
+      $('pname').textContent=ROOMS[id][0]; $('pmeta').textContent=ROOMS[id][1]; $('pno').textContent='اتاق '+faN(ROOMNO[id]);
+      const tt=$('Lposter').querySelector('.title'); tt.style.transform=`translateY(${14*(1-e)}px)`; tt.style.opacity=e; $('chip').style.display='none'; }
+    else if(kind==='count'){ show('Lcount'); $('cnt').textContent=CNT[j]; $('cnt').style.transform=`scale(${punch(BT[sh[0]+j])})`; $('cntsub').style.opacity=j>0?1:outc((t-BT[sh[0]])/0.3); }
+    else if(kind==='key'){ show('Lkey'); const sc=[1.0,1.7,9][j], sp=j?[1.0,1.7,9][j-1]:sc, s2=lerp(sp,sc,j===2?ease(cl((t-BT[sh[0]+2])/0.35)):mv);
+      $('khc').setAttribute('transform',`translate(180 300) scale(${s2})`); $('khp').setAttribute('transform',`translate(180 300) scale(${s2})`); $('khline').setAttribute('transform',`translate(180 300) scale(${s2})`); $('khline').style.opacity=j===2?1-cl((t-BT[sh[0]+2])/0.3):1;
+      const z=2600*(1+0.04*j+0.03*cl(kb/0.37)); $('khimg').setAttribute('width',z); $('khimg').setAttribute('height',z*1.18); $('khimg').setAttribute('x',180-z*0.42); $('khimg').setAttribute('y',282-z*1.18*0.44); }
+    else if(kind==='phones'){ show('Lphones'); const p=sh[3][j], q=j?sh[3][j-1]:p; await setImg($('paimg'),`mscroll/${pad(Math.round(lerp(q[0],p[0],mv)))}.png`); await setImg($('pbimg'),`mscroll/${pad(Math.round(lerp(q[1],p[1],mv)))}.png`);
+      const o=outc((t-BT[sh[0]])/0.3); $('pa').style.transform=`translateY(${50*(1-o)}px) rotate(-4deg)`; $('pb').style.transform=`translateY(${-50*(1-o)}px) rotate(4deg)`; }
+    else if(kind==='edit'){ show('Lwin'); $('win').classList.remove('light'); const p=EB[j], q=j?EB[j-1]:p; await setImg($('winimg'),`edit/${pad(p[0])}.png`);
+      cam($('winimg'),332,445,lerp(q[1],p[1],mv)*drift,lerp(q[2],p[2],mv),lerp(q[3],p[3],mv),R2); $('win').style.transform=`scale(${punch(BT[sh[0]])})`; }
+  } else if(k<80){ show('Lphone'); const pr=cl((k-73+mv)/7); await setImg($('pcimg'),`mscroll/${pad(Math.round(24+pr*50))}.png`);
+    const o=outc(cl((t-BT[73])/0.5)); $('pc').style.transform=`scale(${0.94+0.06*o})`; $('pc').style.opacity=o;
+  } else { show('Lend'); const a=(i,d=6)=>cl((f-F(BT[81+i]))/d);
+    $('e1').style.opacity=a(0,4); $('e1').style.transform=`scale(${1.25-0.25*ease(a(0,8))})`;
+    $('e2').style.opacity=a(1,5); $('e3').style.width=(150*ease(a(2,8)))+'px'; $('e4').style.opacity=a(2,6);
+    $('e5').style.opacity=a(3,4); $('e5').style.transform=`scale(${1.3-0.3*ease(a(3,8))})`;
+    for(let i=0;i<4;i++) flash(BT[81+i], i===3?0.35:0.14);
+    if(t>33.2) $('blk').style.opacity=cl((t-33.2)/0.4);
+  }
+};
+</script></body></html>
