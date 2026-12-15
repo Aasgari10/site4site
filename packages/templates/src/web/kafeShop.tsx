@@ -138,7 +138,7 @@ export function ShopList(view: ShopView & { categoryId?: string }) {
   const q = visitor.query;
   const { list, cats, cat, active } = filterProducts(soldProducts(shop), soldCategories(shop), q, view.categoryId);
   const here = view.categoryId ? `/category/${view.categoryId}` : "/shop";
-  const sort = SORTS.find(([k]) => k === (q.sort ?? "new")) ?? SORTS[0]!;
+  const sort = SORTS().find(([k]) => k === (q.sort ?? "new")) ?? SORTS()[0]!;
   return (
     <section className="kf-wrap kf-inner">
       <Heading title={cat?.name ?? "فروشگاه قهوه"} text="دانه‌ی تازه‌برشته و هر آنچه برای یک قهوه‌ی خوب در خانه لازم دارید." />
@@ -171,7 +171,7 @@ export function ShopList(view: ShopView & { categoryId?: string }) {
             {sort[1]} <KIcon name="down" />
           </summary>
           <div>
-            {SORTS.map(([k, label]) => (
+            {SORTS().map(([k, label]) => (
               <form key={k} method="get" action={link(here)}>
                 {Object.entries(q)
                   .filter(([key, v]) => v && key !== "sort")

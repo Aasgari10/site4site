@@ -1164,7 +1164,7 @@ function Listing(view: View & { categoryId?: string }) {
         <label>
           مرتب‌سازی
           <select name="sort" defaultValue={q.sort ?? "new"}>
-            {SORTS.map(([v, l]) => (
+            {SORTS().map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
               </option>
