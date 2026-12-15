@@ -50,10 +50,10 @@ export function groginSampleEn(): ResumeData {
       contactText: "Questions or ideas, we'd love to hear them — we reply fast.",
       styleText: "Our store is open every day, and you can pick up your online order here too.",
       clients: [
-        { id: "c1", name: "Machik", image: sampleImage("gg-brand", "png"), text: "Quality products, all in one place." },
-        { id: "c2", name: "Bellone", image: sampleImage("gg-brand", "png"), text: "A full range of pantry staples." },
-        { id: "c3", name: "Bakola", image: sampleImage("gg-brand", "png"), text: "We always back local producers." },
-        { id: "c4", name: "Medi Market", image: sampleImage("gg-brand", "png"), text: "Save time — and money." },
+        { id: "c1", name: "Fieldnest", image: sampleImage("gg-brand", "png"), text: "Quality products, all in one place." },
+        { id: "c2", name: "Crumbly", image: sampleImage("gg-brand", "png"), text: "A full range of pantry staples." },
+        { id: "c3", name: "Orchardo", image: sampleImage("gg-brand", "png"), text: "We always back local producers." },
+        { id: "c4", name: "Pantrio", image: sampleImage("gg-brand", "png"), text: "Save time — and money." },
       ],
       shop: {
         promoText: "Free delivery and 40% off your first three orders!",
