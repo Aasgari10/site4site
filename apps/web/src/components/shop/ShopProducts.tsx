@@ -34,7 +34,8 @@ export function stockOf(p: Product): number | undefined {
 }
 const onSale = (p: Product) => unitPrice(p) < p.price;
 /** Rounds a price to whole thousands of tomans. */
-const roundPrice = (n: number) => Math.max(0, Math.round(n / 1000) * 1000);
+// tomans round to whole thousands; dollars (English) to whole dollars
+const roundPrice = (n: number) => Math.max(0, panelLang() === "en" ? Math.round(n) : Math.round(n / 1000) * 1000);
 
 export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, cinema }: Props) {
   const api = useShopApi();

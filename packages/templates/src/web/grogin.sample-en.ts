@@ -44,7 +44,7 @@ export function groginSampleEn(): ResumeData {
       ...base.site,
       gallery: [],
       aboutText: "Every morning we pick up fresh stock from the best suppliers and get it to you as fast as we can.",
-      address: "123 Main St, Tehran",
+      address: "123 Main St, Austin, TX 78701",
       contactNote: "Delivering every day, 7 am – 11 pm",
       contactTitle: "Got a question? Ask away",
       contactText: "Questions or ideas, we'd love to hear them — we reply fast.",
@@ -99,12 +99,12 @@ export function groginSampleEn(): ResumeData {
         faqTitle: "Questions & answers",
         faq: [
           { id: "q1", q: "How fast will my order arrive?", a: "Under an hour in the city, and within two working days elsewhere." },
-          { id: "q2", q: "How much is delivery?", a: "It's shown in your cart, and free on orders over 1 million toman." },
+          { id: "q2", q: "How much is delivery?", a: "It's shown in your cart, and free on orders over $20." },
           { id: "q3", q: "What if something's damaged or out of date?", a: "Send a ticket for that order from “My account” — we'll replace it or refund you." },
         ],
         pages: [
           { id: "pg1", slug: "about", title: "About us", text: "Basketly is an online supermarket bringing fresh, quality groceries to your door at fair prices." },
-          { id: "pg2", slug: "terms", title: "Terms", text: "Placing an order means you accept these terms.\n\nPrices are in toman and fixed when you order." },
+          { id: "pg2", slug: "terms", title: "Terms", text: "Placing an order means you accept these terms.\n\nPrices are in US dollars and fixed when you order." },
           { id: "pg3", slug: "privacy", title: "Privacy", text: "Your details are used only for delivery and support, and are never shared." },
         ],
         posts: [

@@ -13,6 +13,7 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { toDollars } from "../usd";
 import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
 import { HOMEMART_EN } from "./homemart.en";
 import { homemartSampleEn } from "./homemart.sample-en";
@@ -410,9 +411,14 @@ function Home(view: View) {
   const showcase = showcaseCat ? products.filter((p) => p.categoryId === showcaseCat.id).slice(0, 4) : [];
   const testimonials = (data.site?.testimonials ?? []).filter((t) => !t.hidden && t.text.trim());
   const hero = safeUrl(shop.heroImage);
+  // English, over the sample photo (the old logo): a collage of three products, two badges and a trust row.
+  // A customer's own hero photo is shown as it is.
+  const collage = templateLocale() === "en" && Boolean(hero?.includes("hm-hero"))
+    ? ["h20", "h1", "h17"].map((id) => products.find((p) => p.id === id)).filter((p): p is Product => Boolean(p && safeUrl(p.images[0])))
+    : [];
   return (
     <>
-      <section className="hm-hero">
+      <section className={`hm-hero${collage.length === 3 ? " hm-hero-en" : ""}`}>
         <div className="hm-wrap hm-hero-in">
           <div className="hm-hero-text">
             <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("جمله‌ی بالای تیتر"))}>
@@ -436,10 +442,29 @@ function Home(view: View) {
                 {L("پرفروش‌ترین‌ها")}
               </a>
             </div>
+            {collage.length === 3 && (
+              <ul className="hm-trust-row">
+                <li>✓ Genuine products</li>
+                <li>✓ 1–3 day delivery</li>
+                <li>✓ 7-day returns</li>
+              </ul>
+            )}
           </div>
-          <span className="hm-hero-pic" {...ed("site.shop.heroImage", "image", L("عکس بالای صفحه"))}>
-            {hero && <img src={hero} alt="" />}
-          </span>
+          {collage.length === 3 ? (
+            <span className="hm-collage" {...ed("site.shop.heroImage", "image", L("عکس بالای صفحه"))}>
+              {collage.map((p, k) => (
+                <PageLink key={p.id} to={`/product/${p.id}`} link={link} className={`hm-c hm-c${k + 1}`}>
+                  <img src={safeUrl(p.images[0])} alt={p.name} />
+                </PageLink>
+              ))}
+              <b className="hm-chip hm-chip-a">★ 4.9 · 2,000+ reviews</b>
+              {shop.freeShippingFrom ? <b className="hm-chip hm-chip-b">🚚 Free delivery over {formatToman(shop.freeShippingFrom, "en")}</b> : null}
+            </span>
+          ) : (
+            <span className="hm-hero-pic" {...ed("site.shop.heroImage", "image", L("عکس بالای صفحه"))}>
+              {hero && <img src={hero} alt="" />}
+            </span>
+          )}
         </div>
       </section>
 
@@ -1140,7 +1165,7 @@ function Thanks(view: View) {
 /* ───────────── Example content (from the user's own HomeMart shop) ───────────── */
 
 export function homemartSample(locale: ResumeData["locale"]): ResumeData {
-  if (locale === "en") return homemartSampleEn();
+  if (locale === "en") return toDollars(homemartSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`hm-${n}`);
   const soon = (days: number) => new Date(Date.now() + days * 86400000 + 5 * 3600000).toISOString();
@@ -1330,6 +1355,22 @@ const css = /* css */ `
 .hm-hero h1 { font-size: clamp(2em, 4cqi, 3.3em); font-weight: 800; line-height: 1.35; color: var(--hm-ink); }
 .hm-hero-sub { padding-inline-start: 14px; border-inline-start: 3px solid var(--hm-red); color: var(--hm-muted); font-size: 1.08em; }
 .hm-hero-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+/* English hero (sample photo only): a product collage with floating badges */
+.hm-hero-en { background: radial-gradient(55% 70% at 80% 40%, color-mix(in srgb, var(--hm-red) 10%, transparent), transparent), linear-gradient(180deg, #fff, var(--hm-cream)); }
+.hm-hero-en .hm-hero-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); }
+.hm-hero-en h1 { font-size: clamp(2.2em, 4.6cqi, 3.8em); line-height: 1.12; letter-spacing: -.02em; }
+.hm-trust-row { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0 0; padding: 0; list-style: none; color: var(--hm-ink); font-size: .9em; font-weight: 600; }
+.hm-collage { position: relative; display: grid; grid-template-columns: 1.4fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; height: clamp(320px, 34cqi, 470px); animation: hm-in 1s .1s both; }
+.hm-c { display: block; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 18px 40px -18px rgb(0 0 0 / .28); transition: transform .3s; }
+.hm-c:hover { transform: translateY(-4px); }
+.hm-c img { width: 100%; height: 100%; object-fit: cover; }
+.hm-c1 { grid-row: 1 / 3; }
+.hm-c2 img, .hm-c3 img { object-fit: contain; padding: 10%; }
+.hm-chip { position: absolute; padding: 9px 14px; border-radius: 999px; background: #fff; color: var(--hm-ink); font-size: .82em; font-weight: 700; box-shadow: 0 10px 26px -10px rgb(0 0 0 / .3); animation: hm-bob 3.4s ease-in-out infinite; white-space: nowrap; }
+.hm-chip-a { left: -18px; bottom: 16%; }
+.hm-chip-b { right: 6%; top: -14px; animation-delay: 1.2s; background: var(--hm-red); color: #fff; }
+@keyframes hm-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+
 /* As on the original shop: the picture on the right, the text on the left. */
 .hm-hero-pic { order: -1; display: flex; justify-content: center; align-items: center; min-height: 0; mix-blend-mode: multiply; animation: hm-in 1s .1s both; }
 .hm-hero-pic img { max-width: min(440px, 100%); max-height: 460px; object-fit: contain; }
@@ -1624,6 +1665,9 @@ ${[1, 2, 3, 4, 5, 6].map((n) => `.hm-gallery:has(.hm-thumb:nth-child(${n}) input
   .hm-kicker::after { display: none; }
   .hm-hero-sub { font-size: .92em; }
   .hm-hero-btns .hm-btn { padding: 10px 18px; }
+  .hm-hero-en .hm-hero-in { grid-template-columns: 1fr; }
+  .hm-collage { height: 300px; }
+  .hm-chip-a { left: 8px; }
   /* Product rows scroll sideways on phones, as in the design */
   .hm-grid.five, .hm-grid.four { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
   .hm-grid.five > *, .hm-grid.four > * { flex: 0 0 46%; scroll-snap-align: start; }
@@ -1654,7 +1698,7 @@ ${[1, 2, 3, 4, 5, 6].map((n) => `.hm-gallery:has(.hm-thumb:nth-child(${n}) input
   .hm-tabbar b { position: absolute; top: -4px; left: calc(50% - 18px); min-width: 16px; height: 16px; padding: 0 3px; display: grid; place-items: center; border-radius: 999px; background: var(--hm-red); color: #fff; font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hm-hero-text, .hm-hero-pic, .hm-card, .hm-done { animation: none !important; }
+  .hm-hero-text, .hm-hero-pic, .hm-card, .hm-done, .hm-collage, .hm-chip { animation: none !important; }
   .hm-offer, .hm-quote, .hm-gallery-main > * { transition: none !important; }
 }
 `;

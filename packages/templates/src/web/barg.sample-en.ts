@@ -58,7 +58,7 @@ export function bargSampleEn(): ResumeData {
       fullName: "Inkleaf",
       jobTitle: "Online bookshop",
       avatarUrl: "",
-      location: "Tehran",
+      location: "Boston",
       email: "info@example.com",
       phone: "021 0000 0000",
       summary: "",
@@ -71,15 +71,15 @@ export function bargSampleEn(): ResumeData {
       ...base.site,
       heroImage: img("post1"),
       aboutText: "Inkleaf brings readers of every age together — good books, honest recommendations and meet-ups with the authors they love.",
-      address: "12 Enghelab St, opposite the university, Tehran",
+      address: "12 Brattle St, Cambridge, MA 02138",
       contactTitle: "Send us a note",
       contactText: "Fill in the form, choose a subject and write your question or idea — we'll get back to you soon.",
       aboutTitle: "Our stores",
       styleTitle: "News & events",
       mapUrl: "https://www.openstreetmap.org/#map=15/35.7010/51.3910",
       gallery: [
-        { id: "st1", title: "Enghelab store", image: img("post6"), description: "12 Enghelab St, Tehran\n021 0000 0000\nSat–Thu: 9 am – 9 pm\nFri: 10 am – 6 pm" },
-        { id: "st2", title: "Tajrish store", image: img("post5"), description: "Book Arcade, Tajrish Square, Tehran\n021 0000 0001\nSat–Thu: 9 am – 9 pm\nFri: 10 am – 6 pm" },
+        { id: "st1", title: "Harvard Square store", image: img("post6"), description: "12 Brattle St, Cambridge\n021 0000 0000\nSat–Thu: 9 am – 9 pm\nFri: 10 am – 6 pm" },
+        { id: "st2", title: "Back Bay store", image: img("post5"), description: "240 Newbury St, Boston\n021 0000 0001\nSat–Thu: 9 am – 9 pm\nFri: 10 am – 6 pm" },
       ],
       clients: who.map((name, k) => ({ id: `a${k + 1}`, name, image: img(`author${k + 1}`) })),
       testimonials: [
@@ -90,7 +90,7 @@ export function bargSampleEn(): ResumeData {
         { id: "t5", name: "Nazanin H.", role: "Speedy delivery", text: "My order came the next day, and they were exactly the editions I wanted. I'll be back.", rating: 5 },
       ],
       shop: {
-        announcements: ["Every book at least 10% under cover price, every day", "Free delivery on orders over 1 million toman"],
+        announcements: ["Every book at least 10% under cover price, every day", "Free delivery on orders over $20"],
         heroKicker: "A fresh collection",
         promoText: "15% off",
         slides: [
@@ -130,14 +130,14 @@ export function bargSampleEn(): ResumeData {
         newsletterText: "Join our newsletter for new books, offers and events near you.",
         faqTitle: "Questions & answers",
         faq: [
-          { id: "q1", q: "How long will my order take?", a: "One working day in Tehran, two to four working days elsewhere." },
+          { id: "q1", q: "How long will my order take?", a: "One working day in Boston, two to four working days elsewhere." },
           { id: "q2", q: "The book I want is out of stock — what now?", a: "Send us the title from the contact page; if we can get it, we'll let you know." },
           { id: "q3", q: "Can I return a book?", a: "Unused books in good condition can be returned within seven days of delivery." },
         ],
         pages: [
           { id: "pg1", slug: "about", title: "About us", text: "Inkleaf is an independent bookshop that started in 2016 with one small shelf. Today we carry thousands of titles, and we still read and choose every book ourselves." },
           { id: "pg2", slug: "shipping", title: "Delivery", text: "Orders ship in sturdy packaging by express post or courier. The delivery fee is shown in your basket." },
-          { id: "pg3", slug: "terms", title: "Terms", text: "Placing an order means you accept these terms. Prices are in toman and fixed at the moment you order." },
+          { id: "pg3", slug: "terms", title: "Terms", text: "Placing an order means you accept these terms. Prices are in US dollars and fixed at the moment you order." },
           { id: "pg4", slug: "privacy", title: "Privacy", text: "The details you enter are used only for delivery and support, and are never shared." },
         ],
         posts: [

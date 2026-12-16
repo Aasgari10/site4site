@@ -66,7 +66,7 @@ export function papoSampleEn(): ResumeData {
       avatarUrl: "",
       email: "info@example.com",
       phone: "021 1234 5678",
-      location: "100 Shariati St, Tehran",
+      location: "100 Pine St, Seattle",
       summary: "Wagwell: food, toys and gear for dogs, cats, birds and small pets — plus grooming, boarding and training.",
       links: [
         { id: "pa1", type: "instagram", url: "https://instagram.com/example" },
@@ -76,7 +76,7 @@ export function papoSampleEn(): ResumeData {
     },
     site: {
       ...base.site,
-      address: "100 Shariati St, Tehran",
+      address: "100 Pine St, Seattle, WA 98101",
       contactNote: "Every day, 9 am – 10 pm",
       contactTitle: "Questions? Just ask",
       contactText: "Orders, grooming or boarding bookings, anything at all — leave a message or call us.",
@@ -124,7 +124,7 @@ export function papoSampleEn(): ResumeData {
         newsletterText: "Leave your email to hear about offers and new arrivals before anyone else.",
         discountTitle: "Grooming & *care* packages",
         perks: [
-          { id: "k1", title: "Free delivery", text: "On orders over 1 million toman" },
+          { id: "k1", title: "Free delivery", text: "On orders over $20" },
           { id: "k2", title: "Opening hours", text: "Every day, 9 am – 10 pm" },
           { id: "k3", title: "Gift cards", text: "For friends with pets" },
         ],
@@ -137,7 +137,7 @@ export function papoSampleEn(): ResumeData {
         schedule: { ...petSchedule(), closed: [] },
         faqTitle: "Questions & answers",
         faq: [
-          { id: "fq1", q: "When will my order arrive?", a: "Same or next day in Tehran; 2–4 working days elsewhere." },
+          { id: "fq1", q: "When will my order arrive?", a: "Same or next day in Seattle; 2–4 working days elsewhere." },
           { id: "fq2", q: "Do vaccinations need to be up to date for grooming?", a: "Yes — please bring the vaccination card." },
         ],
         pages: [{ id: "pg1", slug: "rules", title: "Hotel terms", text: "Pets need up-to-date vaccinations.\n\nYou're welcome to bring your pet's usual food and a favourite toy." }],

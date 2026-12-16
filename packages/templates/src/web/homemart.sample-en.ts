@@ -44,7 +44,7 @@ export function homemartSampleEn(): ResumeData {
       gallery: [],
       tagline: "ALL THINGS HOME",
       aboutText: "A home-goods specialist with great quality and fair prices. Easy shopping, fast delivery and genuine products, guaranteed.",
-      address: "123 Main St, Tehran",
+      address: "123 Main St, Chicago, IL 60601",
       contactNote: "Sat–Thu, 9 am – 8 pm",
       testimonials: [
         { id: "q1", name: "Reza Rezaei", text: "Really good quality.", role: "Bought: laptop", rating: 5 },
@@ -57,18 +57,18 @@ export function homemartSampleEn(): ResumeData {
         faqTitle: "Questions & answers",
         faq: [
           { id: "f1", q: "How can I track my order?", a: "Sign in to “My account” — all your orders and their status are there." },
-          { id: "f2", q: "How much is delivery?", a: "It's shown in your cart, and free on orders over 5 million toman." },
+          { id: "f2", q: "How much is delivery?", a: "It's shown in your cart, and free on orders over $100." },
           { id: "f3", q: "How long will delivery take?", a: "1 to 3 working days, depending on your city." },
           { id: "f4", q: "Can I return an item?", a: "Yes — if it's faulty or not as described, you can return it within 7 days." },
         ],
         pages: [
           { id: "pg1", slug: "about", title: "About us", text: "Nestora started to make shopping for the home simple: genuine products, fair prices and fast delivery." },
-          { id: "pg2", slug: "terms", title: "Terms", text: "Placing an order means you accept these terms.\n\nPrices are in toman and fixed when you order." },
+          { id: "pg2", slug: "terms", title: "Terms", text: "Placing an order means you accept these terms.\n\nPrices are in US dollars and fixed when you order." },
           { id: "pg3", slug: "privacy", title: "Privacy", text: "The details you enter (name, phone and address) are used only for your orders and are never shared." },
         ],
         heroTitle: "A lovelier home, made easy",
         heroText: "Modern appliances — stylish, practical decor",
-        heroImage: img("hero"),
+        heroImage: img("hero-en"),
         bestTitle: "Bestselling products",
         bestText: "Popular picks people love",
         discountTitle: "Special offers",
@@ -78,9 +78,9 @@ export function homemartSampleEn(): ResumeData {
         newsletterTitle: "Join the newsletter",
         newsletterText: "Sign up to hear about special offers first.",
         banners: [
-          { id: "b1", image: img("banner"), wide: true },
-          { id: "b2", image: img("half1") },
-          { id: "b3", image: img("half2") },
+          { id: "b1", image: img("banner-en"), wide: true },
+          { id: "b2", image: img("half1-en") },
+          { id: "b3", image: img("half2-en") },
         ],
         perks: [
           { id: "f1", title: "FAQ" },

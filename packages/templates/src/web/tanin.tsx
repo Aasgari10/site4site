@@ -17,6 +17,7 @@ import type { TemplateProps } from "../types";
 import { FormMeta, Opt, PageLink, blockOn, ed, item, outside, partsCss } from "./parts";
 import { mapEmbed } from "./golsara";
 import { AccountPage, shopkitCss } from "./shopkit";
+import { toDollars } from "../usd";
 import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
 import { TANIN_EN } from "./tanin.en";
 import { taninSampleEn } from "./tanin.sample-en";
@@ -1659,7 +1660,7 @@ function Contact(view: View) {
 /* ───────────── Example content (in Persian) ───────────── */
 
 export function taninSample(locale: ResumeData["locale"]): ResumeData {
-  if (locale === "en") return taninSampleEn();
+  if (locale === "en") return toDollars(taninSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`rs-${n}`);
   const png = (n: string) => sampleImage(`rs-${n}`, "png");

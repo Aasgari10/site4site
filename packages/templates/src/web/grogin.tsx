@@ -16,6 +16,7 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { toDollars } from "../usd";
 import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
 import { GROGIN_EN } from "./grogin.en";
 import { groginSampleEn } from "./grogin.sample-en";
@@ -1898,7 +1899,7 @@ function Thanks(view: View) {
 /* ───────────── Example content (in Persian) ───────────── */
 
 export function groginSample(locale: ResumeData["locale"]): ResumeData {
-  if (locale === "en") return groginSampleEn();
+  if (locale === "en") return toDollars(groginSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`gg-${n}`);
   const icon = (n: string) => sampleImage(`gg-${n}`, "svg");

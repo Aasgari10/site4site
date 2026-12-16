@@ -17,6 +17,7 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { toDollars } from "../usd";
 import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
 import { BARG_EN } from "./barg.en";
 import { bargSampleEn } from "./barg.sample-en";
@@ -2089,7 +2090,7 @@ function Thanks(view: View) {
 /* ───────────── Example content (in Persian) ───────────── */
 
 export function bargSample(locale: ResumeData["locale"]): ResumeData {
-  if (locale === "en") return bargSampleEn();
+  if (locale === "en") return toDollars(bargSampleEn());
   const base = sampleResume(locale);
   const book = (n: string) => sampleImage(`brg-book-${n}`);
   const img = (n: string) => sampleImage(`brg-${n}`);

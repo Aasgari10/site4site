@@ -198,9 +198,10 @@ export const SHOP_ORDER_STATUS_LABELS: Record<ShopOrderStatus, string> = {
   CANCELED: "لغو شد",
 };
 
-/** Whole tomans with digit grouping, in the page's language. */
+/** A price with digit grouping: tomans in Persian, US dollars in English. */
+// English sites (the English samples) price in US dollars.
 export const formatToman = (n: number, locale: "fa" | "en" = "fa") =>
-  `${new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US").format(n)} ${locale === "fa" ? "تومان" : "Toman"}`;
+  locale === "fa" ? `${new Intl.NumberFormat("fa-IR").format(n)} تومان` : "$" + new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n);
 
 /* ───────────── Gold ───────────── */
 

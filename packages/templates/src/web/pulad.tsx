@@ -18,6 +18,7 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { toDollars } from "../usd";
 import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
 import { PULAD_EN } from "./pulad.en";
 import { puladSampleEn } from "./pulad.sample-en";
@@ -2761,7 +2762,7 @@ function Track(view: View) {
 /* ───────────── Example content ───────────── */
 
 export function puladSample(locale: ResumeData["locale"]): ResumeData {
-  if (locale === "en") return puladSampleEn();
+  if (locale === "en") return toDollars(puladSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`pl-${n}`);
   const png = (n: string) => sampleImage(`pl-${n}`, "png");

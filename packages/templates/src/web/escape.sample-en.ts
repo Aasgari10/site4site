@@ -35,7 +35,7 @@ export function escapeSampleEn(): ResumeData {
     },
     skills: [
       { id: "k1", name: "Time", description: "Your team gets 45 to 60 minutes to break out, depending on the room. We walk you through everything you need to know before the clock starts." },
-      { id: "k2", name: "Price", description: "A session costs between 900K and 1.4M toman, depending on the room, the day and the time you play." },
+      { id: "k2", name: "Price", description: "A session costs $18 to $28, depending on the room, the day and the time you play." },
       { id: "k3", name: "Players", description: "Up to six people per room, and each session belongs to one group only." },
     ],
     education: [
@@ -85,7 +85,7 @@ export function escapeSampleEn(): ResumeData {
       contactTitle: "Drop us a line",
       contactText: "Got a question or want to know more? Send us a message using the form below.",
       contactNote: "Daily: 10 am – 11 pm\nFridays: 12 pm – 11 pm",
-      address: "45 Valiasr St, near Saei Park, Tehran",
+      address: "45 Hudson St, New York, NY 10013",
       mapUrl: "https://www.openstreetmap.org/?mlat=35.7445&mlon=51.4103",
       gallery: [1, 2, 3, 4, 5].map((k) => ({ id: `g${k}`, title: `Bolthole ${k}`, image: img(`gallery${k}`) })),
       testimonials: [
