@@ -28,10 +28,22 @@ Every template is built in Persian **and** English; the site's EN button shows t
 - Wrap every visible Persian text in the template with `L("…")` from `../i18n` (`Lf("… {0} …", value)` for texts with numbers or names). Call `useTemplateLang(ctx.data.locale, <NAME>_EN)` at the top of the template's component.
 - Put the English in `src/web/<name>.en.ts` (`<NAME>_EN`: Persian text → English). Texts shared by all templates (booking, account, shop, tickets) are in `src/shared.en.ts`; add new shared ones there.
 - Write English with the same meaning in natural, different wording — not word for word — and never the wording or names of the design the template was inspired by.
-- The English sample (`src/web/<name>.sample-en.ts`, returned by `<name>Sample("en")`) gets its own brand name, its own item names, and its people's names and addresses written in English. The logo changes a little (e.g. Gorizgah's keyhole becomes a bolt in Bolthole), not completely.
+- The English sample (`src/web/<name>.sample-en.ts`, returned by `<name>Sample("en")`) gets its own brand name, its own item names, and its people's names and addresses written in English. The logo must clearly differ from the Persian one — its own mark, not the old frame with a new word (Ali rejected a Roastwell logo that was only Corretto's frame re-lettered). Change the English brand only where Ali asks; don't rebrand finished templates on your own.
 - No `L()` in module-level constants (they run before the language is set): make them functions, e.g. `const WEEK = () => [...]`.
 - Numbers and dates: `digits()`, `templateLocale()` — Persian digits only in Persian.
 - Check: open `/resume/new?site=<id>` with the EN button on, desktop and phone; no Persian may remain on any page (`missingEnglish()` lists missed texts).
+
+## Lessons from making the English versions
+
+- **Compare with the Persian page side by side** (full-page screenshots of both): the English must be as full — same number of paragraphs, footer links, skill texts. A thin English sample leaves empty space beside photos. A template without an English sample falls back to the plain resume sample: no photos and Persian menus (Sepid had this).
+- **Sample in English:** US names, cities, streets and `+1 (xxx) 555-01xx` phones, `@example.com` emails, prices written as toman `usd * 50000` and passed through `toDollars()` (whole dollars). Real brand logos (Adobe, GitHub…) become made-up ones drawn with PIL.
+- **Wrapping texts:** run the wrap script on the component up to the sample function, then fix by hand the lines it reports (template literals → `Lf()`), and list what is still missing against `shared.en.ts` plus the nearest template's dictionary. Shop templates spread `PULAD_EN`.
+- **Left-to-right pitfalls** (check each in the browser, English only, under `.<prefix>[dir="ltr"]`): headers built with `row-reverse` put the logo on the wrong side; hero text placed with `margin-inline-start` can land on top of the photo; prev/next arrows point the wrong way; `«…»` quotes; years formatted with a thousands separator ("2,026"); `fa-IR` number formats. Phone rules may need their own `[dir="ltr"]` override because the attribute selector outranks them.
+- **Panel:** besides visible text, check `aria-label`, `title` and `placeholder` for Persian (shared panel files: `ShopProducts`, `ShopOrders`, `ShopPeople`, `ShopReports`, `SeoPanel`, `MenuQr`); route them through `P()`/`Pf()` and add the English to `panel.en.ts`.
+- **Photos for the English sample:** give Ali a Gemini prompt with one shared style line and one line per image (file name, aspect ratio, subject), in English with a Persian translation, asking for one zip named as listed. First check which image files the template really uses (`grep sampleImage`) — listing unused ones wastes his time. Save them as `<prefix>-en-*.jpg` (resized, quality ~80); keep the Persian files untouched. Round menu photos: crop to a circle PNG with a white ring.
+- **Images with a brand on them** (logos, coffee bags): redraw with PIL; when covering old text on a photo, use the surrounding colour plus random grain and a feathered mask — copying nearby pixels can drag the old text back in.
+- **Screenshots:** scroll the page before a full-page shot (sections fade in on scroll) and wait for lazy images; if every image is broken, the local API has probably stopped (restart `npm run dev:api`).
+- **CI:** the Postgres service comes from `public.ecr.aws/docker/library/postgres` because Docker Hub pulls from GitHub's machines failed for hours.
 
 ## Checks before shipping
 
