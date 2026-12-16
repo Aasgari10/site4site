@@ -41,7 +41,7 @@ export function arkaSampleEn(): ResumeData {
       jobTitle: "Architecture & Interiors",
       avatarUrl: "",
       email: "studio@example.com",
-      phone: "021 1234 5678",
+      phone: "+1 (212) 555-0147",
       location: "100 Hudson St, New York",
       summary: "Good buildings are about dreams and imagination — but they still have to be built.",
       links: [

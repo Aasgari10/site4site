@@ -12,6 +12,7 @@ import { WebPage, webCtx, type Ctx } from "./kit";
 import { formatPeriod, linkLabel, safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
+import { asemanSampleEn } from "./aseman.sample-en";
 
 /* ───────────── Pages ───────────── */
 
@@ -420,9 +421,7 @@ function Icon({ name }: { name: string }) {
 /** The template's own example persona and pictures, shown until the user adds their own. */
 export function asemanSample(locale: ResumeData["locale"]): ResumeData {
   const base = sampleResume(locale);
-  if (locale !== "fa") {
-    return { ...base, site: { ...base.site, gallery: base.site?.gallery ?? [], heroImage: sampleImage("sky"), accentImage: sampleImage("canyon"), aboutImage: sampleImage("ali") } };
-  }
+  if (locale !== "fa") return asemanSampleEn();
   return {
     ...base,
     basics: {

@@ -8,7 +8,7 @@ export function bargSampleEn(): ResumeData {
   const img = (n: string) => sampleImage(`brg-${n}`);
   const icon = (n: string) => sampleImage(`brg-cat-${n}`, "svg");
   const ago = (days: number) => new Date(Date.now() - days * 86400000).toISOString();
-  const who = ["Simin Afshar", "Kaveh Radmanesh", "Negar Sadri", "Arash Kiani", "Mahsa Nouri", "Bahram Sotoudeh", "Reza Amini", "Leila Farahmand"];
+  const who = ["Sienna Ashford", "Kevin Radley", "Nell Saunders", "Aaron Kane", "Maya Norris", "Brandon Stone", "Ryan Ames", "Leah Farrell"];
   const specs = (author: string, genre: string, pages: string, year: string) => [
     { label: "Author", value: author },
     { label: "Genre", value: genre },
@@ -60,7 +60,7 @@ export function bargSampleEn(): ResumeData {
       avatarUrl: "",
       location: "Boston",
       email: "info@example.com",
-      phone: "021 0000 0000",
+      phone: "+1 (617) 555-0175",
       summary: "",
       links: [
         { id: "sl1", type: "instagram", url: "https://instagram.com/example" },
@@ -83,11 +83,11 @@ export function bargSampleEn(): ResumeData {
       ],
       clients: who.map((name, k) => ({ id: `a${k + 1}`, name, image: img(`author${k + 1}`) })),
       testimonials: [
-        { id: "t1", name: "Sara M.", role: "Packed with care", text: "The books arrived well packed and in perfect shape. I asked a question about the author afterwards and got an answer fast.", rating: 5 },
-        { id: "t2", name: "Morteza K.", role: "My favourite bookshop!", text: "So glad to find a shop that stocks the less-known titles too. Great packaging, and the order came right on time.", rating: 5 },
-        { id: "t3", name: "Parisa R.", role: "Great books, great advice", text: "A wide range of books, and the staff are kind and genuinely helpful. A really memorable shop.", rating: 5 },
-        { id: "t4", name: "Ali N.", role: "A reader's hideaway", text: "Every visit feels like diving into a world of ideas. The quality and the care for customers are second to none.", rating: 4 },
-        { id: "t5", name: "Nazanin H.", role: "Speedy delivery", text: "My order came the next day, and they were exactly the editions I wanted. I'll be back.", rating: 5 },
+        { id: "t1", name: "Sarah M.", role: "Packed with care", text: "The books arrived well packed and in perfect shape. I asked a question about the author afterwards and got an answer fast.", rating: 5 },
+        { id: "t2", name: "Mark K.", role: "My favourite bookshop!", text: "So glad to find a shop that stocks the less-known titles too. Great packaging, and the order came right on time.", rating: 5 },
+        { id: "t3", name: "Paige R.", role: "Great books, great advice", text: "A wide range of books, and the staff are kind and genuinely helpful. A really memorable shop.", rating: 5 },
+        { id: "t4", name: "Alan N.", role: "A reader's hideaway", text: "Every visit feels like diving into a world of ideas. The quality and the care for customers are second to none.", rating: 4 },
+        { id: "t5", name: "Naomi H.", role: "Speedy delivery", text: "My order came the next day, and they were exactly the editions I wanted. I'll be back.", rating: 5 },
       ],
       shop: {
         announcements: ["Every book at least 10% under cover price, every day", "Free delivery on orders over $20"],

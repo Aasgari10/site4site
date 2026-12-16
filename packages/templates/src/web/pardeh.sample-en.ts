@@ -57,7 +57,7 @@ export function pardehSampleEn(): ResumeData {
       avatarUrl: "",
       location: "Los Angeles",
       email: "hello@example.com",
-      phone: "021 0000 0000",
+      phone: "+1 (323) 555-0119",
       summary: "",
       links: [
         { id: "sl1", type: "instagram", url: "https://instagram.com/example" },

@@ -23,7 +23,7 @@ export function escapeSampleEn(): ResumeData {
       jobTitle: "Escape Rooms",
       avatarUrl: "",
       email: "hello@example.com",
-      phone: "021 2233 4455",
+      phone: "+1 (212) 555-0186",
       location: "",
       summary:
         "Bolthole opened in 2017 with a single small room. Today there are nine, each with a story of its own — jailbreaks, detective cases, a couple of genuinely scary ones and a room built just for kids. Every room is the work of game designers, writers and set builders who want you to forget, from the moment the door closes, that it's a game at all.\nThe best memories are made together, so every game is private: just you and your people. A game host watches over you on camera and drops a hint whenever you're stuck, so the tension holds right to the final minute.",
@@ -89,9 +89,9 @@ export function escapeSampleEn(): ResumeData {
       mapUrl: "https://www.openstreetmap.org/?mlat=35.7445&mlon=51.4103",
       gallery: [1, 2, 3, 4, 5].map((k) => ({ id: `g${k}`, title: `Bolthole ${k}`, image: img(`gallery${k}`) })),
       testimonials: [
-        { id: "t1", name: "Kiana R.", text: "Played tonight and it was worth every minute! The puzzles were clever and so varied that each of us got a moment to shine." },
-        { id: "t2", name: "Arash M.", text: "Our first escape room ever, booked for a friend's birthday — loved it! Properly challenging. We didn't make it out in time, but we're definitely coming back." },
-        { id: "t3", name: "Niloofar A.", text: "The sets and sound were so convincing we forgot it was a game. And our host stepped in with a hint exactly when we needed one." },
+        { id: "t1", name: "Kelly R.", text: "Played tonight and it was worth every minute! The puzzles were clever and so varied that each of us got a moment to shine." },
+        { id: "t2", name: "Aaron M.", text: "Our first escape room ever, booked for a friend's birthday — loved it! Properly challenging. We didn't make it out in time, but we're definitely coming back." },
+        { id: "t3", name: "Natalie A.", text: "The sets and sound were so convincing we forgot it was a game. And our host stepped in with a hint exactly when we needed one." },
       ],
       shop: {
         categories: [],
@@ -151,9 +151,9 @@ export function escapeSampleEn(): ResumeData {
           amounts: [1000000, 1500000, 2000000],
           months: 3,
           cards: [
-            { id: "gc1", code: "BH-K7M4QX", amount: 1500000, to: "Nazanin", from: "Arash", phone: "09121234567", issuedAt: "2026-11-20T10:00:00.000Z", expiresAt: "2027-02-20" },
-            { id: "gc2", code: "BH-P2T9WD", amount: 1000000, to: "Sales team", from: "Ava Co.", issuedAt: "2026-10-02T10:00:00.000Z", expiresAt: "2027-01-02", usedAt: "2026-11-14T18:00:00.000Z" },
-            { id: "gc3", code: "BH-H5R8NB", amount: 2000000, to: "Maryam", from: "Sara", phone: "09351234567", issuedAt: "2026-12-05T10:00:00.000Z", expiresAt: "2027-03-05" },
+            { id: "gc1", code: "BH-K7M4QX", amount: 1500000, to: "Naomi", from: "Aaron", phone: "+1 (212) 555-0101", issuedAt: "2026-11-20T10:00:00.000Z", expiresAt: "2027-02-20" },
+            { id: "gc2", code: "BH-P2T9WD", amount: 1000000, to: "Sales team", from: "Northwind Co.", issuedAt: "2026-10-02T10:00:00.000Z", expiresAt: "2027-01-02", usedAt: "2026-11-14T18:00:00.000Z" },
+            { id: "gc3", code: "BH-H5R8NB", amount: 2000000, to: "Mary", from: "Sarah", phone: "+1 (212) 555-0101", issuedAt: "2026-12-05T10:00:00.000Z", expiresAt: "2027-03-05" },
           ],
         },
         posts: [

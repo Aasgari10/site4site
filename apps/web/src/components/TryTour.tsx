@@ -88,7 +88,7 @@ export function TryTour({ firstTry, manages, onTools, onClose }: Props) {
 
 /** A guide: a see-through layer, the explained element left clear, and a card with the steps. */
 export function Tour({ steps, offKey, label, onTools, onClose }: TourProps) {
-  const { t: tr } = useLang();
+  const { t: tr, dir } = useLang();
   const phone = isPhone();
   const [i, setI] = useState(0);
   const [off, setOff] = useState(false);
@@ -161,7 +161,7 @@ export function Tour({ steps, offKey, label, onTools, onClose }: TourProps) {
   }
 
   return (
-    <div className={`tt${phone ? "" : " wide"}`} role="dialog" aria-modal="true" aria-label={label} dir="rtl">
+    <div className={`tt${phone ? "" : " wide"}`} role="dialog" aria-modal="true" aria-label={label} dir={dir}>
       {rect ? (
         <div className="tt-hole" style={{ top: rect.top - pad, left: rect.left - pad, width: rect.width + pad * 2, height: rect.height + pad * 2 }} />
       ) : (
