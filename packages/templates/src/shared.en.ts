@@ -54,6 +54,7 @@ sharedEnglish({
   "تأیید شد": "Confirmed",
   "انجام شد": "Done",
   "لغو شد": "Cancelled",
+  "سفارش تازه": "New order", "ارسال شد": "Shipped", "تحویل شد": "Delivered",
   "{0} نفر": "{0} people",
   "، ": ", ",
   "کد پیگیری:": "Booking code:",

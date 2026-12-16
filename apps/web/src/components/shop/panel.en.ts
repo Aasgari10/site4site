@@ -1283,5 +1283,12 @@ export const PANEL_EN: Record<string, string> = {
  "بدون تاریخ پایان": "No end date",
  "تا {0}": "until {0}",
  "{0} ساعت": "{0} h",
- "نام {0}": "{0} name"
+ "نام {0}": "{0} name",
+ "سفارش تازه": "New order",
+ "تأیید شد": "Confirmed",
+ "ارسال شد": "Shipped",
+ "سفارش {0}": "Order {0}",
+ "به سطل زباله بروند": "move to the trash",
+ "به «{0}» تغییر کنند": "change to “{0}”",
+ "{0} سفارش {1}؟": "Should {0} orders {1}?"
 };

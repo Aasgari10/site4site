@@ -122,7 +122,7 @@ export function OrderRow({ o, open, onToggle, sel }: { o: ShopOrder; open: boole
         <span dir="ltr">{o.phone}</span>
         <span>{faDate(o.createdAt, true)}</span>
         <b>{formatToman(o.total, panelLang())}</b>
-        <i className="shm-status">{SHOP_ORDER_STATUS_LABELS[o.status]}</i>
+        <i className="shm-status">{P(SHOP_ORDER_STATUS_LABELS[o.status])}</i>
       </button>
     </div>
   );
@@ -185,7 +185,7 @@ export function OrderDetails({ o, onStatus, onDelete }: { o: ShopOrder; onStatus
             <span>{P("وضعیت:")}</span>
             {SHOP_ORDER_STATUSES.map((s) => (
               <button key={s} type="button" className="btn ghost small" aria-pressed={o.status === s} onClick={() => onStatus(s)}>
-                {SHOP_ORDER_STATUS_LABELS[s]}
+                {P(SHOP_ORDER_STATUS_LABELS[s])}
               </button>
             ))}
           </>
@@ -265,8 +265,8 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
   };
   const applyBatch = async () => {
     if (!batch || !sel.picked.size) return;
-    const label = batch === "DELETE" ? "به سطل زباله بروند" : `به «${SHOP_ORDER_STATUS_LABELS[batch]}» تغییر کنند`;
-    if (!window.confirm(`${showNumber(sel.picked.size)} سفارش ${label}؟`)) return;
+    const label = batch === "DELETE" ? P("به سطل زباله بروند") : Pf("به «{0}» تغییر کنند", P(SHOP_ORDER_STATUS_LABELS[batch]));
+    if (!window.confirm(Pf("{0} سفارش {1}؟", showNumber(sel.picked.size), label))) return;
     try {
       const r = await api.batchShopOrders(resumeId, [...sel.picked], batch);
       setNotice(`${showNumber(r.done)} سفارش تغییر کرد.${r.failed.length ? ` انجام نشد: ${r.failed.join("، ")}` : ""}`);
@@ -296,7 +296,7 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
           <option value="">{P("همه‌ی وضعیت‌ها")}</option>
           {SHOP_ORDER_STATUSES.map((s) => (
             <option key={s} value={s}>
-              {SHOP_ORDER_STATUS_LABELS[s]}
+              {P(SHOP_ORDER_STATUS_LABELS[s])}
             </option>
           ))}
         </select>
@@ -314,7 +314,7 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
                 <option value="">{P("تغییر وضعیت انتخاب‌شده‌ها…")}</option>
                 {SHOP_ORDER_STATUSES.map((s) => (
                   <option key={s} value={s}>
-                    {SHOP_ORDER_STATUS_LABELS[s]}
+                    {P(SHOP_ORDER_STATUS_LABELS[s])}
                   </option>
                 ))}
                 <option value="DELETE">{P("حذف همیشگی")}</option>

@@ -306,7 +306,7 @@ export function AccountPage({ link, visitor, bookings }: Base & { bookings?: "on
                   <td>{o.items.map((i) => `${i.name}${i.size ? ` (${i.size})` : ""} × ${fa(i.qty)}`).join(L("، "))}</td>
                   <td>{formatToman(o.total, templateLocale())}</td>
                   <td>
-                    <span className={`sk-status st-${o.status.toLowerCase()}`}>{SHOP_ORDER_STATUS_LABELS[o.status]}</span>
+                    <span className={`sk-status st-${o.status.toLowerCase()}`}>{L(SHOP_ORDER_STATUS_LABELS[o.status])}</span>
                   </td>
                 </tr>
               ))}

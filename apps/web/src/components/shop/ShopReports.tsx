@@ -135,7 +135,7 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
     const summary: Cell[][] = [
       [P("عنوان"), P("مقدار")],
       [P("بازه"), periodText],
-      [P("وضعیت سفارش‌ها"), status === "sold" ? P("همه به‌جز لغوشده") : status === "all" ? P("همه") : SHOP_ORDER_STATUS_LABELS[status]],
+      [P("وضعیت سفارش‌ها"), status === "sold" ? P("همه به‌جز لغوشده") : status === "all" ? P("همه") : P(SHOP_ORDER_STATUS_LABELS[status])],
       [P("دسته"), cat ? (catName.get(cat) ?? "") : P("همه")],
       [P("تعداد سفارش"), inCat.length],
       [P("مبلغ فروش (تومان)"), revenue],
@@ -150,11 +150,11 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
     ];
     const orderRows: Cell[][] = [
       [P("کد سفارش"), P("تاریخ"), P("وضعیت"), P("مشتری"), P("عضو"), P("تلفن"), P("شهر"), P("نشانی"), P("کد پستی"), P("توضیح"), P("جمع کالاها"), P("تخفیف"), P("کد تخفیف"), P("ارسال"), P("مبلغ کل")],
-      ...inCat.map((o) => [o.code, faDateTime(o.createdAt), SHOP_ORDER_STATUS_LABELS[o.status], o.customerName, o.customerId ? "بله" : "", o.phone, o.city ?? "", o.address, o.postalCode ?? "", o.note ?? "", o.subtotal, o.discount ?? 0, o.couponCode ?? "", o.shipping, o.total]),
+      ...inCat.map((o) => [o.code, faDateTime(o.createdAt), P(SHOP_ORDER_STATUS_LABELS[o.status]), o.customerName, o.customerId ? "بله" : "", o.phone, o.city ?? "", o.address, o.postalCode ?? "", o.note ?? "", o.subtotal, o.discount ?? 0, o.couponCode ?? "", o.shipping, o.total]),
     ];
     const itemRows: Cell[][] = [
       [P("کد سفارش"), P("تاریخ"), P("وضعیت"), P("محصول"), P("انتخاب"), P("دسته"), P("تعداد"), P("قیمت واحد"), P("جمع")],
-      ...lines.map((l) => [l.order.code, faDateTime(l.order.createdAt), SHOP_ORDER_STATUS_LABELS[l.order.status], l.name, l.size ?? "", catName.get(catOf(l.id)) ?? "", l.qty, l.unit, l.total]),
+      ...lines.map((l) => [l.order.code, faDateTime(l.order.createdAt), P(SHOP_ORDER_STATUS_LABELS[l.order.status]), l.name, l.size ?? "", catName.get(catOf(l.id)) ?? "", l.qty, l.unit, l.total]),
     ];
     const g = (title: string, rows: Group[], countLabel = P("تعداد سفارش")): Cell[][] => [[title, countLabel, P("مبلغ (تومان)")], ...rows.map((r) => [r.label, r.count, r.total])];
     download(
@@ -208,7 +208,7 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
             <option value="all">{P("همه‌ی سفارش‌ها")}</option>
             {SHOP_ORDER_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {P("فقط")} {SHOP_ORDER_STATUS_LABELS[s]}
+                {P("فقط")} {P(SHOP_ORDER_STATUS_LABELS[s])}
               </option>
             ))}
           </select>
@@ -262,7 +262,7 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
           <div className="shm-status-row">
             {statusRows.map(({ s, n }) => (
               <span key={s}>
-                {SHOP_ORDER_STATUS_LABELS[s]}: <b>{showNumber(n)}</b>
+                {P(SHOP_ORDER_STATUS_LABELS[s])}: <b>{showNumber(n)}</b>
               </span>
             ))}
           </div>
