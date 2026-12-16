@@ -656,6 +656,29 @@ function Offers({ view, offers }: { view: View; offers: Product[] }) {
                       </span>
                     ))}
                   </div>
+                  {templateLocale() === "en" && (
+                    // English: the wider card's spare room holds a stock bar, three promises and a button
+                    <>
+                      {p.stock !== undefined && p.stock > 0 && (
+                        <div className="hm-offer-stock">
+                          <span>
+                            <b>{p.stock <= 10 ? `Hurry — only ${p.stock} left` : "In stock, while the sale lasts"}</b>
+                            <small>Stock left</small>
+                          </span>
+                          {/* the bar shows the stock left (a full bar is 50 or more) */}
+                          <i style={{ width: `${Math.max(6, Math.min(100, p.stock * 2))}%` }} />
+                        </div>
+                      )}
+                      <ul className="hm-offer-perks">
+                        {view.shop.freeShippingFrom !== undefined && unitPrice(p) >= view.shop.freeShippingFrom && <li>🚚 Free delivery</li>}
+                        <li>⏱ Limited-time price</li>
+                        <li>✓ Genuine product</li>
+                      </ul>
+                      <PageLink to={productPath(p)} link={view.link} className="hm-btn">
+                        View deal →
+                      </PageLink>
+                    </>
+                  )}
                 </div>
                 {n > 1 && (
                   <>
@@ -1472,6 +1495,17 @@ ${Array.from({ length: 11 }, (_, k) => `.hm-best:has(.hm-pill:nth-child(${k + 2}
 .w-page[dir="ltr"] .hm-arrow.prev { right: auto; left: -19px; }
 .w-page[dir="ltr"] .hm-arrow.next { left: auto; right: -19px; }
 .w-page[dir="ltr"] .hm-arrow svg { transform: scaleX(-1); }
+.hm-offer-stock { display: grid; gap: 8px; width: min(340px, 100%); }
+.hm-offer-stock span { display: flex; justify-content: space-between; gap: 10px; font-size: .84em; }
+.hm-offer-stock b { color: var(--hm-red); }
+.hm-offer-stock small { color: var(--hm-muted); }
+.hm-offer-stock::after { content: ""; grid-row: 2; grid-column: 1; height: 8px; border-radius: 99px; background: #F3E3E7; }
+.hm-offer-stock i { grid-row: 2; grid-column: 1; z-index: 1; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #f59e0b, var(--hm-red)); }
+.hm-offer-perks { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.hm-offer-perks li { padding: 6px 12px; border-radius: 10px; background: var(--hm-cream-2); color: var(--hm-ink); font-size: .8em; font-weight: 600; }
+.w-page[dir="ltr"] .hm-offer-pic { background: radial-gradient(60% 60% at 50% 55%, color-mix(in srgb, var(--hm-red) 9%, #fff), #FAFAFA 70%); }
+.w-page[dir="ltr"] .hm-offer-info { gap: 14px; }
+
 /* the countdown reads days, hours, minutes in English */
 .w-page[dir="ltr"] .hm-timer > :nth-child(4) { order: 1; }
 .w-page[dir="ltr"] .hm-timer > :nth-child(3) { order: 2; }
