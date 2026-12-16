@@ -20,7 +20,8 @@ jobs:
 
     services:
       postgres:
-        image: postgres:16-alpine
+        # The official image through the AWS mirror: Docker Hub pulls from the CI machines failed for hours.
+        image: public.ecr.aws/docker/library/postgres:16-alpine
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
