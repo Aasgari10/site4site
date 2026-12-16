@@ -3,6 +3,7 @@ import { GROGIN_EN } from "./grogin.en";
 
 export const HOMEMART_EN: Record<string, string> = {
   ...GROGIN_EN,
+  "دقیقه": "min", "ساعت": "hrs", "روز": "days",
   "پرفروش‌ترین محصولات": "Bestselling products", "تخفیف‌های ویژه": "Special offers", "نظرات مشتریان": "Customer reviews", "محصولات یک دسته‌ی منتخب": "Products from a chosen category",
   "زیرعنوان": "Subtitle", "٪ تخفیف": "% off", "موجودی:": "In stock:", "رفتن به فروشگاه": "Go to the shop", "شعار زیر نام": "Tagline under the name",
   "جستجوی محصول...": "Search products…", "حساب {0}": "{0}'s account", "ورود / ثبت‌نام": "Sign in / join", "ایمیل خود را وارد کنید...": "Your email address…",

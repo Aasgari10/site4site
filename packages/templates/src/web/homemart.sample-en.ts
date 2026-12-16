@@ -47,9 +47,9 @@ export function homemartSampleEn(): ResumeData {
       address: "123 Main St, Chicago, IL 60601",
       contactNote: "Sat–Thu, 9 am – 8 pm",
       testimonials: [
-        { id: "q1", name: "Reza Rezaei", text: "Really good quality.", role: "Bought: laptop", rating: 5 },
-        { id: "q2", name: "Sara Karimi", text: "Happy with my wooden sofa — the colour was a touch different from the photo, but the quality is great.", role: "Bought: sofa set", rating: 4 },
-        { id: "q3", name: "Reza Ahmadi", text: "Super-fast delivery, fair prices and genuine products. I'll definitely buy again.", role: "Bought: washing machine", rating: 5 },
+        { id: "q1", name: "Ryan Roberts", text: "Really good quality.", role: "Bought: laptop", rating: 5 },
+        { id: "q2", name: "Sarah Kim", text: "Happy with my wooden sofa — the colour was a touch different from the photo, but the quality is great.", role: "Bought: sofa set", rating: 4 },
+        { id: "q3", name: "Rachel Adams", text: "Super-fast delivery, fair prices and genuine products. I'll definitely buy again.", role: "Bought: washing machine", rating: 5 },
       ],
       contactText: "We'd love to hear your thoughts, ideas and questions. Get in touch.",
       shop: {
