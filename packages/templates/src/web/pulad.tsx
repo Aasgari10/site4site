@@ -3670,6 +3670,9 @@ ${[1, 2, 3, 4, 5].map((n) => `.pl-q-in:nth-of-type(${n}):checked ~ .pl-q-list > 
 .pl-hero { position: relative; display: grid; align-items: center; min-height: clamp(560px, 62cqi, 860px); overflow: hidden; background: var(--pl-black); color: #fff; }
 .pl-hero-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: left center; transform: scaleX(-1); }
 .pl-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to left, rgb(5 7 12 / .75), rgb(5 7 12 / .2) 55%, transparent); }
+/* English: text starts on the left, so the photo is shown unmirrored and the athlete stands on the right */
+.w-page[dir="ltr"] .pl-hero-pic { transform: none; object-position: right center; }
+.w-page[dir="ltr"] .pl-hero::after { background: linear-gradient(to right, rgb(5 7 12 / .75), rgb(5 7 12 / .2) 55%, transparent); }
 .pl-hero-in { position: relative; z-index: 1; display: grid; justify-items: start; gap: 12px; padding-top: 120px; }
 .pl-hero-in > small { font-size: 1.05em; font-weight: 700; animation: pl-up .8s .1s both; }
 .pl-hero h1 { display: grid; font-size: clamp(3em, 7.2cqi, 7em); line-height: 1.12; }
@@ -4042,6 +4045,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.pl-q-in:nth-of-type(${n}):checked ~ .pl-q-list > 
   .pl-menu { display: block; }
   .pl-hero { min-height: 560px; }
   .pl-hero-pic { object-position: 20% center; }
+  .w-page[dir="ltr"] .pl-hero-pic { transform: scaleX(-1); object-position: 20% center; }
   .pl-hero::after { background: linear-gradient(to top, rgb(5 7 12 / .85), rgb(5 7 12 / .35)); }
   .pl-hero-in { align-self: end; padding-bottom: 50px; }
   .pl-services { grid-template-columns: 1fr 1fr; }
