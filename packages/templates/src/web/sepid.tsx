@@ -13,28 +13,32 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, ToPage, blockOn, ed, item, outside, pagesOf, paragraphs, partsCss, type View } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { L, Lf, useTemplateLang } from "../i18n";
+import { SEPID_EN } from "./sepid.en";
+import { sepidSampleEn } from "./sepid.sample-en";
 
 export const SEPID_OPTIONAL_PAGES = [
-  { path: "/resume", label: "رزومه" },
-  { path: "/works", label: "نمونه‌کارها" },
-  { path: "/gallery", label: "گالری" },
-  { path: "/contact", label: "تماس" },
+  { path: "/resume", label: L("رزومه") },
+  { path: "/works", label: L("نمونه‌کارها") },
+  { path: "/gallery", label: L("گالری") },
+  { path: "/contact", label: L("تماس") },
 ] as const;
 
 export const SEPID_BLOCKS = [
-  { key: "services", label: "کارهایی که انجام می‌دهم" },
-  { key: "testimonials", label: "نظر مشتری‌ها" },
-  { key: "clients", label: "لوگوی مشتری‌ها" },
+  { key: "services", label: L("کارهایی که انجام می‌دهم") },
+  { key: "testimonials", label: L("نظر مشتری‌ها") },
+  { key: "clients", label: L("لوگوی مشتری‌ها") },
 ] as const;
 
 export const sepidPages = (data: ResumeData) => pagesOf(data, SEPID_OPTIONAL_PAGES);
 
-const MENU: Record<string, string> = { "/": "درباره‌ی من", "/resume": "رزومه", "/works": "نمونه‌کارها", "/gallery": "گالری", "/contact": "تماس" };
+const MENU = (): Record<string, string> => ({ "/": L("درباره‌ی من"), "/resume": L("رزومه"), "/works": L("نمونه‌کارها"), "/gallery": L("گالری"), "/contact": L("تماس") });
 
 type SView = View & { pages: string[] };
 
 export function SepidPortfolio(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, SEPID_EN);
   const pages = sepidPages(ctx.data);
   const view: SView = { ctx, link: props.link ?? ((p) => p), editing: Boolean(props.editing), pages };
   const page = pages.includes(props.page ?? "/") ? (props.page ?? "/") : "/";
@@ -46,7 +50,7 @@ export function SepidPortfolio(props: TemplateProps) {
         <main className="sd-main" key={page}>
           {page === "/resume" ? <Resume {...view} /> : page === "/works" ? <Works {...view} /> : page === "/gallery" ? <Gallery {...view} /> : page === "/contact" ? <Contact {...view} /> : <About {...view} />}
           {pages.length > 1 && (
-            <nav className="sd-arrows" aria-label="صفحه‌ی قبل و بعد">
+            <nav className="sd-arrows" aria-label={L("صفحه‌ی قبل و بعد")}>
               {at > 0 ? (
                 <PageLink to={pages[at - 1]!} link={view.link}>
                   <Chevron back />
@@ -82,21 +86,21 @@ function Side({ ctx, editing, link, pages, page }: SView & { page: string }) {
   const photo = safeUrl(b.avatarUrl);
   return (
     <aside className="sd-side">
-      <div className="sd-avatar" {...ed("basics.avatarUrl", "image", "عکس پروفایل")}>
+      <div className="sd-avatar" {...ed("basics.avatarUrl", "image", L("عکس پروفایل"))}>
         {photo ? <img src={photo} alt={b.fullName} /> : <span>{b.fullName.charAt(0)}</span>}
       </div>
-      <h2 className="sd-side-name" {...ed("basics.fullName", "text", "نام")}>
+      <h2 className="sd-side-name" {...ed("basics.fullName", "text", L("نام"))}>
         {b.fullName}
       </h2>
       <nav className="sd-menu">
         {pages.map((p) => (
           <PageLink key={p} to={p} link={link} current={p === page}>
-            {MENU[p]}
+            {MENU()[p]}
           </PageLink>
         ))}
       </nav>
       <Socials ctx={ctx} editing={editing} className="sd-socials" />
-      <small className="sd-copy">© {b.fullName}، همه‌ی حقوق محفوظ است.</small>
+      <small className="sd-copy">© {b.fullName}{L("، همه‌ی حقوق محفوظ است.")}</small>
     </aside>
   );
 }
@@ -140,23 +144,23 @@ function About(view: SView) {
   return (
     <>
       <section className="sd-hero">
-        <div className="sd-hero-pic" {...ed("site.aboutImage", "image", "عکس بزرگ")}>
+        <div className="sd-hero-pic" {...ed("site.aboutImage", "image", L("عکس بزرگ"))}>
           {photo && <img src={photo} alt={data.basics.fullName} />}
         </div>
         <div className="sd-hero-text">
-          <Opt value={data.basics.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", "عنوان شغلی")}>
-            <small {...ed("basics.jobTitle", "text", "عنوان شغلی")}>{data.basics.jobTitle}</small>
+          <Opt value={data.basics.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
+            <small {...ed("basics.jobTitle", "text", L("عنوان شغلی"))}>{data.basics.jobTitle}</small>
           </Opt>
-          <h1 {...ed("basics.fullName", "text", "نام")}>{data.basics.fullName}</h1>
-          <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
-            <div className="sd-text" {...ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
+          <h1 {...ed("basics.fullName", "text", L("نام"))}>{data.basics.fullName}</h1>
+          <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
+            <div className="sd-text" {...ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
               {paragraphs(text).map((p, k) => (
                 <p key={k}>{p}</p>
               ))}
             </div>
           </Opt>
           <ToPage pages={pages} to="/resume" link={link} className="sd-btn">
-            مشاهده‌ی رزومه
+            {L("مشاهده‌ی رزومه")}
           </ToPage>
         </div>
       </section>
@@ -164,7 +168,7 @@ function About(view: SView) {
       <div className="sd-pad">
         {blockOn(data, "services") && services.length > 0 && (
           <section className="sd-sec">
-            <Heading>کارهایی که انجام می‌دهم</Heading>
+            <Heading>{L("کارهایی که انجام می‌دهم")}</Heading>
             <div className="sd-services">
               {services.map((s, k) => (
                 <div key={s.id} className="sd-service" style={{ "--i": k } as CSSProperties}>
@@ -172,8 +176,8 @@ function About(view: SView) {
                     <path d={SERVICE_ICONS[SERVICE_KEYS[k % 4]!]} />
                   </svg>
                   <div>
-                    <h4 {...ed(`${item("skills", s.id)}.name`, "text", "عنوان خدمت")}>{s.name}</h4>
-                    <p {...ed(`${item("skills", s.id)}.description`, "multiline", "توضیح خدمت")}>{s.description}</p>
+                    <h4 {...ed(`${item("skills", s.id)}.name`, "text", L("عنوان خدمت"))}>{s.name}</h4>
+                    <p {...ed(`${item("skills", s.id)}.description`, "multiline", L("توضیح خدمت"))}>{s.description}</p>
                   </div>
                 </div>
               ))}
@@ -183,22 +187,22 @@ function About(view: SView) {
 
         {blockOn(data, "testimonials") && testimonials.length > 0 && (
           <section className="sd-sec">
-            <Heading>نظر مشتری‌ها</Heading>
+            <Heading>{L("نظر مشتری‌ها")}</Heading>
             <div className="sd-quotes">
               {testimonials.map((t) => {
                 const at = item("site.testimonials", t.id);
                 const pic = safeUrl(t.image);
                 return (
                   <figure key={t.id} className="sd-quote">
-                    <blockquote {...ed(`${at}.text`, "multiline", "متن نظر")}>{t.text}</blockquote>
+                    <blockquote {...ed(`${at}.text`, "multiline", L("متن نظر"))}>{t.text}</blockquote>
                     <figcaption>
-                      <span className="sd-quote-pic" {...ed(`${at}.image`, "image", "عکس مشتری")}>
+                      <span className="sd-quote-pic" {...ed(`${at}.image`, "image", L("عکس مشتری"))}>
                         {pic ? <img src={pic} alt={t.name} loading="lazy" /> : <b>{t.name.charAt(0)}</b>}
                       </span>
                       <span>
-                        <strong {...ed(`${at}.name`, "text", "نام مشتری")}>{t.name}</strong>
-                        <Opt value={t.role} editing={editing} edit={ed(`${at}.role`, "text", "سمت یا شرکت")}>
-                          <small {...ed(`${at}.role`, "text", "سمت یا شرکت")}>{t.role}</small>
+                        <strong {...ed(`${at}.name`, "text", L("نام مشتری"))}>{t.name}</strong>
+                        <Opt value={t.role} editing={editing} edit={ed(`${at}.role`, "text", L("سمت یا شرکت"))}>
+                          <small {...ed(`${at}.role`, "text", L("سمت یا شرکت"))}>{t.role}</small>
                         </Opt>
                       </span>
                     </figcaption>
@@ -211,16 +215,16 @@ function About(view: SView) {
 
         {blockOn(data, "clients") && (clients.length > 0 || editing) && (
           <section className="sd-sec">
-            <Heading>مشتری‌ها</Heading>
+            <Heading>{L("مشتری‌ها")}</Heading>
             <div className="sd-clients">
               {clients.map((c) => (
-                <span key={c.id} className="sd-client" title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", `لوگوی ${c.name}`)}>
+                <span key={c.id} className="sd-client" title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", Lf("لوگوی {0}", c.name))}>
                   <img src={safeUrl(c.image)} alt={c.name} loading="lazy" />
                 </span>
               ))}
               {editing && (
-                <span className="sd-client sd-add" {...ed("site.clients", "newimage", "افزودن لوگو")}>
-                  + لوگو
+                <span className="sd-client sd-add" {...ed("site.clients", "newimage", L("افزودن لوگو"))}>
+                  {L("+ لوگو")}
                 </span>
               )}
             </div>
@@ -241,7 +245,7 @@ function Resume({ ctx, editing, link, pages }: SView) {
   // Skills grouped by category, like "Design skills" and "Coding skills".
   const groups = new Map<string, ResumeData["skills"]>();
   for (const s of data.skills.filter((s) => s.name.trim())) {
-    const key = s.category?.trim() || "مهارت‌ها";
+    const key = s.category?.trim() || L("مهارت‌ها");
     groups.set(key, [...(groups.get(key) ?? []), s]);
   }
   const line = (key: string, rows: { id: string; date: string; dateEdit: string; place: string; placeEdit: string; title: string; titleEdit: string; text?: string; textEdit: string }[]) => (
@@ -249,16 +253,16 @@ function Resume({ ctx, editing, link, pages }: SView) {
       {rows.map((r) => (
         <div key={r.id} className="sd-tl-row">
           <div className="sd-tl-when">
-            <b {...ed(r.dateEdit, "period", "تاریخ")}>{r.date}</b>
-            <small {...ed(r.placeEdit, "text", "محل")}>{r.place}</small>
+            <b {...ed(r.dateEdit, "period", L("تاریخ"))}>{r.date}</b>
+            <small {...ed(r.placeEdit, "text", L("محل"))}>{r.place}</small>
           </div>
           <span className="sd-tl-mid" aria-hidden="true">
             <i />
           </span>
           <div className="sd-tl-what">
-            <h4 {...ed(r.titleEdit, "text", "عنوان")}>{r.title}</h4>
-            <Opt value={r.text} editing={editing} edit={ed(r.textEdit, "multiline", "توضیحات")}>
-              <p {...ed(r.textEdit, "multiline", "توضیحات")}>{r.text}</p>
+            <h4 {...ed(r.titleEdit, "text", L("عنوان"))}>{r.title}</h4>
+            <Opt value={r.text} editing={editing} edit={ed(r.textEdit, "multiline", L("توضیحات"))}>
+              <p {...ed(r.textEdit, "multiline", L("توضیحات"))}>{r.text}</p>
             </Opt>
           </div>
         </div>
@@ -267,12 +271,12 @@ function Resume({ ctx, editing, link, pages }: SView) {
   );
   return (
     <div className="sd-pad">
-      <PageTitle title="رزومه" sub={years > 0 ? `${formatNumber(years, data.locale)} سال تجربه` : "سوابق من"} />
+      <PageTitle title={L("رزومه")} sub={years > 0 ? Lf("{0} سال تجربه", formatNumber(years, data.locale)) : L("سوابق من")} />
       <div className="sd-resume">
         <div>
           {data.education.length > 0 && (
             <section className="sd-sec">
-              <Heading>تحصیلات</Heading>
+              <Heading>{L("تحصیلات")}</Heading>
               {line(
                 "edu",
                 data.education.map((x) => {
@@ -283,7 +287,7 @@ function Resume({ ctx, editing, link, pages }: SView) {
                     dateEdit: `${at}.period`,
                     place: x.institution,
                     placeEdit: `${at}.institution`,
-                    title: [x.degree, x.field].filter(Boolean).join("، ") || x.institution,
+                    title: [x.degree, x.field].filter(Boolean).join(L("، ")) || x.institution,
                     titleEdit: `${at}.degree`,
                     text: x.description,
                     textEdit: `${at}.description`,
@@ -294,7 +298,7 @@ function Resume({ ctx, editing, link, pages }: SView) {
           )}
           {data.experience.length > 0 && (
             <section className="sd-sec">
-              <Heading>سوابق کاری</Heading>
+              <Heading>{L("سوابق کاری")}</Heading>
               {line(
                 "exp",
                 data.experience.map((x) => {
@@ -315,21 +319,21 @@ function Resume({ ctx, editing, link, pages }: SView) {
             </section>
           )}
           <ToPage pages={pages} to="/contact" link={link} className="sd-btn">
-            همکاری کنیم
+            {L("همکاری کنیم")}
           </ToPage>
         </div>
         <div>
           {[...groups].map(([name, skills]) => (
             <section key={name} className="sd-sec">
-              <Heading>{name === "مهارت‌ها" ? name : `مهارت‌های ${name}`}</Heading>
+              <Heading>{name === L("مهارت‌ها") ? name : Lf("مهارت‌های {0}", name)}</Heading>
               <div className="sd-bars">
                 {skills.map((s) => {
                   const pct = (s.level ?? 3) * 20;
                   return (
                     <div key={s.id}>
                       <span>
-                        <b {...ed(`${item("skills", s.id)}.name`, "text", "مهارت")}>{s.name}</b>
-                        <small>{formatNumber(pct, data.locale)}٪</small>
+                        <b {...ed(`${item("skills", s.id)}.name`, "text", L("مهارت"))}>{s.name}</b>
+                        <small>{formatNumber(pct, data.locale)}{L("٪")}</small>
                       </span>
                       <i style={{ "--w": `${pct}%` } as CSSProperties} />
                     </div>
@@ -359,7 +363,7 @@ function Works({ ctx, editing }: SView) {
     .join("\n");
   return (
     <div className="sd-pad">
-      <PageTitle title="نمونه‌کارها" sub="کارهای من" />
+      <PageTitle title={L("نمونه‌کارها")} sub={L("کارهای من")} />
       <style dangerouslySetInnerHTML={{ __html: `#${uid}-0:checked ~ .sd-filters label[for="${uid}-0"] { border-color: var(--color-primary); color: var(--color-text); }\n${rules}` }} />
       <input type="radio" name={uid} id={`${uid}-0`} className="sd-radio" defaultChecked />
       {cats.map((_, k) => (
@@ -367,7 +371,7 @@ function Works({ ctx, editing }: SView) {
       ))}
       {cats.length > 1 && (
         <div className="sd-filters">
-          <label htmlFor={`${uid}-0`}>همه</label>
+          <label htmlFor={`${uid}-0`}>{L("همه")}</label>
           {cats.map((c, k) => (
             <label key={c} htmlFor={`${uid}-${k + 1}`}>
               {c}
@@ -383,14 +387,14 @@ function Works({ ctx, editing }: SView) {
           const cat = p.role?.trim() ? cats.indexOf(p.role.trim()) + 1 : 0;
           return (
             <a key={p.id} href={href ?? "#"} {...outside(href)} className="sd-work" data-cat={cat} style={{ "--i": k } as CSSProperties}>
-              <span className="sd-work-pic" {...ed(`${at}.images.0`, "image", "تصویر پروژه")}>
+              <span className="sd-work-pic" {...ed(`${at}.images.0`, "image", L("تصویر پروژه"))}>
                 {img ? <img src={img} alt={p.title} loading="lazy" /> : <b>{p.title.charAt(0)}</b>}
               </span>
-              <strong className="sd-work-title" {...ed(`${at}.title`, "text", "عنوان پروژه")}>
+              <strong className="sd-work-title" {...ed(`${at}.title`, "text", L("عنوان پروژه"))}>
                 {p.title}
               </strong>
-              <Opt value={p.role} editing={editing} edit={ed(`${at}.role`, "text", "دسته")}>
-                <small className="sd-work-cat" {...ed(`${at}.role`, "text", "دسته")}>
+              <Opt value={p.role} editing={editing} edit={ed(`${at}.role`, "text", L("دسته"))}>
+                <small className="sd-work-cat" {...ed(`${at}.role`, "text", L("دسته"))}>
                   {p.role}
                 </small>
               </Opt>
@@ -411,27 +415,27 @@ function Gallery({ ctx, editing }: SView) {
   const items = (ctx.data.site?.gallery ?? []).filter((g) => safeUrl(g.image));
   return (
     <div className="sd-pad">
-      <PageTitle title="گالری" sub="تصویرها و مدارک" />
+      <PageTitle title={L("گالری")} sub={L("تصویرها و مدارک")} />
       <div className="sd-posts">
         {items.map((g, k) => {
           const at = item("site.gallery", g.id);
           return (
             <ZoomOpen key={g.id} id={g.id} className="sd-post" style={{ "--i": k } as CSSProperties}>
-              <span className="sd-post-pic" {...ed(`${at}.image`, "image", "تصویر")}>
+              <span className="sd-post-pic" {...ed(`${at}.image`, "image", L("تصویر"))}>
                 <img src={safeUrl(g.image)} alt={g.title} loading="lazy" />
               </span>
               <span className="sd-post-text">
-                <Opt value={g.description} editing={editing} edit={ed(`${at}.description`, "text", "توضیح کوتاه")}>
-                  <small {...ed(`${at}.description`, "text", "توضیح کوتاه")}>{g.description}</small>
+                <Opt value={g.description} editing={editing} edit={ed(`${at}.description`, "text", L("توضیح کوتاه"))}>
+                  <small {...ed(`${at}.description`, "text", L("توضیح کوتاه"))}>{g.description}</small>
                 </Opt>
-                <strong {...ed(`${at}.title`, "text", "عنوان")}>{g.title}</strong>
+                <strong {...ed(`${at}.title`, "text", L("عنوان"))}>{g.title}</strong>
               </span>
             </ZoomOpen>
           );
         })}
         {editing && (
-          <span className="sd-post sd-add" {...ed("site.gallery", "newimage", "افزودن تصویر")}>
-            + افزودن تصویر یا مدرک
+          <span className="sd-post sd-add" {...ed("site.gallery", "newimage", L("افزودن تصویر"))}>
+            {L("+ افزودن تصویر یا مدرک")}
           </span>
         )}
       </div>
@@ -447,16 +451,16 @@ function Contact({ ctx, editing, link }: SView) {
   const banner = safeUrl(site?.accentImage);
   const email = b.email?.trim();
   const boxes: { icon: string; value?: string; path: string; label: string; href?: string }[] = [
-    { icon: "phone", value: b.phone, path: "basics.phone", label: "تلفن", href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined },
-    { icon: "pin", value: site?.address || b.location, path: "site.address", label: "نشانی" },
-    { icon: "mail", value: email, path: "basics.email", label: "ایمیل", href: email ? `mailto:${email}` : undefined },
-    { icon: "check", value: site?.contactNote, path: "site.contactNote", label: "وضعیت همکاری" },
+    { icon: "phone", value: b.phone, path: "basics.phone", label: L("تلفن"), href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined },
+    { icon: "pin", value: site?.address || b.location, path: "site.address", label: L("نشانی") },
+    { icon: "mail", value: email, path: "basics.email", label: L("ایمیل"), href: email ? `mailto:${email}` : undefined },
+    { icon: "check", value: site?.contactNote, path: "site.contactNote", label: L("وضعیت همکاری") },
   ];
   return (
     <div className="sd-pad">
-      <PageTitle title="تماس" sub="در ارتباط باشیم" />
-      <Opt value={banner} editing={editing} edit={ed("site.accentImage", "image", "تصویر بالای صفحه‌ی تماس")}>
-        <div className="sd-banner" {...ed("site.accentImage", "image", "تصویر بالای صفحه‌ی تماس")}>
+      <PageTitle title={L("تماس")} sub={L("در ارتباط باشیم")} />
+      <Opt value={banner} editing={editing} edit={ed("site.accentImage", "image", L("تصویر بالای صفحه‌ی تماس"))}>
+        <div className="sd-banner" {...ed("site.accentImage", "image", L("تصویر بالای صفحه‌ی تماس"))}>
           {banner && <img src={banner} alt="" />}
         </div>
       </Opt>
@@ -483,18 +487,18 @@ function Contact({ ctx, editing, link }: SView) {
         ))}
       </div>
       <section className="sd-sec sd-form-wrap">
-        <Heading>چطور می‌توانم کمکتان کنم؟</Heading>
+        <Heading>{L("چطور می‌توانم کمکتان کنم؟")}</Heading>
         {/* Saved for the owner's inbox in the panel. */}
         <form className="sd-form" action={link("/_form")} method="post">
           <FormMeta kind="contact" back="/contact" />
           <div>
-            <input name="name" placeholder="نام و نام خانوادگی" required />
-            <input name="email" type="email" placeholder="ایمیل" required />
-            <input name="subject" placeholder="موضوع" required />
+            <input name="name" placeholder={L("نام و نام خانوادگی")} required />
+            <input name="email" type="email" placeholder={L("ایمیل")} required />
+            <input name="subject" placeholder={L("موضوع")} required />
           </div>
-          <textarea name="message" placeholder="پیام شما" required />
+          <textarea name="message" placeholder={L("پیام شما")} required />
           <button type="submit" className="sd-btn">
-            ارسال پیام
+            {L("ارسال پیام")}
           </button>
         </form>
       </section>
@@ -505,8 +509,8 @@ function Contact({ ctx, editing, link }: SView) {
 /* ───────────── Example content ───────────── */
 
 export function sepidSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale !== "fa") return sepidSampleEn();
   const base = sampleResume(locale);
-  if (locale !== "fa") return base;
   const lorem =
     "طراحی را با شناخت کاربر شروع می‌کنم و تا جزئیات آخر کنار تیم می‌مانم؛ نتیجه، محصولی است که هم زیباست و هم راحت کار می‌کند.";
   return {
@@ -728,6 +732,9 @@ const css = /* css */ `
 .sd[dir="rtl"] .sd-chev { transform: scaleX(-1); }
 .sd-chev.back { transform: scaleX(-1); }
 .sd[dir="rtl"] .sd-chev.back { transform: none; }
+/* Left to right (English): "next" points right and "back" points left. */
+.sd[dir="ltr"] .sd-chev { transform: scaleX(-1); }
+.sd[dir="ltr"] .sd-chev.back { transform: none; }
 
 @container (max-width: 1100px) {
   .sd-boxes { grid-template-columns: 1fr 1fr; gap: 20px; }
