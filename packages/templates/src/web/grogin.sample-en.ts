@@ -33,7 +33,7 @@ export function groginSampleEn(): ResumeData {
   const week = "This week only";
   return {
     ...base,
-    basics: { ...base.basics, fullName: "Basketly", jobTitle: "Online grocery", avatarUrl: "", location: "Every city", email: "info@example.com", phone: "021 0000 0000", summary: "",
+    basics: { ...base.basics, fullName: "Basketly", jobTitle: "Online grocery", avatarUrl: "", location: "Every city", email: "info@example.com", phone: "+1 (512) 555-0190", summary: "",
       links: [
         { id: "sl1", type: "instagram", url: "https://instagram.com/example" },
         { id: "sl2", type: "telegram", url: "https://t.me/example" },

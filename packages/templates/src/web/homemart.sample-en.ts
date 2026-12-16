@@ -38,7 +38,7 @@ export function homemartSampleEn(): ResumeData {
   ];
   return {
     ...base,
-    basics: { ...base.basics, fullName: "Nestora" },
+    basics: { ...base.basics, fullName: "Nestora", email: "hello@example.com", phone: "+1 (312) 555-0158", location: "Chicago" },
     site: {
       ...base.site,
       gallery: [],

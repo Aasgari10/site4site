@@ -65,7 +65,7 @@ export function papoSampleEn(): ResumeData {
       jobTitle: "Pet shop & pet care",
       avatarUrl: "",
       email: "info@example.com",
-      phone: "021 1234 5678",
+      phone: "+1 (206) 555-0137",
       location: "100 Pine St, Seattle",
       summary: "Wagwell: food, toys and gear for dogs, cats, birds and small pets — plus grooming, boarding and training.",
       links: [
@@ -87,14 +87,14 @@ export function papoSampleEn(): ResumeData {
       aboutImage: img("why"),
       aboutCaption: "Why *Wagwell*?",
       gallery: [
-        { id: "t1", title: "Dr Sara Mohammadi", image: img("team1"), description: "Vet & manager" },
-        { id: "t2", title: "Maryam Rezaei", image: img("team2"), description: "Pet groomer" },
-        { id: "t3", title: "Negar Ahmadi", image: img("team3"), description: "Boarding & care lead" },
+        { id: "t1", title: "Dr Sarah Mitchell", image: img("team1"), description: "Vet & manager" },
+        { id: "t2", title: "Mary Reed", image: img("team2"), description: "Pet groomer" },
+        { id: "t3", title: "Nell Adams", image: img("team3"), description: "Boarding & care lead" },
       ],
       testimonials: [
-        { id: "q1", name: "Mina Karimi", role: "Poppy's human", text: "My order came the next day and our pup loves the new food. Lovely packaging too!", rating: 5 },
-        { id: "q2", name: "Ali Hosseini", role: "Cat owner", text: "I took my cat for grooming — so patient, and they sent before-and-after photos.", rating: 5 },
-        { id: "q3", name: "Niloofar Sadeghi", role: "Hotel guest", text: "We were away for a week and our dog stayed at Wagwell. Photos and videos every day!", rating: 5 },
+        { id: "q1", name: "Mia Kerr", role: "Poppy's human", text: "My order came the next day and our pup loves the new food. Lovely packaging too!", rating: 5 },
+        { id: "q2", name: "Alan Hayes", role: "Cat owner", text: "I took my cat for grooming — so patient, and they sent before-and-after photos.", rating: 5 },
+        { id: "q3", name: "Natalie Sanders", role: "Hotel guest", text: "We were away for a week and our dog stayed at Wagwell. Photos and videos every day!", rating: 5 },
       ],
       shop: {
         categories: cats,
@@ -142,9 +142,9 @@ export function papoSampleEn(): ResumeData {
         ],
         pages: [{ id: "pg1", slug: "rules", title: "Hotel terms", text: "Pets need up-to-date vaccinations.\n\nYou're welcome to bring your pet's usual food and a favourite toy." }],
         posts: [
-          { id: "w1", title: "Small habits that keep your dog healthy", image: img("post1"), date: ago(4), author: "Dr Sara Mohammadi", category: "Dogs & cats", excerpt: "A few simple habits that add years to your dog's life.", text: post("A few simple habits can add healthy years to your dog's life.") },
-          { id: "w2", title: "Why do cats sleep so much?", image: img("post2"), date: ago(11), author: "Negar Ahmadi", category: "Cats", text: post("Cats sleep up to 16 hours a day — here's why that's normal.") },
-          { id: "w3", title: "Why do dogs play?", image: img("post3"), date: ago(19), author: "Maryam Rezaei", category: "Training", text: post("For dogs, play is learning, exercise and bonding all in one.") },
+          { id: "w1", title: "Small habits that keep your dog healthy", image: img("post1"), date: ago(4), author: "Dr Sarah Mitchell", category: "Dogs & cats", excerpt: "A few simple habits that add years to your dog's life.", text: post("A few simple habits can add healthy years to your dog's life.") },
+          { id: "w2", title: "Why do cats sleep so much?", image: img("post2"), date: ago(11), author: "Nell Adams", category: "Cats", text: post("Cats sleep up to 16 hours a day — here's why that's normal.") },
+          { id: "w3", title: "Why do dogs play?", image: img("post3"), date: ago(19), author: "Mary Reed", category: "Training", text: post("For dogs, play is learning, exercise and bonding all in one.") },
         ],
         shippingFee: 70_000,
         freeShippingFrom: 1_000_000,

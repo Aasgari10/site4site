@@ -135,7 +135,7 @@ function makeStore(shop: Shop): Store {
   const customers = Array.from({ length: 120 }, (_, k) => {
     const places = [place(), ...(chance(0.25) ? [place()] : [])];
     const joined = now - Math.floor(rand() ** 0.8 * 360 * DAY);
-    return { id: id("c"), name: `${pick(FIRST())} ${pick(LAST())}`, phone: `09900000${String(k + 1).padStart(3, "0")}`, places, joined, createdAt: new Date(joined).toISOString() };
+    return { id: id("c"), name: `${pick(FIRST())} ${pick(LAST())}`, phone: panelLang() === "en" ? `+1 (212) 555-${String(1000 + k).slice(-4)}` : `09900000${String(k + 1).padStart(3, "0")}`, places, joined, createdAt: new Date(joined).toISOString() };
   });
 
   const popularity = (p: Product) => 3 / Math.log10(Math.max(100000, p.salePrice ?? p.price)) ** 2 + (p.featured ? 0.02 : 0);
@@ -180,7 +180,7 @@ function makeStore(shop: Shop): Store {
       code: `${int(100, 999)}${int(1000, 9999)}`,
       status,
       customerName: member?.name ?? `${pick(FIRST())} ${pick(LAST())}`,
-      phone: member?.phone ?? `0990000${int(5000, 9999)}`,
+      phone: member?.phone ?? (panelLang() === "en" ? `+1 (646) 555-${int(1000, 9999)}` : `0990000${int(5000, 9999)}`),
       city: where.city,
       address: where.address,
       postalCode: chance(0.8) ? where.postalCode : null,
