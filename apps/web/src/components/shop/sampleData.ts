@@ -11,6 +11,7 @@
 import { addDay, meetingsOf, scheduleFor, weekdayOf, allVariantKeys, withDeliveryDay, countTaken, defaultSchedule, freeFor, priceCart, spanOf, slotsOf, stayFree, stayNights, takenFor, todayTehran, type BookingView, type CartLine, type Product, type Shop, type ShopOrderStatus, type Visitor } from "@rb/schema";
 import type { SiteMessage, SiteMessages, SiteMessageStatus } from "../../api";
 import type { ShopCustomer, ShopCustomerDetail, ShopOrder, ShopOrderQuery, ShopProductStat, ShopReview, ShopSummary, ShopTicket, ShopTrash, ShopTrashKind } from "../../api";
+import { P, panelLang } from "./panelLang";
 
 /* ───────────── A repeatable random source ───────────── */
 
@@ -34,9 +35,9 @@ function weighted<T>(list: readonly T[], weight: (x: T) => number): T {
 
 /* ───────────── People and places ───────────── */
 
-const FIRST = ["علی", "محمد", "حسین", "رضا", "مهدی", "امیر", "سعید", "حمید", "مجید", "کاوه", "آرش", "پویا", "سینا", "بهزاد", "فرهاد", "مریم", "زهرا", "فاطمه", "سارا", "نرگس", "الهام", "مینا", "نازنین", "شیرین", "لیلا", "پریسا", "هانیه", "مهسا", "یاسمن", "سمیرا", "نیلوفر", "ترانه", "رویا", "بهاره", "کیانا"];
-const LAST = ["محمدی", "حسینی", "احمدی", "رضایی", "کریمی", "موسوی", "جعفری", "صادقی", "رحیمی", "نوری", "قاسمی", "اکبری", "طاهری", "عباسی", "فرهادی", "کاظمی", "شریفی", "سلیمانی", "مرادی", "یزدانی", "نجفی", "بهرامی", "توکلی", "زمانی", "قربانی", "افشار", "رستمی", "پناهی", "میرزایی", "ابراهیمی"];
-const PLACES: [string, number, string[]][] = [
+const FIRST_FA = ["علی", "محمد", "حسین", "رضا", "مهدی", "امیر", "سعید", "حمید", "مجید", "کاوه", "آرش", "پویا", "سینا", "بهزاد", "فرهاد", "مریم", "زهرا", "فاطمه", "سارا", "نرگس", "الهام", "مینا", "نازنین", "شیرین", "لیلا", "پریسا", "هانیه", "مهسا", "یاسمن", "سمیرا", "نیلوفر", "ترانه", "رویا", "بهاره", "کیانا"];
+const LAST_FA = ["محمدی", "حسینی", "احمدی", "رضایی", "کریمی", "موسوی", "جعفری", "صادقی", "رحیمی", "نوری", "قاسمی", "اکبری", "طاهری", "عباسی", "فرهادی", "کاظمی", "شریفی", "سلیمانی", "مرادی", "یزدانی", "نجفی", "بهرامی", "توکلی", "زمانی", "قربانی", "افشار", "رستمی", "پناهی", "میرزایی", "ابراهیمی"];
+const PLACES_FA: [string, number, string[]][] = [
   ["تهران", 30, ["خیابان ولیعصر، کوچه‌ی بهار", "سعادت‌آباد، خیابان سرو", "نارمک، خیابان گلبرگ", "پونک، بلوار عدل", "جنت‌آباد، خیابان لاله", "تهرانپارس، خیابان جشنواره"]],
   ["مشهد", 9, ["بلوار سجاد، خیابان بهار", "احمدآباد، خیابان رازی", "بلوار وکیل‌آباد"]],
   ["اصفهان", 8, ["خیابان چهارباغ بالا", "خیابان شیخ صدوق", "مرداویج، خیابان ارغوان"]],
@@ -52,26 +53,26 @@ const PLACES: [string, number, string[]][] = [
 ];
 type Place = { city: string; address: string; postalCode: string };
 const place = (): Place => {
-  const [city, , streets] = weighted(PLACES, (p) => p[1]);
-  return { city, address: `${pick(streets)}، پلاک ${int(2, 140)}${chance(0.6) ? `، واحد ${int(1, 24)}` : ""}`, postalCode: String(int(1000000000, 9999999999)) };
+  const [city, , streets] = weighted(PLACES(), (p) => p[1]);
+  return { city, address: panelLang() === "en" ? `${int(2, 140)} ${pick(streets)}${chance(0.6) ? `, Unit ${int(1, 24)}` : ""}` : `${pick(streets)}، پلاک ${int(2, 140)}${chance(0.6) ? `، واحد ${int(1, 24)}` : ""}`, postalCode: String(int(1000000000, 9999999999)) };
 };
-const NOTES = ["لطفاً قبل از ارسال تماس بگیرید.", "بعد از ساعت ۵ عصر تحویل بگیرم.", "زنگ واحد خراب است، تماس بگیرید.", "بسته‌بندی کادویی باشد لطفاً.", "اگر امکانش هست سریع‌تر ارسال شود."];
+const NOTES_FA = ["لطفاً قبل از ارسال تماس بگیرید.", "بعد از ساعت ۵ عصر تحویل بگیرم.", "زنگ واحد خراب است، تماس بگیرید.", "بسته‌بندی کادویی باشد لطفاً.", "اگر امکانش هست سریع‌تر ارسال شود."];
 
 /* ───────────── Comments and tickets ───────────── */
 
-const PRAISE = ["کیفیتش واقعاً عالیه، دقیقاً مثل عکس بود.", "خیلی سریع رسید و بسته‌بندی‌اش هم عالی بود.", "از خریدم خیلی راضی‌ام، به دوستانم هم پیشنهاد کردم.", "نسبت به قیمتش ارزش خرید بالایی داره.", "اصل بود و گارانتی هم داشت. ممنون از فروشگاه.", "چند هفته است استفاده می‌کنم، هیچ مشکلی نداشته.", "طراحی‌اش خیلی شیکه و تو خونه قشنگ نشسته.", "پشتیبانی هم خیلی خوب جواب داد. ممنونم."];
-const OKAY = ["در کل خوبه ولی ارسالش کمی طول کشید.", "رنگش کمی با عکس فرق داشت ولی بد نیست.", "برای این قیمت قابل قبوله.", "کیفیت متوسط، انتظار بیشتری داشتم.", "خوبه ولی دفترچه‌ی راهنمای فارسی نداشت."];
-const BAD = ["جعبه‌اش آسیب دیده بود، هرچند خود کالا سالم بود.", "با توضیحات سایت فرق داشت، راضی نبودم.", "دیر رسید و چند بار پیگیری کردم."];
+const PRAISE_FA = ["کیفیتش واقعاً عالیه، دقیقاً مثل عکس بود.", "خیلی سریع رسید و بسته‌بندی‌اش هم عالی بود.", "از خریدم خیلی راضی‌ام، به دوستانم هم پیشنهاد کردم.", "نسبت به قیمتش ارزش خرید بالایی داره.", "اصل بود و گارانتی هم داشت. ممنون از فروشگاه.", "چند هفته است استفاده می‌کنم، هیچ مشکلی نداشته.", "طراحی‌اش خیلی شیکه و تو خونه قشنگ نشسته.", "پشتیبانی هم خیلی خوب جواب داد. ممنونم."];
+const OKAY_FA = ["در کل خوبه ولی ارسالش کمی طول کشید.", "رنگش کمی با عکس فرق داشت ولی بد نیست.", "برای این قیمت قابل قبوله.", "کیفیت متوسط، انتظار بیشتری داشتم.", "خوبه ولی دفترچه‌ی راهنمای فارسی نداشت."];
+const BAD_FA = ["جعبه‌اش آسیب دیده بود، هرچند خود کالا سالم بود.", "با توضیحات سایت فرق داشت، راضی نبودم.", "دیر رسید و چند بار پیگیری کردم."];
 // Comments on films (the cinema template), by how much the viewer liked it.
-const FILM_PRAISE = ["بازی‌ها فوق‌العاده بود؛ مخصوصاً سکانس آخر که هنوز توی ذهنمه.", "فیلم‌برداری و موسیقی متن عالی بود. حتماً دوباره می‌بینمش.", "از اول تا آخر میخکوب شدم؛ یکی از بهترین‌های امسال.", "داستانش ساده بود ولی خیلی عمیق؛ دلم می‌خواست تموم نشه.", "کارگردانی دقیق و حساب‌شده. ارزش دیدن در سینما رو داره.", "با خانواده دیدیم و همه راضی بودیم. پیشنهاد می‌کنم."];
-const FILM_OKAY = ["شروع خوبی داشت ولی وسطش کمی کش اومد.", "بازی‌ها خوب بود ولی پایانش رو دوست نداشتم.", "یک بار دیدن داره؛ انتظار بیشتری داشتم.", "ایده‌ی جذابی بود ولی خوب پرداخت نشد."];
-const FILM_REPLY = ["ممنون که نظرتان را نوشتید؛ نقد کامل ما را هم بخوانید.", "خوشحالیم که دوست داشتید! فیلم‌های مشابه را هم پایین صفحه ببینید.", "نظر جالبی بود؛ موافقیم که پایانش جای بحث دارد."];
+const FILM_PRAISE_FA = ["بازی‌ها فوق‌العاده بود؛ مخصوصاً سکانس آخر که هنوز توی ذهنمه.", "فیلم‌برداری و موسیقی متن عالی بود. حتماً دوباره می‌بینمش.", "از اول تا آخر میخکوب شدم؛ یکی از بهترین‌های امسال.", "داستانش ساده بود ولی خیلی عمیق؛ دلم می‌خواست تموم نشه.", "کارگردانی دقیق و حساب‌شده. ارزش دیدن در سینما رو داره.", "با خانواده دیدیم و همه راضی بودیم. پیشنهاد می‌کنم."];
+const FILM_OKAY_FA = ["شروع خوبی داشت ولی وسطش کمی کش اومد.", "بازی‌ها خوب بود ولی پایانش رو دوست نداشتم.", "یک بار دیدن داره؛ انتظار بیشتری داشتم.", "ایده‌ی جذابی بود ولی خوب پرداخت نشد."];
+const FILM_REPLY_FA = ["ممنون که نظرتان را نوشتید؛ نقد کامل ما را هم بخوانید.", "خوشحالیم که دوست داشتید! فیلم‌های مشابه را هم پایین صفحه ببینید.", "نظر جالبی بود؛ موافقیم که پایانش جای بحث دارد."];
 
-const REPLIES_GOOD = ["ممنون از انتخاب و نظر خوبتان 🌷", "خوشحالیم که راضی بودید. خرید خوبی داشته باشید!", "سپاس از اعتمادتان؛ منتظر خریدهای بعدی‌تان هستیم."];
-const REPLIES_BAD = ["از تجربه‌ی شما عذرخواهیم. همکاران ما برای پیگیری با شما تماس می‌گیرند.", "بابت تأخیر پیش‌آمده پوزش می‌خواهیم؛ مشکل ارسال را پیگیری کردیم.", "ممنون از نظر صادقانه‌تان؛ حتماً بررسی می‌کنیم."];
+const REPLIES_GOOD_FA = ["ممنون از انتخاب و نظر خوبتان 🌷", "خوشحالیم که راضی بودید. خرید خوبی داشته باشید!", "سپاس از اعتمادتان؛ منتظر خریدهای بعدی‌تان هستیم."];
+const REPLIES_BAD_FA = ["از تجربه‌ی شما عذرخواهیم. همکاران ما برای پیگیری با شما تماس می‌گیرند.", "بابت تأخیر پیش‌آمده پوزش می‌خواهیم؛ مشکل ارسال را پیگیری کردیم.", "ممنون از نظر صادقانه‌تان؛ حتماً بررسی می‌کنیم."];
 
 type Script = { subject: string; talk: string[] };
-const TICKETS: Script[] = [
+const TICKETS_FA: Script[] = [
   { subject: "پیگیری سفارش {code}", talk: ["سلام، سفارش {code} را چند روز پیش ثبت کردم. کی ارسال می‌شود؟", "سلام، وقت‌تان بخیر. سفارش شما بسته‌بندی شده و فردا تحویل پست می‌شود.", "ممنون، منتظرم."] },
   { subject: "تغییر نشانی تحویل", talk: ["سلام، می‌خواستم نشانی سفارش {code} را عوض کنم. امکانش هست؟", "سلام، بله. لطفاً نشانی جدید را همین‌جا بنویسید تا اصلاح کنیم.", "{address}", "نشانی اصلاح شد. ممنون از اطلاع‌تان."] },
   { subject: "کالای آسیب‌دیده", talk: ["سلام، {product} که رسید گوشه‌اش ضربه خورده است. عکسش را هم دارم.", "سلام، خیلی متأسفیم. کالا را با هزینه‌ی ما برگردانید تا نو ارسال کنیم. کد مرجوعی برایتان پیامک شد."] },
@@ -86,6 +87,21 @@ const TICKETS: Script[] = [
   { subject: "پرداخت در محل", talk: ["سلام، امکان پرداخت در محل دارید؟"] },
   { subject: "خرید عمده", talk: ["سلام، برای خرید ۲۰ عدد {product} برای دفتر شرکت تخفیف دارید؟"] },
 ];
+// Sample pools in the panel's language (the Persian texts above, looked up in panel.en.ts in English).
+const FIRST = () => FIRST_FA.map(P);
+const LAST = () => LAST_FA.map(P);
+const NOTES = () => NOTES_FA.map(P);
+const PRAISE = () => PRAISE_FA.map(P);
+const OKAY = () => OKAY_FA.map(P);
+const BAD = () => BAD_FA.map(P);
+const FILM_PRAISE = () => FILM_PRAISE_FA.map(P);
+const FILM_OKAY = () => FILM_OKAY_FA.map(P);
+const FILM_REPLY = () => FILM_REPLY_FA.map(P);
+const REPLIES_GOOD = () => REPLIES_GOOD_FA.map(P);
+const REPLIES_BAD = () => REPLIES_BAD_FA.map(P);
+const PLACES = (): [string, number, string[]][] => PLACES_FA.map(([city, w, streets]) => [P(city), w, streets.map(P)]);
+const TICKETS = (): Script[] => TICKETS_FA.map((t) => ({ subject: P(t.subject), talk: t.talk.map(P) }));
+
 
 /* ───────────── Making the sample ───────────── */
 
@@ -119,7 +135,7 @@ function makeStore(shop: Shop): Store {
   const customers = Array.from({ length: 120 }, (_, k) => {
     const places = [place(), ...(chance(0.25) ? [place()] : [])];
     const joined = now - Math.floor(rand() ** 0.8 * 360 * DAY);
-    return { id: id("c"), name: `${pick(FIRST)} ${pick(LAST)}`, phone: `09900000${String(k + 1).padStart(3, "0")}`, places, joined, createdAt: new Date(joined).toISOString() };
+    return { id: id("c"), name: `${pick(FIRST())} ${pick(LAST())}`, phone: `09900000${String(k + 1).padStart(3, "0")}`, places, joined, createdAt: new Date(joined).toISOString() };
   });
 
   const popularity = (p: Product) => 3 / Math.log10(Math.max(100000, p.salePrice ?? p.price)) ** 2 + (p.featured ? 0.02 : 0);
@@ -163,12 +179,12 @@ function makeStore(shop: Shop): Store {
       id: id("o"),
       code: `${int(100, 999)}${int(1000, 9999)}`,
       status,
-      customerName: member?.name ?? `${pick(FIRST)} ${pick(LAST)}`,
+      customerName: member?.name ?? `${pick(FIRST())} ${pick(LAST())}`,
       phone: member?.phone ?? `0990000${int(5000, 9999)}`,
       city: where.city,
       address: where.address,
       postalCode: chance(0.8) ? where.postalCode : null,
-      note: chance(0.15) ? pick(NOTES) : null,
+      note: chance(0.15) ? pick(NOTES()) : null,
       items: priced.lines.map((l) => ({ id: l.id, name: l.product.name, size: l.size ?? null, qty: l.qty, unit: l.unit, total: l.total })),
       subtotal: priced.subtotal,
       discount: priced.discount,
@@ -195,9 +211,9 @@ function makeStore(shop: Shop): Store {
         id: id("r"),
         productId: it.id,
         rating,
-        text: rating >= 4 ? pick(PRAISE) : rating === 3 ? pick(OKAY) : pick(BAD),
+        text: rating >= 4 ? pick(PRAISE()) : rating === 3 ? pick(OKAY()) : pick(BAD()),
         approved,
-        reply: approved && (rating <= 2 || chance(0.3)) ? pick(rating <= 2 ? REPLIES_BAD : REPLIES_GOOD) : null,
+        reply: approved && (rating <= 2 || chance(0.3)) ? pick(rating <= 2 ? REPLIES_BAD() : REPLIES_GOOD()) : null,
         createdAt: new Date(at).toISOString(),
         customer: { name: c.name, phone: c.phone },
         customerId: c.id,
@@ -218,9 +234,9 @@ function makeStore(shop: Shop): Store {
         id: id("r"),
         productId: p.id,
         rating,
-        text: p.film ? (rating >= 4 ? pick(FILM_PRAISE) : pick(FILM_OKAY)) : rating >= 4 ? pick(PRAISE) : pick(OKAY),
+        text: p.film ? (rating >= 4 ? pick(FILM_PRAISE()) : pick(FILM_OKAY())) : rating >= 4 ? pick(PRAISE()) : pick(OKAY()),
         approved: !waiting,
-        reply: !waiting && chance(0.3) ? pick(p.film ? FILM_REPLY : REPLIES_GOOD) : null,
+        reply: !waiting && chance(0.3) ? pick(p.film ? FILM_REPLY() : REPLIES_GOOD()) : null,
         createdAt: new Date(at).toISOString(),
         customer: { name: c.name, phone: c.phone },
         customerId: c.id,
@@ -236,7 +252,7 @@ function makeStore(shop: Shop): Store {
   for (let k = 0; k < 64 && memberOrders.length; k++) {
     const o = k < 50 ? pick(memberOrders) : undefined;
     const c = o ? byId.get(o.customerId!)! : pick(customers);
-    const script = pick(TICKETS);
+    const script = pick(TICKETS());
     if (!o && script.subject.includes("{code}")) continue;
     const product = o?.items[0]?.name ?? pick(products).name;
     const fill = (t: string) => t.replace("{code}", o?.code ?? "").replace("{product}", product).replace("{city}", c.places[0]!.city).replace("{address}", place().address);
@@ -268,7 +284,7 @@ const listeners = new Set<() => void>();
 const fingerprint = (shop: Shop) => {
   let h = 5381;
   for (const ch of shop.products.map((p) => p.id).join(",")) h = ((h << 5) + h + ch.charCodeAt(0)) | 0;
-  return `${shop.products.length}:${(h >>> 0).toString(36)}`;
+  return `${panelLang()}:${shop.products.length}:${(h >>> 0).toString(36)}`;
 };
 
 function readSaved(key: string): Store | null {
@@ -590,7 +606,7 @@ export function sampleShopApi(shop: Shop, bookings = true): ShopApi {
   };
 }
 
-const addressesOf = (c: SampleCustomer): Address[] => c.addresses ?? c.places.map((p, i) => ({ id: `${c.id}-${i}`, title: i ? "محل کار" : "خانه", ...p }));
+const addressesOf = (c: SampleCustomer): Address[] => c.addresses ?? c.places.map((p, i) => ({ id: `${c.id}-${i}`, title: i ? P("محل کار") : P("خانه"), ...p }));
 
 /* ───────────── The customer's side, for the preview ───────────── */
 
@@ -636,7 +652,7 @@ export function sampleVisitor(shop: Shop, page: string): Pick<Visitor, "customer
 export function sampleSignIn(shop: Shop, phone?: string): Result {
   const s = storeFor(shop);
   const c = s.customers.find((x) => x.phone === phone) ?? s.customers.find((x) => s.orders.some((o) => o.customerId === x.id) && s.tickets.some((t) => t.customerId === x.id)) ?? s.customers[0];
-  if (!c) return { error: "مشتری نمونه‌ای نیست." };
+  if (!c) return { error: P("مشتری نمونه‌ای نیست.") };
   s.me = c.id;
   changed();
   return { page: "/account" };
@@ -670,21 +686,21 @@ export function sampleAccountAction(shop: Shop, fields: Record<string, string>, 
 function sampleAccountStep(s: Store, shop: Shop, op: string | undefined, fields: Record<string, string>, autoApprove: boolean): Result {
   if (op === "login" || op === "register") {
     const phone = mobile(fields.phone);
-    if (!/^09\d{9}$/.test(phone)) return { error: "شماره‌ی موبایل درست نیست.", page: "/account" };
+    if (!/^09\d{9}$/.test(phone)) return { error: P("شماره‌ی موبایل درست نیست."), page: "/account" };
     if (op === "login") {
       // The preview takes any password: a known sample number signs that customer in, any other the first one.
       sampleSignIn(shop, phone);
       return { page: "/account" };
     }
     const name = text(fields.name, 80);
-    if (name.length < 2) return { error: "نام را وارد کنید.", page: "/account" };
-    if ((fields.password ?? "").length < 6) return { error: "رمز باید دست‌کم ۶ نویسه باشد.", page: "/account" };
-    if (s.customers.some((c) => c.phone === phone)) return { error: "با این شماره قبلاً ثبت‌نام شده است؛ وارد شوید.", page: "/account" };
+    if (name.length < 2) return { error: P("نام را وارد کنید."), page: "/account" };
+    if ((fields.password ?? "").length < 6) return { error: P("رمز باید دست‌کم ۶ نویسه باشد."), page: "/account" };
+    if (s.customers.some((c) => c.phone === phone)) return { error: P("با این شماره قبلاً ثبت‌نام شده است؛ وارد شوید."), page: "/account" };
     const c: SampleCustomer = { id: `c-${Date.now().toString(36)}`, name, phone, places: [], addresses: [], joined: Date.now(), createdAt: new Date().toISOString() };
     s.customers.unshift(c);
     s.me = c.id;
     changed();
-    return { msg: "ثبت‌نام انجام شد؛ خوش آمدید!", page: "/account" };
+    return { msg: P("ثبت‌نام انجام شد؛ خوش آمدید!"), page: "/account" };
   }
   let me = s.customers.find((c) => c.id === s.me);
   // A comment from a visitor who has not signed in: kept under their name and mobile number, waiting for approval.
@@ -692,8 +708,8 @@ function sampleAccountStep(s: Store, shop: Shop, op: string | undefined, fields:
     const back = `/product/${text(fields.productId, 40)}`;
     const name = text(fields.name, 80);
     const phone = mobile(fields.phone);
-    if (name.length < 2) return { error: "نام خود را بنویسید.", page: back };
-    if (!/^09\d{9}$/.test(phone)) return { error: "شماره‌ی موبایل درست نیست.", page: back };
+    if (name.length < 2) return { error: P("نام خود را بنویسید."), page: back };
+    if (!/^09\d{9}$/.test(phone)) return { error: P("شماره‌ی موبایل درست نیست."), page: back };
     me = s.customers.find((c) => c.phone === phone);
     if (!me) {
       me = { id: `c-${Date.now().toString(36)}`, name, phone, places: [], addresses: [], joined: Date.now(), createdAt: new Date().toISOString() };
@@ -701,7 +717,7 @@ function sampleAccountStep(s: Store, shop: Shop, op: string | undefined, fields:
     }
     return sampleReview(s, me, fields, false);
   }
-  if (!me) return { error: "اول وارد حساب خود شوید.", page: "/account" };
+  if (!me) return { error: P("اول وارد حساب خود شوید."), page: "/account" };
   if (op === "logout") {
     s.me = undefined;
     changed();
@@ -709,13 +725,13 @@ function sampleAccountStep(s: Store, shop: Shop, op: string | undefined, fields:
   }
   if (op === "address-add" || op === "address-remove") {
     const list = addressesOf(me);
-    if (op === "address-add" && !text(fields.address, 400)) return { error: "نشانی را وارد کنید.", page: "/account" };
+    if (op === "address-add" && !text(fields.address, 400)) return { error: P("نشانی را وارد کنید."), page: "/account" };
     me.addresses =
       op === "address-remove"
         ? list.filter((a) => a.id !== fields.id)
         : [...list, { id: Date.now().toString(36), title: text(fields.title, 40), city: text(fields.city, 60), address: text(fields.address, 400), postalCode: text(fields.postalCode, 20) }].slice(-10);
     changed();
-    return { msg: op === "address-add" ? "نشانی ذخیره شد." : "نشانی حذف شد.", page: "/account" };
+    return { msg: op === "address-add" ? P("نشانی ذخیره شد.") : P("نشانی حذف شد."), page: "/account" };
   }
   if (op === "review") return sampleReview(s, me, fields, autoApprove);
 
@@ -723,24 +739,24 @@ function sampleAccountStep(s: Store, shop: Shop, op: string | undefined, fields:
     const t = s.tickets.find((x) => x.id === fields.ticketId && x.customerId === me.id);
     if (t) t.status = "CLOSED";
     changed();
-    return { msg: "تیکت بسته شد.", page: "/account" };
+    return { msg: P("تیکت بسته شد."), page: "/account" };
   }
   if (op === "ticket-new" || op === "ticket-reply") {
     const message = text(fields.text, 2000);
-    if (message.length < 2) return { error: "متن پیام را بنویسید.", page: "/account" };
+    if (message.length < 2) return { error: P("متن پیام را بنویسید."), page: "/account" };
     const entry = { from: "customer" as const, text: message, at: new Date().toISOString() };
     if (op === "ticket-new") {
-      s.tickets.unshift({ id: `t-${Date.now().toString(36)}`, subject: text(fields.subject, 120) || "بدون عنوان", status: "OPEN", messages: [entry], createdAt: entry.at, updatedAt: entry.at, customer: { name: me.name, phone: me.phone }, customerId: me.id });
+      s.tickets.unshift({ id: `t-${Date.now().toString(36)}`, subject: text(fields.subject, 120) || P("بدون عنوان"), status: "OPEN", messages: [entry], createdAt: entry.at, updatedAt: entry.at, customer: { name: me.name, phone: me.phone }, customerId: me.id });
       changed();
-      return { msg: "تیکت شما ثبت شد. (در پنل مدیریت، بخش «تیکت‌ها»، جوابش را بدهید.)", page: "/account" };
+      return { msg: P("تیکت شما ثبت شد. (در پنل مدیریت، بخش «تیکت‌ها»، جوابش را بدهید.)"), page: "/account" };
     }
     const t = s.tickets.find((x) => x.id === fields.ticketId && x.customerId === me.id);
-    if (!t || t.status === "CLOSED") return { error: "این تیکت بسته شده است.", page: "/account" };
+    if (!t || t.status === "CLOSED") return { error: P("این تیکت بسته شده است."), page: "/account" };
     t.messages = [...t.messages, entry];
     t.status = "OPEN";
     t.updatedAt = entry.at;
     changed();
-    return { msg: "پیام شما ارسال شد.", page: "/account" };
+    return { msg: P("پیام شما ارسال شد."), page: "/account" };
   }
   return { page: "/account" };
 }
@@ -749,7 +765,7 @@ function sampleAccountStep(s: Store, shop: Shop, op: string | undefined, fields:
 export function sampleOrder(shop: Shop, cart: CartLine[], coupon: string | undefined, fields: Record<string, string>): Result {
   const s = storeFor(shop);
   const priced = priceCart(shop, cart, coupon);
-  if (!priced.lines.length) return { error: "سبد خرید خالی است.", page: "/cart" };
+  if (!priced.lines.length) return { error: P("سبد خرید خالی است."), page: "/cart" };
   if (priced.couponError) return { error: priced.couponError, page: "/checkout" };
   const me = s.customers.find((c) => c.id === s.me);
   const code = String(Math.floor(1000000 + Math.random() * 8999999));
@@ -757,7 +773,7 @@ export function sampleOrder(shop: Shop, cart: CartLine[], coupon: string | undef
     id: `o-${Date.now().toString(36)}`,
     code,
     status: "NEW",
-    customerName: text(fields.name, 80) || me?.name || "مشتری",
+    customerName: text(fields.name, 80) || me?.name || P("مشتری"),
     phone: mobile(fields.phone) || me?.phone || "",
     city: text(fields.city, 60) || null,
     address: text(fields.address, 400),
@@ -804,16 +820,16 @@ function makeMessages(shop: Shop, bookings = true): SampleMessage[] {
   const seats = Boolean(shop.schedule?.seats);
   const names = bookedNames(shop);
   const people: [string, string][] = [
-    ["مریم احمدی", "09121234567"],
-    ["سارا کریمی", "09351234567"],
-    ["علی رضایی", "09191234567"],
-    ["نگار حسینی", "09121112233"],
-    ["رضا موسوی", "09361234567"],
-    ["الهام نوری", "09131234567"],
-    ["کاوه شریفی", "09141234567"],
-    ["مینا طاهری", "09171234567"],
-    ["پویا زمانی", "09381234567"],
-    ["سارا کریمی", "09351234567"],
+    [P("مریم احمدی"), "09121234567"],
+    [P("سارا کریمی"), "09351234567"],
+    [P("علی رضایی"), "09191234567"],
+    [P("نگار حسینی"), "09121112233"],
+    [P("رضا موسوی"), "09361234567"],
+    [P("الهام نوری"), "09131234567"],
+    [P("کاوه شریفی"), "09141234567"],
+    [P("مینا طاهری"), "09171234567"],
+    [P("پویا زمانی"), "09381234567"],
+    [P("سارا کریمی"), "09351234567"],
   ];
   const today = todayTehran();
   // Days around today: done ones in the past, waiting and confirmed ones ahead.
@@ -851,14 +867,14 @@ function makeMessages(shop: Shop, bookings = true): SampleMessage[] {
       phone,
       email: null,
       subject: null,
-      text: k % 4 === 1 ? (seats ? "اگر امکانش هست میز کنار پنجره." : "لطفاً اگر زمان جابه‌جا شد خبر بدهید.") : null,
+      text: k % 4 === 1 ? (seats ? P("اگر امکانش هست میز کنار پنجره.") : P("لطفاً اگر زمان جابه‌جا شد خبر بدهید.")) : null,
       service: cls ? cls.name : seats ? null : (names[k % Math.max(1, names.length)] ?? null),
       date: day,
       time,
       nights: shop.schedule?.nights ? [2, 3, 1, 2, 4, 2, 1, 3, 2, 2][k]! : null,
       guests: cls ? null : seats ? [2, 4, 3, 6, 2, 5, 2, 8, 4, 3][k]! : shop.schedule?.nights ? [2, 2, 1, 3, 2, 4, 2, 2, 1, 2][k]! : shop.schedule?.span ? [2, 1, 3, 2, 1, 2, 3, 1, 2, 2][k]! : shop.schedule?.byService ? [4, 3, 5, 2, 6, 4, 3, 5, 2, 4][k]! : null,
       page: "/",
-      ownerNote: status === "CANCELED" ? "مراجع تماس گرفت و لغو کرد." : null,
+      ownerNote: status === "CANCELED" ? P("مراجع تماس گرفت و لغو کرد.") : null,
       createdAt: new Date(new Date(`${day}T08:00:00Z`).getTime() - 3 * DAY).toISOString(),
       deletedAt: null,
     });
@@ -866,9 +882,9 @@ function makeMessages(shop: Shop, bookings = true): SampleMessage[] {
   const ago = (h: number) => new Date(Date.now() - h * 3600000).toISOString();
   const row = (id: string, x: Partial<SiteMessage>): SampleMessage => ({ id, kind: "CONTACT", status: "NEW", code: null, name: null, phone: null, email: null, subject: null, text: null, service: null, date: null, time: null, guests: null, nights: null, page: "/contact", ownerNote: null, createdAt: ago(1), deletedAt: null, ...x });
   list.push(
-    row("sm-c1", { name: "نازنین رستمی", email: "nazanin@example.com", phone: "09123334455", subject: "سؤال درباره‌ی هزینه‌ها", text: "سلام، امکان پرداخت قسطی هم دارید؟ ممنون می‌شوم راهنمایی کنید.", createdAt: ago(3) }),
-    row("sm-c2", { name: "بهزاد کاظمی", phone: "09367778899", subject: "همکاری", text: "سلام وقت بخیر. برای یک همکاری کاری می‌خواستم با شما صحبت کنم؛ لطفاً تماس بگیرید.", status: "SEEN", createdAt: ago(30) }),
-    row("sm-c3", { name: "لیلا صادقی", email: "leila@example.com", text: "از برخورد خوب و حرفه‌ای‌تان خیلی ممنونم. حتماً به دوستانم معرفی‌تان می‌کنم 🌷", status: "DONE", createdAt: ago(96) }),
+    row("sm-c1", { name: P("نازنین رستمی"), email: "nazanin@example.com", phone: "09123334455", subject: P("سؤال درباره‌ی هزینه‌ها"), text: P("سلام، امکان پرداخت قسطی هم دارید؟ ممنون می‌شوم راهنمایی کنید."), createdAt: ago(3) }),
+    row("sm-c2", { name: P("بهزاد کاظمی"), phone: "09367778899", subject: P("همکاری"), text: P("سلام وقت بخیر. برای یک همکاری کاری می‌خواستم با شما صحبت کنم؛ لطفاً تماس بگیرید."), status: "SEEN", createdAt: ago(30) }),
+    row("sm-c3", { name: P("لیلا صادقی"), email: "leila@example.com", text: P("از برخورد خوب و حرفه‌ای‌تان خیلی ممنونم. حتماً به دوستانم معرفی‌تان می‌کنم 🌷"), status: "DONE", createdAt: ago(96) }),
     row("sm-n1", { kind: "NEWSLETTER", email: "arash.m@example.com", page: "/", createdAt: ago(5) }),
     row("sm-n2", { kind: "NEWSLETTER", email: "hanieh@example.com", page: "/", status: "SEEN", createdAt: ago(50) }),
     row("sm-n3", { kind: "NEWSLETTER", email: "sina.t@example.com", page: "/", status: "SEEN", createdAt: ago(200) }),
@@ -1051,12 +1067,12 @@ function sampleCancelBooking(shop: Shop, fields: Record<string, string>, withAcc
     fromTrack ? { page: "/track", query: { code, phone: text(fields.phone, 20), [error ? "error" : "msg"]: msg } } : { page: "/account", [error ? "error" : "msg"]: msg };
   const m = messagesFor(shop).find((x) => x.kind === "BOOKING" && !x.deletedAt && x.code === code);
   const me = withAccount ? cached?.store.me : undefined;
-  if (!m || !((me && m.customerId === me) || samePhone(m.phone, fields.phone))) return answer("نوبت پیدا نشد.", true);
-  if (m.status === "CANCELED" || m.status === "DONE" || (m.date ?? "") < todayTehran()) return answer("این نوبت دیگر قابل لغو نیست.", true);
+  if (!m || !((me && m.customerId === me) || samePhone(m.phone, fields.phone))) return answer(P("نوبت پیدا نشد."), true);
+  if (m.status === "CANCELED" || m.status === "DONE" || (m.date ?? "") < todayTehran()) return answer(P("این نوبت دیگر قابل لغو نیست."), true);
   m.status = "CANCELED";
   m.ownerNote = [m.ownerNote, "لغو شده توسط خود مراجع"].filter(Boolean).join("\n");
   messagesChanged();
-  return answer("نوبت لغو شد.");
+  return answer(P("نوبت لغو شد."));
 }
 
 /** A comment on a product, from a signed-in customer or a visitor who gave their name and number. */
@@ -1064,7 +1080,7 @@ function sampleReview(s: Store, me: SampleCustomer, fields: Record<string, strin
   const productId = text(fields.productId, 40);
   const back = `/product/${productId}`;
   const comment = text(fields.text, 1000);
-  if (comment.length < 3) return { error: "متن نظر را بنویسید.", page: back };
+  if (comment.length < 3) return { error: P("متن نظر را بنویسید."), page: back };
   s.reviews.unshift({
     id: `r-${Date.now().toString(36)}`,
     productId,
@@ -1077,5 +1093,5 @@ function sampleReview(s: Store, me: SampleCustomer, fields: Record<string, strin
     customerId: me.id,
   });
   changed();
-  return { msg: autoApprove ? "نظر شما ثبت شد. ممنون!" : "نظر شما ثبت شد و پس از تأیید فروشگاه نمایش داده می‌شود. (در پنل مدیریت، بخش «نظرات»، تأییدش کنید.)", page: back };
+  return { msg: autoApprove ? P("نظر شما ثبت شد. ممنون!") : P("نظر شما ثبت شد و پس از تأیید فروشگاه نمایش داده می‌شود. (در پنل مدیریت، بخش «نظرات»، تأییدش کنید.)"), page: back };
 }

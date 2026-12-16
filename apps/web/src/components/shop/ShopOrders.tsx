@@ -7,8 +7,9 @@ import { SHOP_ORDER_STATUSES, SHOP_ORDER_STATUS_LABELS, formatToman, type ShopOr
 import { ApiError, type ShopOrder, type ShopSummary } from "../../api";
 import { useShopApi } from "./shopApi";
 import { showNumber } from "./fields";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
-export const faDate = (iso: string, time = false) => new Date(iso).toLocaleString("fa-IR", time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" });
+export const faDate = (iso: string, time = false) => new Date(iso).toLocaleString(numLocale(), time ? { dateStyle: "medium", timeStyle: "short" } : { dateStyle: "medium" });
 export const errorText = (e: unknown, fallback: string) => (e instanceof ApiError ? e.message : fallback);
 
 /** Ticked rows of a list, for actions on many at once. */
@@ -35,7 +36,7 @@ export function SelectAll({ ids, sel }: { ids: string[]; sel: Selection }) {
   return (
     <label className="shm-inline shm-select-all">
       <input type="checkbox" checked={all} onChange={(e) => sel.setAll(ids, e.target.checked)} />
-      {sel.picked.size ? `${showNumber(sel.picked.size)} انتخاب‌شده` : "انتخاب همه"}
+      {sel.picked.size ? Pf("{0} انتخاب‌شده", showNumber(sel.picked.size)) : P("انتخاب همه")}
     </label>
   );
 }
@@ -66,29 +67,29 @@ export function Dashboard({ resumeId, products, outOfStock, lowStock, onTab }: {
   return (
     <div className="shm-reports">
       {!resumeId || summary === null ? (
-        <p className="muted shm-hint">آمار سفارش‌ها و مشتری‌ها بعد از ذخیره و انتشار سایت این‌جا نمایش داده می‌شود.</p>
+        <p className="muted shm-hint">{P("آمار سفارش‌ها و مشتری‌ها بعد از ذخیره و انتشار سایت این‌جا نمایش داده می‌شود.")}</p>
       ) : error ? (
         <p className="error">{error}</p>
       ) : !summary ? (
-        <p className="muted shm-hint">در حال دریافت…</p>
+        <p className="muted shm-hint">{P("در حال دریافت…")}</p>
       ) : (
         <>
           <div className="shm-stats">
-            {card("فروش ۳۰ روز اخیر", formatToman(summary.monthSales), "reports")}
-            {card("سفارش‌های ۳۰ روز اخیر", showNumber(summary.monthOrders), "orders")}
-            {card("فروش کل", formatToman(summary.sales), "reports")}
-            {card("مشتریان عضو", showNumber(summary.customers), "customers")}
+            {card(P("فروش ۳۰ روز اخیر"), formatToman(summary.monthSales, panelLang()), "reports")}
+            {card(P("سفارش‌های ۳۰ روز اخیر"), showNumber(summary.monthOrders), "orders")}
+            {card(P("فروش کل"), formatToman(summary.sales, panelLang()), "reports")}
+            {card(P("مشتریان عضو"), showNumber(summary.customers), "customers")}
           </div>
           <div className="shm-stats">
-            {card("سفارش‌های تازه", showNumber(summary.newOrders), "orders", summary.newOrders ? "alert" : "")}
-            {card("تیکت‌های بی‌پاسخ", showNumber(summary.openTickets), "tickets", summary.openTickets ? "alert" : "")}
-            {card("نظرهای در انتظار تأیید", showNumber(summary.waitingReviews), "reviews", summary.waitingReviews ? "alert" : "")}
-            {card("محصولات", showNumber(products), "products", outOfStock ? "warn" : "", [outOfStock && `${showNumber(outOfStock)} ناموجود`, lowStock && `${showNumber(lowStock)} رو به اتمام (۵ یا کمتر)`].filter(Boolean).join("، ") || undefined)}
+            {card(P("سفارش‌های تازه"), showNumber(summary.newOrders), "orders", summary.newOrders ? "alert" : "")}
+            {card(P("تیکت‌های بی‌پاسخ"), showNumber(summary.openTickets), "tickets", summary.openTickets ? "alert" : "")}
+            {card(P("نظرهای در انتظار تأیید"), showNumber(summary.waitingReviews), "reviews", summary.waitingReviews ? "alert" : "")}
+            {card(P("محصولات"), showNumber(products), "products", outOfStock ? "warn" : "", [outOfStock && Pf("{0} ناموجود", showNumber(outOfStock)), lowStock && Pf("{0} رو به اتمام (۵ یا کمتر)", showNumber(lowStock))].filter(Boolean).join(P("، ")) || undefined)}
           </div>
           <section className="shm-panel-box">
-            <h4>آخرین سفارش‌ها</h4>
+            <h4>{P("آخرین سفارش‌ها")}</h4>
             {summary.recent.length === 0 ? (
-              <p className="muted">هنوز سفارشی ثبت نشده است.</p>
+              <p className="muted">{P("هنوز سفارشی ثبت نشده است.")}</p>
             ) : (
               <ul className="shm-order-list">
                 {summary.recent.map((o) => (
@@ -116,11 +117,11 @@ export function OrderRow({ o, open, onToggle, sel }: { o: ShopOrder; open: boole
         <b dir="ltr">#{o.code}</b>
         <span>
           {o.customerName}
-          {o.customerId && <i className="shm-member" title="مشتری عضو سایت"> ✓ عضو</i>}
+          {o.customerId && <i className="shm-member" title={P("مشتری عضو سایت")}> {P("✓ عضو")}</i>}
         </span>
         <span dir="ltr">{o.phone}</span>
         <span>{faDate(o.createdAt, true)}</span>
-        <b>{formatToman(o.total)}</b>
+        <b>{formatToman(o.total, panelLang())}</b>
         <i className="shm-status">{SHOP_ORDER_STATUS_LABELS[o.status]}</i>
       </button>
     </div>
@@ -139,49 +140,49 @@ export function OrderDetails({ o, onStatus, onDelete }: { o: ShopOrder; onStatus
                 {it.size && ` (${it.size})`}
               </td>
               <td>× {showNumber(it.qty)}</td>
-              <td>{formatToman(it.total)}</td>
+              <td>{formatToman(it.total, panelLang())}</td>
             </tr>
           ))}
           {o.discount > 0 && (
             <tr>
               <td>
-                تخفیف
+                {P("تخفیف")}
                 {o.couponCode && (
                   <>
                     {" "}
-                    (کد <b dir="ltr">{o.couponCode}</b>)
+                    {P("(کد")} <b dir="ltr">{o.couponCode}</b>)
                   </>
                 )}
               </td>
               <td />
-              <td>− {formatToman(o.discount)}</td>
+              <td>− {formatToman(o.discount, panelLang())}</td>
             </tr>
           )}
           <tr>
-            <td>هزینه‌ی ارسال</td>
+            <td>{P("هزینه‌ی ارسال")}</td>
             <td />
-            <td>{o.shipping ? formatToman(o.shipping) : "رایگان"}</td>
+            <td>{o.shipping ? formatToman(o.shipping, panelLang()) : P("رایگان")}</td>
           </tr>
           <tr className="shm-sum">
-            <td>مبلغ کل</td>
+            <td>{P("مبلغ کل")}</td>
             <td />
-            <td>{formatToman(o.total)}</td>
+            <td>{formatToman(o.total, panelLang())}</td>
           </tr>
         </tbody>
       </table>
       <p>
-        <b>نشانی:</b> {[o.city, o.address].filter(Boolean).join("، ")}
+        <b>{P("نشانی:")}</b> {[o.city, o.address].filter(Boolean).join(P("، "))}
         {o.postalCode && ` · کد پستی ${o.postalCode}`}
       </p>
       {o.note && (
         <p>
-          <b>توضیح مشتری:</b> {o.note}
+          <b>{P("توضیح مشتری:")}</b> {o.note}
         </p>
       )}
       <div className="row gap wrap">
         {onStatus && (
           <>
-            <span>وضعیت:</span>
+            <span>{P("وضعیت:")}</span>
             {SHOP_ORDER_STATUSES.map((s) => (
               <button key={s} type="button" className="btn ghost small" aria-pressed={o.status === s} onClick={() => onStatus(s)}>
                 {SHOP_ORDER_STATUS_LABELS[s]}
@@ -190,11 +191,11 @@ export function OrderDetails({ o, onStatus, onDelete }: { o: ShopOrder; onStatus
           </>
         )}
         <a className="btn ghost small" href={`tel:${o.phone}`}>
-          تماس با مشتری
+          {P("تماس با مشتری")}
         </a>
         {onDelete && (
           <button type="button" className="btn ghost small danger" onClick={onDelete}>
-            حذف سفارش
+            {P("حذف سفارش")}
           </button>
         )}
       </div>
@@ -241,7 +242,7 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
     return () => clearTimeout(t);
   }, [query]);
 
-  if (!resumeId) return <p className="muted shm-hint">برای دیدن سفارش‌ها، اول سایت را ذخیره و منتشر کنید.</p>;
+  if (!resumeId) return <p className="muted shm-hint">{P("برای دیدن سفارش‌ها، اول سایت را ذخیره و منتشر کنید.")}</p>;
 
   const changeOne = async (o: ShopOrder, next: ShopOrderStatus) => {
     try {
@@ -249,7 +250,7 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
       setOrders((list) => list?.map((x) => (x.id === order.id ? order : x)) ?? null);
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "وضعیت ذخیره نشد"));
+      setError(errorText(e, P("وضعیت ذخیره نشد")));
     }
   };
   const removeOne = async (o: ShopOrder) => {
@@ -259,7 +260,7 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
       load();
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "حذف نشد"));
+      setError(errorText(e, P("حذف نشد")));
     }
   };
   const applyBatch = async () => {
@@ -274,7 +275,7 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
       load();
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "انجام نشد"));
+      setError(errorText(e, P("انجام نشد")));
     }
   };
 
@@ -282,26 +283,26 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
   return (
     <div className="shm-orders">
       <div className="shm-toolbar">
-        <input placeholder="جست‌وجوی کد، نام، تلفن یا شهر…" value={query} onChange={(e) => setQuery(e.target.value)} />
+        <input placeholder={P("جست‌وجوی کد، نام، تلفن یا شهر…")} value={query} onChange={(e) => setQuery(e.target.value)} />
         <select
           value={status}
-          aria-label="وضعیت"
+          aria-label={P("وضعیت")}
           onChange={(e) => {
             setStatus(e.target.value as ShopOrderStatus | "");
             setPage(0);
             sel.clear();
           }}
         >
-          <option value="">همه‌ی وضعیت‌ها</option>
+          <option value="">{P("همه‌ی وضعیت‌ها")}</option>
           {SHOP_ORDER_STATUSES.map((s) => (
             <option key={s} value={s}>
               {SHOP_ORDER_STATUS_LABELS[s]}
             </option>
           ))}
         </select>
-        <span>{showNumber(total)} سفارش</span>
+        <span>{showNumber(total)} {P("سفارش")}</span>
         <button type="button" className="btn ghost small" onClick={load}>
-          به‌روزرسانی
+          {P("به‌روزرسانی")}
         </button>
       </div>
       {orders && orders.length > 0 && (
@@ -309,17 +310,17 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
           <SelectAll ids={orders.map((o) => o.id)} sel={sel} />
           {sel.picked.size > 0 && (
             <>
-              <select value={batch} aria-label="کار گروهی" onChange={(e) => setBatch(e.target.value as ShopOrderStatus | "DELETE" | "")}>
-                <option value="">تغییر وضعیت انتخاب‌شده‌ها…</option>
+              <select value={batch} aria-label={P("کار گروهی")} onChange={(e) => setBatch(e.target.value as ShopOrderStatus | "DELETE" | "")}>
+                <option value="">{P("تغییر وضعیت انتخاب‌شده‌ها…")}</option>
                 {SHOP_ORDER_STATUSES.map((s) => (
                   <option key={s} value={s}>
                     {SHOP_ORDER_STATUS_LABELS[s]}
                   </option>
                 ))}
-                <option value="DELETE">حذف همیشگی</option>
+                <option value="DELETE">{P("حذف همیشگی")}</option>
               </select>
               <button type="button" className="btn small" disabled={!batch} onClick={() => void applyBatch()}>
-                اعمال
+                {P("اعمال")}
               </button>
             </>
           )}
@@ -328,9 +329,9 @@ export function Orders({ resumeId, onChanged }: { resumeId?: string; onChanged?:
       {notice && <p className="notice">{notice}</p>}
       {error && <p className="error">{error}</p>}
       {!orders ? (
-        <p className="muted shm-hint">در حال دریافت سفارش‌ها…</p>
+        <p className="muted shm-hint">{P("در حال دریافت سفارش‌ها…")}</p>
       ) : orders.length === 0 ? (
-        <p className="muted shm-hint">{q || status ? "سفارشی با این مشخصات نیست." : "هنوز سفارشی ثبت نشده است. سفارش‌هایی که مشتری‌ها در سایت منتشرشده ثبت کنند این‌جا می‌آیند."}</p>
+        <p className="muted shm-hint">{q || status ? P("سفارشی با این مشخصات نیست.") : P("هنوز سفارشی ثبت نشده است. سفارش‌هایی که مشتری‌ها در سایت منتشرشده ثبت کنند این‌جا می‌آیند.")}</p>
       ) : (
         <ul className="shm-order-list">
           {orders.map((o) => (
@@ -350,13 +351,13 @@ export function Pager({ page, pages, onPage }: { page: number; pages: number; on
   return (
     <div className="shm-pager">
       <button type="button" className="btn ghost small" disabled={page === 0} onClick={() => onPage(page - 1)}>
-        قبلی
+        {P("قبلی")}
       </button>
       <span>
-        صفحه‌ی {showNumber(page + 1)} از {showNumber(pages)}
+        {P("صفحه‌ی")} {showNumber(page + 1)} {P("از")} {showNumber(pages)}
       </span>
       <button type="button" className="btn ghost small" disabled={page >= pages - 1} onClick={() => onPage(page + 1)}>
-        بعدی
+        {P("بعدی")}
       </button>
     </div>
   );

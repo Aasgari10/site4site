@@ -2,13 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { uploadPicture } from "../site-edit/uploadImage";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 /** Reads a whole number typed with Persian or Latin digits and separators; empty stays empty. */
 export function readNumber(text: string): number | undefined {
   const digits = text.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^\d]/g, "");
   return digits ? Math.min(Number(digits), 10_000_000_000) : undefined;
 }
-export const showNumber = (n: number | undefined) => (n === undefined ? "" : new Intl.NumberFormat("fa-IR").format(n));
+export const showNumber = (n: number | undefined) => (n === undefined ? "" : new Intl.NumberFormat(numLocale()).format(n));
 
 
 export function Field({ label, children, hint, wide }: { label: string; children: ReactNode; hint?: string; wide?: boolean }) {
@@ -27,19 +28,19 @@ export function MoneyInput({ value, onChange, placeholder }: { value: number | u
   return (
     <span className="shm-money">
       <input inputMode="numeric" value={text} placeholder={placeholder} onChange={(e) => setText(e.target.value)} onBlur={() => onChange(readNumber(text))} />
-      <i>تومان</i>
+      <i>{P("تومان")}</i>
     </span>
   );
 }
 
-export function ImagePicker({ value, onChange, label = "انتخاب عکس" }: { value?: string; onChange: (url: string) => void; label?: string }) {
+export function ImagePicker({ value, onChange, label = P("انتخاب عکس") }: { value?: string; onChange: (url: string) => void; label?: string }) {
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   return (
     <span className="shm-pick">
       <button type="button" className="btn ghost small" disabled={busy} onClick={() => file.current?.click()}>
-        {busy ? "در حال آپلود…" : value ? "عوض کردن عکس" : label}
+        {busy ? P("در حال آپلود…") : value ? P("عوض کردن عکس") : label}
       </button>
       <input
         ref={file}
@@ -54,7 +55,7 @@ export function ImagePicker({ value, onChange, label = "انتخاب عکس" }: 
           try {
             onChange(await uploadPicture(f));
           } catch (err) {
-            setError(err instanceof Error ? err.message : "آپلود انجام نشد");
+            setError(err instanceof Error ? err.message : P("آپلود انجام نشد"));
           } finally {
             setBusy(false);
             e.target.value = "";

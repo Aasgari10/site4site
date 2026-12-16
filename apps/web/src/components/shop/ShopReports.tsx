@@ -9,14 +9,15 @@ import { buildXlsx, download, type Cell } from "../../lib/xlsx";
 import { showNumber } from "./fields";
 import { errorText } from "./ShopOrders";
 import { stockOf } from "./ShopProducts";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 const DAY = 86400000;
 /** Persian-calendar keys that sort as text: "1405/08/17" and "1405/08". */
 const dayKey = (iso: string) => new Date(iso).toLocaleDateString("fa-IR-u-nu-latn", { year: "numeric", month: "2-digit", day: "2-digit" });
 const monthKey = (iso: string) => new Date(iso).toLocaleDateString("fa-IR-u-nu-latn", { year: "numeric", month: "2-digit" });
-const monthName = (iso: string) => new Date(iso).toLocaleDateString("fa-IR", { year: "numeric", month: "long" });
-const dayName = (iso: string) => new Date(iso).toLocaleDateString("fa-IR", { month: "short", day: "numeric" });
-const faDateTime = (iso: string) => new Date(iso).toLocaleString("fa-IR", { dateStyle: "short", timeStyle: "short" });
+const monthName = (iso: string) => new Date(iso).toLocaleDateString(numLocale(), { year: "numeric", month: "long" });
+const dayName = (iso: string) => new Date(iso).toLocaleDateString(numLocale(), { month: "short", day: "numeric" });
+const faDateTime = (iso: string) => new Date(iso).toLocaleString(numLocale(), { dateStyle: "short", timeStyle: "short" });
 const toInput = (t: number) => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 type Range = "7" | "30" | "90" | "365" | "all" | "custom";
@@ -40,10 +41,10 @@ function Bars({ rows, money = true }: { rows: Group[]; money?: boolean }) {
   return (
     <ul className="shm-bars">
       {rows.map((r) => (
-        <li key={r.key} title={`${r.label}: ${formatToman(r.total)} · ${showNumber(r.count)}`}>
+        <li key={r.key} title={`${r.label}: ${formatToman(r.total, panelLang())} · ${showNumber(r.count)}`}>
           <span>{r.label}</span>
           <i style={{ width: `${Math.max(2, ((money ? r.total : r.count) / max) * 100)}%` }} />
-          <b>{money ? formatToman(r.total) : showNumber(r.count)}</b>
+          <b>{money ? formatToman(r.total, panelLang()) : showNumber(r.count)}</b>
         </li>
       ))}
     </ul>
@@ -87,17 +88,17 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
     <div className="shm-toolbar shm-report-head">
       <div className="row gap wrap">
         <button type="button" className="btn ghost small" aria-pressed={view === "sales"} onClick={() => setView("sales")}>
-          📈 گزارش فروش
+          {P("📈 گزارش فروش")}
         </button>
         <button type="button" className="btn ghost small" aria-pressed={view === "stock"} onClick={() => setView("stock")}>
-          📦 گزارش موجودی
+          {P("📦 گزارش موجودی")}
         </button>
       </div>
     </div>
   );
   if (view === "stock") return <div className="shm-reports">{header}<StockReport shop={shop} /></div>;
 
-  if (!resumeId) return <div className="shm-reports">{header}<p className="muted shm-hint">گزارش فروش بعد از ذخیره و انتشار سایت این‌جا نمایش داده می‌شود. گزارش موجودی همین حالا در دسترس است.</p></div>;
+  if (!resumeId) return <div className="shm-reports">{header}<p className="muted shm-hint">{P("گزارش فروش بعد از ذخیره و انتشار سایت این‌جا نمایش داده می‌شود. گزارش موجودی همین حالا در دسترس است.")}</p></div>;
 
   /* Filtering */
   const chosen = (orders ?? []).filter((o) => (status === "all" ? true : status === "sold" ? o.status !== "CANCELED" : o.status === status));
@@ -124,48 +125,48 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
     (o) => (cat ? o.items.filter((it) => catOf(it.id) === cat).reduce((s, it) => s + it.total, 0) : o.total),
   ).sort((a, b) => a.key.localeCompare(b.key));
   const productRows = group(lines, (l) => l.id + (l.size ?? ""), (l) => (l.size ? `${l.name} (${l.size})` : l.name), (l) => l.total, (l) => l.qty).sort((a, b) => b.count - a.count);
-  const catRows = group(allLines, (l) => catOf(l.id) || "-", (l) => catName.get(catOf(l.id)) ?? "بدون دسته", (l) => l.total, (l) => l.qty).sort((a, b) => b.total - a.total);
-  const cityRows = group(inCat, (o) => o.city?.trim() || "-", (o) => o.city?.trim() || "نامشخص", (o) => o.total).sort((a, b) => b.total - a.total);
+  const catRows = group(allLines, (l) => catOf(l.id) || "-", (l) => catName.get(catOf(l.id)) ?? P("بدون دسته"), (l) => l.total, (l) => l.qty).sort((a, b) => b.total - a.total);
+  const cityRows = group(inCat, (o) => o.city?.trim() || "-", (o) => o.city?.trim() || P("نامشخص"), (o) => o.total).sort((a, b) => b.total - a.total);
   const couponRows = group(inCat.filter((o) => o.couponCode), (o) => o.couponCode!, (o) => o.couponCode!, (o) => o.discount ?? 0).sort((a, b) => b.count - a.count);
   const statusRows = SHOP_ORDER_STATUSES.map((s) => ({ s, n: (orders ?? []).filter((o) => o.status === s).length }));
 
-  const periodText = range === "all" ? "همه‌ی زمان‌ها" : range === "custom" ? `${new Date(span.from!).toLocaleDateString("fa-IR")} تا ${new Date(span.to!).toLocaleDateString("fa-IR")}` : `${showNumber(Number(range))} روز اخیر`;
+  const periodText = range === "all" ? "همه‌ی زمان‌ها" : range === "custom" ? `${new Date(span.from!).toLocaleDateString(numLocale())} تا ${new Date(span.to!).toLocaleDateString(numLocale())}` : `${showNumber(Number(range))} روز اخیر`;
   const exportSales = () => {
     const summary: Cell[][] = [
-      ["عنوان", "مقدار"],
-      ["بازه", periodText],
-      ["وضعیت سفارش‌ها", status === "sold" ? "همه به‌جز لغوشده" : status === "all" ? "همه" : SHOP_ORDER_STATUS_LABELS[status]],
-      ["دسته", cat ? (catName.get(cat) ?? "") : "همه"],
-      ["تعداد سفارش", inCat.length],
-      ["مبلغ فروش (تومان)", revenue],
-      ["جمع کالاها (تومان)", goods],
-      ["جمع تخفیف‌ها (تومان)", discount],
-      ["جمع هزینه‌ی ارسال (تومان)", shipping],
-      ["میانگین هر سفارش (تومان)", avg],
-      ["تعداد کالای فروخته‌شده", units],
-      ["تعداد خریداران", buyers],
-      ["سفارش‌های لغوشده در بازه", canceled],
-      ["تاریخ گزارش", new Date().toLocaleString("fa-IR")],
+      [P("عنوان"), P("مقدار")],
+      [P("بازه"), periodText],
+      [P("وضعیت سفارش‌ها"), status === "sold" ? P("همه به‌جز لغوشده") : status === "all" ? P("همه") : SHOP_ORDER_STATUS_LABELS[status]],
+      [P("دسته"), cat ? (catName.get(cat) ?? "") : P("همه")],
+      [P("تعداد سفارش"), inCat.length],
+      [P("مبلغ فروش (تومان)"), revenue],
+      [P("جمع کالاها (تومان)"), goods],
+      [P("جمع تخفیف‌ها (تومان)"), discount],
+      [P("جمع هزینه‌ی ارسال (تومان)"), shipping],
+      [P("میانگین هر سفارش (تومان)"), avg],
+      [P("تعداد کالای فروخته‌شده"), units],
+      [P("تعداد خریداران"), buyers],
+      [P("سفارش‌های لغوشده در بازه"), canceled],
+      [P("تاریخ گزارش"), new Date().toLocaleString(numLocale())],
     ];
     const orderRows: Cell[][] = [
-      ["کد سفارش", "تاریخ", "وضعیت", "مشتری", "عضو", "تلفن", "شهر", "نشانی", "کد پستی", "توضیح", "جمع کالاها", "تخفیف", "کد تخفیف", "ارسال", "مبلغ کل"],
+      [P("کد سفارش"), P("تاریخ"), P("وضعیت"), P("مشتری"), P("عضو"), P("تلفن"), P("شهر"), P("نشانی"), P("کد پستی"), P("توضیح"), P("جمع کالاها"), P("تخفیف"), P("کد تخفیف"), P("ارسال"), P("مبلغ کل")],
       ...inCat.map((o) => [o.code, faDateTime(o.createdAt), SHOP_ORDER_STATUS_LABELS[o.status], o.customerName, o.customerId ? "بله" : "", o.phone, o.city ?? "", o.address, o.postalCode ?? "", o.note ?? "", o.subtotal, o.discount ?? 0, o.couponCode ?? "", o.shipping, o.total]),
     ];
     const itemRows: Cell[][] = [
-      ["کد سفارش", "تاریخ", "وضعیت", "محصول", "انتخاب", "دسته", "تعداد", "قیمت واحد", "جمع"],
+      [P("کد سفارش"), P("تاریخ"), P("وضعیت"), P("محصول"), P("انتخاب"), P("دسته"), P("تعداد"), P("قیمت واحد"), P("جمع")],
       ...lines.map((l) => [l.order.code, faDateTime(l.order.createdAt), SHOP_ORDER_STATUS_LABELS[l.order.status], l.name, l.size ?? "", catName.get(catOf(l.id)) ?? "", l.qty, l.unit, l.total]),
     ];
-    const g = (title: string, rows: Group[], countLabel = "تعداد سفارش"): Cell[][] => [[title, countLabel, "مبلغ (تومان)"], ...rows.map((r) => [r.label, r.count, r.total])];
+    const g = (title: string, rows: Group[], countLabel = P("تعداد سفارش")): Cell[][] => [[title, countLabel, P("مبلغ (تومان)")], ...rows.map((r) => [r.label, r.count, r.total])];
     download(
       buildXlsx([
-        { name: "خلاصه", rows: summary, widths: [30, 30] },
-        { name: "سفارش‌ها", rows: orderRows },
-        { name: "اقلام سفارش‌ها", rows: itemRows },
-        { name: "پرفروش‌ها", rows: g("محصول", productRows, "تعداد فروش") },
-        { name: byTime ? "فروش روزانه" : "فروش ماهانه", rows: g(byTime ? "روز" : "ماه", timeRows) },
-        { name: "دسته‌ها", rows: g("دسته", catRows, "تعداد فروش") },
-        { name: "شهرها", rows: g("شهر", cityRows) },
-        { name: "کدهای تخفیف", rows: g("کد", couponRows, "دفعات استفاده") },
+        { name: P("خلاصه"), rows: summary, widths: [30, 30] },
+        { name: P("سفارش‌ها"), rows: orderRows },
+        { name: P("اقلام سفارش‌ها"), rows: itemRows },
+        { name: P("پرفروش‌ها"), rows: g(P("محصول"), productRows, P("تعداد فروش")) },
+        { name: byTime ? P("فروش روزانه") : P("فروش ماهانه"), rows: g(byTime ? P("روز") : P("ماه"), timeRows) },
+        { name: P("دسته‌ها"), rows: g(P("دسته"), catRows, P("تعداد فروش")) },
+        { name: P("شهرها"), rows: g(P("شهر"), cityRows) },
+        { name: P("کدهای تخفیف"), rows: g(P("کد"), couponRows, P("دفعات استفاده")) },
       ]),
       `sales-report-${toInput(Date.now())}.xlsx`,
     );
@@ -178,12 +179,12 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
         <div className="row gap wrap">
           {(
             [
-              ["7", "۷ روز"],
-              ["30", "۳۰ روز"],
-              ["90", "۳ ماه"],
-              ["365", "یک سال"],
-              ["all", "همه"],
-              ["custom", "بازه‌ی دلخواه"],
+              ["7", P("۷ روز")],
+              ["30", P("۳۰ روز")],
+              ["90", P("۳ ماه")],
+              ["365", P("یک سال")],
+              ["all", P("همه")],
+              ["custom", P("بازه‌ی دلخواه")],
             ] as [Range, string][]
           ).map(([id, label]) => (
             <button key={id} type="button" className="btn ghost small" aria-pressed={range === id} onClick={() => setRange(id)}>
@@ -194,25 +195,25 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
         {range === "custom" && (
           <div className="row gap wrap">
             <label className="shm-inline">
-              از <input type="date" dir="ltr" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} />
+              {P("از")} <input type="date" dir="ltr" value={from} max={to} onChange={(e) => e.target.value && setFrom(e.target.value)} />
             </label>
             <label className="shm-inline">
-              تا <input type="date" dir="ltr" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} />
+              {P("تا")} <input type="date" dir="ltr" value={to} min={from} onChange={(e) => e.target.value && setTo(e.target.value)} />
             </label>
           </div>
         )}
         <div className="row gap wrap">
-          <select value={status} aria-label="وضعیت سفارش" onChange={(e) => setStatus(e.target.value as StatusFilter)}>
-            <option value="sold">همه به‌جز لغوشده‌ها</option>
-            <option value="all">همه‌ی سفارش‌ها</option>
+          <select value={status} aria-label={P("وضعیت سفارش")} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
+            <option value="sold">{P("همه به‌جز لغوشده‌ها")}</option>
+            <option value="all">{P("همه‌ی سفارش‌ها")}</option>
             {SHOP_ORDER_STATUSES.map((s) => (
               <option key={s} value={s}>
-                فقط {SHOP_ORDER_STATUS_LABELS[s]}
+                {P("فقط")} {SHOP_ORDER_STATUS_LABELS[s]}
               </option>
             ))}
           </select>
-          <select value={cat} aria-label="دسته" onChange={(e) => setCat(e.target.value)}>
-            <option value="">همه‌ی دسته‌ها</option>
+          <select value={cat} aria-label={P("دسته")} onChange={(e) => setCat(e.target.value)}>
+            <option value="">{P("همه‌ی دسته‌ها")}</option>
             {shop.categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -220,42 +221,42 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
             ))}
           </select>
           <button type="button" className="btn ghost small" onClick={load}>
-            به‌روزرسانی
+            {P("به‌روزرسانی")}
           </button>
           <button type="button" className="btn small" disabled={!inCat.length} onClick={exportSales}>
-            📥 دانلود اکسل گزارش
+            {P("📥 دانلود اکسل گزارش")}
           </button>
         </div>
       </div>
       {error && <p className="error">{error}</p>}
       {!orders ? (
-        !error && <p className="muted shm-hint">در حال دریافت…</p>
+        !error && <p className="muted shm-hint">{P("در حال دریافت…")}</p>
       ) : (
         <>
           <div className="shm-stats">
             <div>
-              <small>مبلغ فروش</small>
-              <b>{formatToman(revenue)}</b>
+              <small>{P("مبلغ فروش")}</small>
+              <b>{formatToman(revenue, panelLang())}</b>
             </div>
             <div>
-              <small>تعداد سفارش</small>
+              <small>{P("تعداد سفارش")}</small>
               <b>{showNumber(inCat.length)}</b>
             </div>
             <div>
-              <small>میانگین هر سفارش</small>
-              <b>{formatToman(avg)}</b>
+              <small>{P("میانگین هر سفارش")}</small>
+              <b>{formatToman(avg, panelLang())}</b>
             </div>
             <div>
-              <small>کالای فروخته‌شده</small>
-              <b>{showNumber(units)} عدد</b>
+              <small>{P("کالای فروخته‌شده")}</small>
+              <b>{showNumber(units)} {P("عدد")}</b>
             </div>
             <div>
-              <small>خریداران</small>
-              <b>{showNumber(buyers)} نفر</b>
+              <small>{P("خریداران")}</small>
+              <b>{showNumber(buyers)} {P("نفر")}</b>
             </div>
             <div>
-              <small>جمع تخفیف‌ها</small>
-              <b>{formatToman(discount)}</b>
+              <small>{P("جمع تخفیف‌ها")}</small>
+              <b>{formatToman(discount, panelLang())}</b>
             </div>
           </div>
           <div className="shm-status-row">
@@ -266,28 +267,28 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
             ))}
           </div>
           {inCat.length === 0 ? (
-            <p className="muted shm-hint">در این بازه فروشی ثبت نشده است.</p>
+            <p className="muted shm-hint">{P("در این بازه فروشی ثبت نشده است.")}</p>
           ) : (
             <div className="shm-report-grid">
               <section className="wide">
-                <h4>{byTime ? "فروش روزانه" : "فروش ماهانه"}</h4>
+                <h4>{byTime ? P("فروش روزانه") : P("فروش ماهانه")}</h4>
                 <Columns rows={timeRows} />
               </section>
               <section>
-                <h4>پرفروش‌ترین محصولات</h4>
+                <h4>{P("پرفروش‌ترین محصولات")}</h4>
                 <Bars rows={productRows.slice(0, 10)} money={false} />
               </section>
               <section>
-                <h4>فروش هر دسته</h4>
+                <h4>{P("فروش هر دسته")}</h4>
                 <Bars rows={catRows} />
               </section>
               <section>
-                <h4>شهرها</h4>
+                <h4>{P("شهرها")}</h4>
                 <Bars rows={cityRows.slice(0, 10)} />
               </section>
               {couponRows.length > 0 && (
                 <section>
-                  <h4>کدهای تخفیف (دفعات استفاده)</h4>
+                  <h4>{P("کدهای تخفیف (دفعات استفاده)")}</h4>
                   <Bars rows={couponRows} money={false} />
                 </section>
               )}
@@ -303,9 +304,9 @@ export function Reports({ resumeId, shop }: { resumeId?: string; shop: Shop }) {
 function Columns({ rows }: { rows: Group[] }) {
   const max = Math.max(1, ...rows.map((r) => r.total));
   return (
-    <div className="shm-cols" role="img" aria-label="نمودار فروش">
+    <div className="shm-cols" role="img" aria-label={P("نمودار فروش")}>
       {rows.map((r) => (
-        <div key={r.key} className="shm-col" title={`${r.label}: ${formatToman(r.total)} (${showNumber(r.count)} سفارش)`}>
+        <div key={r.key} className="shm-col" title={`${r.label}: ${formatToman(r.total, panelLang())} (${showNumber(r.count)} سفارش)`}>
           <i style={{ height: `${Math.max(2, (r.total / max) * 100)}%` }} />
           <small>{r.label}</small>
         </div>
@@ -345,13 +346,13 @@ function StockReport({ shop }: { shop: Shop }) {
 
   const table = (list: Row[]): (string | number)[][] =>
     list.map((r) => [r.p.name, r.choice, catName.get(r.p.categoryId ?? "") ?? "", r.left === undefined ? "نامحدود" : r.left, r.price, r.left ? r.left * r.price : 0]);
-  const head = ["محصول", "انتخاب", "دسته", "موجودی", "قیمت واحد", "ارزش موجودی"];
+  const head = [P("محصول"), P("انتخاب"), P("دسته"), P("موجودی"), P("قیمت واحد"), P("ارزش موجودی")];
   const exportStock = () =>
     download(
       buildXlsx([
-        { name: "تمام‌شده‌ها", rows: [head, ...table(out)] },
+        { name: P("تمام‌شده‌ها"), rows: [head, ...table(out)] },
         { name: max ? `کمتر از ${max}` : "رو به اتمام", rows: [head, ...table(low)] },
-        { name: "همه‌ی کالاها", rows: [head, ...table(rows), [], ["جمع", "", "", units, "", value]] },
+        { name: P("همه‌ی کالاها"), rows: [head, ...table(rows), [], [P("جمع"), "", "", units, "", value]] },
       ]),
       `stock-report-${toInput(Date.now())}.xlsx`,
     );
@@ -368,10 +369,10 @@ function StockReport({ shop }: { shop: Shop }) {
           <table className="shm-table">
             <thead>
               <tr>
-                <th>محصول</th>
-                <th>دسته</th>
-                <th>موجودی</th>
-                <th>قیمت</th>
+                <th>{P("محصول")}</th>
+                <th>{P("دسته")}</th>
+                <th>{P("موجودی")}</th>
+                <th>{P("قیمت")}</th>
               </tr>
             </thead>
             <tbody>
@@ -382,8 +383,8 @@ function StockReport({ shop }: { shop: Shop }) {
                     {r.choice && <small className="muted"> ({r.choice})</small>}
                   </td>
                   <td>{catName.get(r.p.categoryId ?? "") ?? "—"}</td>
-                  <td className={r.left === 0 ? "shm-red" : "shm-warn"}>{r.left === 0 ? "تمام شده" : showNumber(r.left ?? 0)}</td>
-                  <td>{formatToman(r.price)}</td>
+                  <td className={r.left === 0 ? "shm-red" : "shm-warn"}>{r.left === 0 ? P("تمام شده") : showNumber(r.left ?? 0)}</td>
+                  <td>{formatToman(r.price, panelLang())}</td>
                 </tr>
               ))}
             </tbody>
@@ -397,19 +398,19 @@ function StockReport({ shop }: { shop: Shop }) {
     <>
       <div className="shm-filters">
         <label className="shm-inline">
-          رو به اتمام یعنی موجودی کمتر از
+          {P("رو به اتمام یعنی موجودی کمتر از")}
           <select value={limit} onChange={(e) => setLimit(e.target.value as Threshold)}>
             {["5", "10", "20", "50"].map((n) => (
               <option key={n} value={n}>
                 {showNumber(Number(n))}
               </option>
             ))}
-            <option value="custom">عدد دلخواه</option>
+            <option value="custom">{P("عدد دلخواه")}</option>
           </select>
-          {limit === "custom" && <input inputMode="numeric" value={custom} aria-label="عدد دلخواه" onChange={(e) => setCustom(e.target.value)} style={{ width: 70 }} />}
+          {limit === "custom" && <input inputMode="numeric" value={custom} aria-label={P("عدد دلخواه")} onChange={(e) => setCustom(e.target.value)} style={{ width: 70 }} />}
         </label>
-        <select value={cat} aria-label="دسته" onChange={(e) => setCat(e.target.value)}>
-          <option value="">همه‌ی دسته‌ها</option>
+        <select value={cat} aria-label={P("دسته")} onChange={(e) => setCat(e.target.value)}>
+          <option value="">{P("همه‌ی دسته‌ها")}</option>
           {shop.categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -417,30 +418,30 @@ function StockReport({ shop }: { shop: Shop }) {
           ))}
         </select>
         <button type="button" className="btn small" onClick={exportStock}>
-          📥 دانلود اکسل موجودی
+          {P("📥 دانلود اکسل موجودی")}
         </button>
       </div>
       <div className="shm-stats">
         <div>
-          <small>کل کالاها (ردیف)</small>
+          <small>{P("کل کالاها (ردیف)")}</small>
           <b>{showNumber(rows.length)}</b>
         </div>
         <div>
-          <small>تمام‌شده</small>
+          <small>{P("تمام‌شده")}</small>
           <b className={out.length ? "shm-red" : ""}>{showNumber(out.length)}</b>
         </div>
         <div>
-          <small>رو به اتمام</small>
+          <small>{P("رو به اتمام")}</small>
           <b className={low.length ? "shm-warn" : ""}>{showNumber(low.length)}</b>
         </div>
         <div>
-          <small>ارزش موجودی انبار</small>
-          <b>{formatToman(value)}</b>
+          <small>{P("ارزش موجودی انبار")}</small>
+          <b>{formatToman(value, panelLang())}</b>
         </div>
       </div>
-      {list("تمام‌شده‌ها", out, "هیچ کالایی تمام نشده است.")}
-      {list(`رو به اتمام (موجودی ${showNumber(max)} یا کمتر)`, low, "کالای رو به اتمامی نیست.")}
-      <p className="muted">کالاهایی که موجودی‌شان «نامحدود» است در این گزارش شمرده نمی‌شوند.</p>
+      {list(P("تمام‌شده‌ها"), out, P("هیچ کالایی تمام نشده است."))}
+      {list(Pf("رو به اتمام (موجودی {0} یا کمتر)", showNumber(max)), low, P("کالای رو به اتمامی نیست."))}
+      <p className="muted">{P("کالاهایی که موجودی‌شان «نامحدود» است در این گزارش شمرده نمی‌شوند.")}</p>
     </>
   );
 }

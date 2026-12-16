@@ -9,17 +9,18 @@ import { showNumber } from "./fields";
 import { SelectAll, errorText, faDate, useSelection } from "./ShopOrders";
 import { NeedsPublish } from "./ShopPeople";
 import { useShopApi } from "./shopApi";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 type View = "BOOKING" | "CONTACT" | "NEWSLETTER" | "TRASH";
 
-const STATUS: Record<SiteMessageStatus, string> = { NEW: "جدید", SEEN: "دیده‌شده", CONFIRMED: "تأییدشده", DONE: "انجام‌شده", CANCELED: "لغوشده" };
-const KIND_LABEL: Record<SiteMessageKind, string> = { BOOKING: "نوبت / رزرو", CONTACT: "پیام", NEWSLETTER: "خبرنامه" };
+const STATUS = (): Record<SiteMessageStatus, string> => ({ NEW: P("جدید"), SEEN: P("دیده‌شده"), CONFIRMED: P("تأییدشده"), DONE: P("انجام‌شده"), CANCELED: P("لغوشده") });
+const KIND_LABEL = (): Record<SiteMessageKind, string> => ({ BOOKING: P("نوبت / رزرو"), CONTACT: P("پیام"), NEWSLETTER: P("خبرنامه") });
 
 /** "yyyy-mm-dd" as a Persian date, or the text as it is. */
 const shownDay = (d: string | null) => {
   if (!d) return "";
   const at = new Date(`${d}T12:00:00`);
-  return Number.isNaN(at.getTime()) ? d : at.toLocaleDateString("fa-IR", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+  return Number.isNaN(at.getTime()) ? d : at.toLocaleDateString(numLocale(), { weekday: "long", year: "numeric", month: "long", day: "numeric" });
 };
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -62,7 +63,7 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
   const picked = ids.filter((id) => sel.has(id));
   const act = async (action: Parameters<typeof api.batchSiteMessages>[2], list = picked) => {
     if (!list.length) return;
-    if (action === "purge" && !window.confirm(`${showNumber(list.length)} مورد برای همیشه پاک شود؟`)) return;
+    if (action === "purge" && !window.confirm(Pf("{0} مورد برای همیشه پاک شود؟", showNumber(list.length)))) return;
     try {
       const r = await api.batchSiteMessages(resumeId, list, action);
       setNote(`${showNumber(r.done)} مورد به‌روز شد.`);
@@ -70,7 +71,7 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
       load();
       onChanged?.();
     } catch (e) {
-      setNote(errorText(e, "انجام نشد"));
+      setNote(errorText(e, P("انجام نشد")));
     }
   };
   const patch = async (m: SiteMessage, change: Parameters<typeof api.updateSiteMessage>[2]) => {
@@ -79,12 +80,12 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
       load();
       onChanged?.();
     } catch (e) {
-      setNote(errorText(e, "ذخیره نشد"));
+      setNote(errorText(e, P("ذخیره نشد")));
     }
   };
   const emails = (data.messages ?? []).filter((m) => m.kind === "NEWSLETTER" && m.email).map((m) => m.email!);
   const csv = () => {
-    const rows = [["ایمیل", "تاریخ عضویت"], ...data.messages.filter((m) => m.kind === "NEWSLETTER").map((m) => [m.email ?? "", m.createdAt.slice(0, 10)])];
+    const rows = [[P("ایمیل"), P("تاریخ عضویت")], ...data.messages.filter((m) => m.kind === "NEWSLETTER").map((m) => [m.email ?? "", m.createdAt.slice(0, 10)])];
     const blob = new Blob(["﻿" + rows.map((r) => r.join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -95,16 +96,16 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
   const counts = data.newCounts;
   const hasBookings = bookings || data.messages.some((m) => m.kind === "BOOKING");
   const tabs: [View, string, number?][] = [
-    ...(hasBookings ? ([["BOOKING", "📅 نوبت‌ها و رزروها", counts.booking]] as [View, string, number][]) : []),
-    ["CONTACT", "✉️ پیام‌ها", counts.contact],
-    ["NEWSLETTER", "📰 خبرنامه", counts.newsletter],
-    ["TRASH", "🗑 سطل زباله"],
+    ...(hasBookings ? ([["BOOKING", P("📅 نوبت‌ها و رزروها"), counts.booking]] as [View, string, number][]) : []),
+    ["CONTACT", P("✉️ پیام‌ها"), counts.contact],
+    ["NEWSLETTER", P("📰 خبرنامه"), counts.newsletter],
+    ["TRASH", P("🗑 سطل زباله")],
   ];
 
   return (
     <div className="shm-inbox">
       <p className="muted">
-        هر چه بازدیدکننده‌ها در فرم‌های سایت منتشرشده بفرستند — {hasBookings ? "درخواست نوبت یا رزرو میز، " : ""}پیام تماس و عضویت خبرنامه — این‌جا ثبت می‌شود. موارد حذف‌شده {showNumber(data.days)} روز در سطل زباله می‌مانند.
+        {P("هر چه بازدیدکننده‌ها در فرم‌های سایت منتشرشده بفرستند —")} {hasBookings ? P("درخواست نوبت یا رزرو میز، ") : ""}{P("پیام تماس و عضویت خبرنامه — این‌جا ثبت می‌شود. موارد حذف‌شده")} {showNumber(data.days)} {P("روز در سطل زباله می‌مانند.")}
       </p>
       <nav className="shm-subtabs" role="tablist">
         {tabs.map(([id, label, n]) => (
@@ -126,31 +127,31 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
       </nav>
 
       <div className="shm-toolbar">
-        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجو در نام، تلفن، ایمیل، متن یا کد…" aria-label="جستجو" />
+        <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={P("جستجو در نام، تلفن، ایمیل، متن یا کد…")} aria-label={P("جستجو")} />
         {view !== "NEWSLETTER" && view !== "TRASH" && (
-          <select value={status} onChange={(e) => setStatus(e.target.value as SiteMessageStatus | "")} aria-label="وضعیت">
-            <option value="">همه‌ی وضعیت‌ها</option>
+          <select value={status} onChange={(e) => setStatus(e.target.value as SiteMessageStatus | "")} aria-label={P("وضعیت")}>
+            <option value="">{P("همه‌ی وضعیت‌ها")}</option>
             {(view === "BOOKING" ? (["NEW", "SEEN", "CONFIRMED", "DONE", "CANCELED"] as const) : (["NEW", "SEEN", "DONE"] as const)).map((s) => (
               <option key={s} value={s}>
-                {STATUS[s]}
+                {STATUS()[s]}
               </option>
             ))}
           </select>
         )}
         {view === "BOOKING" && (
-          <select value={when} onChange={(e) => setWhen(e.target.value as typeof when)} aria-label="زمان">
-            <option value="all">همه (تازه‌ترین درخواست بالا)</option>
-            <option value="upcoming">نوبت‌های پیش رو (به ترتیب زمان)</option>
-            <option value="today">نوبت‌های امروز</option>
+          <select value={when} onChange={(e) => setWhen(e.target.value as typeof when)} aria-label={P("زمان")}>
+            <option value="all">{P("همه (تازه‌ترین درخواست بالا)")}</option>
+            <option value="upcoming">{P("نوبت‌های پیش رو (به ترتیب زمان)")}</option>
+            <option value="today">{P("نوبت‌های امروز")}</option>
           </select>
         )}
         {view === "NEWSLETTER" && emails.length > 0 && (
           <>
-            <button type="button" className="btn ghost small" onClick={() => navigator.clipboard?.writeText(emails.join(", ")).then(() => setNote("ایمیل‌ها کپی شد."))}>
-              کپی همه‌ی ایمیل‌ها
+            <button type="button" className="btn ghost small" onClick={() => navigator.clipboard?.writeText(emails.join(", ")).then(() => setNote(P("ایمیل‌ها کپی شد.")))}>
+              {P("کپی همه‌ی ایمیل‌ها")}
             </button>
             <button type="button" className="btn ghost small" onClick={csv}>
-              دانلود فایل اکسل (CSV)
+              {P("دانلود فایل اکسل (CSV)")}
             </button>
           </>
         )}
@@ -163,10 +164,10 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
             (view === "TRASH" ? (
               <>
                 <button type="button" className="btn small" onClick={() => act("restore")}>
-                  برگرداندن
+                  {P("برگرداندن")}
                 </button>
                 <button type="button" className="btn ghost small danger" onClick={() => act("purge")}>
-                  پاک کردن برای همیشه
+                  {P("پاک کردن برای همیشه")}
                 </button>
               </>
             ) : (
@@ -174,28 +175,28 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
                 {view === "BOOKING" && (
                   <>
                     <button type="button" className="btn small" onClick={() => act("confirm")}>
-                      تأیید
+                      {P("تأیید")}
                     </button>
                     <button type="button" className="btn ghost small" onClick={() => act("done")}>
-                      انجام شد
+                      {P("انجام شد")}
                     </button>
                     <button type="button" className="btn ghost small" onClick={() => act("cancel")}>
-                      لغو
+                      {P("لغو")}
                     </button>
                   </>
                 )}
                 {view === "CONTACT" && (
                   <>
                     <button type="button" className="btn ghost small" onClick={() => act("seen")}>
-                      خوانده شد
+                      {P("خوانده شد")}
                     </button>
                     <button type="button" className="btn ghost small" onClick={() => act("done")}>
-                      پاسخ داده شد
+                      {P("پاسخ داده شد")}
                     </button>
                   </>
                 )}
                 <button type="button" className="btn ghost small danger" onClick={() => act("delete")}>
-                  حذف
+                  {P("حذف")}
                 </button>
               </>
             ))}
@@ -205,32 +206,32 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
 
       {shown.length === 0 ? (
         <p className="muted shm-hint">
-          {view === "TRASH" ? "سطل زباله خالی است." : view === "BOOKING" ? "هنوز درخواست نوبتی نیامده است." : view === "CONTACT" ? "هنوز پیامی نیامده است." : "هنوز کسی در خبرنامه عضو نشده است."}
+          {view === "TRASH" ? P("سطل زباله خالی است.") : view === "BOOKING" ? P("هنوز درخواست نوبتی نیامده است.") : view === "CONTACT" ? P("هنوز پیامی نیامده است.") : P("هنوز کسی در خبرنامه عضو نشده است.")}
         </p>
       ) : (
         <ul className="shm-msgs">
           {shown.map((m) => (
             <li key={m.id} className={`shm-msg${m.status === "NEW" && !m.deletedAt ? " is-new" : ""}`}>
               <div className="shm-msg-head">
-                <input type="checkbox" checked={sel.has(m.id)} onChange={() => sel.toggle(m.id)} aria-label="انتخاب" />
+                <input type="checkbox" checked={sel.has(m.id)} onChange={() => sel.toggle(m.id)} aria-label={P("انتخاب")} />
                 <button type="button" className="shm-msg-sum" onClick={() => setOpen(open === m.id ? null : m.id)} aria-expanded={open === m.id}>
                   {m.kind === "NEWSLETTER" ? (
                     <b dir="ltr">{m.email}</b>
                   ) : (
                     <>
-                      <b>{m.name || m.email || "بی‌نام"}</b>
+                      <b>{m.name || m.email || P("بی‌نام")}</b>
                       {m.kind === "BOOKING" ? (
                         <span>
-                          {[m.service, m.date && shownDay(m.date), m.time, m.guests && `${showNumber(m.guests)} نفر`].filter(Boolean).join(" · ")}
+                          {[m.service, m.date && shownDay(m.date), m.time, m.guests && Pf("{0} نفر", showNumber(m.guests))].filter(Boolean).join(" · ")}
                         </span>
                       ) : (
                         <span>{m.subject || m.text?.slice(0, 70)}</span>
                       )}
                     </>
                   )}
-                  {view === "TRASH" && <em>{KIND_LABEL[m.kind]}</em>}
+                  {view === "TRASH" && <em>{KIND_LABEL()[m.kind]}</em>}
                 </button>
-                {m.kind !== "NEWSLETTER" && <span className={`shm-status s-${m.status.toLowerCase()}`}>{STATUS[m.status]}</span>}
+                {m.kind !== "NEWSLETTER" && <span className={`shm-status s-${m.status.toLowerCase()}`}>{STATUS()[m.status]}</span>}
                 <small className="muted">{faDate(m.createdAt, true)}</small>
               </div>
               {open === m.id && (
@@ -238,13 +239,13 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
                   <dl>
                     {m.code && (
                       <>
-                        <dt>کد پیگیری</dt>
+                        <dt>{P("کد پیگیری")}</dt>
                         <dd dir="ltr">{m.code}</dd>
                       </>
                     )}
                     {m.phone && (
                       <>
-                        <dt>تلفن</dt>
+                        <dt>{P("تلفن")}</dt>
                         <dd>
                           <a href={`tel:${m.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
                             {m.phone}
@@ -254,7 +255,7 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
                     )}
                     {m.email && (
                       <>
-                        <dt>ایمیل</dt>
+                        <dt>{P("ایمیل")}</dt>
                         <dd>
                           <a href={`mailto:${m.email}`} dir="ltr">
                             {m.email}
@@ -264,19 +265,19 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
                     )}
                     {m.subject && (
                       <>
-                        <dt>موضوع</dt>
+                        <dt>{P("موضوع")}</dt>
                         <dd>{m.subject}</dd>
                       </>
                     )}
                     {m.text && (
                       <>
-                        <dt>{m.kind === "BOOKING" ? "توضیحات" : "پیام"}</dt>
+                        <dt>{m.kind === "BOOKING" ? P("توضیحات") : P("پیام")}</dt>
                         <dd className="shm-msg-text">{m.text}</dd>
                       </>
                     )}
                     {m.page && (
                       <>
-                        <dt>از صفحه‌ی</dt>
+                        <dt>{P("از صفحه‌ی")}</dt>
                         <dd dir="ltr">{m.page}</dd>
                       </>
                     )}
@@ -284,19 +285,19 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
                   {!m.deletedAt && m.kind === "BOOKING" && (
                     <div className="shm-msg-edit">
                       <label>
-                        تاریخ
+                        {P("تاریخ")}
                         <input type="date" defaultValue={m.date ?? ""} onBlur={(e) => e.target.value !== (m.date ?? "") && patch(m, { date: e.target.value })} />
                       </label>
                       <label>
-                        ساعت
+                        {P("ساعت")}
                         <input type="time" defaultValue={m.time ?? ""} onBlur={(e) => e.target.value !== (m.time ?? "") && patch(m, { time: e.target.value })} />
                       </label>
                       <label>
-                        وضعیت
+                        {P("وضعیت")}
                         <select value={m.status} onChange={(e) => patch(m, { status: e.target.value as SiteMessageStatus })}>
                           {(["NEW", "SEEN", "CONFIRMED", "DONE", "CANCELED"] as const).map((s) => (
                             <option key={s} value={s}>
-                              {STATUS[s]}
+                              {STATUS()[s]}
                             </option>
                           ))}
                         </select>
@@ -305,7 +306,7 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
                   )}
                   {!m.deletedAt && m.kind !== "NEWSLETTER" && (
                     <label className="shm-msg-note">
-                      یادداشت شما (فقط خودتان می‌بینید)
+                      {P("یادداشت شما (فقط خودتان می‌بینید)")}
                       <textarea rows={2} maxLength={1000} defaultValue={m.ownerNote ?? ""} onBlur={(e) => e.target.value !== (m.ownerNote ?? "") && patch(m, { ownerNote: e.target.value || null })} />
                     </label>
                   )}
@@ -313,21 +314,21 @@ export function SiteInbox({ resumeId, onChanged, bookings }: { resumeId?: string
                     <div className="shm-row">
                       {m.kind === "CONTACT" && m.status === "NEW" && (
                         <button type="button" className="btn ghost small" onClick={() => patch(m, { status: "SEEN" })}>
-                          خوانده شد
+                          {P("خوانده شد")}
                         </button>
                       )}
                       {m.kind === "BOOKING" && m.status !== "CONFIRMED" && (
                         <button type="button" className="btn small" onClick={() => patch(m, { status: "CONFIRMED" })}>
-                          تأیید نوبت
+                          {P("تأیید نوبت")}
                         </button>
                       )}
                       {m.email && m.kind === "CONTACT" && (
                         <a className="btn ghost small" href={`mailto:${m.email}?subject=${encodeURIComponent(`پاسخ: ${m.subject ?? ""}`)}`} onClick={() => patch(m, { status: "DONE" })}>
-                          پاسخ با ایمیل
+                          {P("پاسخ با ایمیل")}
                         </a>
                       )}
                       <button type="button" className="btn ghost small danger" onClick={() => act("delete", [m.id])}>
-                        حذف
+                        {P("حذف")}
                       </button>
                     </div>
                   )}

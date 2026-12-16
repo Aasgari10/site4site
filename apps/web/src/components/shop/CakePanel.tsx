@@ -21,7 +21,7 @@ export function CakeSchedule({ shop, setShop }: { shop: Shop; setShop: (s: Parti
       </p>
       <h3>روزهایی که کیک سفارشی تحویل می‌دهید</h3>
       <div className="shm-row">
-        {WEEKDAYS.map(([d, label]) => (
+        {WEEKDAYS().map(([d, label]) => (
           <label key={d} className="shm-sell">
             <input type="checkbox" checked={s.days.includes(d)} onChange={(e) => save({ days: e.target.checked ? [...s.days, d] : s.days.filter((x) => x !== d) })} />
             {label}

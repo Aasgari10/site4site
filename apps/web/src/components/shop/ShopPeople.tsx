@@ -8,6 +8,7 @@ import { type ShopCustomer, type ShopCustomerDetail, type ShopReview, type ShopT
 import { useShopApi } from "./shopApi";
 import { showNumber } from "./fields";
 import { OrderDetails, OrderRow, Pager, SelectAll, errorText, faDate, useSelection } from "./ShopOrders";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 /** Loads a list from the server once the site is saved; returns it with a reload and an error. */
 export function useServerList<T>(resumeId: string | undefined, load: (id: string) => Promise<T[]>) {
@@ -26,9 +27,9 @@ export function useServerList<T>(resumeId: string | undefined, load: (id: string
 }
 
 export function NeedsPublish({ resumeId, error, loading }: { resumeId?: string; error: string | null; loading: boolean }) {
-  if (!resumeId) return <p className="muted shm-hint">اول سایت را ذخیره و منتشر کنید؛ این بخش اطلاعات سایت منتشرشده را نشان می‌دهد.</p>;
+  if (!resumeId) return <p className="muted shm-hint">{P("اول سایت را ذخیره و منتشر کنید؛ این بخش اطلاعات سایت منتشرشده را نشان می‌دهد.")}</p>;
   if (error) return <p className="error">{error}</p>;
-  if (loading) return <p className="muted shm-hint">در حال دریافت…</p>;
+  if (loading) return <p className="muted shm-hint">{P("در حال دریافت…")}</p>;
   return null;
 }
 
@@ -45,7 +46,7 @@ function Stars({ n }: { n: number }) {
   );
 }
 
-export function ReplyBox({ initial, label, onSave, button = "ذخیره‌ی پاسخ", clearAfter }: { initial: string; label: string; onSave: (text: string) => Promise<void> | void; button?: string; clearAfter?: boolean }) {
+export function ReplyBox({ initial, label, onSave, button = P("ذخیره‌ی پاسخ"), clearAfter }: { initial: string; label: string; onSave: (text: string) => Promise<void> | void; button?: string; clearAfter?: boolean }) {
   const [text, setText] = useState(initial);
   const [busy, setBusy] = useState(false);
   const changed = text.trim() !== initial.trim();
@@ -99,17 +100,17 @@ export function Reviews({ resumeId, shop, setShop, onChanged }: { resumeId?: str
       replace((await api.updateShopReview(resumeId, r.id, body)).review);
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "ذخیره نشد"));
+      setError(errorText(e, P("ذخیره نشد")));
     }
   };
   const remove = async (r: ShopReview) => {
-    if (!window.confirm("این نظر به سطل زباله برود؟")) return;
+    if (!window.confirm(P("این نظر به سطل زباله برود؟"))) return;
     try {
       await api.deleteShopReview(resumeId, r.id);
       setItems((list) => list?.filter((x) => x.id !== r.id) ?? null);
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "حذف نشد"));
+      setError(errorText(e, P("حذف نشد")));
     }
   };
   const batch = async (action: "approve" | "hide" | "delete") => {
@@ -121,7 +122,7 @@ export function Reviews({ resumeId, shop, setShop, onChanged }: { resumeId?: str
       reload();
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "انجام نشد"));
+      setError(errorText(e, P("انجام نشد")));
     }
   };
 
@@ -136,17 +137,17 @@ export function Reviews({ resumeId, shop, setShop, onChanged }: { resumeId?: str
   const shown = pageOf(list, page);
   const pages = Math.ceil(list.length / PAGE);
   const tabs: [ReviewFilter, string][] = [
-    ["waiting", `در انتظار تأیید (${showNumber(waiting)})`],
-    ["approved", `تأییدشده (${showNumber(items.length - waiting)})`],
-    ["all", `همه (${showNumber(items.length)})`],
+    ["waiting", Pf("در انتظار تأیید ({0})", showNumber(waiting))],
+    ["approved", Pf("تأییدشده ({0})", showNumber(items.length - waiting))],
+    ["all", Pf("همه ({0})", showNumber(items.length))],
   ];
   return (
     <div className="shm-orders">
       <label className="shm-switch">
         <input type="checkbox" checked={Boolean(shop.reviewsAutoApprove)} onChange={(e) => setShop({ reviewsAutoApprove: e.target.checked || undefined })} />
         <span>
-          <b>تأیید خودکار نظرات</b>
-          <small className="muted">{shop.reviewsAutoApprove ? "نظر مشتری‌ها بی‌درنگ روی سایت نمایش داده می‌شود (بعد از انتشار سایت)." : "نظرها تا وقتی تأیید نکنید روی سایت نمایش داده نمی‌شوند."}</small>
+          <b>{P("تأیید خودکار نظرات")}</b>
+          <small className="muted">{shop.reviewsAutoApprove ? P("نظر مشتری‌ها بی‌درنگ روی سایت نمایش داده می‌شود (بعد از انتشار سایت).") : P("نظرها تا وقتی تأیید نکنید روی سایت نمایش داده نمی‌شوند.")}</small>
         </span>
       </label>
       <div className="shm-toolbar">
@@ -168,16 +169,16 @@ export function Reviews({ resumeId, shop, setShop, onChanged }: { resumeId?: str
           ))}
         </div>
         <button type="button" className="btn ghost small" onClick={reload}>
-          به‌روزرسانی
+          {P("به‌روزرسانی")}
         </button>
       </div>
       <div className="shm-toolbar">
-        <input placeholder="جست‌وجوی متن، مشتری یا محصول…" value={query} onChange={(e) => (setQuery(e.target.value), setPage(0))} />
-        <select value={stars} aria-label="امتیاز" onChange={(e) => (setStars(Number(e.target.value)), setPage(0))}>
-          <option value={0}>همه‌ی امتیازها</option>
+        <input placeholder={P("جست‌وجوی متن، مشتری یا محصول…")} value={query} onChange={(e) => (setQuery(e.target.value), setPage(0))} />
+        <select value={stars} aria-label={P("امتیاز")} onChange={(e) => (setStars(Number(e.target.value)), setPage(0))}>
+          <option value={0}>{P("همه‌ی امتیازها")}</option>
           {[5, 4, 3, 2, 1].map((n) => (
             <option key={n} value={n}>
-              {showNumber(n)} ستاره
+              {showNumber(n)} {P("ستاره")}
             </option>
           ))}
         </select>
@@ -188,48 +189,48 @@ export function Reviews({ resumeId, shop, setShop, onChanged }: { resumeId?: str
           {sel.picked.size > 0 && (
             <>
               <button type="button" className="btn small" onClick={() => void batch("approve")}>
-                تأیید
+                {P("تأیید")}
               </button>
               <button type="button" className="btn ghost small" onClick={() => void batch("hide")}>
-                پنهان کردن
+                {P("پنهان کردن")}
               </button>
               <button type="button" className="btn ghost small danger" onClick={() => void batch("delete")}>
-                حذف
+                {P("حذف")}
               </button>
             </>
           )}
         </div>
       )}
-      {list.length === 0 && <p className="muted shm-hint">{items.length ? "نظری با این مشخصات نیست." : "هنوز نظری ثبت نشده است. مشتری‌های عضو از صفحه‌ی هر محصول نظر می‌دهند."}</p>}
+      {list.length === 0 && <p className="muted shm-hint">{items.length ? P("نظری با این مشخصات نیست.") : P("هنوز نظری ثبت نشده است. مشتری‌های عضو از صفحه‌ی هر محصول نظر می‌دهند.")}</p>}
       <ul className="shm-review-list">
         {shown.map((r) => (
           <li key={r.id} className={r.approved ? "" : "waiting"}>
             <div className="shm-review-head">
-              <input type="checkbox" aria-label="انتخاب نظر" checked={sel.has(r.id)} onChange={() => sel.toggle(r.id)} />
+              <input type="checkbox" aria-label={P("انتخاب نظر")} checked={sel.has(r.id)} onChange={() => sel.toggle(r.id)} />
               <b>{r.customer.name}</b>
               <Stars n={r.rating} />
               <small className="muted">
-                {names.get(r.productId) ?? "محصول حذف‌شده"} · {faDate(r.createdAt)}
+                {names.get(r.productId) ?? P("محصول حذف‌شده")} · {faDate(r.createdAt)}
               </small>
-              {!r.approved && <i className="shm-status">در انتظار تأیید</i>}
+              {!r.approved && <i className="shm-status">{P("در انتظار تأیید")}</i>}
             </div>
             {editing === r.id ? (
               <ReviewEdit r={r} onCancel={() => setEditing(null)} onSave={async (text, rating) => (await patch(r, { text, rating }), setEditing(null))} />
             ) : (
               <p>{r.text}</p>
             )}
-            <ReplyBox initial={r.reply ?? ""} label="پاسخ فروشگاه (زیر نظر نمایش داده می‌شود)" onSave={(reply) => patch(r, { reply: reply || null })} />
+            <ReplyBox initial={r.reply ?? ""} label={P("پاسخ فروشگاه (زیر نظر نمایش داده می‌شود)")} onSave={(reply) => patch(r, { reply: reply || null })} />
             <div className="row gap wrap">
               <button type="button" className={`btn small${r.approved ? " ghost" : ""}`} onClick={() => void patch(r, { approved: !r.approved })}>
-                {r.approved ? "پنهان کردن از سایت" : "تأیید و نمایش"}
+                {r.approved ? P("پنهان کردن از سایت") : P("تأیید و نمایش")}
               </button>
               {editing !== r.id && (
                 <button type="button" className="btn ghost small" onClick={() => setEditing(r.id)}>
-                  ویرایش متن و امتیاز
+                  {P("ویرایش متن و امتیاز")}
                 </button>
               )}
               <button type="button" className="btn ghost small danger" onClick={() => void remove(r)}>
-                حذف
+                {P("حذف")}
               </button>
             </div>
           </li>
@@ -245,20 +246,20 @@ function ReviewEdit({ r, onSave, onCancel }: { r: ShopReview; onSave: (text: str
   const [rating, setRating] = useState(r.rating);
   return (
     <div className="shm-reply">
-      <select value={rating} aria-label="امتیاز" onChange={(e) => setRating(Number(e.target.value))}>
+      <select value={rating} aria-label={P("امتیاز")} onChange={(e) => setRating(Number(e.target.value))}>
         {[5, 4, 3, 2, 1].map((n) => (
           <option key={n} value={n}>
-            {showNumber(n)} ستاره
+            {showNumber(n)} {P("ستاره")}
           </option>
         ))}
       </select>
-      <textarea rows={3} maxLength={1000} value={text} aria-label="متن نظر" onChange={(e) => setText(e.target.value)} />
+      <textarea rows={3} maxLength={1000} value={text} aria-label={P("متن نظر")} onChange={(e) => setText(e.target.value)} />
       <div className="row gap">
         <button type="button" className="btn small" disabled={!text.trim()} onClick={() => void onSave(text.trim(), rating)}>
-          ذخیره
+          {P("ذخیره")}
         </button>
         <button type="button" className="btn ghost small" onClick={onCancel}>
-          انصراف
+          {P("انصراف")}
         </button>
       </div>
     </div>
@@ -267,7 +268,7 @@ function ReviewEdit({ r, onSave, onCancel }: { r: ShopReview; onSave: (text: str
 
 /* ───────────── Support tickets ───────────── */
 
-const TICKET_LABELS: Record<ShopTicket["status"], string> = { OPEN: "در انتظار پاسخ", ANSWERED: "پاسخ داده شد", CLOSED: "بسته" };
+const TICKET_LABELS = (): Record<ShopTicket["status"], string> => ({ OPEN: P("در انتظار پاسخ"), ANSWERED: P("پاسخ داده شد"), CLOSED: P("بسته") });
 
 export function Tickets({ resumeId, onChanged }: { resumeId?: string; onChanged?: () => void }) {
   const api = useShopApi();
@@ -286,7 +287,7 @@ export function Tickets({ resumeId, onChanged }: { resumeId?: string; onChanged?
       setItems((list) => list?.map((x) => (x.id === ticket.id ? { ...x, ...ticket, customer: x.customer } : x)) ?? null);
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "ذخیره نشد"));
+      setError(errorText(e, P("ذخیره نشد")));
     }
   };
   const remove = async (t: ShopTicket) => {
@@ -296,7 +297,7 @@ export function Tickets({ resumeId, onChanged }: { resumeId?: string; onChanged?
       setItems((list) => list?.filter((x) => x.id !== t.id) ?? null);
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "حذف نشد"));
+      setError(errorText(e, P("حذف نشد")));
     }
   };
   const batch = async (action: "close" | "delete") => {
@@ -307,7 +308,7 @@ export function Tickets({ resumeId, onChanged }: { resumeId?: string; onChanged?
       reload();
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "انجام نشد"));
+      setError(errorText(e, P("انجام نشد")));
     }
   };
 
@@ -319,17 +320,17 @@ export function Tickets({ resumeId, onChanged }: { resumeId?: string; onChanged?
   return (
     <div className="shm-orders">
       <div className="shm-toolbar">
-        <input placeholder="جست‌وجوی موضوع، متن یا مشتری…" value={query} onChange={(e) => (setQuery(e.target.value), setPage(0))} />
-        <select value={status} aria-label="وضعیت" onChange={(e) => (setStatus(e.target.value as ShopTicket["status"] | ""), setPage(0), sel.clear())}>
-          <option value="">همه ({showNumber(items.length)})</option>
+        <input placeholder={P("جست‌وجوی موضوع، متن یا مشتری…")} value={query} onChange={(e) => (setQuery(e.target.value), setPage(0))} />
+        <select value={status} aria-label={P("وضعیت")} onChange={(e) => (setStatus(e.target.value as ShopTicket["status"] | ""), setPage(0), sel.clear())}>
+          <option value="">{P("همه (")}{showNumber(items.length)})</option>
           {(["OPEN", "ANSWERED", "CLOSED"] as const).map((s) => (
             <option key={s} value={s}>
-              {TICKET_LABELS[s]} ({showNumber(count(s))})
+              {TICKET_LABELS()[s]} ({showNumber(count(s))})
             </option>
           ))}
         </select>
         <button type="button" className="btn ghost small" onClick={reload}>
-          به‌روزرسانی
+          {P("به‌روزرسانی")}
         </button>
       </div>
       {shown.length > 0 && (
@@ -338,28 +339,28 @@ export function Tickets({ resumeId, onChanged }: { resumeId?: string; onChanged?
           {sel.picked.size > 0 && (
             <>
               <button type="button" className="btn ghost small" onClick={() => void batch("close")}>
-                بستن
+                {P("بستن")}
               </button>
               <button type="button" className="btn ghost small danger" onClick={() => void batch("delete")}>
-                حذف
+                {P("حذف")}
               </button>
             </>
           )}
         </div>
       )}
-      {list.length === 0 && <p className="muted shm-hint">{items.length ? "تیکتی با این مشخصات نیست." : "هنوز تیکتی ثبت نشده است. مشتری‌ها از صفحه‌ی «حساب من» در سایت تیکت می‌فرستند."}</p>}
+      {list.length === 0 && <p className="muted shm-hint">{items.length ? P("تیکتی با این مشخصات نیست.") : P("هنوز تیکتی ثبت نشده است. مشتری‌ها از صفحه‌ی «حساب من» در سایت تیکت می‌فرستند.")}</p>}
       <ul className="shm-order-list">
         {shown.map((t) => (
           <li key={t.id} className={`tk-${t.status.toLowerCase()}`}>
             <div className="shm-order-line">
-              <input type="checkbox" aria-label="انتخاب تیکت" checked={sel.has(t.id)} onChange={() => sel.toggle(t.id)} />
+              <input type="checkbox" aria-label={P("انتخاب تیکت")} checked={sel.has(t.id)} onChange={() => sel.toggle(t.id)} />
               <button type="button" className="shm-order" aria-expanded={open === t.id} onClick={() => setOpen(open === t.id ? null : t.id)}>
                 <b>{t.subject}</b>
                 <span>{t.customer.name}</span>
                 <span dir="ltr">{t.customer.phone}</span>
-                <span>{showNumber(t.messages.length)} پیام</span>
+                <span>{showNumber(t.messages.length)} {P("پیام")}</span>
                 <span>{faDate(t.updatedAt, true)}</span>
-                <i className="shm-status">{TICKET_LABELS[t.status]}</i>
+                <i className="shm-status">{TICKET_LABELS()[t.status]}</i>
               </button>
             </div>
             {open === t.id && (
@@ -369,27 +370,27 @@ export function Tickets({ resumeId, onChanged }: { resumeId?: string; onChanged?
                     <li key={k} className={m.from}>
                       <p>{m.text}</p>
                       <small className="muted">
-                        {m.from === "shop" ? "فروشگاه" : t.customer.name} · {faDate(m.at, true)}
+                        {m.from === "shop" ? P("فروشگاه") : t.customer.name} · {faDate(m.at, true)}
                       </small>
                     </li>
                   ))}
                 </ol>
-                {t.status !== "CLOSED" && <ReplyBox initial="" label="پاسخ شما…" button="ارسال پاسخ" clearAfter onSave={(text) => patch(t, { text })} />}
+                {t.status !== "CLOSED" && <ReplyBox initial="" label={P("پاسخ شما…")} button={P("ارسال پاسخ")} clearAfter onSave={(text) => patch(t, { text })} />}
                 <div className="row gap wrap">
                   {t.status === "CLOSED" ? (
                     <button type="button" className="btn ghost small" onClick={() => void patch(t, { status: "OPEN" })}>
-                      باز کردن دوباره
+                      {P("باز کردن دوباره")}
                     </button>
                   ) : (
                     <button type="button" className="btn ghost small" onClick={() => void patch(t, { status: "CLOSED" })}>
-                      بستن تیکت
+                      {P("بستن تیکت")}
                     </button>
                   )}
                   <a className="btn ghost small" href={`tel:${t.customer.phone}`}>
-                    تماس با مشتری
+                    {P("تماس با مشتری")}
                   </a>
                   <button type="button" className="btn ghost small danger" onClick={() => void remove(t)}>
-                    حذف
+                    {P("حذف")}
                   </button>
                 </div>
               </div>
@@ -439,29 +440,29 @@ export function Customers({ resumeId }: { resumeId?: string }) {
   return (
     <div className="shm-orders">
       <div className="shm-toolbar">
-        <input placeholder="جست‌وجوی نام یا تلفن…" value={query} onChange={(e) => (setQuery(e.target.value), setPage(0))} />
-        <select value={sort} aria-label="مرتب‌سازی" onChange={(e) => setSort(e.target.value as CustomerSort)}>
-          <option value="new">تازه‌ترین عضوها</option>
-          <option value="spent">بیشترین خرید</option>
-          <option value="orders">بیشترین سفارش</option>
-          <option value="recent">آخرین خرید</option>
+        <input placeholder={P("جست‌وجوی نام یا تلفن…")} value={query} onChange={(e) => (setQuery(e.target.value), setPage(0))} />
+        <select value={sort} aria-label={P("مرتب‌سازی")} onChange={(e) => setSort(e.target.value as CustomerSort)}>
+          <option value="new">{P("تازه‌ترین عضوها")}</option>
+          <option value="spent">{P("بیشترین خرید")}</option>
+          <option value="orders">{P("بیشترین سفارش")}</option>
+          <option value="recent">{P("آخرین خرید")}</option>
         </select>
-        <span>{showNumber(items.length)} مشتری</span>
+        <span>{showNumber(items.length)} {P("مشتری")}</span>
       </div>
       {error && <p className="error">{error}</p>}
       {items.length === 0 ? (
-        <p className="muted shm-hint">هنوز کسی در سایت حساب نساخته است. مشتری‌ها از صفحه‌ی «حساب من» ثبت‌نام می‌کنند؛ خرید بدون ثبت‌نام هم ممکن است.</p>
+        <p className="muted shm-hint">{P("هنوز کسی در سایت حساب نساخته است. مشتری‌ها از صفحه‌ی «حساب من» ثبت‌نام می‌کنند؛ خرید بدون ثبت‌نام هم ممکن است.")}</p>
       ) : (
         <div className="shm-table-wrap">
           <table className="shm-table shm-clickable">
             <thead>
               <tr>
-                <th>نام</th>
-                <th>تلفن</th>
-                <th>عضویت</th>
-                <th>سفارش‌ها</th>
-                <th>جمع خرید</th>
-                <th>آخرین خرید</th>
+                <th>{P("نام")}</th>
+                <th>{P("تلفن")}</th>
+                <th>{P("عضویت")}</th>
+                <th>{P("سفارش‌ها")}</th>
+                <th>{P("جمع خرید")}</th>
+                <th>{P("آخرین خرید")}</th>
               </tr>
             </thead>
             <tbody>
@@ -469,12 +470,12 @@ export function Customers({ resumeId }: { resumeId?: string }) {
                 <tr key={c.id} tabIndex={0} onClick={() => setOpen(c.id)} onKeyDown={(e) => e.key === "Enter" && setOpen(c.id)}>
                   <td>
                     <b>{c.name}</b>
-                    {c.guest && <small className="muted"> (فقط نظر داده، ثبت‌نام نکرده)</small>}
+                    {c.guest && <small className="muted"> {P("(فقط نظر داده، ثبت‌نام نکرده)")}</small>}
                   </td>
                   <td dir="ltr">{c.phone}</td>
                   <td>{faDate(c.createdAt)}</td>
                   <td>{showNumber(c.orders)}</td>
-                  <td>{c.spent ? formatToman(c.spent) : "—"}</td>
+                  <td>{c.spent ? formatToman(c.spent, panelLang()) : "—"}</td>
                   <td>{c.lastOrderAt ? faDate(c.lastOrderAt) : "—"}</td>
                 </tr>
               ))}
@@ -499,7 +500,7 @@ function CustomerPage({ resumeId, id, onBack, onDeleted, onError }: { resumeId: 
       .catch((e) => (onError(errorText(e, "مشتری دریافت نشد")), onBack()));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resumeId, id]);
-  if (!c) return <p className="muted shm-hint">در حال دریافت…</p>;
+  if (!c) return <p className="muted shm-hint">{P("در حال دریافت…")}</p>;
   const live = c.orders.filter((o) => o.status !== "CANCELED");
   const remove = async () => {
     if (!window.confirm(`حساب «${c.name}» به سطل زباله برود؟ نظرها و تیکت‌هایش هم همراهش می‌روند؛ سفارش‌هایش در فهرست سفارش‌ها می‌مانند. تا ۳۰ روز می‌توانید برش گردانید.`)) return;
@@ -507,21 +508,21 @@ function CustomerPage({ resumeId, id, onBack, onDeleted, onError }: { resumeId: 
       await api.deleteShopCustomer(resumeId, c.id);
       onDeleted();
     } catch (e) {
-      onError(errorText(e, "حذف نشد"));
+      onError(errorText(e, P("حذف نشد")));
     }
   };
   return (
     <div className="shm-orders">
       <div className="shm-toolbar">
         <button type="button" className="btn ghost small" onClick={onBack}>
-          → همه‌ی مشتریان
+          {P("→ همه‌ی مشتریان")}
         </button>
         <div className="row gap">
           <a className="btn ghost small" href={`tel:${c.phone}`}>
-            تماس
+            {P("تماس")}
           </a>
           <button type="button" className="btn ghost small danger" onClick={() => void remove()}>
-            حذف حساب
+            {P("حذف حساب")}
           </button>
         </div>
       </div>
@@ -530,39 +531,39 @@ function CustomerPage({ resumeId, id, onBack, onDeleted, onError }: { resumeId: 
       </h3>
       <div className="shm-stats">
         <div>
-          <small>عضویت</small>
+          <small>{P("عضویت")}</small>
           <b>{faDate(c.createdAt)}</b>
         </div>
         <div>
-          <small>سفارش‌ها</small>
+          <small>{P("سفارش‌ها")}</small>
           <b>{showNumber(c.orders.length)}</b>
         </div>
         <div>
-          <small>جمع خرید</small>
-          <b>{formatToman(live.reduce((s, o) => s + o.total, 0))}</b>
+          <small>{P("جمع خرید")}</small>
+          <b>{formatToman(live.reduce((s, o) => s + o.total, 0), panelLang())}</b>
         </div>
         <div>
-          <small>نظر و تیکت</small>
+          <small>{P("نظر و تیکت")}</small>
           <b>
-            {showNumber(c.reviews.length)} نظر، {showNumber(c.tickets.length)} تیکت
+            {showNumber(c.reviews.length)} {P("نظر،")} {showNumber(c.tickets.length)} {P("تیکت")}
           </b>
         </div>
       </div>
       {c.addresses.length > 0 && (
         <section className="shm-panel-box">
-          <h4>نشانی‌ها</h4>
+          <h4>{P("نشانی‌ها")}</h4>
           {c.addresses.map((a) => (
             <p key={a.id}>
-              <b>{a.title || "نشانی"}:</b> {[a.city, a.address].filter(Boolean).join("، ")}
+              <b>{a.title || P("نشانی")}:</b> {[a.city, a.address].filter(Boolean).join(P("، "))}
               {a.postalCode && ` · کد پستی ${a.postalCode}`}
             </p>
           ))}
         </section>
       )}
       <section className="shm-panel-box">
-        <h4>سفارش‌ها</h4>
+        <h4>{P("سفارش‌ها")}</h4>
         {c.orders.length === 0 ? (
-          <p className="muted">سفارشی ثبت نکرده است.</p>
+          <p className="muted">{P("سفارشی ثبت نکرده است.")}</p>
         ) : (
           <ul className="shm-order-list">
             {c.orders.map((o) => (
@@ -576,10 +577,10 @@ function CustomerPage({ resumeId, id, onBack, onDeleted, onError }: { resumeId: 
       </section>
       {c.tickets.length > 0 && (
         <section className="shm-panel-box">
-          <h4>تیکت‌ها</h4>
+          <h4>{P("تیکت‌ها")}</h4>
           {c.tickets.map((t) => (
             <p key={t.id}>
-              {t.subject} · <span className="muted">{TICKET_LABELS[t.status]} · {faDate(t.updatedAt)}</span>
+              {t.subject} · <span className="muted">{TICKET_LABELS()[t.status]} · {faDate(t.updatedAt)}</span>
             </p>
           ))}
         </section>

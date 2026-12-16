@@ -10,9 +10,10 @@ import { Trash as ProductTrash } from "./ShopManagerMore";
 import { SelectAll, errorText, faDate, useSelection } from "./ShopOrders";
 import { NeedsPublish } from "./ShopPeople";
 import { useShopApi } from "./shopApi";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 type Kind = "products" | ShopTrashKind;
-const LABELS: Record<Kind, string> = { products: "محصولات", orders: "سفارش‌ها", customers: "مشتریان", reviews: "نظرها", tickets: "تیکت‌ها" };
+const LABELS = (): Record<Kind, string> => ({ products: P("محصولات"), orders: P("سفارش‌ها"), customers: P("مشتریان"), reviews: P("نظرها"), tickets: P("تیکت‌ها") });
 
 /** Days left before the server removes a row deleted at `deletedAt`. */
 const daysLeft = (deletedAt: string, days: number) => Math.max(0, Math.ceil(days - (Date.now() - Date.parse(deletedAt)) / 86400000));
@@ -49,7 +50,7 @@ function ServerTrash({ shop, setShop, resumeId, onChanged }: { shop: Shop; setSh
   const act = async (what: "restore" | "purge", ids: string[]) => {
     if (!resumeId || kind === "products" || !ids.length) return;
     const n = showNumber(ids.length);
-    if (what === "purge" && !window.confirm(`${n} مورد برای همیشه پاک شود؟ این کار برگشت ندارد.`)) return;
+    if (what === "purge" && !window.confirm(Pf("{0} مورد برای همیشه پاک شود؟ این کار برگشت ندارد.", n))) return;
     setError(null);
     setNote(null);
     try {
@@ -61,14 +62,14 @@ function ServerTrash({ shop, setShop, resumeId, onChanged }: { shop: Shop; setSh
       reload();
       onChanged?.();
     } catch (e) {
-      setError(errorText(e, "انجام نشد"));
+      setError(errorText(e, P("انجام نشد")));
     }
   };
 
   const rows: { id: string; title: string; sub: string; deletedAt: string }[] = !trash
     ? []
     : kind === "orders"
-      ? trash.orders.map((o) => ({ id: o.id, title: `سفارش ${o.code} — ${o.customerName}`, sub: `${formatToman(o.total)} · ${SHOP_ORDER_STATUS_LABELS[o.status]} · ${faDate(o.createdAt)}`, deletedAt: o.deletedAt }))
+      ? trash.orders.map((o) => ({ id: o.id, title: `سفارش ${o.code} — ${o.customerName}`, sub: `${formatToman(o.total, panelLang())} · ${SHOP_ORDER_STATUS_LABELS[o.status]} · ${faDate(o.createdAt)}`, deletedAt: o.deletedAt }))
       : kind === "customers"
         ? trash.customers.map((c) => ({ id: c.id, title: c.name, sub: `${c.phone}${c.reviews || c.tickets ? ` · همراه با ${showNumber(c.reviews)} نظر و ${showNumber(c.tickets)} تیکت` : ""}`, deletedAt: c.deletedAt }))
         : kind === "reviews"
@@ -77,10 +78,10 @@ function ServerTrash({ shop, setShop, resumeId, onChanged }: { shop: Shop; setSh
 
   return (
     <div className="shm-cats">
-      <div className="shm-chips" role="tablist" aria-label="بخش‌های سطل زباله">
-        {(Object.keys(LABELS) as Kind[]).map((k) => (
+      <div className="shm-chips" role="tablist" aria-label={P("بخش‌های سطل زباله")}>
+        {(Object.keys(LABELS()) as Kind[]).map((k) => (
           <button key={k} type="button" role="tab" className="btn ghost small" aria-pressed={kind === k} aria-selected={kind === k} onClick={() => setKind(k)}>
-            {LABELS[k]}
+            {LABELS()[k]}
             {counts[k] > 0 && <i className="shm-count">{showNumber(counts[k])}</i>}
           </button>
         ))}
@@ -94,20 +95,20 @@ function ServerTrash({ shop, setShop, resumeId, onChanged }: { shop: Shop; setSh
         <>
           <div className="shm-toolbar">
             <p className="muted">
-              {LABELS[kind]} حذف‌شده این‌جا می‌مانند و بعد از {showNumber(trash.days)} روز خودکار پاک می‌شوند.
-              {kind === "orders" && " کالاهای سفارش حذف‌شده به موجودی برگشته‌اند و با برگرداندن سفارش دوباره کم می‌شوند."}
-              {kind === "customers" && " با برگرداندن مشتری، نظرها و تیکت‌هایی که همراهش حذف شده بودند هم برمی‌گردند."}
+              {LABELS()[kind]} {P("حذف‌شده این‌جا می‌مانند و بعد از")} {showNumber(trash.days)} {P("روز خودکار پاک می‌شوند.")}
+              {kind === "orders" && P(" کالاهای سفارش حذف‌شده به موجودی برگشته‌اند و با برگرداندن سفارش دوباره کم می‌شوند.")}
+              {kind === "customers" && P(" با برگرداندن مشتری، نظرها و تیکت‌هایی که همراهش حذف شده بودند هم برمی‌گردند.")}
             </p>
             {rows.length > 0 && (
               <button type="button" className="btn ghost small danger" onClick={() => act("purge", rows.map((x) => x.id))}>
-                خالی کردن این بخش
+                {P("خالی کردن این بخش")}
               </button>
             )}
           </div>
           {error && <p className="error">{error}</p>}
           {note && <p className="muted">{note}</p>}
           {rows.length === 0 ? (
-            <p className="muted shm-hint">چیزی در این بخش نیست.</p>
+            <p className="muted shm-hint">{P("چیزی در این بخش نیست.")}</p>
           ) : (
             <>
               <div className="row gap wrap">
@@ -115,29 +116,29 @@ function ServerTrash({ shop, setShop, resumeId, onChanged }: { shop: Shop; setSh
                 {sel.picked.size > 0 && (
                   <>
                     <button type="button" className="btn small" onClick={() => act("restore", [...sel.picked])}>
-                      برگرداندن انتخاب‌شده‌ها
+                      {P("برگرداندن انتخاب‌شده‌ها")}
                     </button>
                     <button type="button" className="btn ghost small danger" onClick={() => act("purge", [...sel.picked])}>
-                      پاک کردن همیشگی
+                      {P("پاک کردن همیشگی")}
                     </button>
                   </>
                 )}
               </div>
               {rows.map((x) => (
                 <div key={x.id} className="shm-cat shm-trash-row">
-                  <input type="checkbox" checked={sel.has(x.id)} onChange={() => sel.toggle(x.id)} aria-label="انتخاب" />
+                  <input type="checkbox" checked={sel.has(x.id)} onChange={() => sel.toggle(x.id)} aria-label={P("انتخاب")} />
                   <span className="shm-trash-text">
                     <b>{x.title}</b>
                     <small className="muted">{x.sub}</small>
                     <small className="muted">
-                      حذف: {faDate(x.deletedAt, true)} · {showNumber(daysLeft(x.deletedAt, trash.days))} روز تا پاک شدن خودکار
+                      {P("حذف:")} {faDate(x.deletedAt, true)} · {showNumber(daysLeft(x.deletedAt, trash.days))} {P("روز تا پاک شدن خودکار")}
                     </small>
                   </span>
                   <button type="button" className="btn small" onClick={() => act("restore", [x.id])}>
-                    برگرداندن
+                    {P("برگرداندن")}
                   </button>
                   <button type="button" className="btn ghost small danger" onClick={() => act("purge", [x.id])}>
-                    پاک کردن همیشگی
+                    {P("پاک کردن همیشگی")}
                   </button>
                 </div>
               ))}
