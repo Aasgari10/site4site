@@ -10,6 +10,7 @@ import type { Ctx } from "./kit";
 import { safeUrl } from "../format";
 import { PageLink, ed } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { L, Lf, templateLocale } from "../i18n";
 import { AccountPage, CouponBox, OptionPicker, Reviews, SORTS, SpecsTable, Stars, filterProducts, hasChoices, onSale, percentOff } from "./shopkit";
 
 export type ShopView = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolean; page: string; visitor: Visitor };
@@ -25,7 +26,7 @@ export const soldProducts = (shop: Shop | undefined) => {
 export const productPath = (p: Product) => `/product/${p.id}`;
 
 const money = (view: ShopView, n: number) => formatToman(n, view.ctx.data.locale);
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 const pic = (p: Product) => safeUrl(p.images[0]);
 
 const PATHS: Record<string, string> = {
@@ -77,7 +78,7 @@ export function BagLink({ view }: { view: ShopView }) {
   return (
     <PageLink to="/cart" link={view.link} className="kf-bag" current={view.page === "/cart"}>
       <KIcon name="bag" />
-      <span className="sr-only">سبد خرید</span>
+      <span className="sr-only">{L("سبد خرید")}</span>
       {count > 0 && <i>{fa(count)}</i>}
     </PageLink>
   );
@@ -89,7 +90,7 @@ function Empty({ view, text }: { view: ShopView; text: string }) {
       <KIcon name="bag" className="kf-sempty-ico" />
       <p>{text}</p>
       <PageLink to="/shop" link={view.link} className="kf-btn">
-        بازگشت به فروشگاه
+        {L("بازگشت به فروشگاه")}
       </PageLink>
     </div>
   );
@@ -112,7 +113,7 @@ export function ProductCard({ view, p, i = 0 }: { view: ShopView; p: Product; i?
     <article className="kf-card kf-rise" style={{ "--i": i % 4 } as CSSProperties} data-product={p.id}>
       <PageLink to={productPath(p)} link={view.link} className="kf-card-pic">
         {img ? <img src={img} alt={p.name} loading="lazy" /> : <b>{p.name.charAt(0)}</b>}
-        {soldOut ? <span className="kf-tag dark">تمام شد</span> : onSale(p) ? <span className="kf-tag">{fa(percentOff(p))}٪</span> : null}
+        {soldOut ? <span className="kf-tag dark">{L("تمام شد")}</span> : onSale(p) ? <span className="kf-tag">{fa(percentOff(p))}{L("٪")}</span> : null}
       </PageLink>
       <PageLink to={productPath(p)} link={view.link} className="kf-card-name">
         {p.name}
@@ -122,11 +123,11 @@ export function ProductCard({ view, p, i = 0 }: { view: ShopView; p: Product; i?
       {!soldOut &&
         (hasChoices(p) ? (
           <PageLink to={productPath(p)} link={view.link} className="kf-card-add">
-            انتخاب گزینه‌ها
+            {L("انتخاب گزینه‌ها")}
           </PageLink>
         ) : (
-          <Act view={view} op="add" id={p.id} className="kf-card-add" label={`افزودن ${p.name} به سبد`}>
-            افزودن به سبد
+          <Act view={view} op="add" id={p.id} className="kf-card-add" label={Lf("افزودن {0} به سبد", p.name)}>
+            {L("افزودن به سبد")}
           </Act>
         ))}
     </article>
@@ -141,11 +142,11 @@ export function ShopList(view: ShopView & { categoryId?: string }) {
   const sort = SORTS().find(([k]) => k === (q.sort ?? "new")) ?? SORTS()[0]!;
   return (
     <section className="kf-wrap kf-inner">
-      <Heading title={cat?.name ?? "فروشگاه قهوه"} text="دانه‌ی تازه‌برشته و هر آنچه برای یک قهوه‌ی خوب در خانه لازم دارید." />
+      <Heading title={cat?.name ?? L("فروشگاه قهوه")} text={L("دانه‌ی تازه‌برشته و هر آنچه برای یک قهوه‌ی خوب در خانه لازم دارید.")} />
       {cats.length > 1 && (
         <nav className="kf-scats">
           <PageLink to="/shop" link={link} current={!cat}>
-            همه
+            {L("همه")}
           </PageLink>
           {cats.map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link} current={cat?.id === c.id}>
@@ -156,12 +157,12 @@ export function ShopList(view: ShopView & { categoryId?: string }) {
       )}
       <div className="kf-tools">
         <span>
-          {fa(list.length)} محصول
+          {fa(list.length)} {L("محصول")}
           {active && (
             <>
               {" · "}
               <PageLink to={here} link={link}>
-                حذف فیلترها
+                {L("حذف فیلترها")}
               </PageLink>
             </>
           )}
@@ -194,7 +195,7 @@ export function ShopList(view: ShopView & { categoryId?: string }) {
           ))}
         </div>
       ) : (
-        <p className="kf-notice">{active ? "محصولی با این فیلترها پیدا نشد." : view.editing ? "در پنل، کنار دسته‌ای که می‌فروشید «فروش آنلاین» را روشن کنید." : "به‌زودی محصولات این‌جا قرار می‌گیرند."}</p>
+        <p className="kf-notice">{active ? L("محصولی با این فیلترها پیدا نشد.") : view.editing ? L("در پنل، کنار دسته‌ای که می‌فروشید «فروش آنلاین» را روشن کنید.") : L("به‌زودی محصولات این‌جا قرار می‌گیرند.")}</p>
       )}
     </section>
   );
@@ -236,7 +237,7 @@ export function ProductView(view: ShopView & { id: string }) {
           {rating && <Stars value={rating.avg} count={rating.count} />}
           {lead && <p className="kf-plead">{lead}</p>}
           {soldOut ? (
-            <p className="kf-out">این محصول فعلاً موجود نیست.</p>
+            <p className="kf-out">{L("این محصول فعلاً موجود نیست.")}</p>
           ) : (
             <form method="post" action={link("/_cart")} className="kf-buy">
               <input type="hidden" name="op" value="add" />
@@ -245,11 +246,11 @@ export function ProductView(view: ShopView & { id: string }) {
               <OptionPicker p={p} />
               <div className="kf-buy-row">
                 <label className="kf-qty">
-                  <span className="sr-only">تعداد</span>
+                  <span className="sr-only">{L("تعداد")}</span>
                   <input type="number" name="qty" min={1} max={p.stock ?? 50} defaultValue={1} />
                 </label>
                 <button type="submit" className="kf-btn">
-                  افزودن به سبد
+                  {L("افزودن به سبد")}
                 </button>
               </div>
             </form>
@@ -260,8 +261,8 @@ export function ProductView(view: ShopView & { id: string }) {
         <input type="radio" name="kf-tab" id="kf-tab-1" defaultChecked />
         <input type="radio" name="kf-tab" id="kf-tab-2" />
         <div className="kf-tab-heads">
-          <label htmlFor="kf-tab-1">توضیحات</label>
-          <label htmlFor="kf-tab-2">نظرات ({fa(rating?.count ?? 0)})</label>
+          <label htmlFor="kf-tab-1">{L("توضیحات")}</label>
+          <label htmlFor="kf-tab-2">{L("نظرات (")}{fa(rating?.count ?? 0)})</label>
         </div>
         <div className="kf-tab kf-tab-desc">
           {(rest.length ? rest : lead ? [lead] : []).map((x, k) => (
@@ -275,7 +276,7 @@ export function ProductView(view: ShopView & { id: string }) {
       </section>
       {related.length > 0 && (
         <section className="kf-wrap kf-inner">
-          <Heading title="محصولات مشابه" />
+          <Heading title={L("محصولات مشابه")} />
           <div className="kf-grid">
             {related.map((x, k) => (
               <ProductCard key={x.id} view={view} p={x} i={k} />
@@ -290,17 +291,17 @@ export function ProductView(view: ShopView & { id: string }) {
 function Totals({ view, cart }: { view: ShopView; cart: ReturnType<typeof priceCart> }) {
   return (
     <dl className="kf-totals">
-      <dt>جمع کالاها ({fa(cart.count)})</dt>
+      <dt>{L("جمع کالاها (")}{fa(cart.count)})</dt>
       <dd>{money(view, cart.subtotal)}</dd>
       {cart.discount > 0 && (
         <>
-          <dt>کد تخفیف{cart.coupon ? ` «${cart.coupon}»` : ""}</dt>
+          <dt>{cart.coupon ? Lf("کد تخفیف «{0}»", cart.coupon) : L("کد تخفیف")}</dt>
           <dd className="kf-minus">− {money(view, cart.discount)}</dd>
         </>
       )}
-      <dt>هزینه‌ی ارسال</dt>
-      <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-      <dt className="total">مبلغ قابل پرداخت</dt>
+      <dt>{L("هزینه‌ی ارسال")}</dt>
+      <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+      <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
       <dd className="total">{money(view, cart.total)}</dd>
     </dl>
   );
@@ -311,9 +312,9 @@ export function CartView(view: ShopView) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <section className="kf-wrap kf-inner">
-      <Heading title="سبد خرید" />
+      <Heading title={L("سبد خرید")} />
       {cart.lines.length === 0 ? (
-        <Empty view={view} text="سبد خرید شما خالی است." />
+        <Empty view={view} text={L("سبد خرید شما خالی است.")} />
       ) : (
         <div className="kf-cart">
           <div className="kf-lines">
@@ -328,34 +329,34 @@ export function CartView(view: ShopView) {
                   </PageLink>
                   {l.size && (
                     <small>
-                      {l.product.optionLabel || "انتخاب"}: {l.size}
+                      {l.product.optionLabel || L("انتخاب")}: {l.size}
                     </small>
                   )}
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="kf-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     <KIcon name="minus" />
                   </Act>
                   <span>{fa(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     <KIcon name="plus" />
                   </Act>
                 </div>
                 <b className="kf-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="kf-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="kf-remove" label={L("حذف از سبد")}>
                   <KIcon name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="kf-sum">
-            <h2>خلاصه‌ی سفارش</h2>
+            <h2>{L("خلاصه‌ی سفارش")}</h2>
             <Totals view={view} cart={cart} />
-            {shop.freeShippingFrom && cart.shipping > 0 ? <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small> : null}
+            {shop.freeShippingFrom && cart.shipping > 0 ? <small>{L("برای خریدهای بالای")} {money(view, shop.freeShippingFrom)} {L("ارسال رایگان است.")}</small> : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="kf-btn">
-              ادامه‌ی خرید
+              {L("ادامه‌ی خرید")}
             </PageLink>
           </aside>
         </div>
@@ -373,58 +374,58 @@ export function CheckoutView(view: ShopView) {
   if (cart.lines.length === 0)
     return (
       <section className="kf-wrap kf-inner">
-        <Heading title="ثبت سفارش" />
-        <Empty view={view} text="سبد خرید شما خالی است؛ اول چند محصول اضافه کنید." />
+        <Heading title={L("ثبت سفارش")} />
+        <Empty view={view} text={L("سبد خرید شما خالی است؛ اول چند محصول اضافه کنید.")} />
       </section>
     );
   return (
     <section className="kf-wrap kf-inner">
-      <Heading title="ثبت سفارش" />
+      <Heading title={L("ثبت سفارش")} />
       <div className="kf-cart">
         <form method="post" action={link("/_order")} className="kf-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="kf-error">{error}</p>}
           {!me && (
             <p className="full kf-muted">
-              قبلاً خرید کرده‌اید؟{" "}
+              {L("قبلاً خرید کرده‌اید؟")}{" "}
               <PageLink to="/account" link={link}>
-                وارد شوید
+                {L("وارد شوید")}
               </PageLink>{" "}
-              تا سفارش در حسابتان ثبت شود.
+              {L("تا سفارش در حسابتان ثبت شود.")}
             </p>
           )}
           <label>
-            نام و نام خانوادگی *
+            {L("نام و نام خانوادگی *")}
             <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
+            {L("شماره‌ی موبایل *")}
             <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
+            {L("شهر")}
             <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
+            {L("کد پستی")}
             <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
+            {L("نشانی کامل *")}
             <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
+            {L("توضیحات سفارش")}
             <textarea name="note" maxLength={400} rows={2} />
           </label>
           {/* Left empty by people; filled only by spam robots. */}
           <input name="website" tabIndex={-1} autoComplete="off" className="kf-trap" aria-hidden="true" />
           <button type="submit" className="kf-btn full">
-            ثبت سفارش
+            {L("ثبت سفارش")}
           </button>
         </form>
         <aside className="kf-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="kf-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
@@ -438,7 +439,7 @@ export function CheckoutView(view: ShopView) {
           </ul>
           <Totals view={view} cart={cart} />
           {shop.paymentNote && (
-            <p className="kf-pay" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>
+            <p className="kf-pay" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>
               {shop.paymentNote}
             </p>
           )}
@@ -451,7 +452,7 @@ export function CheckoutView(view: ShopView) {
 export function AccountView(view: ShopView & { bookings?: "only" | "also" }) {
   return (
     <section className="kf-wrap kf-inner">
-      <Heading title={view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام"} />
+      <Heading title={view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام")} />
       <AccountPage link={view.link} page={view.page} visitor={view.visitor} bookings={view.bookings} />
     </section>
   );
@@ -466,16 +467,16 @@ export function ThanksView(view: ShopView) {
         <span className="kf-done" aria-hidden="true">
           <KIcon name="check" />
         </span>
-        <h1>سفارش شما ثبت شد</h1>
+        <h1>{L("سفارش شما ثبت شد")}</h1>
         {code && (
           <p>
-            کد پیگیری سفارش: <b dir="ltr">{code}</b>
+            {L("کد پیگیری سفارش:")} <b dir="ltr">{code}</b>
           </p>
         )}
-        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
         {shop.paymentNote && <p className="kf-pay">{shop.paymentNote}</p>}
         <PageLink to="/shop" link={view.link} className="kf-btn">
-          بازگشت به فروشگاه
+          {L("بازگشت به فروشگاه")}
         </PageLink>
       </div>
     </section>
@@ -499,16 +500,16 @@ export function AddedToast({ view }: { view: ShopView }) {
         <span className="kf-toast-pic">{img ? <img src={img} alt="" /> : <KIcon name="check" />}</span>
         <div className="kf-toast-text">
           <b>
-            <KIcon name="check" className="kf-ico kf-toast-ok" /> به سبد خرید اضافه شد
+            <KIcon name="check" className="kf-ico kf-toast-ok" /> {L("به سبد خرید اضافه شد")}
           </b>
           <small>
-            {p.name} · {fa(count)} کالا در سبد
+            {p.name} · {fa(count)} {L("کالا در سبد")}
           </small>
           <PageLink to="/cart" link={view.link} className="kf-btn">
-            مشاهده‌ی سبد خرید
+            {L("مشاهده‌ی سبد خرید")}
           </PageLink>
         </div>
-        <label htmlFor="kf-toast-x" className="kf-toast-close" aria-label="بستن">
+        <label htmlFor="kf-toast-x" className="kf-toast-close" aria-label={L("بستن")}>
           ×
         </label>
       </div>

@@ -1293,5 +1293,22 @@ export const PANEL_EN: Record<string, string> = {
  "{0} سفارش {1}؟": "Should {0} orders {1}?",
  "پرطرفدارترین {0}": "Most popular {0}",
  "امروز {0}ی ثبت نشده است.": "Nothing booked for today yet.",
- "بررسی {0} درخواست جدید": "Review {0} new requests"
+ "بررسی {0} درخواست جدید": "Review {0} new requests",
+ "اول سایت را منتشر کنید؛ QR کد به صفحه‌ی منوی سایت منتشرشده باز می‌شود.": "Publish the site first; the QR code opens the menu page of the published site.",
+ "{0} سفارش": "{0} orders",
+ "انتخاب {0}": "Select {0}",
+ "انتخاب سفارش {0}": "Select order {0}",
+ "عنوان ({0} از ۷۰)": "Title ({0} of 70)",
+ "توضیح ({0} از ۱۶۰)": "Description ({0} of 160)",
+ "{0} از ۵": "{0} of 5",
+ "منوی ما را با دوربین گوشی ببینید": "Scan with your phone camera to see our menu",
+ "اطلاعات سایت دریافت نشد": "Couldn't load the site details",
+ "ساختن QR کد انجام نشد": "Couldn't create the QR code",
+ "این QR کد را روی میزها یا کنار صندوق بگذارید؛ مشتری با دوربین گوشی آن را اسکن می‌کند و منوی سایت باز می‌شود. با تغییر منو در همین پنل، QR کد عوض نمی‌شود.": "Put this QR code on the tables or by the register; guests scan it with their phone camera and the site's menu opens. Changing the menu in this panel doesn't change the QR code.",
+ "QR کد منو": "Menu QR code",
+ "متن زیر QR در نسخه‌ی چاپی": "Text under the QR on the printed card",
+ "دانلود عکس QR": "Download QR image",
+ "دانلود برای چاپخانه (SVG)": "Download for print (SVG)",
+ "چاپ کارت میز": "Print table card",
+ "QR منو": "Menu QR"
 };

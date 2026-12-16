@@ -18,23 +18,27 @@ import { ZoomOpen } from "./zoom";
 import { InfoPage, hasChoices, infoPages, onSale, shopkitCss } from "./shopkit";
 import { AccountView, Act, AddedToast, BagLink, CartView, CheckoutView, KIcon, ProductView, ShopList, ThanksView, kafeShopCss, soldCategories, soldProducts } from "./kafeShop";
 import { mapEmbed } from "./golsara";
+import { toDollars } from "../usd";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { KAFE_EN } from "./kafe.en";
+import { kafeSampleEn } from "./kafe.sample-en";
 
 export const KAFE_BLOCKS = [
-  { key: "hero", label: "اسلایدر بالای صفحه" },
-  { key: "offer", label: "پیشنهادهای ما (آیکون‌ها)" },
-  { key: "stories", label: "سه کارت با عکس" },
-  { key: "badge", label: "نوار عکس با نشان" },
-  { key: "stats", label: "اعداد" },
-  { key: "favorites", label: "دانه‌های قهوه (محصولات یک دسته)" },
-  { key: "gallery", label: "گالری عکس" },
-  { key: "logos", label: "آرم همکاران" },
-  { key: "cta", label: "نوار دعوت به تماس" },
-  { key: "newsletter", label: "خبرنامه‌ی پایین صفحه" },
+  { key: "hero", label: L("اسلایدر بالای صفحه") },
+  { key: "offer", label: L("پیشنهادهای ما (آیکون‌ها)") },
+  { key: "stories", label: L("سه کارت با عکس") },
+  { key: "badge", label: L("نوار عکس با نشان") },
+  { key: "stats", label: L("اعداد") },
+  { key: "favorites", label: L("دانه‌های قهوه (محصولات یک دسته)") },
+  { key: "gallery", label: L("گالری عکس") },
+  { key: "logos", label: L("آرم همکاران") },
+  { key: "cta", label: L("نوار دعوت به تماس") },
+  { key: "newsletter", label: L("خبرنامه‌ی پایین صفحه") },
 ] as const;
 
 export const KAFE_OPTIONAL_PAGES = [
-  { path: "/about", label: "صفحه‌ی درباره‌ی ما" },
-  { path: "/offer", label: "صفحه‌ی آنچه ارائه می‌دهیم" },
+  { path: "/about", label: L("صفحه‌ی درباره‌ی ما") },
+  { path: "/offer", label: L("صفحه‌ی آنچه ارائه می‌دهیم") },
 ] as const;
 
 const visible = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
@@ -54,6 +58,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function KafeSite(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, KAFE_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = kafePages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), page, visitor: props.visitor ?? emptyVisitor() };
@@ -89,7 +94,7 @@ export function KafeSite(props: TemplateProps) {
 /* ───────────── Small pieces ───────────── */
 
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 
 /** The line – two beans – line ornament under every heading of the design. */
 const Beans = () => (
@@ -104,12 +109,12 @@ const Beans = () => (
 function Title({ view, title, text, titlePath, textPath, light }: { view: View; title?: string; text?: string; titlePath?: string; textPath?: string; light?: boolean }) {
   return (
     <div className={`kf-title${light ? " kf-on-dark" : ""}`}>
-      <Opt value={title} editing={view.editing} edit={ed(titlePath ?? "", "text", "تیتر")}>
-        <h2 {...(titlePath ? ed(titlePath, "text", "تیتر") : {})}>{title}</h2>
+      <Opt value={title} editing={view.editing} edit={ed(titlePath ?? "", "text", L("تیتر"))}>
+        <h2 {...(titlePath ? ed(titlePath, "text", L("تیتر")) : {})}>{title}</h2>
       </Opt>
       <Beans />
-      <Opt value={text} editing={view.editing} edit={ed(textPath ?? "", "multiline", "متن زیر تیتر")}>
-        <p {...(textPath ? ed(textPath, "multiline", "متن زیر تیتر") : {})}>{text}</p>
+      <Opt value={text} editing={view.editing} edit={ed(textPath ?? "", "multiline", L("متن زیر تیتر"))}>
+        <p {...(textPath ? ed(textPath, "multiline", L("متن زیر تیتر")) : {})}>{text}</p>
       </Opt>
     </div>
   );
@@ -151,12 +156,12 @@ const Para = ({ text }: { text?: string }) => (
 function menuItems(view: View) {
   const data = view.ctx.data;
   return [
-    { to: "/", label: "خانه" },
-    { to: "/menu", label: "منو" },
-    ...(pageOn(data, "/about") ? [{ to: "/about", label: "درباره‌ی ما" }] : []),
-    ...(pageOn(data, "/offer") ? [{ to: "/offer", label: "آنچه ارائه می‌دهیم" }] : []),
-    ...(soldProducts(view.shop).length ? [{ to: "/shop", label: "فروشگاه" }] : []),
-    { to: "/contact", label: "تماس با ما" },
+    { to: "/", label: L("خانه") },
+    { to: "/menu", label: L("منو") },
+    ...(pageOn(data, "/about") ? [{ to: "/about", label: L("درباره‌ی ما") }] : []),
+    ...(pageOn(data, "/offer") ? [{ to: "/offer", label: L("آنچه ارائه می‌دهیم") }] : []),
+    ...(soldProducts(view.shop).length ? [{ to: "/shop", label: L("فروشگاه") }] : []),
+    { to: "/contact", label: L("تماس با ما") },
   ];
 }
 
@@ -165,7 +170,7 @@ function Logo({ view }: { view: View }) {
   const logo = safeUrl(b.avatarUrl);
   return (
     <PageLink to="/" link={view.link} className="kf-logo">
-      {logo ? <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", "لوگو")} /> : <b {...ed("basics.fullName", "text", "نام کافه")}>{b.fullName}</b>}
+      {logo ? <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", L("لوگو"))} /> : <b {...ed("basics.fullName", "text", L("نام کافه"))}>{b.fullName}</b>}
     </PageLink>
   );
 }
@@ -189,13 +194,13 @@ function Header(view: View) {
         <div className="kf-head-tools">
           <PageLink to="/account" link={view.link} className="kf-bag" current={view.page === "/account"}>
             <KIcon name="user" />
-            <span className="sr-only">{view.visitor.customer ? "حساب کاربری" : "ورود / ثبت‌نام"}</span>
+            <span className="sr-only">{view.visitor.customer ? L("حساب کاربری") : L("ورود / ثبت‌نام")}</span>
           </PageLink>
           {soldProducts(view.shop).length > 0 && <BagLink view={view} />}
         </div>
         {/* Phone menu without scripts: a details element whose summary turns into the close button. */}
         <details className="kf-burger">
-          <summary aria-label="منو">
+          <summary aria-label={L("منو")}>
             <span />
           </summary>
           <nav className="kf-drawer">{nav}</nav>
@@ -212,29 +217,29 @@ function Footer(view: View) {
   const bg = safeUrl(shop.discoverImage);
   return (
     <footer className="kf-foot">
-      <span className="kf-foot-bg" {...ed("site.shop.discoverImage", "image", "عکس پشت پایین صفحه")}>
+      <span className="kf-foot-bg" {...ed("site.shop.discoverImage", "image", L("عکس پشت پایین صفحه"))}>
         {bg && <img src={bg} alt="" loading="lazy" />}
       </span>
       <div className="kf-wrap kf-foot-in">
         <Logo view={view} />
-        <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", "جمله‌ی پایین صفحه")}>
-          <p className="kf-foot-quote" {...ed("basics.summary", "multiline", "جمله‌ی پایین صفحه")}>
-            «{b.summary}»
+        <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", L("جمله‌ی پایین صفحه"))}>
+          <p className="kf-foot-quote" {...ed("basics.summary", "multiline", L("جمله‌ی پایین صفحه"))}>
+            {templateLocale() === "fa" ? `«${b.summary}»` : `“${b.summary}”`}
           </p>
         </Opt>
-        <h4>شعبه‌ها</h4>
-        <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", "نشانی شعبه‌ها")}>
-          <p className="kf-foot-stores" {...ed("site.address", "multiline", "نشانی شعبه‌ها")}>
+        <h4>{L("شعبه‌ها")}</h4>
+        <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", L("نشانی شعبه‌ها"))}>
+          <p className="kf-foot-stores" {...ed("site.address", "multiline", L("نشانی شعبه‌ها"))}>
             {site?.address}
           </p>
         </Opt>
         {blockOn(ctx.data, "newsletter") && (
           <>
-            <h4>خبرها به تازگی قهوه‌ی ما</h4>
+            <h4>{L("خبرها به تازگی قهوه‌ی ما")}</h4>
             <form method="post" action={view.link("/_form")} className="kf-news">
 <FormMeta kind="newsletter" back={view.page} />
-              <input name="email" type="email" required placeholder="ایمیل شما..." aria-label="ایمیل" dir="ltr" />
-              <button type="submit" aria-label="عضویت">
+              <input name="email" type="email" required placeholder={L("ایمیل شما...")} aria-label={L("ایمیل")} dir="ltr" />
+              <button type="submit" aria-label={L("عضویت")}>
                 <svg viewBox="0 0 24 24" className="kf-ico">
                   <path d="M3.5 6h17v12h-17z M3.5 7l8.5 6.2L20.5 7" />
                 </svg>
@@ -246,7 +251,7 @@ function Footer(view: View) {
       <div className="kf-foot-end">
         <div className="kf-wrap kf-foot-end-in">
           <small>
-            © {fa(new Date().getFullYear())} {b.fullName}. همه‌ی حقوق محفوظ است.
+            © {templateLocale() === "fa" ? fa(new Date().getFullYear()) : new Date().getFullYear()} {b.fullName}{L(". همه‌ی حقوق محفوظ است.")}
           </small>
           <nav>
             {menuItems(view).map((m) => (
@@ -273,40 +278,40 @@ function Hero({ view }: { view: View }) {
   const badge = safeUrl(shop.newImage);
   return (
     <section className={`kf-hero kf-n${n}`}>
-      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="kf-hero" id={`kf-hero-${k}`} className="kf-dot" aria-label={`اسلاید ${fa(k + 1)}`} />)}
-      {n > 1 && <input type="radio" name="kf-hero" className="kf-dot kf-auto" defaultChecked aria-label="نمایش خودکار اسلایدها" />}
+      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="kf-hero" id={`kf-hero-${k}`} className="kf-dot" aria-label={Lf("اسلاید {0}", fa(k + 1))} />)}
+      {n > 1 && <input type="radio" name="kf-hero" className="kf-dot kf-auto" defaultChecked aria-label={L("نمایش خودکار اسلایدها")} />}
       <div className="kf-slides">
         {slides.map((s, k) => {
           const img = safeUrl(s.image);
           const H = k === 0 ? "h1" : "h2";
           return (
             <div key={s.id} className="kf-slide">
-              <span className="kf-slide-pic" {...ed(at(s.id, "image"), "image", "عکس اسلاید")}>
+              <span className="kf-slide-pic" {...ed(at(s.id, "image"), "image", L("عکس اسلاید"))}>
                 {img && <img src={img} alt="" loading={k ? "lazy" : undefined} />}
               </span>
               <div className="kf-slide-text">
-                <span className="kf-hero-badge" {...ed("site.shop.newImage", "image", "نشان بالای تیتر")}>
+                <span className="kf-hero-badge" {...ed("site.shop.newImage", "image", L("نشان بالای تیتر"))}>
                   {badge && <img src={badge} alt="" />}
                 </span>
-                <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", "تیتر اسلاید")}>
-                  <H {...ed(at(s.id, "title"), "text", "تیتر اسلاید")}>{s.title}</H>
+                <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>
+                  <H {...ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>{s.title}</H>
                 </Opt>
                 <Beans />
-                <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "multiline", "متن اسلاید")}>
-                  <p {...ed(at(s.id, "text"), "multiline", "متن اسلاید")}>{s.text}</p>
+                <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "multiline", L("متن اسلاید"))}>
+                  <p {...ed(at(s.id, "text"), "multiline", L("متن اسلاید"))}>{s.text}</p>
                 </Opt>
                 <PageLink to="/menu" link={link} className="kf-btn line">
-                  دیدن منو
+                  {L("دیدن منو")}
                 </PageLink>
               </div>
               {n > 1 && (
                 <>
-                  <label htmlFor={`kf-hero-${(k + n - 1) % n}`} className="kf-arrow prev" title="اسلاید قبلی">
+                  <label htmlFor={`kf-hero-${(k + n - 1) % n}`} className="kf-arrow prev" title={L("اسلاید قبلی")}>
                     <svg viewBox="0 0 24 24" className="kf-ico">
                       <path d="M9 4l8 8-8 8" />
                     </svg>
                   </label>
-                  <label htmlFor={`kf-hero-${(k + 1) % n}`} className="kf-arrow next" title="اسلاید بعدی">
+                  <label htmlFor={`kf-hero-${(k + 1) % n}`} className="kf-arrow next" title={L("اسلاید بعدی")}>
                     <svg viewBox="0 0 24 24" className="kf-ico">
                       <path d="M15 4l-8 8 8 8" />
                     </svg>
@@ -331,10 +336,10 @@ function OfferIcons({ view }: { view: View }) {
         const at = item("site.shop.perks", x.id);
         return (
           <div key={x.id} className="kf-icon-card kf-rise" style={{ "--i": k } as CSSProperties}>
-            <Pic src={x.image} path={`${at}.image`} label="آیکون" className="kf-icon-pic" />
-            <b {...ed(`${at}.title`, "text", "عنوان")}>{x.title}</b>
-            <Opt value={x.text} editing={view.editing} edit={ed(`${at}.text`, "text", "توضیح")}>
-              <small {...ed(`${at}.text`, "text", "توضیح")}>{x.text}</small>
+            <Pic src={x.image} path={`${at}.image`} label={L("آیکون")} className="kf-icon-pic" />
+            <b {...ed(`${at}.title`, "text", L("عنوان"))}>{x.title}</b>
+            <Opt value={x.text} editing={view.editing} edit={ed(`${at}.text`, "text", L("توضیح"))}>
+              <small {...ed(`${at}.text`, "text", L("توضیح"))}>{x.text}</small>
             </Opt>
           </div>
         );
@@ -352,10 +357,10 @@ function Stats({ view }: { view: View }) {
         const at = item("site.shop.stats", x.id);
         return (
           <div key={x.id} className="kf-rise" style={{ "--i": k } as CSSProperties}>
-            <b {...ed(`${at}.value`, "text", "عدد")}>{x.value}</b>
-            <span {...ed(`${at}.label`, "text", "عنوان")}>{x.label}</span>
-            <Opt value={x.text} editing={view.editing} edit={ed(`${at}.text`, "text", "توضیح")}>
-              <small {...ed(`${at}.text`, "text", "توضیح")}>{x.text}</small>
+            <b {...ed(`${at}.value`, "text", L("عدد"))}>{x.value}</b>
+            <span {...ed(`${at}.label`, "text", L("عنوان"))}>{x.label}</span>
+            <Opt value={x.text} editing={view.editing} edit={ed(`${at}.text`, "text", L("توضیح"))}>
+              <small {...ed(`${at}.text`, "text", L("توضیح"))}>{x.text}</small>
             </Opt>
           </div>
         );
@@ -370,12 +375,12 @@ function Logos({ view }: { view: View }) {
   return (
     <section className="kf-wrap kf-logos">
       {list.map((c) => (
-        <span key={c.id} title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", `آرم ${c.name}`)}>
+        <span key={c.id} title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", Lf("آرم {0}", c.name))}>
           <img src={safeUrl(c.image)} alt={c.name} loading="lazy" />
         </span>
       ))}
       {view.editing && (
-        <span className="kf-add" {...ed("site.clients", "newimage", "افزودن آرم")}>
+        <span className="kf-add" {...ed("site.clients", "newimage", L("افزودن آرم"))}>
           +
         </span>
       )}
@@ -389,11 +394,11 @@ function Cta({ view }: { view: View }) {
   return (
     <section className="kf-paper">
       <div className="kf-wrap kf-cta">
-        <Opt value={site?.bandText} editing={view.editing} edit={ed("site.bandText", "text", "متن نوار تماس")}>
-          <p {...ed("site.bandText", "text", "متن نوار تماس")}>{site?.bandText}</p>
+        <Opt value={site?.bandText} editing={view.editing} edit={ed("site.bandText", "text", L("متن نوار تماس"))}>
+          <p {...ed("site.bandText", "text", L("متن نوار تماس"))}>{site?.bandText}</p>
         </Opt>
         <PageLink to="/contact" link={view.link} className="kf-btn">
-          تماس با ما
+          {L("تماس با ما")}
         </PageLink>
       </div>
     </section>
@@ -433,10 +438,10 @@ function Home(view: View) {
                 const at = item("site.shop.banners", x.id);
                 return (
                   <article key={x.id} className="kf-story kf-rise" style={{ "--i": k } as CSSProperties}>
-                    <Pic src={x.image} path={`${at}.image`} label="عکس کارت" className="kf-story-pic" />
-                    <h3 {...ed(`${at}.title`, "text", "عنوان کارت")}>{x.title}</h3>
-                    <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", "متن کارت")}>
-                      <p {...ed(`${at}.text`, "text", "متن کارت")}>{x.text}</p>
+                    <Pic src={x.image} path={`${at}.image`} label={L("عکس کارت")} className="kf-story-pic" />
+                    <h3 {...ed(`${at}.title`, "text", L("عنوان کارت"))}>{x.title}</h3>
+                    <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", L("متن کارت"))}>
+                      <p {...ed(`${at}.text`, "text", L("متن کارت"))}>{x.text}</p>
                     </Opt>
                   </article>
                 );
@@ -448,10 +453,10 @@ function Home(view: View) {
 
       {on("badge") && (
         <section className="kf-band">
-          <span className="kf-band-pic" {...ed("site.shop.lookImage", "image", "عکس پشت نوار")}>
+          <span className="kf-band-pic" {...ed("site.shop.lookImage", "image", L("عکس پشت نوار"))}>
             {band && <img src={band} alt="" loading="lazy" />}
           </span>
-          <span className="kf-band-badge" {...ed("site.shop.trendImage", "image", "نشان وسط نوار")}>
+          <span className="kf-band-badge" {...ed("site.shop.trendImage", "image", L("نشان وسط نوار"))}>
             {badge2 && <img src={badge2} alt="" loading="lazy" />}
           </span>
         </section>
@@ -469,7 +474,7 @@ function Home(view: View) {
                 return (
                   <div key={p.id} className="kf-fav kf-rise">
                     <PageLink to={sold ? `/product/${p.id}` : "/menu"} link={link} className="kf-fav-link" product={p.id}>
-                      <span className="kf-fav-pic" style={{ "--i": k } as CSSProperties} {...ed(`${item("site.shop.products", p.id)}.images[0]`, "image", "عکس")}>
+                      <span className="kf-fav-pic" style={{ "--i": k } as CSSProperties} {...ed(`${item("site.shop.products", p.id)}.images[0]`, "image", L("عکس"))}>
                         {safeUrl(p.images[0]) && <img src={safeUrl(p.images[0])} alt={p.name} loading="lazy" />}
                       </span>
                       <b>{p.name}</b>
@@ -479,11 +484,11 @@ function Home(view: View) {
                       p.stock !== 0 &&
                       (hasChoices(p) ? (
                         <PageLink to={`/product/${p.id}`} link={link} className="kf-card-add">
-                          انتخاب گزینه‌ها
+                          {L("انتخاب گزینه‌ها")}
                         </PageLink>
                       ) : (
-                        <Act view={view} op="add" id={p.id} className="kf-card-add" label={`افزودن ${p.name} به سبد`}>
-                          افزودن به سبد
+                        <Act view={view} op="add" id={p.id} className="kf-card-add" label={Lf("افزودن {0} به سبد", p.name)}>
+                          {L("افزودن به سبد")}
                         </Act>
                       ))}
                   </div>
@@ -502,11 +507,11 @@ function Home(view: View) {
           <div className="kf-gallery">
             {gallery.map((g) => (
               <ZoomOpen key={g.id} id={g.id} className="kf-gal">
-                <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", "عکس گالری")} />
+                <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", L("عکس گالری"))} />
               </ZoomOpen>
             ))}
             {editing && gallery.length < 8 && (
-              <span className="kf-gal kf-add" {...ed("site.gallery", "newimage", "افزودن عکس")}>
+              <span className="kf-gal kf-add" {...ed("site.gallery", "newimage", L("افزودن عکس"))}>
                 +
               </span>
             )}
@@ -527,12 +532,12 @@ function Menu(view: View) {
   const products = visible(shop);
   const cats = (shop.categories ?? []).filter((c) => products.some((p) => p.categoryId === c.id));
   const loose = products.filter((p) => !cats.some((c) => c.id === p.categoryId));
-  const groups = [...cats.map((c) => ({ id: c.id, name: c.name, list: products.filter((p) => p.categoryId === c.id) })), ...(loose.length ? [{ id: "other", name: "سایر", list: loose }] : [])];
-  if (!groups.length) return <p className="kf-wrap kf-sec kf-empty">منو هنوز خالی است؛ از پنل مدیریت آیتم‌های منو را اضافه کنید.</p>;
+  const groups = [...cats.map((c) => ({ id: c.id, name: c.name, list: products.filter((p) => p.categoryId === c.id) })), ...(loose.length ? [{ id: "other", name: L("سایر"), list: loose }] : [])];
+  if (!groups.length) return <p className="kf-wrap kf-sec kf-empty">{L("منو هنوز خالی است؛ از پنل مدیریت آیتم‌های منو را اضافه کنید.")}</p>;
   return (
     <>
       {groups.length > 1 && (
-        <nav className="kf-jump" aria-label="دسته‌های منو">
+        <nav className="kf-jump" aria-label={L("دسته‌های منو")}>
           <div className="kf-wrap">
             {groups.map((g) => (
               <a key={g.id} href={`#kf-cat-${g.id}`}>
@@ -561,7 +566,7 @@ function Menu(view: View) {
                         <b>{p.name}</b>
                         {p.badge && <em className="kf-tag">{p.badge}</em>}
                         <i className="kf-dots" aria-hidden="true" />
-                        {out ? <span className="kf-soldout">تمام شد</span> : <Price view={view} p={p} />}
+                        {out ? <span className="kf-soldout">{L("تمام شد")}</span> : <Price view={view} p={p} />}
                       </div>
                       {p.description && <p>{p.description.split("\n")[0]}</p>}
                     </div>
@@ -572,7 +577,7 @@ function Menu(view: View) {
           </div>
         </section>
       ))}
-      {editing && <p className="kf-wrap kf-hint">آیتم‌ها، قیمت‌ها و دسته‌های منو از دکمه‌ی «مدیریت» در نوار بالا تغییر می‌کنند.</p>}
+      {editing && <p className="kf-wrap kf-hint">{L("آیتم‌ها، قیمت‌ها و دسته‌های منو از دکمه‌ی «مدیریت» در نوار بالا تغییر می‌کنند.")}</p>}
     </>
   );
 }
@@ -585,12 +590,12 @@ function Quotes({ view }: { view: View }) {
   const bg = safeUrl(view.shop.heroImage);
   return (
     <section className="kf-quotes">
-      <span className="kf-quotes-bg" {...ed("site.shop.heroImage", "image", "عکس پشت نظرات")}>
+      <span className="kf-quotes-bg" {...ed("site.shop.heroImage", "image", L("عکس پشت نظرات"))}>
         {bg && <img src={bg} alt="" loading="lazy" />}
       </span>
       <div className="kf-wrap kf-quotes-in">
         <div className="kf-title kf-on-dark">
-          <h2>نظرات مهمانان</h2>
+          <h2>{L("نظرات مهمانان")}</h2>
           <Beans />
         </div>
         {list.length > 1 && list.map((t, k) => <input key={t.id} type="radio" name="kf-quote" id={`kf-quote-${k}`} className="kf-dot" defaultChecked={k === 0} aria-label={t.name} />)}
@@ -599,10 +604,10 @@ function Quotes({ view }: { view: View }) {
             const at = item("site.testimonials", t.id);
             return (
               <figure key={t.id} className="kf-quote">
-                <blockquote {...ed(`${at}.text`, "multiline", "متن نظر")}>{t.text}</blockquote>
+                <blockquote {...ed(`${at}.text`, "multiline", L("متن نظر"))}>{t.text}</blockquote>
                 <figcaption>
-                  <b {...ed(`${at}.name`, "text", "نام")}>{t.name}</b>
-                  {t.role && <span {...ed(`${at}.role`, "text", "توضیح")}>، {t.role}</span>}
+                  <b {...ed(`${at}.name`, "text", L("نام"))}>{t.name}</b>
+                  {t.role && <span {...ed(`${at}.role`, "text", L("توضیح"))}>{L("، ")}{t.role}</span>}
                 </figcaption>
               </figure>
             );
@@ -626,21 +631,21 @@ function About(view: View) {
   return (
     <>
       <section className="kf-sec kf-wrap kf-about">
-        <Pic src={site?.signatureImage} path="site.signatureImage" label="نقش بالای تیتر" className="kf-branch" />
+        <Pic src={site?.signatureImage} path="site.signatureImage" label={L("نقش بالای تیتر")} className="kf-branch" />
         <Title view={view} title={site?.aboutTitle} text={site?.aboutText} titlePath="site.aboutTitle" textPath="site.aboutText" />
         <div className="kf-about-cards">
           <div className="kf-rise">
-            <Pic src={site?.heroImage} path="site.heroImage" label="عکس اول" className="kf-about-pic" />
-            <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", "متن زیر عکس اول")}>
-              <div {...ed("site.styleText", "multiline", "متن زیر عکس اول")}>
+            <Pic src={site?.heroImage} path="site.heroImage" label={L("عکس اول")} className="kf-about-pic" />
+            <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", L("متن زیر عکس اول"))}>
+              <div {...ed("site.styleText", "multiline", L("متن زیر عکس اول"))}>
                 <Para text={site?.styleText} />
               </div>
             </Opt>
           </div>
           <div className="kf-rise" style={{ "--i": 1 } as CSSProperties}>
-            <Pic src={site?.accentImage} path="site.accentImage" label="عکس دوم" className="kf-about-pic" />
-            <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "multiline", "متن زیر عکس دوم")}>
-              <div {...ed("site.shop.heroText", "multiline", "متن زیر عکس دوم")}>
+            <Pic src={site?.accentImage} path="site.accentImage" label={L("عکس دوم")} className="kf-about-pic" />
+            <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "multiline", L("متن زیر عکس دوم"))}>
+              <div {...ed("site.shop.heroText", "multiline", L("متن زیر عکس دوم"))}>
                 <Para text={shop.heroText} />
               </div>
             </Opt>
@@ -661,7 +666,7 @@ function Offer(view: View) {
   const pics = (shop.banners ?? []).filter((x) => !x.hidden).slice(3, 7);
   const pic = (k: number) => {
     const x = pics[k];
-    return x ? <Pic src={x.image} path={`${item("site.shop.banners", x.id)}.image`} label="عکس" className="kf-tile kf-tile-pic" /> : <span className="kf-tile kf-tile-pic" />;
+    return x ? <Pic src={x.image} path={`${item("site.shop.banners", x.id)}.image`} label={L("عکس")} className="kf-tile kf-tile-pic" /> : <span className="kf-tile kf-tile-pic" />;
   };
   const text = (title: string, body: ReactNode) => (
     <div className="kf-tile kf-tile-text">
@@ -678,26 +683,26 @@ function Offer(view: View) {
       <section className="kf-tiles">
         {pic(0)}
         {text(
-          "ساعات کاری",
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", "ساعات کاری")}>
-            <p {...ed("site.contactNote", "multiline", "ساعات کاری")}>{site?.contactNote}</p>
+          L("ساعات کاری"),
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", L("ساعات کاری"))}>
+            <p {...ed("site.contactNote", "multiline", L("ساعات کاری"))}>{site?.contactNote}</p>
           </Opt>,
         )}
         {pic(1)}
         {text(
-          "قهوه‌ی ما از کجاست",
-          <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "multiline", "منبع قهوه")}>
-            <p {...ed("site.shop.lookText", "multiline", "منبع قهوه")}>{shop.lookText}</p>
+          L("قهوه‌ی ما از کجاست"),
+          <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "multiline", L("منبع قهوه"))}>
+            <p {...ed("site.shop.lookText", "multiline", L("منبع قهوه"))}>{shop.lookText}</p>
           </Opt>,
         )}
         {text(
-          "رزرو میز",
+          L("رزرو میز"),
           <>
-            <Opt value={shop.lookTitle} editing={editing} edit={ed("site.shop.lookTitle", "multiline", "متن رزرو")}>
-              <p {...ed("site.shop.lookTitle", "multiline", "متن رزرو")}>{shop.lookTitle}</p>
+            <Opt value={shop.lookTitle} editing={editing} edit={ed("site.shop.lookTitle", "multiline", L("متن رزرو"))}>
+              <p {...ed("site.shop.lookTitle", "multiline", L("متن رزرو"))}>{shop.lookTitle}</p>
             </Opt>
             {b.phone && (
-              <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+              <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                 {b.phone}
               </a>
             )}
@@ -705,9 +710,9 @@ function Offer(view: View) {
         )}
         {pic(2)}
         {text(
-          "شعبه‌ها",
-          <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", "نشانی شعبه‌ها")}>
-            <p {...ed("site.address", "multiline", "نشانی شعبه‌ها")}>{site?.address}</p>
+          L("شعبه‌ها"),
+          <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", L("نشانی شعبه‌ها"))}>
+            <p {...ed("site.address", "multiline", L("نشانی شعبه‌ها"))}>{site?.address}</p>
           </Opt>,
         )}
         {pic(3)}
@@ -728,16 +733,16 @@ function Contact(view: View) {
     <>
       <section className="kf-sec kf-wrap kf-contact">
         <div className="kf-rise">
-          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر صفحه‌ی تماس")}>
-            <h1 {...ed("site.contactTitle", "text", "تیتر صفحه‌ی تماس")}>{site?.contactTitle}</h1>
+          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر صفحه‌ی تماس"))}>
+            <h1 {...ed("site.contactTitle", "text", L("تیتر صفحه‌ی تماس"))}>{site?.contactTitle}</h1>
           </Opt>
-          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن صفحه‌ی تماس")}>
-            <p {...ed("site.contactText", "multiline", "متن صفحه‌ی تماس")}>{site?.contactText}</p>
+          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن صفحه‌ی تماس"))}>
+            <p {...ed("site.contactText", "multiline", L("متن صفحه‌ی تماس"))}>{site?.contactText}</p>
           </Opt>
           {points.length > 0 && (
             <ul>
               {points.map((x, k) => (
-                <li key={k} {...ed(`site.shop.bandItems[${k}]`, "text", "نکته")}>
+                <li key={k} {...ed(`site.shop.bandItems[${k}]`, "text", L("نکته"))}>
                   {x}
                 </li>
               ))}
@@ -747,43 +752,43 @@ function Contact(view: View) {
         </div>
         <form method="post" action={view.link("/_form")} className="kf-form kf-rise">
 <FormMeta kind="contact" back={view.page} />
-            <input name="name" placeholder="نام شما" aria-label="نام شما" />
-            <input name="email" type="email" placeholder="ایمیل شما" aria-label="ایمیل شما" dir="auto" />
-            <input name="subject" placeholder="موضوع" aria-label="موضوع" className="kf-full" />
-            <textarea name="body" required rows={5} placeholder="پیام شما..." aria-label="پیام شما" className="kf-full" />
+            <input name="name" placeholder={L("نام شما")} aria-label={L("نام شما")} />
+            <input name="email" type="email" placeholder={L("ایمیل شما")} aria-label={L("ایمیل شما")} dir="auto" />
+            <input name="subject" placeholder={L("موضوع")} aria-label={L("موضوع")} className="kf-full" />
+            <textarea name="body" required rows={5} placeholder={L("پیام شما...")} aria-label={L("پیام شما")} className="kf-full" />
             <button type="submit" className="kf-btn">
-              ارسال پیام
+              {L("ارسال پیام")}
             </button>
           </form>
       </section>
       <section className="kf-wrap kf-where">
         <div className="kf-where-text kf-rise">
-          <h2>نشانی و راه‌های ارتباط</h2>
+          <h2>{L("نشانی و راه‌های ارتباط")}</h2>
           <Beans />
           <dl>
             <dt>
-              <svg viewBox="0 0 24 24" className="kf-ico" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.6a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21z M12 7.8a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z" /></svg> نشانی
+              <svg viewBox="0 0 24 24" className="kf-ico" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.6a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21z M12 7.8a2.6 2.6 0 1 0 0 5.2 2.6 2.6 0 0 0 0-5.2z" /></svg> {L("نشانی")}
             </dt>
-            <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", "نشانی")}>
-              <dd {...ed("site.address", "multiline", "نشانی")}>{site?.address}</dd>
+            <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", L("نشانی"))}>
+              <dd {...ed("site.address", "multiline", L("نشانی"))}>{site?.address}</dd>
             </Opt>
             <dt>
-              <svg viewBox="0 0 24 24" className="kf-ico" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M12 8v4l3 2" /></svg> ساعات کاری
+              <svg viewBox="0 0 24 24" className="kf-ico" aria-hidden="true"><path d="M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z M12 8v4l3 2" /></svg> {L("ساعات کاری")}
             </dt>
-            <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", "ساعات کاری")}>
-              <dd {...ed("site.contactNote", "multiline", "ساعات کاری")}>{site?.contactNote}</dd>
+            <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", L("ساعات کاری"))}>
+              <dd {...ed("site.contactNote", "multiline", L("ساعات کاری"))}>{site?.contactNote}</dd>
             </Opt>
             <dt>
-              <svg viewBox="0 0 24 24" className="kf-ico" aria-hidden="true"><path d="M6.5 3.5h3.2l1.6 4.2-2.2 1.5a10 10 0 0 0 5.7 5.7l1.5-2.2 4.2 1.6v3.2a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" /></svg> تلفن و ایمیل
+              <svg viewBox="0 0 24 24" className="kf-ico" aria-hidden="true"><path d="M6.5 3.5h3.2l1.6 4.2-2.2 1.5a10 10 0 0 0 5.7 5.7l1.5-2.2 4.2 1.6v3.2a2 2 0 0 1-2 2A16.5 16.5 0 0 1 4.5 5.5a2 2 0 0 1 2-2z" /></svg> {L("تلفن و ایمیل")}
             </dt>
             <dd>
               {b.phone && (
-                <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+                <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                   {b.phone}
                 </a>
               )}
               {b.email && (
-                <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+                <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
                   {b.email}
                 </a>
               )}
@@ -791,12 +796,12 @@ function Contact(view: View) {
           </dl>
           {map && (
             <a href={map} {...outside(map)} className="kf-btn">
-              مسیریابی
+              {L("مسیریابی")}
             </a>
           )}
         </div>
-        <div className="kf-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-          {embed ? <iframe src={embed} title="نقشه‌ی کافه" loading="lazy" referrerPolicy="no-referrer" /> : <span>برای نمایش نقشه، لینک مکان کافه را بگذارید.</span>}
+        <div className="kf-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+          {embed ? <iframe src={embed} title={L("نقشه‌ی کافه")} loading="lazy" referrerPolicy="no-referrer" /> : <span>{L("برای نمایش نقشه، لینک مکان کافه را بگذارید.")}</span>}
         </div>
       </section>
     </>
@@ -806,6 +811,7 @@ function Contact(view: View) {
 /* ───────────── Example content (in Persian) ───────────── */
 
 export function kafeSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(kafeSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`kf-${n}`);
   const png = (n: string) => sampleImage(`kf-${n}`, "png");
@@ -1036,6 +1042,11 @@ ${Array.from({ length: n }, (_, k) => `.kf-n${n} .kf-auto:checked ~ .kf-slides >
 .kf-slide-text .kf-btn { margin-top: 18px; }
 .kf-slide .kf-slide-text > * { opacity: 0; transform: translateY(24px); transition: opacity .8s, transform .9s cubic-bezier(.2, .8, .2, 1); }
 .kf-slide:only-child .kf-slide-text > *, .kf-auto:checked ~ .kf-slides .kf-slide-text > *, ${[1, 2, 3, 4, 5].map((n) => `.kf-dot:nth-of-type(${n}):checked ~ .kf-slides > .kf-slide:nth-child(${n}) .kf-slide-text > *`).join(", ")} { opacity: 1; transform: none; }
+/* English (left to right): the logo leads the bar, and the words sit on the dark side, clear of the picture. */
+.kf[dir="ltr"] .kf-head-in { flex-direction: row; }
+.kf[dir="ltr"] .kf-slide { justify-items: end; }
+.kf[dir="ltr"] .kf-slide-text { margin-inline: 0 clamp(20px, 9cqi, 190px); }
+.kf[dir="ltr"] .kf-arrow .kf-ico { transform: scaleX(-1); }
 .kf-slide-text > :nth-child(2) { transition-delay: .15s; }
 .kf-slide-text > :nth-child(4) { transition-delay: .3s; }
 .kf-slide-text > :nth-child(5) { transition-delay: .45s; }
@@ -1267,6 +1278,8 @@ ${[1, 2, 3, 4, 5, 6].map((n) => `.kf-dot:nth-of-type(${n}):checked ~ .kf-qdots l
   .kf-slide { min-height: 560px; }
   .kf-slide { justify-items: center; }
   .kf-slide-text { margin-inline: auto; }
+  .kf[dir="ltr"] .kf-slide { justify-items: center; }
+  .kf[dir="ltr"] .kf-slide-text { margin-inline: auto; }
   .kf-slide-pic { width: 100%; -webkit-mask-image: none; mask-image: none; opacity: .55; }
   .kf-slide-text { padding-top: 110px; }
   .kf-hero-badge img { width: 88px; }

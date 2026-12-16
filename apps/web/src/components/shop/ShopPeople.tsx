@@ -39,7 +39,7 @@ const pageOf = <T,>(list: T[], page: number) => list.slice(page * PAGE, (page + 
 
 function Stars({ n }: { n: number }) {
   return (
-    <span className="shm-stars" aria-label={`${n} از ۵`}>
+    <span className="shm-stars" aria-label={Pf("{0} از ۵", n)}>
       {"★".repeat(n)}
       <s>{"★".repeat(5 - n)}</s>
     </span>
