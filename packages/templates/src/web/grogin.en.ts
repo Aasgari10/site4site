@@ -8,7 +8,7 @@ export const GROGIN_EN: Record<string, string> = {
   "انتخاب گزینه‌ها": "Choose options", "افزودن به سبد خرید": "Add to cart", "افزودن به سبد": "Add to cart", "٪": "%", "حذف از علاقه‌مندی‌ها": "Remove from favourites",
   "افزودن به علاقه‌مندی‌ها": "Save to favourites", "افزودن سریع به سبد": "Quick add", "موجود در انبار": "In stock", "این محصول رو به اتمام است": "Almost gone",
   "فقط": "Only", "عدد باقی مانده": "left", "مسیر صفحه": "Breadcrumb", "خانه": "Home", "پیام نوار بالا": "Top strip message", "تا پایان حراج:": "Sale ends in:",
-  "روز": "d", "دقیقه": "m", "لوگو": "Logo", "نام فروشگاه": "Shop name", "بلاگ": "Blog", "حساب من": "My account", "علاقه‌مندی‌ها": "Favourites",
+  "روز": "d", "ساعت": "h", "دقیقه": "m", "لوگو": "Logo", "نام فروشگاه": "Shop name", "بلاگ": "Blog", "حساب من": "My account", "علاقه‌مندی‌ها": "Favourites",
   "ساعت ارسال": "Delivery hours", "پیگیری سفارش": "Track order", "منو": "Menu", "دسته‌بندی‌ها": "Aisles", "محدوده‌ی ارسال": "Delivery area", "ارسال به": "Deliver to",
   "جستجوی محصول، دسته یا برند...": "Search products, aisles or brands…", "جستجوی محصول": "Search products", "جستجو": "Search", "سلام": "Hi",
   "حساب کاربری": "Account", "علاقه‌مندی": "Favourites", "سبد خرید": "Cart", "همه‌ی دسته‌بندی‌ها": "All aisles", "محصولات پرطرفدار": "Customer favourites",

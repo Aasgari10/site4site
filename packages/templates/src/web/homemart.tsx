@@ -103,7 +103,7 @@ const SVG: Record<string, string> = {
 
 function Svg({ name, className = "hm-ico" }: { name: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} data-ico={name} aria-hidden="true">
       <path d={SVG[name] ?? ""} />
     </svg>
   );
@@ -1494,7 +1494,6 @@ ${Array.from({ length: 11 }, (_, k) => `.hm-best:has(.hm-pill:nth-child(${k + 2}
 .w-page[dir="ltr"] .hm-offer { width: min(1120px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); padding: 28px 34px; }
 .w-page[dir="ltr"] .hm-arrow.prev { right: auto; left: -19px; }
 .w-page[dir="ltr"] .hm-arrow.next { left: auto; right: -19px; }
-.w-page[dir="ltr"] .hm-arrow svg { transform: scaleX(-1); }
 .hm-offer-stock { display: grid; gap: 8px; width: min(340px, 100%); }
 .hm-offer-stock span { display: flex; justify-content: space-between; gap: 10px; font-size: .84em; }
 .hm-offer-stock b { color: var(--hm-red); }

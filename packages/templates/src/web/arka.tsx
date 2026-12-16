@@ -15,22 +15,26 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { toDollars } from "../usd";
+import { ARKA_EN } from "./arka.en";
+import { arkaSampleEn } from "./arka.sample-en";
 import { AccountPage, CouponBox, hasChoices, InfoPage, infoPages, onSale, OptionPicker, percentOff, Reviews, saleProducts, shopkitCss, SORTS, SpecsTable, Stars, timeLeft, filterProducts, PriceFilterBox } from "./shopkit";
 import { mapEmbed } from "./golsara";
 import { BookingPicker, TrackBooking, bookingCss } from "./booking";
 
 export const ARKA_BLOCKS = [
-  { key: "intro", label: "معرفی و دو عکس" },
-  { key: "services", label: "نوار خدمات (چهار ستون)" },
-  { key: "blog", label: "اخبار و ایده‌ها" },
-  { key: "contact", label: "نوار تماس" },
+  { key: "intro", label: L("معرفی و دو عکس") },
+  { key: "services", label: L("نوار خدمات (چهار ستون)") },
+  { key: "blog", label: L("اخبار و ایده‌ها") },
+  { key: "contact", label: L("نوار تماس") },
 ] as const;
 
 /** Pages the owner can switch off; their menu items go with them. */
 export const ARKA_OPTIONAL_PAGES = [
-  { path: "/about", label: "صفحه‌ی درباره‌ی ما" },
-  { path: "/services", label: "صفحه‌ی خدمات" },
-  { path: "/blog", label: "صفحه‌ی بلاگ" },
+  { path: "/about", label: L("صفحه‌ی درباره‌ی ما") },
+  { path: "/services", label: L("صفحه‌ی خدمات") },
+  { path: "/blog", label: L("صفحه‌ی بلاگ") },
 ] as const;
 
 /** Goods of the shop: every product but the services and the plans. */
@@ -54,6 +58,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function ArkaShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, ARKA_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = arkaPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -72,7 +77,7 @@ export function ArkaShop(props: TemplateProps) {
   else
     body = (
       <>
-        <PageTop view={view} title="اطلاعات" />
+        <PageTop view={view} title={L("اطلاعات")} />
         <div className="ak-wrap ak-sec">
           <InfoPage data={ctx.data} page={page} link={view.link} editing={view.editing} visitor={view.visitor} />
         </div>
@@ -156,12 +161,12 @@ function Svg({ name, className = "ak-ico" }: { name: string; className?: string 
   );
 }
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
-const faDec = (n: number) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
+const faDec = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { maximumFractionDigits: 3 }).format(n);
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
 const faDate = (iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => {
   const d = new Date(iso.length <= 10 ? `${iso}T12:00:00Z` : iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "Asia/Tehran", ...opts });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(templateLocale() === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { timeZone: "Asia/Tehran", ...opts });
 };
 const pic = (p: Product, k = 0) => safeUrl(p.images[k]);
 const productPath = (p: Product) => `/product/${p.id}`;
@@ -206,10 +211,10 @@ function Price({ view, p }: { view: View; p: Product }) {
 
 function Badge({ p }: { p: Product }) {
   const soldOut = p.stock === 0;
-  if (soldOut) return <span className="ak-badge out">ناموجود</span>;
+  if (soldOut) return <span className="ak-badge out">{L("ناموجود")}</span>;
   return (
     <span className="ak-badges">
-      {onSale(p) && <span className="ak-badge off">{fa(percentOff(p))}٪ تخفیف</span>}
+      {onSale(p) && <span className="ak-badge off">{fa(percentOff(p))}{L("٪ تخفیف")}</span>}
       {p.badge && <span className="ak-badge hot">{p.badge}</span>}
     </span>
   );
@@ -232,14 +237,14 @@ function ProductCard({ view, p, i = 0, row }: { view: View; p: Product; i?: numb
         </PageLink>
         <Badge p={p} />
         <div className="ak-card-acts">
-          <Act view={view} op="wish" id={p.id} className={`ak-round${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+          <Act view={view} op="wish" id={p.id} className={`ak-round${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
             <Svg name="heart" />
           </Act>
-          <PageLink to={productPath(p)} link={view.link} className="ak-round" label="دیدن محصول">
+          <PageLink to={productPath(p)} link={view.link} className="ak-round" label={L("دیدن محصول")}>
             <Svg name="eye" />
           </PageLink>
           {!soldOut && !hasChoices(p) && (
-            <Act view={view} op="add" id={p.id} className="ak-round" label="افزودن به سبد خرید">
+            <Act view={view} op="add" id={p.id} className="ak-round" label={L("افزودن به سبد خرید")}>
               <Svg name="bag" />
             </Act>
           )}
@@ -257,11 +262,11 @@ function ProductCard({ view, p, i = 0, row }: { view: View; p: Product; i?: numb
             {!soldOut &&
               (hasChoices(p) ? (
                 <PageLink to={productPath(p)} link={view.link} className="ak-btn small ghost">
-                  انتخاب گزینه‌ها
+                  {L("انتخاب گزینه‌ها")}
                 </PageLink>
               ) : (
-                <Act view={view} op="add" id={p.id} className="ak-btn small ghost" label="افزودن به سبد خرید">
-                  افزودن به سبد
+                <Act view={view} op="add" id={p.id} className="ak-btn small ghost" label={L("افزودن به سبد خرید")}>
+                  {L("افزودن به سبد")}
                 </Act>
               ))}
           </>
@@ -284,15 +289,15 @@ function Pic({ src, path, label, className }: { src?: string; path: string; labe
 /** A centred heading with an optional line of text under it. */
 function Head({ view, title, titlePath, text, textPath, fallback }: { view: View; title?: string; titlePath?: string; text?: string; textPath?: string; fallback?: string }) {
   // A heading without a path is fixed text (nothing to edit on the page).
-  const edit = titlePath ? ed(titlePath, "text", "تیتر") : undefined;
+  const edit = titlePath ? ed(titlePath, "text", L("تیتر")) : undefined;
   return (
     <div className="ak-head-c">
       <Opt value={title || fallback} editing={view.editing} edit={edit}>
         <h2 {...edit}>{title || fallback}</h2>
       </Opt>
       {textPath && (
-        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", "متن زیر تیتر")}>
-          <p {...ed(textPath, "text", "متن زیر تیتر")}>{text}</p>
+        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", L("متن زیر تیتر"))}>
+          <p {...ed(textPath, "text", L("متن زیر تیتر"))}>{text}</p>
         </Opt>
       )}
     </div>
@@ -304,7 +309,7 @@ function Empty({ view, text }: { view: View; text: string }) {
     <div className="ak-wrap ak-empty">
       <p className="ak-notice">{text}</p>
       <PageLink to="/shop" link={view.link} className="ak-btn">
-        بازگشت به فروشگاه
+        {L("بازگشت به فروشگاه")}
       </PageLink>
     </div>
   );
@@ -313,7 +318,8 @@ function Empty({ view, text }: { view: View; text: string }) {
 /* ───────────── Studio data: projects, services, team ───────────── */
 
 const allLive = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
-const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label)?.value;
+// a spec by its Persian label, or the same label in the site's language (the English sample says "Year")
+const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label || s.label.trim() === L(label))?.value;
 /** The projects: every visible product (a studio sells nothing; a product is a project). */
 const projectsOf = (shop: Shop | undefined) => allLive(shop);
 const teamOf = (data: ResumeData) => (data.site?.gallery ?? []).filter((g) => g.title.trim());
@@ -335,12 +341,12 @@ function menu(view: View): MenuItem[] {
   const data = view.ctx.data;
   const shop = view.shop;
   return [
-    { to: "/", label: "خانه" },
-    { to: "/projects", label: "پروژه‌ها", sub: cats(shop).length > 1 ? cats(shop).map((c) => ({ to: `/projects?cat=${c.id}`, label: c.name })) : undefined },
-    ...(pageOn(data, "/services") ? [{ to: "/services", label: "خدمات" }] : []),
-    ...(pageOn(data, "/about") ? [{ to: "/about", label: "درباره‌ی ما" }] : []),
-    ...(pageOn(data, "/blog") && livePosts(shop).length > 0 ? [{ to: "/blog", label: "بلاگ" }] : []),
-    { to: "/contact", label: "تماس با ما" },
+    { to: "/", label: L("خانه") },
+    { to: "/projects", label: L("پروژه‌ها"), sub: cats(shop).length > 1 ? cats(shop).map((c) => ({ to: `/projects?cat=${c.id}`, label: c.name })) : undefined },
+    ...(pageOn(data, "/services") ? [{ to: "/services", label: L("خدمات") }] : []),
+    ...(pageOn(data, "/about") ? [{ to: "/about", label: L("درباره‌ی ما") }] : []),
+    ...(pageOn(data, "/blog") && livePosts(shop).length > 0 ? [{ to: "/blog", label: L("بلاگ") }] : []),
+    { to: "/contact", label: L("تماس با ما") },
   ];
 }
 
@@ -356,7 +362,18 @@ function Logo({ view, className = "ak-logo" }: { view: View; className?: string 
   const logo = safeUrl(b.avatarUrl);
   return (
     <PageLink to="/" link={view.link} className={className}>
-      {logo ? <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", "لوگو")} /> : <b {...ed("basics.fullName", "text", "نام")}>{b.fullName}</b>}
+      {logo ? (
+        <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", L("لوگو"))} />
+      ) : templateLocale() === "en" ? (
+        // English: a thin vertical line (a nod to the name) before the name, the trade under it
+        <span className="ak-linea">
+          <i aria-hidden="true" />
+          <b {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</b>
+          {b.jobTitle && <small>{b.jobTitle}</small>}
+        </span>
+      ) : (
+        <b {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</b>
+      )}
     </PageLink>
   );
 }
@@ -398,11 +415,11 @@ function Actions({ view }: { view: View }) {
       ) : (
         <label htmlFor="ak-login" className="ak-client">
           <Svg name="lock" />
-          <span>ورود مشتری</span>
+          <span>{L("ورود مشتری")}</span>
         </label>
       )}
       <PageLink to="/consult" link={link} className="ak-btn ak-consult">
-        رزرو مشاوره
+        {L("رزرو مشاوره")}
       </PageLink>
     </div>
   );
@@ -414,7 +431,7 @@ function Drawer({ view }: { view: View }) {
   const b = ctx.data.basics;
   return (
     <details className="ak-menu">
-      <summary className="ak-burger" aria-label="منو">
+      <summary className="ak-burger" aria-label={L("منو")}>
         <Svg name="menu" className="ak-ico" />
       </summary>
       <div className="ak-drawer">
@@ -434,7 +451,7 @@ function Drawer({ view }: { view: View }) {
                 </summary>
                 <div>
                   <PageLink to={m.to} link={link}>
-                    همه‌ی {m.label}
+                    {L("همه‌ی")} {m.label}
                   </PageLink>
                   {m.sub.map((x) => (
                     <PageLink key={x.to} to={x.to} link={link}>
@@ -451,10 +468,10 @@ function Drawer({ view }: { view: View }) {
           )}
         </nav>
         <PageLink to="/consult" link={link} className="ak-btn wide">
-          رزرو جلسه‌ی مشاوره
+          {L("رزرو جلسه‌ی مشاوره")}
         </PageLink>
         <PageLink to="/account" link={link} className="ak-btn wide ghost">
-          {view.visitor.customer ? "حساب من" : "ورود مشتری / ثبت‌نام"}
+          {view.visitor.customer ? L("حساب من") : L("ورود مشتری / ثبت‌نام")}
         </PageLink>
         <div className="ak-drawer-info">
           {b.phone && (
@@ -494,19 +511,30 @@ function ContactStrip({ view }: { view: View }) {
   const site = ctx.data.site;
   return (
     <section className="ak-wrap ak-sec ak-strip">
-      <Kicker text="تماس" />
-      <h2 className="ak-h2">با ما در تماس باشید</h2>
+      {templateLocale() === "en" && (
+        <div className="ak-cta">
+          <div>
+            <h3>Have a project in mind?</h3>
+            <p>Tell us about your site and your plans — the first consultation is on us.</p>
+          </div>
+          <PageLink to="/consult" link={view.link} className="ak-btn">
+            Book a consultation →
+          </PageLink>
+        </div>
+      )}
+      <Kicker text={L("تماس")} />
+      <h2 className="ak-h2">{L("با ما در تماس باشید")}</h2>
       <div className="ak-strip-cols">
         <div>
           <Svg name="pin" className="ak-ico ak-big-ico" />
-          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-            <p {...ed("site.address", "text", "نشانی")}>{site?.address || b.location}</p>
+          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+            <p {...ed("site.address", "text", L("نشانی"))}>{site?.address || b.location}</p>
           </Opt>
         </div>
         <div>
           <Svg name="phone" className="ak-ico ak-big-ico" />
           {b.phone && (
-            <a href={telHref(b.phone)} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+            <a href={telHref(b.phone)} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
               {b.phone}
             </a>
           )}
@@ -514,7 +542,7 @@ function ContactStrip({ view }: { view: View }) {
         <div>
           <Svg name="mail" className="ak-ico ak-big-ico" />
           {b.email && (
-            <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+            <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
               {b.email}
             </a>
           )}
@@ -547,9 +575,9 @@ function Footer(view: View) {
           ))}
         </div>
         <div>
-          <h3>نشانی دفتر</h3>
-          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-            <p {...ed("site.address", "text", "نشانی")}>{site?.address || b.location}</p>
+          <h3>{L("نشانی دفتر")}</h3>
+          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+            <p {...ed("site.address", "text", L("نشانی"))}>{site?.address || b.location}</p>
           </Opt>
           {b.email && (
             <a href={`mailto:${b.email}`} dir="ltr">
@@ -563,9 +591,9 @@ function Footer(view: View) {
           )}
         </div>
         <div>
-          <h3>ساعت کاری</h3>
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", "ساعت کاری (هر خط یک روز)")}>
-            <div className="ak-hours" {...ed("site.contactNote", "multiline", "ساعت کاری (هر خط یک روز)")}>
+          <h3>{L("ساعت کاری")}</h3>
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", L("ساعت کاری (هر خط یک روز)"))}>
+            <div className="ak-hours" {...ed("site.contactNote", "multiline", L("ساعت کاری (هر خط یک روز)"))}>
               {(site?.contactNote ?? "").split("\n").map((l) => (
                 <span key={l}>{l}</span>
               ))}
@@ -573,21 +601,21 @@ function Footer(view: View) {
           </Opt>
         </div>
         <div>
-          <h3>شبکه‌های اجتماعی</h3>
+          <h3>{L("شبکه‌های اجتماعی")}</h3>
           <Socials ctx={ctx} editing={editing} className="ak-socials ak-foot-socials" />
         </div>
         <div>
-          <h3>فلسفه‌ی ما</h3>
-          <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", "جمله‌ی کوتاه")}>
-            <p className="ak-quote" {...ed("basics.summary", "multiline", "جمله‌ی کوتاه")}>
+          <h3>{L("فلسفه‌ی ما")}</h3>
+          <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", L("جمله‌ی کوتاه"))}>
+            <p className="ak-quote" {...ed("basics.summary", "multiline", L("جمله‌ی کوتاه"))}>
               «{b.summary}»
             </p>
           </Opt>
         </div>
       </div>
       <div className="ak-wrap ak-foot-bottom">
-        <small>© همه‌ی حقوق برای {b.fullName} محفوظ است.</small>
-        <a href="#" className="ak-top" aria-label="بالای صفحه">
+        <small>{L("© همه‌ی حقوق برای")} {b.fullName} {L("محفوظ است.")}</small>
+        <a href="#" className="ak-top" aria-label={L("بالای صفحه")}>
           <Svg name="up" />
         </a>
       </div>
@@ -604,39 +632,39 @@ function LoginPopup({ view }: { view: View }) {
   return (
     <>
       <input type="checkbox" id="ak-login" className="ak-pop-in" aria-hidden="true" tabIndex={-1} />
-      <div className="ak-pop" role="dialog" aria-label="ورود یا ثبت‌نام">
-        <label htmlFor="ak-login" className="ak-pop-shade" aria-label="بستن" />
+      <div className="ak-pop" role="dialog" aria-label={L("ورود یا ثبت‌نام")}>
+        <label htmlFor="ak-login" className="ak-pop-shade" aria-label={L("بستن")} />
         <div className="ak-pop-box">
-          <label htmlFor="ak-login" className="ak-pop-x" aria-label="بستن">
+          <label htmlFor="ak-login" className="ak-pop-x" aria-label={L("بستن")}>
             <Svg name="close" />
           </label>
           <input type="radio" name="ak-lt" id="ak-lt-1" className="ak-lt" defaultChecked />
           <input type="radio" name="ak-lt" id="ak-lt-2" className="ak-lt" />
           <div className="ak-lt-tabs">
-            <label htmlFor="ak-lt-1">ورود</label>
-            <label htmlFor="ak-lt-2">ثبت‌نام</label>
+            <label htmlFor="ak-lt-1">{L("ورود")}</label>
+            <label htmlFor="ak-lt-2">{L("ثبت‌نام")}</label>
           </div>
           <form method="post" action={link("/_account")} className="ak-pop-form">
             <input type="hidden" name="op" value="login" />
             <label>
               <span>
-                شماره‌ی موبایل <i>*</i>
+                {L("شماره‌ی موبایل")} <i>*</i>
               </span>
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
             </label>
             <label>
               <span>
-                رمز عبور <i>*</i>
+                {L("رمز عبور")} <i>*</i>
               </span>
               <input name="password" type="password" required autoComplete="current-password" />
             </label>
             <button type="submit" className="ak-btn wide">
-              ورود
+              {L("ورود")}
             </button>
             <small>
-              رمز را فراموش کرده‌اید؟{" "}
+              {L("رمز را فراموش کرده‌اید؟")}{" "}
               <PageLink to="/contact" link={link}>
-                با ما تماس بگیرید
+                {L("با ما تماس بگیرید")}
               </PageLink>
             </small>
           </form>
@@ -644,24 +672,24 @@ function LoginPopup({ view }: { view: View }) {
             <input type="hidden" name="op" value="register" />
             <label>
               <span>
-                نام و نام خانوادگی <i>*</i>
+                {L("نام و نام خانوادگی")} <i>*</i>
               </span>
               <input name="name" required maxLength={80} autoComplete="name" />
             </label>
             <label>
               <span>
-                شماره‌ی موبایل <i>*</i>
+                {L("شماره‌ی موبایل")} <i>*</i>
               </span>
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
             </label>
             <label>
               <span>
-                رمز عبور (دست‌کم ۶ نویسه) <i>*</i>
+                {L("رمز عبور (دست‌کم ۶ نویسه)")} <i>*</i>
               </span>
               <input name="password" type="password" required minLength={6} autoComplete="new-password" />
             </label>
             <button type="submit" className="ak-btn wide">
-              ساخت حساب
+              {L("ساخت حساب")}
             </button>
           </form>
         </div>
@@ -674,10 +702,10 @@ function LoginPopup({ view }: { view: View }) {
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
-  const text = d ? `${fa(d)} روز${h ? ` و ${fa(h)} ساعت` : ""}` : h ? `${fa(h)} ساعت${m ? ` و ${fa(m)} دقیقه` : ""}` : `${fa(Math.max(1, m))} دقیقه`;
+  const text = d ? (h ? Lf("{0} روز و {1} ساعت", fa(d), fa(h)) : Lf("{0} روز", fa(d))) : h ? (m ? Lf("{0} ساعت و {1} دقیقه", fa(h), fa(m)) : Lf("{0} ساعت", fa(h))) : Lf("{0} دقیقه", fa(Math.max(1, m)));
   return (
     <span className="ak-clock">
-      <Svg name="clock" /> {text} تا پایان حراج
+      <Svg name="clock" /> {text} {L("تا پایان حراج")}
     </span>
   );
 }
@@ -685,13 +713,13 @@ function SaleClock({ p }: { p: Product }) {
 /* ───────────── All products / a category ───────────── */
 
 const PER_PAGE = 12;
-const VIEWS: [string, string, string][] = [
-  ["list", "list", "نمایش فهرستی"],
-  ["2", "grid2", "دو ستونه"],
-  ["3", "grid3", "سه ستونه"],
-  ["4", "grid4", "چهار ستونه"],
+const VIEWS = (): [string, string, string][] => [
+  ["list", "list", L("نمایش فهرستی")],
+  ["2", "grid2", L("دو ستونه")],
+  ["3", "grid3", L("سه ستونه")],
+  ["4", "grid4", L("چهار ستونه")],
 ];
-const sizesOf = (p: Product) => (p.options ?? []).find((o) => /وزن|سایز|اندازه|طول/.test(o.name))?.values.map((v) => v.label) ?? p.sizes ?? [];
+const sizesOf = (p: Product) => (p.options ?? []).find((o) => /وزن|سایز|اندازه|طول|weight|size|length/i.test(o.name))?.values.map((v) => v.label) ?? p.sizes ?? [];
 
 /** Hidden fields that keep the other filters when one of them changes. */
 function Keep({ query, skip }: { query: Record<string, string>; skip: string[] }) {
@@ -734,7 +762,7 @@ function SortMenu({ view, here }: { view: View; here: string }) {
   return (
     <details className="ak-sort">
       <summary>
-        مرتب‌سازی: <b>{now[1]}</b>
+        {L("مرتب‌سازی:")} <b>{now[1]}</b>
         <Svg name="down" className="ak-ico ak-caret" />
       </summary>
       <div className="ak-sort-list">
@@ -757,7 +785,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
   const prices = visible(view.shop).map(unitPrice);
   if (!prices.length) return null;
   return (
-    <SideBox title="قیمت">
+    <SideBox title={L("قیمت")}>
       <PriceFilterBox link={view.link} here={here} query={view.visitor.query} prices={prices} buttonClass="ak-btn tiny" />
     </SideBox>
   );
@@ -768,7 +796,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 /** "Arrives between ۲۸ آبان and ۲ آذر": three to seven days from today, in the Persian calendar. */
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
-  return `از فردا، ${faDate(day(1), { weekday: "long", day: "numeric", month: "long" })}`;
+  return Lf("از فردا، {0}", faDate(day(1), { weekday: "long", day: "numeric", month: "long" }));
 }
 
 /** Share links (Telegram and WhatsApp), with the page address the site is published at. */
@@ -778,11 +806,11 @@ function ShareRow({ view, p }: { view: View; p: Product }) {
   if (!has("telegram") && !has("whatsapp")) return null;
   return (
     <p className="ak-meta ak-share">
-      اشتراک‌گذاری:
-      <a href={`https://t.me/share/url?url=&text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label="تلگرام">
+      {L("اشتراک‌گذاری:")}
+      <a href={`https://t.me/share/url?url=&text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label={L("تلگرام")}>
         <Icon name="telegram" className="ak-ico" />
       </a>
-      <a href={`https://wa.me/?text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label="واتس‌اپ">
+      <a href={`https://wa.me/?text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label={L("واتس‌اپ")}>
         <Icon name="whatsapp" className="ak-ico" />
       </a>
     </p>
@@ -796,7 +824,7 @@ function ShareRow({ view, p }: { view: View; p: Product }) {
 function Account(view: View) {
   return (
     <>
-      <Trail view={view} items={[{ label: view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام" }]} />
+      <Trail view={view} items={[{ label: view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام") }]} />
       <section className="ak-wrap ak-sec ak-sec-tight">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
       </section>
@@ -815,7 +843,7 @@ const Kicker = ({ text }: { text: string }) => <small className="ak-kicker">{tex
 function Photo({ src, path, label, className = "" }: { src?: string; path?: string; label?: string; className?: string }) {
   const url = safeUrl(src);
   return (
-    <span className={`ak-photo ${className}`} {...(path ? ed(path, "image", label ?? "عکس") : {})}>
+    <span className={`ak-photo ${className}`} {...(path ? ed(path, "image", label ?? L("عکس")) : {})}>
       {url && <img src={url} alt="" loading="lazy" />}
     </span>
   );
@@ -837,21 +865,27 @@ function Slides({ view }: { view: View }) {
           <div className="ak-slide-text">
             {cats(shop).find((c) => c.id === p.categoryId) && <small>{cats(shop).find((c) => c.id === p.categoryId)!.name}</small>}
             <h2>{p.name}</h2>
+            {templateLocale() === "en" && (
+              <ul className="ak-facts">
+                <li className="ak-count">{String(k + 1).padStart(2, "0")} / {String(list.length).padStart(2, "0")}</li>
+                {["محل", "سال", "متراژ"].map((l) => specOf(p, l)).filter(Boolean).map((v) => <li key={v}>{v}</li>)}
+              </ul>
+            )}
             <p>{stepsOf(p).intro.slice(0, 150)}</p>
             <PageLink to={`/project/${p.id}`} link={link} className="ak-line-link light">
-              دیدن پروژه
+              {L("دیدن پروژه")}
             </PageLink>
           </div>
         </article>
       ))}
-      <nav className="ak-years" aria-label="پروژه‌ها">
+      <nav className="ak-years" aria-label={L("پروژه‌ها")}>
         {list.map((p, k) => (
           <label key={p.id} htmlFor={`ak-s${k}`} className={`s${k}`}>
             {yearOf(p) || fa(k + 1)}
           </label>
         ))}
       </nav>
-      <a href="#ak-intro" className="ak-down" aria-label="پایین">
+      <a href="#ak-intro" className="ak-down" aria-label={L("پایین")}>
         <Svg name="down" />
       </a>
     </section>
@@ -865,16 +899,16 @@ function Intro({ view }: { view: View }) {
   return (
     <section className="ak-wrap ak-sec ak-intro" id="ak-intro">
       <div className="ak-intro-text">
-        <h2 className="ak-h2 ak-ruled" {...ed("site.aboutTitle", "multiline", "تیتر")}>
+        <h2 className="ak-h2 ak-ruled" {...ed("site.aboutTitle", "multiline", L("تیتر"))}>
           {site?.aboutTitle}
         </h2>
-        <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "متن")}>
-          <div className="ak-text" {...ed("site.aboutText", "multiline", "متن")}>
+        <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("متن"))}>
+          <div className="ak-text" {...ed("site.aboutText", "multiline", L("متن"))}>
             <Para text={site?.aboutText} />
           </div>
         </Opt>
         <PageLink to="/about" link={link} className="ak-line-link">
-          بیشتر بخوانید
+          {L("بیشتر بخوانید")}
         </PageLink>
       </div>
       <Photo src={site?.aboutImage} path="site.aboutImage" className="ak-intro-a" />
@@ -898,19 +932,20 @@ function Panorama({ view }: { view: View }) {
         const url = safeUrl(b.link);
         return (
           <div key={b.id} className={`ak-pano-col${k === 0 ? " first" : ""}`}>
-            {safeUrl(b.image) && <img src={safeUrl(b.image)} alt="" loading="lazy" className="ak-pano-pic" {...ed(`${at}.image`, "image", "عکس")} />}
+            {safeUrl(b.image) && <img src={safeUrl(b.image)} alt="" loading="lazy" className="ak-pano-pic" {...ed(`${at}.image`, "image", L("عکس"))} />}
             <div className="ak-pano-text">
-              <h3 {...ed(`${at}.title`, "text", "عنوان")}>{b.title}</h3>
+              {templateLocale() === "en" && <b className="ak-pano-num">{String(k + 1).padStart(2, "0")}</b>}
+              <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{b.title}</h3>
               <div className="ak-pano-more">
                 <div>
-                  {b.text && <p {...ed(`${at}.text`, "text", "متن")}>{b.text}</p>}
+                  {b.text && <p {...ed(`${at}.text`, "text", L("متن"))}>{b.text}</p>}
                   {url ? (
                     <a href={url} {...outside(url)} className="ak-btn ghost light small">
-                      بیشتر بدانید
+                      {L("بیشتر بدانید")}
                     </a>
                   ) : (
                     <PageLink to="/services" link={link} className="ak-btn ghost light small">
-                      بیشتر بدانید
+                      {L("بیشتر بدانید")}
                     </PageLink>
                   )}
                 </div>
@@ -920,8 +955,8 @@ function Panorama({ view }: { view: View }) {
         );
       })}
       {editing && list.length < 4 && (
-        <span className="ak-add" {...ed("site.shop.banners", "newimage", "افزودن خدمت")}>
-          + خدمت
+        <span className="ak-add" {...ed("site.shop.banners", "newimage", L("افزودن خدمت"))}>
+          {L("+ خدمت")}
         </span>
       )}
     </section>
@@ -936,6 +971,7 @@ function PostCards({ view, list, className = "ak-posts" }: { view: View; list: N
         <article key={p.id} className="ak-post">
           <PageLink to={`/blog/${p.id}`} link={view.link} className="ak-photo ak-post-pic">
             {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}
+            {templateLocale() === "en" && p.category && <span className="ak-post-cat">{p.category}</span>}
           </PageLink>
           <h3>
             <PageLink to={`/blog/${p.id}`} link={view.link}>
@@ -956,17 +992,44 @@ function Home(view: View) {
   return (
     <>
       <Slides view={view} />
+      {templateLocale() === "en" && <Figures view={view} />}
       {on("intro") && <Intro view={view} />}
       {on("services") && <Panorama view={view} />}
       {on("blog") && posts.length > 0 && (
         <section className="ak-wrap ak-sec">
-          <Kicker text="بلاگ" />
-          <h2 className="ak-h2">اخبار و ایده‌ها</h2>
+          <Kicker text={L("بلاگ")} />
+          <h2 className="ak-h2">{L("اخبار و ایده‌ها")}</h2>
           <PostCards view={view} list={posts} />
         </section>
       )}
       {on("contact") && <ContactStrip view={view} />}
     </>
+  );
+}
+
+/** English: four figures taken from the site itself — years since the first milestone, projects, milestones, team. */
+function Figures({ view }: { view: View }) {
+  const { shop, ctx } = view;
+  const first = Number((shop.stats ?? [])[0]?.value);
+  const team = (ctx.data.site?.gallery ?? []).length;
+  const rows = [
+    first > 1900 && first <= new Date().getFullYear() ? [`${new Date().getFullYear() - first}+`, "Years designing"] : null,
+    [`${(shop.products ?? []).filter((p) => !p.hidden && !p.trashed).length}`, "Projects shown"],
+    (shop.stats ?? []).length ? [`${(shop.stats ?? []).length}`, "Milestones & awards"] : null,
+    team ? [`${team}`, "People in the studio"] : null,
+  ].filter((r): r is string[] => Boolean(r));
+  if (rows.length < 2) return null;
+  return (
+    <section className="ak-figures">
+      <div className="ak-wrap">
+        {rows.map(([n, l]) => (
+          <div key={l}>
+            <b>{n}</b>
+            <small>{l}</small>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -976,14 +1039,14 @@ function Home(view: View) {
 function PageHero({ img, path, title, titlePath, text, textPath, view }: { img?: string; path: string; title?: string; titlePath?: string; text?: string; textPath?: string; view: View }) {
   return (
     <section className="ak-hero">
-      <span className="ak-hero-pic" {...ed(path, "image", "عکس بالای صفحه")}>
+      <span className="ak-hero-pic" {...ed(path, "image", L("عکس بالای صفحه"))}>
         {safeUrl(img) && <img src={safeUrl(img)} alt="" />}
       </span>
       <div className="ak-wrap ak-hero-in">
-        <h1 {...(titlePath ? ed(titlePath, "text", "تیتر") : {})}>{title}</h1>
+        <h1 {...(titlePath ? ed(titlePath, "text", L("تیتر")) : {})}>{title}</h1>
         {textPath && (
-          <Opt value={text} editing={view.editing} edit={ed(textPath, "text", "متن")}>
-            <p {...ed(textPath, "text", "متن")}>{text}</p>
+          <Opt value={text} editing={view.editing} edit={ed(textPath, "text", L("متن"))}>
+            <p {...ed(textPath, "text", L("متن"))}>{text}</p>
           </Opt>
         )}
       </div>
@@ -995,9 +1058,9 @@ function PageHero({ img, path, title, titlePath, text, textPath, view }: { img?:
 function PageTop({ view, title, items }: { view: View; title: string; items?: { label: string; to?: string }[] }) {
   return (
     <section className="ak-wrap ak-pagetop">
-      <nav className="ak-trail" aria-label="مسیر صفحه">
+      <nav className="ak-trail" aria-label={L("مسیر صفحه")}>
         <PageLink to="/" link={view.link}>
-          خانه
+          {L("خانه")}
         </PageLink>
         {(items ?? [{ label: title }]).map((t, k) => (
           <span key={k}>
@@ -1036,12 +1099,12 @@ function Split({ view, kicker, title, titlePath, text, textPath }: { view: View;
     <section className="ak-wrap ak-sec ak-split">
       <div>
         <Kicker text={kicker} />
-        <h2 className="ak-h2" {...ed(titlePath, "text", "تیتر")}>
+        <h2 className="ak-h2" {...ed(titlePath, "text", L("تیتر"))}>
           {title}
         </h2>
       </div>
-      <Opt value={text} editing={view.editing} edit={ed(textPath, "multiline", "متن")}>
-        <div className="ak-text" {...ed(textPath, "multiline", "متن")}>
+      <Opt value={text} editing={view.editing} edit={ed(textPath, "multiline", L("متن"))}>
+        <div className="ak-text" {...ed(textPath, "multiline", L("متن"))}>
           <Para text={text} />
         </div>
       </Opt>
@@ -1055,9 +1118,9 @@ function Timeline({ view }: { view: View }) {
   if (!list.length) return null;
   return (
     <section className="ak-wrap ak-sec ak-time">
-      <Kicker text="افتخارات" />
+      <Kicker text={L("افتخارات")} />
       <h2 className="ak-h2">
-        {list[list.length - 1]!.value} تا امروز
+        {list[list.length - 1]!.value} {L("تا امروز")}
       </h2>
       <div className="ak-time-box">
         {list.map((s, k) => (
@@ -1075,8 +1138,8 @@ function Timeline({ view }: { view: View }) {
           const at = item("site.shop.stats", s.id);
           return (
             <div key={s.id} className={`ak-time-item y${k}`}>
-              <h3 {...ed(`${at}.label`, "text", "عنوان")}>{s.label}</h3>
-              {s.text && <p {...ed(`${at}.text`, "text", "متن")}>{s.text}</p>}
+              <h3 {...ed(`${at}.label`, "text", L("عنوان"))}>{s.label}</h3>
+              {s.text && <p {...ed(`${at}.text`, "text", L("متن"))}>{s.text}</p>}
             </div>
           );
         })}
@@ -1090,26 +1153,26 @@ function Team({ view }: { view: View }) {
   if (!list.length && !view.editing) return null;
   return (
     <section className="ak-wrap ak-sec">
-      <Kicker text="تیم" />
-      <h2 className="ak-h2">معماران و طراحان ما</h2>
+      <Kicker text={L("تیم")} />
+      <h2 className="ak-h2">{L("معماران و طراحان ما")}</h2>
       <div className="ak-team">
         {list.map((g) => {
           const at = item("site.gallery", g.id);
           return (
             <figure key={g.id} className="ak-member">
               <span className="ak-photo">
-                <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${at}.image`, "image", "عکس")} />
+                <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${at}.image`, "image", L("عکس"))} />
               </span>
               <figcaption>
-                <b {...ed(`${at}.title`, "text", "نام")}>{g.title}</b>
-                <small {...ed(`${at}.description`, "text", "سمت")}>{g.description}</small>
+                <b {...ed(`${at}.title`, "text", L("نام"))}>{g.title}</b>
+                <small {...ed(`${at}.description`, "text", L("سمت"))}>{g.description}</small>
               </figcaption>
             </figure>
           );
         })}
         {view.editing && (
-          <span className="ak-add" {...ed("site.gallery", "newimage", "افزودن عضو تیم")}>
-            + عضو تیم
+          <span className="ak-add" {...ed("site.gallery", "newimage", L("افزودن عضو تیم"))}>
+            {L("+ عضو تیم")}
           </span>
         )}
       </div>
@@ -1122,19 +1185,19 @@ function About(view: View) {
   return (
     <>
       <PageHero view={view} img={shop.lookImage} path="site.shop.lookImage" title={shop.lookTitle} titlePath="site.shop.lookTitle" />
-      <Split view={view} kicker="درباره‌ی ما" title={shop.promoTitle} titlePath="site.shop.promoTitle" text={shop.promoText} textPath="site.shop.promoText" />
+      <Split view={view} kicker={L("درباره‌ی ما")} title={shop.promoTitle} titlePath="site.shop.promoTitle" text={shop.promoText} textPath="site.shop.promoText" />
       <figure className="ak-wrap ak-wide">
         <Photo src={shop.newImage} path="site.shop.newImage" />
-        <Opt value={shop.newTitle} editing={view.editing} edit={ed("site.shop.newTitle", "text", "زیرنویس عکس")}>
-          <figcaption {...ed("site.shop.newTitle", "text", "زیرنویس عکس")}>{shop.newTitle}</figcaption>
+        <Opt value={shop.newTitle} editing={view.editing} edit={ed("site.shop.newTitle", "text", L("زیرنویس عکس"))}>
+          <figcaption {...ed("site.shop.newTitle", "text", L("زیرنویس عکس"))}>{shop.newTitle}</figcaption>
         </Opt>
       </figure>
-      <Split view={view} kicker="رویکرد ما" title={shop.showcaseTitle} titlePath="site.shop.showcaseTitle" text={shop.showcaseText} textPath="site.shop.showcaseText" />
+      <Split view={view} kicker={L("رویکرد ما")} title={shop.showcaseTitle} titlePath="site.shop.showcaseTitle" text={shop.showcaseText} textPath="site.shop.showcaseText" />
       <div className="ak-wrap ak-pair">
         <Photo src={shop.discoverImage} path="site.shop.discoverImage" />
         <Photo src={shop.trendImage} path="site.shop.trendImage" />
       </div>
-      <Split view={view} kicker="فلسفه‌ی ما" title={shop.bestTitle} titlePath="site.shop.bestTitle" text={shop.bestText} textPath="site.shop.bestText" />
+      <Split view={view} kicker={L("فلسفه‌ی ما")} title={shop.bestTitle} titlePath="site.shop.bestTitle" text={shop.bestText} textPath="site.shop.bestText" />
       <Team view={view} />
       <Timeline view={view} />
     </>
@@ -1147,16 +1210,16 @@ function Steps({ view }: { view: View }) {
   if (!list.length) return null;
   return (
     <section className="ak-wrap ak-sec">
-      <Kicker text="روند کار" />
-      <h2 className="ak-h2">از ایده تا اجرا</h2>
+      <Kicker text={L("روند کار")} />
+      <h2 className="ak-h2">{L("از ایده تا اجرا")}</h2>
       <ol className="ak-steps">
         {list.map((x, k) => {
           const at = item("site.shop.perks", x.id);
           return (
             <li key={x.id}>
-              <b className="ak-num">{fa(k + 1).padStart(2, "۰")}</b>
-              <h3 {...ed(`${at}.title`, "text", "عنوان")}>{x.title}</h3>
-              {x.text && <p {...ed(`${at}.text`, "text", "متن")}>{x.text}</p>}
+              <b className="ak-num">{fa(k + 1).padStart(2, templateLocale() === "fa" ? "۰" : "0")}</b>
+              <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{x.title}</h3>
+              {x.text && <p {...ed(`${at}.text`, "text", L("متن"))}>{x.text}</p>}
             </li>
           );
         })}
@@ -1170,7 +1233,7 @@ function ServicesPage(view: View) {
   return (
     <>
       <PageHero view={view} img={shop.heroImage} path="site.shop.heroImage" title={shop.heroTitle} titlePath="site.shop.heroTitle" text={shop.heroText} textPath="site.shop.heroText" />
-      <Split view={view} kicker="خدمات ما" title={shop.discountTitle} titlePath="site.shop.discountTitle" text={shop.newsletterText} textPath="site.shop.newsletterText" />
+      <Split view={view} kicker={L("خدمات ما")} title={shop.discountTitle} titlePath="site.shop.discountTitle" text={shop.newsletterText} textPath="site.shop.newsletterText" />
       <Panorama view={view} />
       <Steps view={view} />
       <ContactStrip view={view} />
@@ -1188,12 +1251,12 @@ function ProjectsPage(view: View) {
     <>
       <section className="ak-wrap ak-projects-top">
         <div>
-          <Kicker text="پروژه‌ها" />
-          <h1 className="ak-h2" {...ed("site.shop.discoverTitle", "text", "تیتر")}>
+          <Kicker text={L("پروژه‌ها")} />
+          <h1 className="ak-h2" {...ed("site.shop.discoverTitle", "text", L("تیتر"))}>
             {shop.discoverTitle}
           </h1>
-          <Opt value={shop.newText} editing={editing} edit={ed("site.shop.newText", "multiline", "متن")}>
-            <div className="ak-text" {...ed("site.shop.newText", "multiline", "متن")}>
+          <Opt value={shop.newText} editing={editing} edit={ed("site.shop.newText", "multiline", L("متن"))}>
+            <div className="ak-text" {...ed("site.shop.newText", "multiline", L("متن"))}>
               <Para text={shop.newText} />
             </div>
           </Opt>
@@ -1201,9 +1264,9 @@ function ProjectsPage(view: View) {
         <Photo src={shop.discoverImage} path="site.shop.discoverImage" className="ak-projects-pic" />
       </section>
       {kinds.length > 1 && (
-        <nav className="ak-wrap ak-kinds" aria-label="نوع پروژه">
+        <nav className="ak-wrap ak-kinds" aria-label={L("نوع پروژه")}>
           <PageLink to="/projects" link={link} current={!q.cat}>
-            همه
+            {L("همه")}
           </PageLink>
           {kinds.map((c) => (
             <PageLink key={c.id} to={`/projects?cat=${c.id}`} link={link} current={q.cat === c.id}>
@@ -1222,7 +1285,7 @@ function ProjectsPage(view: View) {
             </span>
           </PageLink>
         ))}
-        {!list.length && <p className="ak-notice">پروژه‌ای در این دسته نیست.</p>}
+        {!list.length && <p className="ak-notice">{L("پروژه‌ای در این دسته نیست.")}</p>}
       </section>
     </>
   );
@@ -1233,7 +1296,7 @@ function ProjectPage(view: View & { id: string }) {
   const { shop, link } = view;
   const all = projectsOf(shop);
   const p = all.find((x) => x.id === view.id);
-  if (!p) return <Empty view={view} text="این پروژه پیدا نشد." />;
+  if (!p) return <Empty view={view} text={L("این پروژه پیدا نشد.")} />;
   const imgs = p.images.map((u) => safeUrl(u)).filter((u): u is string => Boolean(u));
   const { intro, steps } = stepsOf(p);
   const facts = (p.specs ?? []).filter((s) => s.value.trim()).slice(0, 4);
@@ -1271,7 +1334,7 @@ function ProjectPage(view: View & { id: string }) {
               </ZoomOpen>
               {s ? (
                 <div className="ak-zig-text">
-                  <b className="ak-num">{fa(i + 1).padStart(2, "۰")}</b>
+                  <b className="ak-num">{fa(i + 1).padStart(2, templateLocale() === "fa" ? "۰" : "0")}</b>
                   <h3>{s.title}</h3>
                   {s.text && <p>{s.text}</p>}
                 </div>
@@ -1284,11 +1347,11 @@ function ProjectPage(view: View & { id: string }) {
       </section>
       <section className="ak-wrap ak-sec ak-next">
         <PageLink to="/consult" link={link} className="ak-btn">
-          رزرو جلسه‌ی مشاوره برای پروژه‌ی شما
+          {L("رزرو جلسه‌ی مشاوره برای پروژه‌ی شما")}
         </PageLink>
         {next && next.id !== p.id && (
           <PageLink to={`/project/${next.id}`} link={link} className="ak-line-link">
-            پروژه‌ی بعدی: {next.name}
+            {L("پروژه‌ی بعدی:")} {next.name}
           </PageLink>
         )}
       </section>
@@ -1301,8 +1364,8 @@ function Blog(view: View) {
   const posts = livePosts(view.shop);
   return (
     <section className="ak-wrap ak-sec ak-blog-page">
-      <h1 className="sr-only">بلاگ</h1>
-      {posts.length ? <PostCards view={view} list={posts} className="ak-masonry" /> : <p className="ak-notice">هنوز مطلبی نوشته نشده است.</p>}
+      <h1 className="sr-only">{L("بلاگ")}</h1>
+      {posts.length ? <PostCards view={view} list={posts} className="ak-masonry" /> : <p className="ak-notice">{L("هنوز مطلبی نوشته نشده است.")}</p>}
     </section>
   );
 }
@@ -1318,30 +1381,30 @@ function Post(view: View & { id: string }) {
   return (
     <>
       <section className="ak-hero ak-post-hero">
-        <span className="ak-hero-pic" {...ed(`${at}.image`, "image", "عکس")}>
+        <span className="ak-hero-pic" {...ed(`${at}.image`, "image", L("عکس"))}>
           {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" />}
         </span>
         <div className="ak-wrap ak-hero-in">
           {p.category && <small>{p.category}</small>}
-          <h1 {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</h1>
+          <h1 {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</h1>
           {p.date && <small>{faDate(p.date)}</small>}
         </div>
       </section>
       <section className="ak-wrap ak-sec ak-article">
         <article>
-          <div className="ak-text" {...ed(`${at}.text`, "multiline", "متن")}>
+          <div className="ak-text" {...ed(`${at}.text`, "multiline", L("متن"))}>
             <Para text={p.text} />
           </div>
           {p.author && <p className="ak-sign">{p.author}</p>}
           {related.length > 0 && (
             <div className="ak-related">
-              <h2 className="ak-h3">مطالب مرتبط</h2>
+              <h2 className="ak-h3">{L("مطالب مرتبط")}</h2>
               <PostCards view={view} list={related} className="ak-posts two" />
             </div>
           )}
         </article>
         <aside className="ak-aside">
-          <h3>تازه‌ترین مطالب</h3>
+          <h3>{L("تازه‌ترین مطالب")}</h3>
           {posts
             .filter((x) => x.id !== p.id)
             .slice(0, 4)
@@ -1352,7 +1415,7 @@ function Post(view: View & { id: string }) {
             ))}
           {tags.length > 0 && (
             <>
-              <h3>برچسب‌ها</h3>
+              <h3>{L("برچسب‌ها")}</h3>
               <div className="ak-tags">
                 {tags.map((t) => (
                   <span key={t}>{t}</span>
@@ -1374,8 +1437,8 @@ function Contact(view: View) {
   return (
     <section className="ak-wrap ak-sec ak-contact">
       <aside>
-        <Kicker text="پروژه‌ها" />
-        <h2 className="ak-h3">نمونه‌ی کارهای ما</h2>
+        <Kicker text={L("پروژه‌ها")} />
+        <h2 className="ak-h3">{L("نمونه‌ی کارهای ما")}</h2>
         {some.map((p) => (
           <PageLink key={p.id} to={`/project/${p.id}`} link={link} className="ak-mini">
             <span className="ak-photo">{pic(p) && <img src={pic(p)} alt="" loading="lazy" />}</span>
@@ -1384,11 +1447,11 @@ function Contact(view: View) {
         ))}
       </aside>
       <div>
-        <h1 className="ak-h1" {...ed("site.contactTitle", "text", "تیتر")}>
-          {site?.contactTitle || "تماس با ما"}
+        <h1 className="ak-h1" {...ed("site.contactTitle", "text", L("تیتر"))}>
+          {site?.contactTitle || L("تماس با ما")}
         </h1>
-        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن")}>
-          <p className="ak-muted" {...ed("site.contactText", "multiline", "متن")}>
+        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن"))}>
+          <p className="ak-muted" {...ed("site.contactText", "multiline", L("متن"))}>
             {site?.contactText}
           </p>
         </Opt>
@@ -1408,19 +1471,19 @@ function Contact(view: View) {
         <form method="post" action={link("/_form")} className="ak-form">
           <FormMeta kind="contact" back="/contact" />
           <label>
-            نام شما *
+            {L("نام شما *")}
             <input name="name" required maxLength={80} autoComplete="name" />
           </label>
           <label>
-            ایمیل یا شماره‌ی تماس *
+            {L("ایمیل یا شماره‌ی تماس *")}
             <input name="phone" required maxLength={80} dir="ltr" />
           </label>
           <label>
-            پیام شما *
-            <textarea name="body" required rows={5} maxLength={2000} placeholder="نوع پروژه، متراژ، محل و زمان تقریبی" />
+            {L("پیام شما *")}
+            <textarea name="body" required rows={5} maxLength={2000} placeholder={L("نوع پروژه، متراژ، محل و زمان تقریبی")} />
           </label>
           <button type="submit" className="ak-btn">
-            ارسال
+            {L("ارسال")}
           </button>
         </form>
       </div>
@@ -1428,7 +1491,7 @@ function Contact(view: View) {
   );
 }
 
-const consultSchedule = (): Schedule => ({ ...defaultSchedule(), days: [6, 0, 1, 2, 3], start: "10:00", end: "18:00", slot: 60, capacity: 1, ahead: 21 });
+export const consultSchedule = (): Schedule => ({ ...defaultSchedule(), days: [6, 0, 1, 2, 3], start: "10:00", end: "18:00", slot: 60, capacity: 1, ahead: 21 });
 
 /** A consultation: a day and an hour from the studio's free times, then the person and the project. */
 function Consult(view: View) {
@@ -1437,26 +1500,26 @@ function Consult(view: View) {
   const q = visitor.query;
   return (
     <>
-      <PageTop view={view} title="رزرو جلسه‌ی مشاوره" />
+      <PageTop view={view} title={L("رزرو جلسه‌ی مشاوره")} />
       <section className="ak-wrap ak-sec ak-consult-page">
-        <p className="ak-muted">یک روز و ساعت را انتخاب کنید؛ جلسه حضوری در دفتر یا تلفنی است و برای هماهنگی با شما تماس می‌گیریم.</p>
-        <BookingPicker link={link} path="/consult" schedule={s} taken={visitor.taken ?? {}} query={q} button="ثبت درخواست مشاوره">
+        <p className="ak-muted">{L("یک روز و ساعت را انتخاب کنید؛ جلسه حضوری در دفتر یا تلفنی است و برای هماهنگی با شما تماس می‌گیریم.")}</p>
+        <BookingPicker link={link} path="/consult" schedule={s} taken={visitor.taken ?? {}} query={q} button={L("ثبت درخواست مشاوره")}>
           <label className="half">
-            نام و نام خانوادگی *
+            {L("نام و نام خانوادگی *")}
             <input name="name" required autoComplete="name" maxLength={80} defaultValue={q.name ?? visitor.customer?.name} />
           </label>
           <label className="half">
-            شماره‌ی موبایل *
+            {L("شماره‌ی موبایل *")}
             <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" maxLength={20} defaultValue={q.phone ?? visitor.customer?.phone} />
           </label>
           <label>
-            درباره‌ی پروژه
-            <textarea name="body" rows={3} maxLength={1000} placeholder="نوع کار (معماری، داخلی، بازسازی)، متراژ و محل" />
+            {L("درباره‌ی پروژه")}
+            <textarea name="body" rows={3} maxLength={1000} placeholder={L("نوع کار (معماری، داخلی، بازسازی)، متراژ و محل")} />
           </label>
         </BookingPicker>
         <p className="ak-mine">
           <PageLink to="/track" link={link}>
-            پیگیری درخواست با کد
+            {L("پیگیری درخواست با کد")}
           </PageLink>
         </p>
       </section>
@@ -1467,7 +1530,7 @@ function Consult(view: View) {
 function Track(view: View) {
   return (
     <>
-      <PageTop view={view} title="پیگیری درخواست" />
+      <PageTop view={view} title={L("پیگیری درخواست")} />
       <section className="ak-wrap ak-sec">
         <TrackBooking link={view.link} visitor={view.visitor} />
       </section>
@@ -1476,6 +1539,7 @@ function Track(view: View) {
 }
 
 export function arkaSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(arkaSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`ar-${n}`);
   const ago = (days: number) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
@@ -1662,6 +1726,31 @@ const css = /* css */ `
 .ak-logo { display: inline-flex; align-items: center; flex: none; }
 .ak-logo img { display: block; width: auto; height: 22px; }
 .ak-logo b { font-size: 1.7em; font-weight: 400; letter-spacing: .02em; }
+/* ───── English only (Linea) ───── */
+.ak-linea { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; line-height: 1.1; }
+.ak-linea i { grid-row: 1 / 3; width: 3px; height: 34px; border-radius: 2px; background: currentColor; }
+.ak-linea b { font-size: 1.55em; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.ak-linea small { font-size: .62em; letter-spacing: .18em; text-transform: uppercase; opacity: .75; }
+.ak-facts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; padding: 0; list-style: none; }
+.ak-facts li { padding: 5px 12px; border: 1px solid rgb(255 255 255 / .35); border-radius: 999px; background: rgb(0 0 0 / .25); backdrop-filter: blur(6px); font-size: .82em; letter-spacing: .02em; }
+.ak-facts .ak-count { border-color: transparent; background: #fff; color: #111; font-weight: 700; }
+.ak-figures { background: #111; color: #fff; }
+.ak-figures .ak-wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; padding-block: 38px; }
+.ak-figures div { display: grid; gap: 4px; padding-inline-start: 18px; border-inline-start: 1px solid rgb(255 255 255 / .2); }
+.ak-figures b { font-size: clamp(2em, 3.4cqi, 2.8em); font-weight: 300; letter-spacing: -.02em; }
+.ak-figures small { color: rgb(255 255 255 / .65); font-size: .82em; letter-spacing: .12em; text-transform: uppercase; }
+.ak-pano-num { display: block; margin-bottom: 6px; font-size: 2.2em; font-weight: 200; opacity: .85; }
+.w-page[dir="ltr"] .ak-pano-more { grid-template-rows: 1fr !important; opacity: 1 !important; }
+.w-page[dir="ltr"] .ak-pano-text { background: linear-gradient(0deg, rgb(0 0 0 / .7), transparent 70%); }
+.w-page[dir="ltr"] .ak-post { padding: 10px 10px 16px; border-radius: 18px; background: #fff; box-shadow: 0 14px 34px -22px rgb(0 0 0 / .35); transition: transform .3s, box-shadow .3s; }
+.w-page[dir="ltr"] .ak-post:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -22px rgb(0 0 0 / .45); }
+.w-page[dir="ltr"] .ak-post-pic { position: relative; border-radius: 12px; overflow: hidden; }
+.ak-post-cat { position: absolute; top: 10px; left: 10px; padding: 4px 10px; border-radius: 999px; background: #fff; color: #111; font-size: .72em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ak-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 46px; padding: clamp(24px, 4cqi, 44px); border-radius: 22px; background: radial-gradient(80% 140% at 100% 0%, #3a3a3a, #111 60%); color: #fff; }
+.ak-cta h3 { margin: 0 0 6px; font-size: clamp(1.4em, 2.6cqi, 2.1em); font-weight: 400; }
+.ak-cta p { margin: 0; color: rgb(255 255 255 / .7); }
+.ak-strip .ak-cta .ak-btn { background: #fff !important; color: #111 !important; border-color: #fff !important; }
+
 .ak-nav { display: flex; align-items: center; gap: clamp(14px, 2cqi, 30px); margin-inline: auto; font-size: .86em; font-weight: 500; }
 .ak-nav-item { position: relative; }
 .ak-nav-item > a { display: inline-flex; align-items: center; gap: 3px; padding: 26px 0; transition: color .2s; }
@@ -2272,6 +2361,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.ak-q-in:nth-of-type(${n}):checked ~ .ak-q-list > 
 .ak-logo img { display: block; height: 34px; width: auto; }
 .ak-head.on-photo .ak-logo img { filter: brightness(0) invert(1); }
 .ak-logo b { padding: 6px 14px; border: 1px solid currentColor; font-weight: 500; }
+.ak-logo .ak-linea b { padding: 0; border: 0; }
 .ak-nav { display: flex; align-items: center; gap: clamp(16px, 2.4cqi, 36px); margin-inline-start: auto; font-size: .92em; font-weight: 400; }
 .ak-nav-item > a { padding: 30px 0; color: inherit; }
 .ak-nav-item > a::after { height: 1px; background: currentColor; }
