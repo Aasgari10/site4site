@@ -59,7 +59,7 @@ export function SiteOrdersAdmin() {
         <div className="row gap wrap">
           <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="وضعیت">
             <option value="">همه‌ی وضعیت‌ها</option>
-            {Object.entries(SITE_ORDER_STATUS).map(([value, { label }]) => (
+            {Object.entries(SITE_ORDER_STATUS()).map(([value, { label }]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -210,7 +210,7 @@ function OrderDetail({ order, onChange, onClose }: { order: AdminSiteOrder; onCh
           <label className="field">
             <span>وضعیت (مشتری می‌بیند)</span>
             <select value={order.status} disabled={busy} onChange={(e) => void setStatus(e.target.value as SiteOrderStatus)}>
-              {Object.entries(SITE_ORDER_STATUS).map(([value, { label }]) => (
+              {Object.entries(SITE_ORDER_STATUS()).map(([value, { label }]) => (
                 <option key={value} value={value}>
                   {label}
                 </option>

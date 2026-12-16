@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { allVariantKeys, formatToman, productOptions, type Product } from "@rb/schema";
 import { Field, MoneyInput, readNumber, showNumber } from "./fields";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 type Option = NonNullable<Product["options"]>[number];
 type Variant = NonNullable<Product["variants"]>[number];
@@ -27,14 +28,14 @@ export function OptionsEditor({ p, onChange }: { p: Product; onChange: (patch: P
 
   return (
     <div className="shm-options">
-      <h4>انتخاب‌های محصول</h4>
-      <p className="muted">مثلاً رنگ و سایز، یا رنگ و حافظه (حداکثر دو نوع). برای هر ترکیب می‌توانید قیمت و موجودی جدا بگذارید.</p>
+      <h4>{P("انتخاب‌های محصول")}</h4>
+      <p className="muted">{P("مثلاً رنگ و سایز، یا رنگ و حافظه (حداکثر دو نوع). برای هر ترکیب می‌توانید قیمت و موجودی جدا بگذارید.")}</p>
       {options.map((o, k) => (
         <OptionRow key={k} option={o} onChange={(patch) => setOption(k, patch)} onRemove={() => save(options.filter((_, i) => i !== k))} />
       ))}
       {options.length < 2 && (
-        <button type="button" className="btn ghost small" onClick={() => save([...options, { name: options.length ? "سایز" : "رنگ", values: [] }])}>
-          + نوع انتخاب {options.length ? "دوم" : ""}
+        <button type="button" className="btn ghost small" onClick={() => save([...options, { name: options.length ? P("سایز") : P("رنگ"), values: [] }])}>
+          {P("+ نوع انتخاب")} {options.length ? P("دوم") : ""}
         </button>
       )}
       <VariantTable p={{ ...p, options: options.length ? options : undefined, sizes: undefined }} onChange={(variants) => onChange({ variants })} />
@@ -55,13 +56,13 @@ function OptionRow({ option, onChange, onRemove }: { option: Option; onChange: (
   return (
     <div className="shm-option">
       <div className="row gap wrap">
-        <input className="shm-option-name" value={option.name} maxLength={30} placeholder="نام (مثلاً رنگ)" aria-label="نام این نوع انتخاب" onChange={(e) => onChange({ name: e.target.value })} />
+        <input className="shm-option-name" value={option.name} maxLength={30} placeholder={P("نام (مثلاً رنگ)")} aria-label={P("نام این نوع انتخاب")} onChange={(e) => onChange({ name: e.target.value })} />
         <label className="shm-inline">
           <input type="checkbox" checked={withColor} onChange={(e) => setWithColor(e.target.checked)} />
-          با نمونه‌ی رنگ
+          {P("با نمونه‌ی رنگ")}
         </label>
         <button type="button" className="btn ghost small danger" onClick={() => window.confirm(`«${option.name || "این انتخاب"}» و قیمت‌های ترکیب‌هایش حذف شود؟`) && onRemove()}>
-          حذف
+          {P("حذف")}
         </button>
       </div>
       <div className="shm-chips">
@@ -83,8 +84,8 @@ function OptionRow({ option, onChange, onRemove }: { option: Option; onChange: (
           <input
             value={label}
             maxLength={30}
-            placeholder="مقدار تازه، مثلاً مشکی یا XL"
-            aria-label="مقدار تازه"
+            placeholder={P("مقدار تازه، مثلاً مشکی یا XL")}
+            aria-label={P("مقدار تازه")}
             onChange={(e) => setLabel(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
@@ -93,9 +94,9 @@ function OptionRow({ option, onChange, onRemove }: { option: Option; onChange: (
               }
             }}
           />
-          {withColor && <input type="color" value={color} aria-label="رنگ مقدار تازه" onChange={(e) => setColor(e.target.value)} />}
+          {withColor && <input type="color" value={color} aria-label={P("رنگ مقدار تازه")} onChange={(e) => setColor(e.target.value)} />}
           <button type="button" className="btn small" onClick={add}>
-            افزودن
+            {P("افزودن")}
           </button>
         </div>
       )}
@@ -120,9 +121,9 @@ function VariantTable({ p, onChange }: { p: Product; onChange: (variants: Varian
       <table>
         <thead>
           <tr>
-            <th>ترکیب</th>
-            <th>قیمت</th>
-            <th>موجودی</th>
+            <th>{P("ترکیب")}</th>
+            <th>{P("قیمت")}</th>
+            <th>{P("موجودی")}</th>
           </tr>
         </thead>
         <tbody>
@@ -132,14 +133,14 @@ function VariantTable({ p, onChange }: { p: Product; onChange: (variants: Varian
               <tr key={key}>
                 <td>{key}</td>
                 <td>
-                  <MoneyInput value={v?.price} placeholder={formatToman(p.price)} onChange={(n) => set(key, { price: n })} />
+                  <MoneyInput value={v?.price} placeholder={formatToman(p.price, panelLang())} onChange={(n) => set(key, { price: n })} />
                 </td>
                 <td>
                   <input
                     key={`${key}:${v?.stock ?? ""}`}
                     inputMode="numeric"
                     defaultValue={v?.stock === undefined ? "" : String(v.stock)}
-                    placeholder={p.stock === undefined ? "نامحدود" : showNumber(p.stock)}
+                    placeholder={p.stock === undefined ? P("نامحدود") : showNumber(p.stock)}
                     aria-label={`موجودی ${key}`}
                     onBlur={(e) => {
                       const n = readNumber(e.target.value);
@@ -152,7 +153,7 @@ function VariantTable({ p, onChange }: { p: Product; onChange: (variants: Varian
           })}
         </tbody>
       </table>
-      <small className="muted">خانه‌ی خالی: همان قیمت و موجودی کلی محصول · موجودی ۰: آن ترکیب ناموجود است. حراج محصول به همان نسبت روی همه‌ی ترکیب‌ها اعمال می‌شود.</small>
+      <small className="muted">{P("خانه‌ی خالی: همان قیمت و موجودی کلی محصول · موجودی ۰: آن ترکیب ناموجود است. حراج محصول به همان نسبت روی همه‌ی ترکیب‌ها اعمال می‌شود.")}</small>
     </div>
   );
 }
@@ -166,19 +167,19 @@ export function SpecsEditor({ p, onChange }: { p: Product; onChange: (patch: Par
   const set = (k: number, patch: Partial<Spec>) => save(specs.map((s, i) => (i === k ? { ...s, ...patch } : s)));
   return (
     <div className="shm-specs">
-      <h4>مشخصات فنی</h4>
+      <h4>{P("مشخصات فنی")}</h4>
       {specs.map((s, k) => (
         <div key={k} className="row gap">
-          <input value={s.label} maxLength={40} placeholder="عنوان (مثلاً برند)" aria-label="عنوان مشخصه" onChange={(e) => set(k, { label: e.target.value })} />
-          <input value={s.value} maxLength={80} placeholder="مقدار" aria-label="مقدار مشخصه" onChange={(e) => set(k, { value: e.target.value })} />
-          <button type="button" className="btn ghost small danger" aria-label="حذف مشخصه" onClick={() => save(specs.filter((_, i) => i !== k))}>
+          <input value={s.label} maxLength={40} placeholder={P("عنوان (مثلاً برند)")} aria-label={P("عنوان مشخصه")} onChange={(e) => set(k, { label: e.target.value })} />
+          <input value={s.value} maxLength={80} placeholder={P("مقدار")} aria-label={P("مقدار مشخصه")} onChange={(e) => set(k, { value: e.target.value })} />
+          <button type="button" className="btn ghost small danger" aria-label={P("حذف مشخصه")} onClick={() => save(specs.filter((_, i) => i !== k))}>
             ×
           </button>
         </div>
       ))}
       {specs.length < 12 && (
         <button type="button" className="btn ghost small" onClick={() => save([...specs, { label: "", value: "" }])}>
-          + مشخصه‌ی جدید
+          {P("+ مشخصه‌ی جدید")}
         </button>
       )}
     </div>
@@ -200,7 +201,7 @@ export function DateTimeInput({ value, onChange }: { value?: string; onChange: (
       <input type="datetime-local" dir="ltr" value={toLocalInput(value)} onChange={(e) => onChange(fromLocalInput(e.target.value))} />
       {value && (
         <button type="button" className="btn ghost small" onClick={() => onChange(undefined)}>
-          بدون پایان
+          {P("بدون پایان")}
         </button>
       )}
     </span>
@@ -211,7 +212,7 @@ export function DateTimeInput({ value, onChange }: { value?: string; onChange: (
 export function SaleEndField({ p, onChange }: { p: Product; onChange: (patch: Partial<Product>) => void }) {
   if (p.salePrice === undefined) return null;
   return (
-    <Field label="پایان حراج" hint="اگر تعیین شود، روی سایت شمارش معکوس نمایش داده می‌شود و بعد از آن قیمت اصلی برمی‌گردد.">
+    <Field label={P("پایان حراج")} hint={P("اگر تعیین شود، روی سایت شمارش معکوس نمایش داده می‌شود و بعد از آن قیمت اصلی برمی‌گردد.")}>
       <DateTimeInput value={p.saleEndsAt} onChange={(saleEndsAt) => onChange({ saleEndsAt })} />
     </Field>
   );

@@ -5,6 +5,7 @@
 import type { ResumeData, Shop } from "@rb/schema";
 import { newId } from "../editor/list";
 import { ImagePicker } from "./fields";
+import { P, Pf, pnum } from "./panelLang";
 
 type Site = NonNullable<ResumeData["site"]>;
 type Perk = NonNullable<Shop["perks"]>[number];
@@ -26,17 +27,19 @@ function moved<T>(list: T[], k: number, by: -1 | 1): T[] {
 function Order({ k, count, onMove }: { k: number; count: number; onMove: (by: -1 | 1) => void }) {
   return (
     <>
-      <button type="button" className="btn ghost small" disabled={k === 0} aria-label="بالاتر" onClick={() => onMove(-1)}>
+      <button type="button" className="btn ghost small" disabled={k === 0} aria-label={P("بالاتر")} onClick={() => onMove(-1)}>
         ↑
       </button>
-      <button type="button" className="btn ghost small" disabled={k === count - 1} aria-label="پایین‌تر" onClick={() => onMove(1)}>
+      <button type="button" className="btn ghost small" disabled={k === count - 1} aria-label={P("پایین‌تر")} onClick={() => onMove(1)}>
         ↓
       </button>
     </>
   );
 }
 
-export function Extras({ data, onData, shop, setShop, menu, sections = { perks: "✨ ویژگی‌های فروشگاه", brands: "🏷 برندهای محبوب", trust: "💳 آرم‌های پایین صفحه" } }: Props) {
+export function Extras({ data, onData, shop, setShop, menu, sections: given = { perks: "✨ ویژگی‌های فروشگاه", brands: "🏷 برندهای محبوب", trust: "💳 آرم‌های پایین صفحه" } }: Props) {
+  // headings come from the template (in Persian) and are shown in the panel's language
+  const sections = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, v && P(v)])) as Sections;
   const stats = shop.stats ?? [];
   const saveStats = (next: Stat[]) => setShop({ stats: next.length ? next : undefined });
   const perks = shop.perks ?? [];
@@ -51,23 +54,23 @@ export function Extras({ data, onData, shop, setShop, menu, sections = { perks: 
       {sections.perks && (
       <>
       <h3>{sections.perks}</h3>
-      <p className="muted">جمله‌های کوتاه مثل «ارسال رایگان» یا «تضمین کیفیت» (حداکثر ۶ تا؛ بیشتر قالب‌ها ۴ تای اول را نشان می‌دهند، قالب آتلیه هر ۶ تا را با عنوان «خدمات ما»). بعضی قالب‌ها کنار هرکدام آیکون هم نشان می‌دهند.</p>
+      <p className="muted">{P("جمله‌های کوتاه مثل «ارسال رایگان» یا «تضمین کیفیت» (حداکثر ۶ تا؛ بیشتر قالب‌ها ۴ تای اول را نشان می‌دهند، قالب آتلیه هر ۶ تا را با عنوان «خدمات ما»). بعضی قالب‌ها کنار هرکدام آیکون هم نشان می‌دهند.")}</p>
       {perks.map((x, k) => (
         <div key={x.id} className="shm-faq">
-          <input value={x.title} maxLength={60} placeholder="عنوان" aria-label="عنوان ویژگی" onChange={(e) => savePerks(perks.map((p) => (p.id === x.id ? { ...p, title: e.target.value } : p)))} />
-          <input value={x.text ?? ""} maxLength={200} placeholder="توضیح کوتاه (اختیاری)" aria-label="توضیح ویژگی" onChange={(e) => savePerks(perks.map((p) => (p.id === x.id ? { ...p, text: e.target.value || undefined } : p)))} />
+          <input value={x.title} maxLength={60} placeholder={P("عنوان")} aria-label={P("عنوان ویژگی")} onChange={(e) => savePerks(perks.map((p) => (p.id === x.id ? { ...p, title: e.target.value } : p)))} />
+          <input value={x.text ?? ""} maxLength={200} placeholder={P("توضیح کوتاه (اختیاری)")} aria-label={P("توضیح ویژگی")} onChange={(e) => savePerks(perks.map((p) => (p.id === x.id ? { ...p, text: e.target.value || undefined } : p)))} />
           <div className="row gap wrap">
-            <ImagePicker value={x.image} label="آیکون (اختیاری)" onChange={(url) => savePerks(perks.map((p) => (p.id === x.id ? { ...p, image: url } : p)))} />
+            <ImagePicker value={x.image} label={P("آیکون (اختیاری)")} onChange={(url) => savePerks(perks.map((p) => (p.id === x.id ? { ...p, image: url } : p)))} />
             <Order k={k} count={perks.length} onMove={(by) => savePerks(moved(perks, k, by))} />
             <button type="button" className="btn ghost small danger" onClick={() => savePerks(perks.filter((p) => p.id !== x.id))}>
-              حذف
+              {P("حذف")}
             </button>
           </div>
         </div>
       ))}
       {perks.length < 6 && (
-        <button type="button" className="btn small" onClick={() => savePerks([...perks, { id: newId(), title: "ویژگی جدید" }])}>
-          + ویژگی جدید
+        <button type="button" className="btn small" onClick={() => savePerks([...perks, { id: newId(), title: P("ویژگی جدید") }])}>
+          {P("+ ویژگی جدید")}
         </button>
       )}
 
@@ -77,25 +80,25 @@ export function Extras({ data, onData, shop, setShop, menu, sections = { perks: 
       {sections.stats && (
         <>
           <h3>{sections.stats}</h3>
-          <p className="muted">ردیف اعداد صفحه‌ها، مثل «۲۵۰ نوع قهوه» (حداکثر ۶ تا).</p>
+          <p className="muted">{P("ردیف اعداد صفحه‌ها، مثل «۲۵۰ نوع قهوه» (حداکثر ۶ تا).")}</p>
           {stats.map((x, k) => (
             <div key={x.id} className="shm-faq">
               <div className="row gap">
-                <input value={x.value} maxLength={20} placeholder="عدد" aria-label="عدد" style={{ maxWidth: 110 }} onChange={(e) => saveStats(stats.map((t) => (t.id === x.id ? { ...t, value: e.target.value } : t)))} />
-                <input value={x.label} maxLength={60} placeholder="عنوان" aria-label="عنوان" onChange={(e) => saveStats(stats.map((t) => (t.id === x.id ? { ...t, label: e.target.value } : t)))} />
+                <input value={x.value} maxLength={20} placeholder={P("عدد")} aria-label={P("عدد")} style={{ maxWidth: 110 }} onChange={(e) => saveStats(stats.map((t) => (t.id === x.id ? { ...t, value: e.target.value } : t)))} />
+                <input value={x.label} maxLength={60} placeholder={P("عنوان")} aria-label={P("عنوان")} onChange={(e) => saveStats(stats.map((t) => (t.id === x.id ? { ...t, label: e.target.value } : t)))} />
               </div>
-              <input value={x.text ?? ""} maxLength={160} placeholder="توضیح کوتاه (اختیاری)" aria-label="توضیح" onChange={(e) => saveStats(stats.map((t) => (t.id === x.id ? { ...t, text: e.target.value || undefined } : t)))} />
+              <input value={x.text ?? ""} maxLength={160} placeholder={P("توضیح کوتاه (اختیاری)")} aria-label={P("توضیح")} onChange={(e) => saveStats(stats.map((t) => (t.id === x.id ? { ...t, text: e.target.value || undefined } : t)))} />
               <div className="row gap">
                 <Order k={k} count={stats.length} onMove={(by) => saveStats(moved(stats, k, by))} />
                 <button type="button" className="btn ghost small danger" onClick={() => saveStats(stats.filter((t) => t.id !== x.id))}>
-                  حذف
+                  {P("حذف")}
                 </button>
               </div>
             </div>
           ))}
           {stats.length < 6 && (
             <button type="button" className="btn small" onClick={() => saveStats([...stats, { id: newId(), value: "۱۰۰", label: "عنوان" }])}>
-              + عدد جدید
+              {P("+ عدد جدید")}
             </button>
           )}
         </>
@@ -104,26 +107,26 @@ export function Extras({ data, onData, shop, setShop, menu, sections = { perks: 
       {sections.brands && (
       <>
       <h3>{sections.brands}</h3>
-      <p className="muted">{menu ? "آرم کافه‌ها، برندهای قهوه یا همکارانی که با آن‌ها کار می‌کنید." : "آرم و نام برندهایی که می‌فروشید."}</p>
+      <p className="muted">{menu ? P("آرم کافه‌ها، برندهای قهوه یا همکارانی که با آن‌ها کار می‌کنید.") : P("آرم و نام برندهایی که می‌فروشید.")}</p>
       {brands.map((x, k) => (
         <div key={x.id} className="shm-slide">
           <span className="shm-thumb">{x.image ? <img src={x.image} alt="" /> : "🏷"}</span>
           <div className="shm-slide-fields">
-            <input value={x.name} maxLength={80} placeholder="نام برند" aria-label="نام برند" onChange={(e) => saveBrands(brands.map((b) => (b.id === x.id ? { ...b, name: e.target.value } : b)))} />
-            <input value={x.text ?? ""} maxLength={200} placeholder="یک خط توضیح (اختیاری)" aria-label="توضیح برند" onChange={(e) => saveBrands(brands.map((b) => (b.id === x.id ? { ...b, text: e.target.value || undefined } : b)))} />
+            <input value={x.name} maxLength={80} placeholder={P("نام برند")} aria-label={P("نام برند")} onChange={(e) => saveBrands(brands.map((b) => (b.id === x.id ? { ...b, name: e.target.value } : b)))} />
+            <input value={x.text ?? ""} maxLength={200} placeholder={P("یک خط توضیح (اختیاری)")} aria-label={P("توضیح برند")} onChange={(e) => saveBrands(brands.map((b) => (b.id === x.id ? { ...b, text: e.target.value || undefined } : b)))} />
             <div className="row gap wrap">
-              <ImagePicker value={x.image} label="انتخاب آرم" onChange={(url) => saveBrands(brands.map((b) => (b.id === x.id ? { ...b, image: url } : b)))} />
+              <ImagePicker value={x.image} label={P("انتخاب آرم")} onChange={(url) => saveBrands(brands.map((b) => (b.id === x.id ? { ...b, image: url } : b)))} />
               <Order k={k} count={brands.length} onMove={(by) => saveBrands(moved(brands, k, by))} />
               <button type="button" className="btn ghost small danger" onClick={() => window.confirm(`برند «${x.name}» حذف شود؟`) && saveBrands(brands.filter((b) => b.id !== x.id))}>
-                حذف
+                {P("حذف")}
               </button>
             </div>
           </div>
         </div>
       ))}
       {brands.length < 30 && (
-        <button type="button" className="btn small" onClick={() => saveBrands([...brands, { id: newId(), name: "برند جدید", image: "" }])}>
-          + برند جدید
+        <button type="button" className="btn small" onClick={() => saveBrands([...brands, { id: newId(), name: P("برند جدید"), image: "" }])}>
+          {P("+ برند جدید")}
         </button>
       )}
 
@@ -133,18 +136,18 @@ export function Extras({ data, onData, shop, setShop, menu, sections = { perks: 
       {sections.trust && (
       <>
       <h3>{sections.trust}</h3>
-      <p className="muted">آرم روش‌های پرداخت یا نماد اعتماد (مثل اینماد). اگر لینک بگذارید، با کلیک روی آرم باز می‌شود. نماد اعتماد باید به نام خود فروشگاه شما باشد.</p>
+      <p className="muted">{P("آرم روش‌های پرداخت یا نماد اعتماد (مثل اینماد). اگر لینک بگذارید، با کلیک روی آرم باز می‌شود. نماد اعتماد باید به نام خود فروشگاه شما باشد.")}</p>
       {logos.map((x, k) => (
         <div key={x.id} className="shm-slide">
           <span className="shm-thumb">{x.image ? <img src={x.image} alt="" style={{ objectFit: "contain" }} /> : "💳"}</span>
           <div className="shm-slide-fields">
-            <input value={x.title ?? ""} maxLength={60} placeholder="نام (برای نابینایان، اختیاری)" aria-label="نام آرم" onChange={(e) => saveLogos(logos.map((l) => (l.id === x.id ? { ...l, title: e.target.value || undefined } : l)))} />
-            <input dir="ltr" value={x.link ?? ""} maxLength={500} placeholder="https://… (لینک، اختیاری)" aria-label="لینک آرم" onChange={(e) => saveLogos(logos.map((l) => (l.id === x.id ? { ...l, link: e.target.value || undefined } : l)))} />
+            <input value={x.title ?? ""} maxLength={60} placeholder={P("نام (برای نابینایان، اختیاری)")} aria-label={P("نام آرم")} onChange={(e) => saveLogos(logos.map((l) => (l.id === x.id ? { ...l, title: e.target.value || undefined } : l)))} />
+            <input dir="ltr" value={x.link ?? ""} maxLength={500} placeholder={P("https://… (لینک، اختیاری)")} aria-label={P("لینک آرم")} onChange={(e) => saveLogos(logos.map((l) => (l.id === x.id ? { ...l, link: e.target.value || undefined } : l)))} />
             <div className="row gap wrap">
-              <ImagePicker value={x.image} label="انتخاب آرم" onChange={(url) => saveLogos(logos.map((l) => (l.id === x.id ? { ...l, image: url } : l)))} />
+              <ImagePicker value={x.image} label={P("انتخاب آرم")} onChange={(url) => saveLogos(logos.map((l) => (l.id === x.id ? { ...l, image: url } : l)))} />
               <Order k={k} count={logos.length} onMove={(by) => saveLogos(moved(logos, k, by))} />
               <button type="button" className="btn ghost small danger" onClick={() => saveLogos(logos.filter((l) => l.id !== x.id))}>
-                حذف
+                {P("حذف")}
               </button>
             </div>
           </div>
@@ -152,7 +155,7 @@ export function Extras({ data, onData, shop, setShop, menu, sections = { perks: 
       ))}
       {logos.length < 8 && (
         <button type="button" className="btn small" onClick={() => saveLogos([...logos, { id: newId(), image: "" }])}>
-          + آرم جدید
+          {P("+ آرم جدید")}
         </button>
       )}
       </>

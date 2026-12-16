@@ -7,6 +7,7 @@ import { useState } from "react";
 import { GYM_FIXED, gymDefaults, todayTehran, type Product, type Schedule, type Shop } from "@rb/schema";
 import { Field } from "./fields";
 import { WEEKDAYS, jalaliHint } from "./StudioPanel";
+import { P, Pf, pnum } from "./panelLang";
 
 export function GymSchedule({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) => void }) {
   const s: Schedule = { ...gymDefaults(), ...shop.schedule, ...GYM_FIXED };
@@ -17,13 +18,13 @@ export function GymSchedule({ shop, setShop }: { shop: Shop; setShop: (s: Partia
   return (
     <div className="shm-studio">
       <p className="muted">
-        هر کلاس محصولی از دسته‌ی «کلاس‌ها» است با روزها و ساعت‌های ثابت هفتگی (در فرم همان محصول، بخش «جلسه‌های هفتگی»). بازدیدکننده از «رزرو آنلاین» یک جلسه را رزرو می‌کند؛ ظرفیت هر جلسه «موجودی» همان
-        کلاس است (خالی: عدد پیش‌فرض پایین). تغییرها بعد از «انتشار» در سایت اعمال می‌شود.
+        {P("هر کلاس محصولی از دسته‌ی «کلاس‌ها» است با روزها و ساعت‌های ثابت هفتگی (در فرم همان محصول، بخش «جلسه‌های هفتگی»). بازدیدکننده از «رزرو آنلاین» یک جلسه را رزرو می‌کند؛ ظرفیت هر جلسه «موجودی» همان")}
+        {P("کلاس است (خالی: عدد پیش‌فرض پایین). تغییرها بعد از «انتشار» در سایت اعمال می‌شود.")}
       </p>
       <div className="shm-sched">
-        <Field label="دسته‌ی کلاس‌ها" hint="محصولات این دسته کارت کلاس می‌شوند و در برنامه‌ی هفتگی می‌آیند.">
+        <Field label={P("دسته‌ی کلاس‌ها")} hint={P("محصولات این دسته کارت کلاس می‌شوند و در برنامه‌ی هفتگی می‌آیند.")}>
           <select value={shop.showcaseCategoryId ?? ""} onChange={(e) => setShop({ showcaseCategoryId: e.target.value || undefined })}>
-            <option value="">— انتخاب کنید —</option>
+            <option value="">{P("— انتخاب کنید —")}</option>
             {cats.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -31,9 +32,9 @@ export function GymSchedule({ shop, setShop }: { shop: Shop; setShop: (s: Partia
             ))}
           </select>
         </Field>
-        <Field label="دسته‌ی اشتراک‌ها (تعرفه‌ها)" hint="محصولات این دسته جدول تعرفه می‌شوند؛ ویژگی‌ها را در «مشخصات» بنویسید و برای نداشتن، مقدار «ندارد» بگذارید.">
+        <Field label={P("دسته‌ی اشتراک‌ها (تعرفه‌ها)")} hint={P("محصولات این دسته جدول تعرفه می‌شوند؛ ویژگی‌ها را در «مشخصات» بنویسید و برای نداشتن، مقدار «ندارد» بگذارید.")}>
           <select value={shop.plansCategoryId ?? ""} onChange={(e) => setShop({ plansCategoryId: e.target.value || undefined })}>
-            <option value="">— انتخاب کنید —</option>
+            <option value="">{P("— انتخاب کنید —")}</option>
             {cats.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -42,9 +43,9 @@ export function GymSchedule({ shop, setShop }: { shop: Shop; setShop: (s: Partia
           </select>
         </Field>
       </div>
-      <h3>روزهای باز باشگاه</h3>
+      <h3>{P("روزهای باز باشگاه")}</h3>
       <div className="shm-row">
-        {WEEKDAYS.map(([d, label]) => (
+        {WEEKDAYS().map(([d, label]) => (
           <label key={d} className="shm-sell">
             <input type="checkbox" checked={s.days.includes(d)} onChange={(e) => save({ days: e.target.checked ? [...s.days, d] : s.days.filter((x) => x !== d) })} />
             {label}
@@ -52,31 +53,31 @@ export function GymSchedule({ shop, setShop }: { shop: Shop; setShop: (s: Partia
         ))}
       </div>
       <div className="shm-sched">
-        <Field label="ظرفیت پیش‌فرض هر جلسه" hint="برای کلاسی که «موجودی» ندارد.">
+        <Field label={P("ظرفیت پیش‌فرض هر جلسه")} hint={P("برای کلاسی که «موجودی» ندارد.")}>
           <input type="number" min={1} max={500} value={s.capacity} onChange={(e) => save({ capacity: Math.max(1, Math.min(500, Number(e.target.value) || 1)) })} />
         </Field>
-        <Field label="رزرو تا چند روز آینده">
+        <Field label={P("رزرو تا چند روز آینده")}>
           <input type="number" min={1} max={60} value={s.ahead} onChange={(e) => save({ ahead: Math.max(1, Math.min(60, Number(e.target.value) || 14)) })} />
         </Field>
       </div>
-      <h3>روزهای تعطیل</h3>
+      <h3>{P("روزهای تعطیل")}</h3>
       <div className="shm-row">
-        <input type="date" value={closedDay} min={today} onChange={(e) => setClosedDay(e.target.value)} aria-label="روز تعطیل" />
+        <input type="date" value={closedDay} min={today} onChange={(e) => setClosedDay(e.target.value)} aria-label={P("روز تعطیل")} />
         {closedDay && <span className="muted">{jalaliHint(closedDay)}</span>}
         <button type="button" className="btn small" disabled={!closedDay || s.closed.includes(closedDay)} onClick={() => (save({ closed: [...s.closed, closedDay].sort() }), setClosedDay(""))}>
-          + افزودن روز تعطیل
+          {P("+ افزودن روز تعطیل")}
         </button>
       </div>
       <div className="shm-row">
         {s.closed.filter((d) => d >= today).map((d) => (
           <span key={d} className="shm-chip">
             {jalaliHint(d)}
-            <button type="button" aria-label="حذف" onClick={() => save({ closed: s.closed.filter((x) => x !== d) })}>
+            <button type="button" aria-label={P("حذف")} onClick={() => save({ closed: s.closed.filter((x) => x !== d) })}>
               ✕
             </button>
           </span>
         ))}
-        {!s.closed.some((d) => d >= today) && <span className="muted">روز تعطیلی ثبت نشده است.</span>}
+        {!s.closed.some((d) => d >= today) && <span className="muted">{P("روز تعطیلی ثبت نشده است.")}</span>}
       </div>
     </div>
   );
@@ -94,26 +95,26 @@ export function SessionsEditor({ p, onChange }: { p: Product; onChange: (patch: 
   const set = (next: NonNullable<Product["sessions"]>) => onChange({ sessions: next.length ? next : undefined });
   return (
     <div className="shm-sessions">
-      <h4>جلسه‌های هفتگی کلاس</h4>
-      <p className="muted">هر ردیف یک جلسه در هفته است؛ در برنامه‌ی هفتگی سایت می‌آید و قابل رزرو است.</p>
+      <h4>{P("جلسه‌های هفتگی کلاس")}</h4>
+      <p className="muted">{P("هر ردیف یک جلسه در هفته است؛ در برنامه‌ی هفتگی سایت می‌آید و قابل رزرو است.")}</p>
       {list.map((x, k) => (
         <div key={k} className="shm-row">
-          <select value={x.day} onChange={(e) => set(list.map((y, i) => (i === k ? { ...y, day: Number(e.target.value) } : y)))} aria-label="روز">
-            {WEEKDAYS.map(([d, label]) => (
+          <select value={x.day} onChange={(e) => set(list.map((y, i) => (i === k ? { ...y, day: Number(e.target.value) } : y)))} aria-label={P("روز")}>
+            {WEEKDAYS().map(([d, label]) => (
               <option key={d} value={d}>
                 {label}
               </option>
             ))}
           </select>
-          <input type="time" value={x.time} step={900} onChange={(e) => /^\d\d:\d\d$/.test(e.target.value) && set(list.map((y, i) => (i === k ? { ...y, time: quarter(e.target.value) } : y)))} aria-label="ساعت" />
+          <input type="time" value={x.time} step={900} onChange={(e) => /^\d\d:\d\d$/.test(e.target.value) && set(list.map((y, i) => (i === k ? { ...y, time: quarter(e.target.value) } : y)))} aria-label={P("ساعت")} />
           <button type="button" className="btn ghost small" onClick={() => set(list.filter((_, i) => i !== k))}>
-            حذف
+            {P("حذف")}
           </button>
         </div>
       ))}
       {list.length < 28 && (
         <button type="button" className="btn small" onClick={() => set([...list, { day: 6, time: "18:00" }])}>
-          + افزودن جلسه
+          {P("+ افزودن جلسه")}
         </button>
       )}
     </div>
@@ -125,7 +126,7 @@ export function CategoryRoles({ shop, setShop, first, firstHint, second }: { sho
   const cats = shop.categories ?? [];
   const pick = (value: string | undefined, onPick: (v: string | undefined) => void) => (
     <select value={value ?? ""} onChange={(e) => onPick(e.target.value || undefined)}>
-      <option value="">— انتخاب کنید —</option>
+      <option value="">{P("— انتخاب کنید —")}</option>
       {cats.map((c) => (
         <option key={c.id} value={c.id}>
           {c.name}
@@ -138,7 +139,7 @@ export function CategoryRoles({ shop, setShop, first, firstHint, second }: { sho
       <Field label={first} hint={firstHint}>
         {pick(shop.showcaseCategoryId, (v) => setShop({ showcaseCategoryId: v }))}
       </Field>
-      <Field label={second} hint="ویژگی‌های هر پکیج را در «مشخصات» بنویسید؛ برای نداشتن، مقدار «ندارد» بگذارید.">
+      <Field label={second} hint={P("ویژگی‌های هر پکیج را در «مشخصات» بنویسید؛ برای نداشتن، مقدار «ندارد» بگذارید.")}>
         {pick(shop.plansCategoryId, (v) => setShop({ plansCategoryId: v }))}
       </Field>
     </div>

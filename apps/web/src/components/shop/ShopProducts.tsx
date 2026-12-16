@@ -13,6 +13,7 @@ import { DateTimeInput, OptionsEditor, SaleEndField, SpecsEditor } from "./Produ
 import { Pager, SelectAll, useSelection } from "./ShopOrders";
 import { GoldFields } from "./GoldPanel";
 import { SessionsEditor } from "./GymPanel";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 type Props = { shop: Shop; setShop: (s: Partial<Shop>) => void; onSample?: () => void; focus?: string; resumeId?: string; /** A gold shop: products get weight, karat and wage, priced from the day's rate. */ gold?: boolean; /** A gym: classes get their weekly sessions. */ gym?: boolean; /** A films site: films with their own fields instead of price and stock. */ cinema?: boolean };
 
@@ -21,7 +22,7 @@ type StockFilter = "" | "out" | "low" | "in";
 type Filters = { q: string; cat: string; min?: number; max?: number; sale: boolean; stock: StockFilter; stars: number; hidden: boolean };
 const NO_FILTERS: Filters = { q: "", cat: "", sale: false, stock: "", stars: 0, hidden: false };
 const LOW = 5;
-const PAGE = 30;
+const PAGE = () => (30);
 
 /** Units left: the sum over combinations when they have their own stock; undefined = not tracked. */
 export function stockOf(p: Product): number | undefined {
@@ -54,7 +55,7 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
   const updateMany = (ids: Set<string>, change: (p: Product) => Partial<Product>) => setShop({ products: shop.products.map((p) => (ids.has(p.id) ? { ...p, ...change(p) } : p)) });
   const add = () => {
     const id = newId();
-    setShop({ products: [{ id, name: cinema ? "فیلم جدید" : "محصول جدید", price: 0, images: [], ...(cinema ? { film: {} } : {}), categoryId: f.cat && f.cat !== "-" ? f.cat : shop.categories[0]?.id }, ...shop.products] });
+    setShop({ products: [{ id, name: cinema ? P("فیلم جدید") : P("محصول جدید"), price: 0, images: [], ...(cinema ? { film: {} } : {}), categoryId: f.cat && f.cat !== "-" ? f.cat : shop.categories[0]?.id }, ...shop.products] });
     setEditing(id);
   };
   const live = shop.products.filter((p) => !p.trashed);
@@ -63,15 +64,15 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
   if (live.length === 0)
     return (
       <div className="shm-empty">
-        <h3>{cinema ? "هنوز فیلمی اضافه نکرده‌اید" : "هنوز محصولی اضافه نکرده‌اید"}</h3>
-        <p className="muted">{cinema ? "تا وقتی فیلمی نباشد، پیش‌نمایش فیلم‌های نمونه را نشان می‌دهد. سایت منتشرشده فقط فیلم‌های خودتان را دارد." : "تا وقتی محصولی نباشد، پیش‌نمایش محصولات نمونه را نشان می‌دهد. سایت منتشرشده فقط محصولات خودتان را دارد."}</p>
+        <h3>{cinema ? P("هنوز فیلمی اضافه نکرده‌اید") : P("هنوز محصولی اضافه نکرده‌اید")}</h3>
+        <p className="muted">{cinema ? P("تا وقتی فیلمی نباشد، پیش‌نمایش فیلم‌های نمونه را نشان می‌دهد. سایت منتشرشده فقط فیلم‌های خودتان را دارد.") : P("تا وقتی محصولی نباشد، پیش‌نمایش محصولات نمونه را نشان می‌دهد. سایت منتشرشده فقط محصولات خودتان را دارد.")}</p>
         <div className="row gap">
           <button type="button" className="btn" onClick={add}>
-            {cinema ? "+ افزودن اولین فیلم" : "+ افزودن اولین محصول"}
+            {cinema ? P("+ افزودن اولین فیلم") : P("+ افزودن اولین محصول")}
           </button>
           {onSample && (
             <button type="button" className="btn ghost" onClick={onSample}>
-              {cinema ? "شروع با فیلم‌های نمونه (بعداً عوضشان کنید)" : "شروع با محصولات نمونه (بعداً عوضشان کنید)"}
+              {cinema ? P("شروع با فیلم‌های نمونه (بعداً عوضشان کنید)") : P("شروع با محصولات نمونه (بعداً عوضشان کنید)")}
             </button>
           )}
         </div>
@@ -84,14 +85,14 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
       <div className="shm-edit shm-edit-page">
         <div className="shm-toolbar">
           <button type="button" className="btn ghost small" onClick={() => setEditing(null)}>
-            → {cinema ? "همه‌ی فیلم‌ها" : "همه‌ی محصولات"}
+            → {cinema ? P("همه‌ی فیلم‌ها") : P("همه‌ی محصولات")}
           </button>
           <div className="row gap">
             <button type="button" className="btn ghost small" disabled={index <= 0} onClick={() => setEditing(live[index - 1]!.id)}>
-              {cinema ? "فیلم قبلی" : "محصول قبلی"}
+              {cinema ? P("فیلم قبلی") : P("محصول قبلی")}
             </button>
             <button type="button" className="btn ghost small" disabled={index >= live.length - 1} onClick={() => setEditing(live[index + 1]!.id)}>
-              {cinema ? "فیلم بعدی" : "محصول بعدی"}
+              {cinema ? P("فیلم بعدی") : P("محصول بعدی")}
             </button>
           </div>
         </div>
@@ -147,8 +148,8 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
     name: (a, b) => a.name.localeCompare(b.name, "fa"),
   };
   list.sort(by[sort]);
-  const pages = Math.ceil(list.length / PAGE);
-  const shown = list.slice(page * PAGE, (page + 1) * PAGE);
+  const pages = Math.ceil(list.length / PAGE());
+  const shown = list.slice(page * PAGE(), (page + 1) * PAGE());
   const set = (patch: Partial<Filters>) => {
     setF((x) => ({ ...x, ...patch }));
     setPage(0);
@@ -158,69 +159,69 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
   return (
     <div className="shm-products">
       <div className="shm-toolbar">
-        <input placeholder="جست‌وجوی نام یا توضیحات…" value={f.q} onChange={(e) => set({ q: e.target.value })} />
-        <select value={f.cat} aria-label="دسته" onChange={(e) => set({ cat: e.target.value })}>
-          <option value="">همه‌ی دسته‌ها</option>
+        <input placeholder={P("جست‌وجوی نام یا توضیحات…")} value={f.q} onChange={(e) => set({ q: e.target.value })} />
+        <select value={f.cat} aria-label={P("دسته")} onChange={(e) => set({ cat: e.target.value })}>
+          <option value="">{P("همه‌ی دسته‌ها")}</option>
           {shop.categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
-          <option value="-">بدون دسته</option>
+          <option value="-">{P("بدون دسته")}</option>
         </select>
-        <select value={sort} aria-label="مرتب‌سازی" onChange={(e) => setSort(e.target.value as Sort)}>
-          <option value="new">جدیدترین</option>
-          <option value="best">پرفروش‌ترین</option>
-          <option value="cheap">ارزان‌ترین</option>
-          <option value="dear">گران‌ترین</option>
-          <option value="stock">کمترین موجودی</option>
-          <option value="rating">بیشترین امتیاز</option>
-          <option value="name">نام (الفبا)</option>
+        <select value={sort} aria-label={P("مرتب‌سازی")} onChange={(e) => setSort(e.target.value as Sort)}>
+          <option value="new">{P("جدیدترین")}</option>
+          <option value="best">{P("پرفروش‌ترین")}</option>
+          <option value="cheap">{P("ارزان‌ترین")}</option>
+          <option value="dear">{P("گران‌ترین")}</option>
+          <option value="stock">{P("کمترین موجودی")}</option>
+          <option value="rating">{P("بیشترین امتیاز")}</option>
+          <option value="name">{P("نام (الفبا)")}</option>
         </select>
         <button type="button" className="btn ghost small" aria-expanded={more} onClick={() => setMore(!more)}>
-          فیلترهای بیشتر{filtered ? " •" : ""}
+          {P("فیلترهای بیشتر")}{filtered ? " •" : ""}
         </button>
         <button type="button" className="btn small" onClick={add}>
-          {cinema ? "+ فیلم جدید" : "+ محصول جدید"}
+          {cinema ? P("+ فیلم جدید") : P("+ محصول جدید")}
         </button>
       </div>
       {more && (
         <div className="shm-filters">
-          <Field label="قیمت از">
+          <Field label={P("قیمت از")}>
             <MoneyInput value={f.min} placeholder="۰" onChange={(n) => set({ min: n || undefined })} />
           </Field>
-          <Field label="قیمت تا">
-            <MoneyInput value={f.max} placeholder="نامحدود" onChange={(n) => set({ max: n || undefined })} />
+          <Field label={P("قیمت تا")}>
+            <MoneyInput value={f.max} placeholder={P("نامحدود")} onChange={(n) => set({ max: n || undefined })} />
           </Field>
-          <Field label="موجودی">
+          <Field label={P("موجودی")}>
             <select value={f.stock} onChange={(e) => set({ stock: e.target.value as StockFilter })}>
-              <option value="">همه</option>
-              <option value="in">موجود</option>
-              <option value="low">رو به اتمام ({showNumber(LOW)} یا کمتر)</option>
-              <option value="out">ناموجود</option>
+              <option value="">{P("همه")}</option>
+              <option value="in">{P("موجود")}</option>
+              <option value="low">{P("رو به اتمام (")}{showNumber(LOW)} {P("یا کمتر)")}</option>
+              <option value="out">{P("ناموجود")}</option>
             </select>
           </Field>
-          <Field label="امتیاز مشتری‌ها">
+          <Field label={P("امتیاز مشتری‌ها")}>
             <select value={f.stars} onChange={(e) => set({ stars: Number(e.target.value) })}>
-              <option value={0}>همه</option>
+              <option value={0}>{P("همه")}</option>
               {[4, 3, 2, 1].map((n) => (
                 <option key={n} value={n}>
-                  {showNumber(n)} ستاره و بیشتر
+                  {showNumber(n)} {P("ستاره و بیشتر")}
                 </option>
               ))}
             </select>
           </Field>
           <label className="shm-inline">
             <input type="checkbox" checked={f.sale} onChange={(e) => set({ sale: e.target.checked })} />
-            🔥 فقط حراجی‌ها
+            {P("🔥 فقط حراجی‌ها")}
           </label>
           <label className="shm-inline">
             <input type="checkbox" checked={f.hidden} onChange={(e) => set({ hidden: e.target.checked })} />
-            فقط پنهان‌ها
+            {P("فقط پنهان‌ها")}
           </label>
           {filtered && (
             <button type="button" className="btn ghost small" onClick={() => set(NO_FILTERS)}>
-              حذف فیلترها
+              {P("حذف فیلترها")}
             </button>
           )}
         </div>
@@ -228,12 +229,12 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
       <div className="shm-batch">
         <SelectAll ids={list.map((p) => p.id)} sel={sel} />
         <span className="muted">
-          {showNumber(list.length)} از {showNumber(live.length)} {cinema ? "فیلم" : "محصول"}
+          {showNumber(list.length)} {P("از")} {showNumber(live.length)} {cinema ? P("فیلم") : P("محصول")}
         </span>
       </div>
       {sel.picked.size > 0 && <BatchBar shop={shop} picked={sel.picked} updateMany={updateMany} onDone={sel.clear} />}
       {list.length === 0 ? (
-        <p className="muted shm-hint">{cinema ? "فیلمی با این مشخصات نیست." : "محصولی با این مشخصات نیست."}</p>
+        <p className="muted shm-hint">{cinema ? P("فیلمی با این مشخصات نیست.") : P("محصولی با این مشخصات نیست.")}</p>
       ) : (
         <ul className="shm-prows">
           {shown.map((p) => {
@@ -245,27 +246,27 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
                 <button type="button" className="shm-prow" onClick={() => setEditing(p.id)}>
                   <span className="shm-thumb">{p.images[0] ? <img src={p.images[0]} alt="" /> : "🖼"}</span>
                   <span className="shm-prow-name">
-                    <b>{p.name || "بدون نام"}</b>
-                    <small className="muted">{cats.get(p.categoryId ?? "") ?? "بدون دسته"}</small>
+                    <b>{p.name || P("بدون نام")}</b>
+                    <small className="muted">{cats.get(p.categoryId ?? "") ?? P("بدون دسته")}</small>
                   </span>
                   <span className="shm-prow-price">
-                    {onSale(p) && <s className="muted">{formatToman(p.price)}</s>}
-                    <b>{formatToman(unitPrice(p))}</b>
+                    {onSale(p) && <s className="muted">{formatToman(p.price, panelLang())}</s>}
+                    <b>{formatToman(unitPrice(p), panelLang())}</b>
                   </span>
                   <span className={`shm-prow-stock${left === 0 ? " red" : left !== undefined && left <= LOW ? " warn" : ""}`}>
-                    <small className="muted">موجودی</small>
-                    {left === undefined ? "نامحدود" : left === 0 ? "ناموجود" : showNumber(left)}
+                    <small className="muted">{P("موجودی")}</small>
+                    {left === undefined ? P("نامحدود") : left === 0 ? P("ناموجود") : showNumber(left)}
                   </span>
                   <span className="shm-prow-sold">
-                    <small className="muted">فروش</small>
+                    <small className="muted">{P("فروش")}</small>
                     {showNumber(st?.sold ?? 0)}
                   </span>
                   <span className="shm-prow-rate">{st?.rating ? `★ ${showNumber(st.rating)}` : "—"}</span>
                   <span className="shm-tags">
-                    {p.hidden && <i className="gray">پنهان</i>}
-                    {onSale(p) && <i className="green">حراج</i>}
-                    {p.featured && <i>ویژه</i>}
-                    {allVariantKeys(p).length ? <i className="gray">{showNumber(allVariantKeys(p).length)} ترکیب</i> : null}
+                    {p.hidden && <i className="gray">{P("پنهان")}</i>}
+                    {onSale(p) && <i className="green">{P("حراج")}</i>}
+                    {p.featured && <i>{P("ویژه")}</i>}
+                    {allVariantKeys(p).length ? <i className="gray">{showNumber(allVariantKeys(p).length)} {P("ترکیب")}</i> : null}
                   </span>
                 </button>
               </li>
@@ -343,51 +344,51 @@ function BatchBar({ shop, picked, updateMany, onDone }: { shop: Shop; picked: Se
 
   return (
     <div className="shm-batchbar">
-      <b>{n} محصول انتخاب شده:</b>
-      <select value={action} aria-label="کار گروهی" onChange={(e) => setAction(e.target.value as BatchAction)}>
-        <option value="">یک کار انتخاب کنید…</option>
-        <option value="category">تغییر دسته</option>
-        <option value="price">تعیین قیمت</option>
-        <option value="percent">افزایش یا کاهش درصدی قیمت</option>
-        <option value="stock">تعیین موجودی</option>
-        <option value="sale">حراج با درصد تخفیف</option>
-        <option value="unsale">برداشتن حراج</option>
-        <option value="feature">ویژه کردن (صفحه‌ی اول)</option>
-        <option value="unfeature">برداشتن از ویژه‌ها</option>
-        <option value="hide">پنهان کردن از سایت</option>
-        <option value="show">نمایش در سایت</option>
-        <option value="trash">انتقال به سطل زباله</option>
+      <b>{n} {P("محصول انتخاب شده:")}</b>
+      <select value={action} aria-label={P("کار گروهی")} onChange={(e) => setAction(e.target.value as BatchAction)}>
+        <option value="">{P("یک کار انتخاب کنید…")}</option>
+        <option value="category">{P("تغییر دسته")}</option>
+        <option value="price">{P("تعیین قیمت")}</option>
+        <option value="percent">{P("افزایش یا کاهش درصدی قیمت")}</option>
+        <option value="stock">{P("تعیین موجودی")}</option>
+        <option value="sale">{P("حراج با درصد تخفیف")}</option>
+        <option value="unsale">{P("برداشتن حراج")}</option>
+        <option value="feature">{P("ویژه کردن (صفحه‌ی اول)")}</option>
+        <option value="unfeature">{P("برداشتن از ویژه‌ها")}</option>
+        <option value="hide">{P("پنهان کردن از سایت")}</option>
+        <option value="show">{P("نمایش در سایت")}</option>
+        <option value="trash">{P("انتقال به سطل زباله")}</option>
       </select>
       {action === "category" && (
-        <select value={cat} aria-label="دسته‌ی تازه" onChange={(e) => setCat(e.target.value)}>
+        <select value={cat} aria-label={P("دسته‌ی تازه")} onChange={(e) => setCat(e.target.value)}>
           {shop.categories.map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
             </option>
           ))}
-          <option value="">بدون دسته</option>
+          <option value="">{P("بدون دسته")}</option>
         </select>
       )}
-      {action === "price" && <MoneyInput value={price} placeholder="قیمت تازه" onChange={setPrice} />}
+      {action === "price" && <MoneyInput value={price} placeholder={P("قیمت تازه")} onChange={setPrice} />}
       {(action === "percent" || action === "sale") && (
         <span className="shm-pct">
-          <input inputMode="numeric" value={percent} placeholder={action === "sale" ? "مثلاً ۲۰" : "مثلاً ۱۵ یا ‎-۱۰"} aria-label="درصد" onChange={(e) => setPercent(e.target.value)} />
-          <i>٪</i>
+          <input inputMode="numeric" value={percent} placeholder={action === "sale" ? P("مثلاً ۲۰") : P("مثلاً ۱۵ یا ‎-۱۰")} aria-label={P("درصد")} onChange={(e) => setPercent(e.target.value)} />
+          <i>{P("٪")}</i>
         </span>
       )}
       {action === "sale" && (
         <label className="shm-inline">
-          پایان حراج: <DateTimeInput value={ends} onChange={setEnds} />
+          {P("پایان حراج:")} <DateTimeInput value={ends} onChange={setEnds} />
         </label>
       )}
-      {action === "stock" && <input inputMode="numeric" value={stock} placeholder="خالی: نامحدود" aria-label="موجودی تازه" onChange={(e) => setStock(e.target.value)} />}
+      {action === "stock" && <input inputMode="numeric" value={stock} placeholder={P("خالی: نامحدود")} aria-label={P("موجودی تازه")} onChange={(e) => setStock(e.target.value)} />}
       {action && (
         <button type="button" className={`btn small${action === "trash" ? " danger" : ""}`} onClick={apply}>
-          اعمال
+          {P("اعمال")}
         </button>
       )}
-      {action === "percent" && <small className="muted">عدد مثبت قیمت‌ها را بالا می‌برد و منفی پایین؛ به هزار تومان گرد می‌شود.</small>}
-      {action === "price" && <small className="muted">حراج این محصولات برداشته می‌شود.</small>}
+      {action === "percent" && <small className="muted">{P("عدد مثبت قیمت‌ها را بالا می‌برد و منفی پایین؛ به هزار تومان گرد می‌شود.")}</small>}
+      {action === "price" && <small className="muted">{P("حراج این محصولات برداشته می‌شود.")}</small>}
     </div>
   );
 }
@@ -428,7 +429,7 @@ function ProductForm({
     <div className="shm-form">
       {stat && (stat.sold > 0 || stat.reviews) ? (
         <p className="shm-pstat muted">
-          {showNumber(stat.sold)} عدد فروخته شده · {formatToman(stat.revenue)}
+          {showNumber(stat.sold)} {P("عدد فروخته شده ·")} {formatToman(stat.revenue, panelLang())}
           {stat.rating ? ` · ★ ${showNumber(stat.rating)} از ${showNumber(stat.reviews ?? 0)} نظر` : ""}
         </p>
       ) : null}
@@ -436,21 +437,21 @@ function ProductForm({
         {p.images.map((src, k) => (
           <figure key={src + k}>
             <img src={src} alt="" />
-            <button type="button" className="shm-img-x" aria-label="حذف عکس" onClick={() => onChange({ images: p.images.filter((_, i) => i !== k) })}>
+            <button type="button" className="shm-img-x" aria-label={P("حذف عکس")} onClick={() => onChange({ images: p.images.filter((_, i) => i !== k) })}>
               ×
             </button>
             {k === 0 ? (
-              <figcaption>{cinema ? "پوستر" : "عکس اصلی"}</figcaption>
+              <figcaption>{cinema ? P("پوستر") : P("عکس اصلی")}</figcaption>
             ) : (
               <figcaption className="shm-img-tools">
-                <button type="button" title="جلوتر" aria-label="جلوتر" onClick={() => move(k, k - 1)}>
+                <button type="button" title={P("جلوتر")} aria-label={P("جلوتر")} onClick={() => move(k, k - 1)}>
                   →
                 </button>
-                <button type="button" title="عکس اصلی شود" onClick={() => move(k, 0)}>
-                  اصلی
+                <button type="button" title={P("عکس اصلی شود")} onClick={() => move(k, 0)}>
+                  {P("اصلی")}
                 </button>
                 {k < p.images.length - 1 && (
-                  <button type="button" title="عقب‌تر" aria-label="عقب‌تر" onClick={() => move(k, k + 1)}>
+                  <button type="button" title={P("عقب‌تر")} aria-label={P("عقب‌تر")} onClick={() => move(k, k + 1)}>
                     ←
                   </button>
                 )}
@@ -460,17 +461,17 @@ function ProductForm({
         ))}
         {p.images.length < 6 && (
           <div className="shm-add-img">
-            <ImagePicker label="+ افزودن عکس" onChange={(url) => onChange({ images: [...p.images, url] })} />
+            <ImagePicker label={P("+ افزودن عکس")} onChange={(url) => onChange({ images: [...p.images, url] })} />
           </div>
         )}
       </div>
       <div className="shm-grid">
-        <Field label={cinema ? "نام فیلم" : "نام محصول"} wide>
-          <input value={p.name} maxLength={120} onChange={(e) => onChange({ name: e.target.value })} onBlur={(e) => !e.target.value.trim() && onChange({ name: "محصول بدون نام" })} />
+        <Field label={cinema ? P("نام فیلم") : P("نام محصول")} wide>
+          <input value={p.name} maxLength={120} onChange={(e) => onChange({ name: e.target.value })} onBlur={(e) => !e.target.value.trim() && onChange({ name: P("محصول بدون نام") })} />
         </Field>
-        <Field label={cinema ? "ژانر" : "دسته"}>
+        <Field label={cinema ? P("ژانر") : P("دسته")}>
           <select value={p.categoryId ?? ""} onChange={(e) => onChange({ categoryId: e.target.value || undefined })}>
-            <option value="">{cinema ? "بدون ژانر" : "بدون دسته"}</option>
+            <option value="">{cinema ? P("بدون ژانر") : P("بدون دسته")}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -478,25 +479,25 @@ function ProductForm({
             ))}
           </select>
         </Field>
-        <Field label="برچسب روی عکس" hint="مثلاً «جدید» یا «حراج»؛ خالی بگذارید تا نمایش داده نشود.">
+        <Field label={P("برچسب روی عکس")} hint={P("مثلاً «جدید» یا «حراج»؛ خالی بگذارید تا نمایش داده نشود.")}>
           <input value={p.badge ?? ""} maxLength={20} onChange={(e) => onChange({ badge: e.target.value || undefined })} />
         </Field>
         {cinema ? null : gold && p.gold ? (
-          <Field label="قیمت" hint="از وزن، عیار و اجرت با نرخ روز حساب می‌شود (بخش «طلا» پایین‌تر).">
-            <input readOnly value={formatToman(unitPrice(p))} />
+          <Field label={P("قیمت")} hint={P("از وزن، عیار و اجرت با نرخ روز حساب می‌شود (بخش «طلا» پایین‌تر).")}>
+            <input readOnly value={formatToman(unitPrice(p), panelLang())} />
           </Field>
         ) : (
           <>
-            <Field label="قیمت">
+            <Field label={P("قیمت")}>
               <MoneyInput value={p.price} onChange={(n) => onChange({ price: n ?? 0 })} />
             </Field>
-            <Field label="قیمت حراج" hint="اگر پر شود، قیمت اصلی خط‌خورده نمایش داده می‌شود.">
-              <MoneyInput value={p.salePrice} placeholder="بدون حراج" onChange={(n) => onChange({ salePrice: n, saleEndsAt: n === undefined ? undefined : p.saleEndsAt })} />
+            <Field label={P("قیمت حراج")} hint={P("اگر پر شود، قیمت اصلی خط‌خورده نمایش داده می‌شود.")}>
+              <MoneyInput value={p.salePrice} placeholder={P("بدون حراج")} onChange={(n) => onChange({ salePrice: n, saleEndsAt: n === undefined ? undefined : p.saleEndsAt })} />
             </Field>
           </>
         )}
         {!cinema && (
-        <Field label="موجودی" hint="خالی: نامحدود · ۰: ناموجود">
+        <Field label={P("موجودی")} hint={P("خالی: نامحدود · ۰: ناموجود")}>
           <input
             inputMode="numeric"
             key={p.stock ?? ""}
@@ -509,7 +510,7 @@ function ProductForm({
         </Field>
         )}
         {!cinema && <SaleEndField p={p} onChange={onChange} />}
-        <Field label={cinema ? "نقد و خلاصه‌ی داستان" : "توضیحات"} hint={cinema ? "هر خط یک پاراگراف می‌شود." : undefined} wide>
+        <Field label={cinema ? P("نقد و خلاصه‌ی داستان") : P("توضیحات")} hint={cinema ? P("هر خط یک پاراگراف می‌شود.") : undefined} wide>
           <textarea rows={cinema ? 8 : 4} maxLength={3000} value={p.description ?? ""} onChange={(e) => onChange({ description: e.target.value || undefined })} />
         </Field>
       </div>
@@ -519,8 +520,8 @@ function ProductForm({
       {!cinema && <OptionsEditor p={p} onChange={onChange} />}
       {!cinema && <SpecsEditor p={p} onChange={onChange} />}
       <details className="shm-seo">
-        <summary>تنظیمات سئو (نمایش در گوگل)</summary>
-        <p className="muted">اگر خالی بماند، از نام و توضیحات محصول ساخته می‌شود.</p>
+        <summary>{P("تنظیمات سئو (نمایش در گوگل)")}</summary>
+        <p className="muted">{P("اگر خالی بماند، از نام و توضیحات محصول ساخته می‌شود.")}</p>
         <Field label={`عنوان در نتایج جست‌وجو (${showNumber((p.seoTitle ?? "").length)} از ۷۰)`}>
           <input value={p.seoTitle ?? ""} maxLength={70} placeholder={p.name} onChange={(e) => onChange({ seoTitle: e.target.value || undefined })} />
         </Field>
@@ -535,19 +536,19 @@ function ProductForm({
       <div className="shm-checks">
         <label>
           <input type="checkbox" checked={Boolean(p.featured)} onChange={(e) => onChange({ featured: e.target.checked || undefined })} />
-          {cinema ? "فیلم ویژه (بالای صفحه‌ی اول نمایش داده شود)" : "محصول ویژه (در بخش ویژه‌ی صفحه‌ی اول نمایش داده شود)"}
+          {cinema ? P("فیلم ویژه (بالای صفحه‌ی اول نمایش داده شود)") : P("محصول ویژه (در بخش ویژه‌ی صفحه‌ی اول نمایش داده شود)")}
         </label>
         <label>
           <input type="checkbox" checked={Boolean(p.hidden)} onChange={(e) => onChange({ hidden: e.target.checked || undefined })} />
-          فعلاً در سایت نمایش داده نشود
+          {P("فعلاً در سایت نمایش داده نشود")}
         </label>
       </div>
       <div className="row gap wrap">
         <button type="button" className="btn ghost" onClick={onCopy}>
-          {cinema ? "کپی از این فیلم" : "کپی از این محصول"}
+          {cinema ? P("کپی از این فیلم") : P("کپی از این محصول")}
         </button>
         <button type="button" className="btn ghost danger" onClick={onRemove}>
-          انتقال به سطل زباله
+          {P("انتقال به سطل زباله")}
         </button>
       </div>
     </div>

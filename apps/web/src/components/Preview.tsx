@@ -23,6 +23,7 @@ import { TryTour, tourIsOff } from "./TryTour";
 import { trackVisit } from "../lib/visit";
 import { api } from "../api";
 import { useLang } from "../site4site/lang";
+import { P, setPanelLang } from "./shop/panelLang";
 
 type Device = "desktop" | "mobile";
 
@@ -58,7 +59,9 @@ type Props = {
 };
 
 export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, resumeId, onRestart }: Props) {
-  const { t } = useLang();
+  const { t, lang, dir } = useLang();
+  // the template manager and its dialogs speak the visitor's language too (a customer's real panel is Persian)
+  setPanelLang(lang);
   const site = getTemplate(theme.templateId);
   const [inboxOpen, setInboxOpen] = useState(false);
   const [formNote, setFormNote] = useState<string | null>(null);
@@ -268,18 +271,18 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     if (img) {
       const src = img.getAttribute("src") ?? "";
       const i = p.images.findIndex((u) => u && (src === u || src.endsWith(u) || u.endsWith(src)));
-      if (i >= 0) return { path: `${base}.images.${i}`, kind: "image", label: "عکس", rect: at(img) };
-      if (p.film?.backdrop && (src === p.film.backdrop || src.endsWith(p.film.backdrop))) return { path: `${base}.film.backdrop`, kind: "image", label: "تصویر پس‌زمینه", rect: at(img) };
+      if (i >= 0) return { path: `${base}.images.${i}`, kind: "image", label: P("عکس"), rect: at(img) };
+      if (p.film?.backdrop && (src === p.film.backdrop || src.endsWith(p.film.backdrop))) return { path: `${base}.film.backdrop`, kind: "image", label: P("تصویر پس\u200cزمینه"), rect: at(img) };
     }
     // compared without spaces: a name drawn in two lines (two spans) reads as one word in textContent
     const norm = (t: string | null | undefined) => (t ?? "").replace(/[«»"“”\s]/g, "");
     const fields: { key: string; value?: string; kind: EditTarget["kind"]; label: string; part?: boolean }[] = [
-      { key: "name", value: p.name, kind: "text", label: site.cinema ? "نام فیلم" : "نام" },
-      { key: "badge", value: p.badge, kind: "text", label: "برچسب" },
-      { key: "film.director", value: p.film?.director, kind: "text", label: "کارگردان" },
-      { key: "film.country", value: p.film?.country, kind: "text", label: "کشور" },
-      { key: "film.quote", value: p.film?.quote, kind: "multiline", label: "جمله‌ی نقد", part: true },
-      { key: "description", value: p.description, kind: "multiline", label: "توضیح", part: true },
+      { key: "name", value: p.name, kind: "text", label: site.cinema ? P("نام فیلم") : P("نام") },
+      { key: "badge", value: p.badge, kind: "text", label: P("برچسب") },
+      { key: "film.director", value: p.film?.director, kind: "text", label: P("کارگردان") },
+      { key: "film.country", value: p.film?.country, kind: "text", label: P("کشور") },
+      { key: "film.quote", value: p.film?.quote, kind: "multiline", label: P("جمله\u200cی نقد"), part: true },
+      { key: "description", value: p.description, kind: "multiline", label: P("توضیح"), part: true },
     ];
     for (let n: Element | null = el; n; n = n === card ? null : n.parentElement) {
       const t = norm(n.textContent);
@@ -484,7 +487,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
     </svg>
   );
   const workspace = (
-    <div className={`ws${full ? " full" : ""}${full && barOpen ? " bar-open" : ""}`} dir="rtl">
+    <div className={`ws${full ? " full" : ""}${full && barOpen ? " bar-open" : ""}`} dir={dir}>
       {full && !barOpen && (
         <button type="button" className="ws-float" title={t("Show tools", "نمایش ابزارها")} aria-label={t("Show tools", "نمایش ابزارها")} onClick={() => setBarOpen(true)}>
           {icon("M4 7h16 M4 12h16 M4 17h16")}
@@ -565,13 +568,13 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
             {manageOpen && (
               <span className="ws-menu" role="menu" style={{ top: manageOpen.top, left: manageOpen.left }} onClick={() => setManageOpen(null)}>
                 {site.pages && (
-                  <button type="button" role="menuitem" title="عنوان و توضیح در گوگل، عکس اشتراک‌گذاری و کد Search Console" onClick={() => setSeoOpen(true)}>
-                    🔎 سئو
+                  <button type="button" role="menuitem" title={P("عنوان و توضیح در گوگل، عکس اشتراک‌گذاری و کد Search Console")} onClick={() => setSeoOpen(true)}>
+                    {P("🔎 سئو")}
                   </button>
                 )}
                 {site.kind === "PORTFOLIO" && (
-                  <button type="button" role="menuitem" title="پیام‌هایی که بازدیدکننده‌ها از فرم تماس سایت فرستاده‌اند" onClick={() => setInboxOpen(true)}>
-                    📥 پیام‌ها
+                  <button type="button" role="menuitem" title={P("پیام‌هایی که بازدیدکننده‌ها از فرم تماس سایت فرستاده‌اند")} onClick={() => setInboxOpen(true)}>
+                    {P("📥 پیام‌ها")}
                   </button>
                 )}
               </span>
@@ -623,11 +626,11 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
       )}
       {inboxOpen &&
         createPortal(
-          <div className="shm" dir="rtl" role="dialog" aria-label="پیام‌ها">
+          <div className="shm" dir={dir} role="dialog" aria-label={t("Messages", "پیام‌ها")}>
             <header className="shm-head">
-              <h2>📥 پیام‌های سایت</h2>
+              <h2>{t("📥 Site messages", "📥 پیام‌های سایت")}</h2>
               <button type="button" className="btn small" onClick={() => setInboxOpen(false)}>
-                بستن و برگشت به سایت
+                {t("Close and back to the site", "بستن و برگشت به سایت")}
               </button>
             </header>
             <PortfolioInbox resumeId={resumeId} shop={demoShop} onRestart={onRestart} />
@@ -636,11 +639,11 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
         )}
       {seoOpen &&
         createPortal(
-          <div className="shm" dir="rtl" role="dialog" aria-label="سئو و گوگل">
+          <div className="shm" dir={dir} role="dialog" aria-label={t("SEO & Google", "سئو و گوگل")}>
             <header className="shm-head">
-              <h2>🔎 سئو و گوگل</h2>
+              <h2>{t("🔎 SEO & Google", "🔎 سئو و گوگل")}</h2>
               <button type="button" className="btn small" onClick={() => setSeoOpen(false)}>
-                بستن و برگشت به سایت
+                {t("Close and back to the site", "بستن و برگشت به سایت")}
               </button>
             </header>
             <div className="shm-body seo-alone">
@@ -679,7 +682,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
                 if (target.path === "projects") {
                   // A new item of the template's list (an event, a record…): the sample ones stay, the new one joins them.
                   const list = raw.projects.length ? raw.projects : shown.projects;
-                  onDataChange({ ...raw, projects: [...structuredClone(list), { id: newId(), title: target.label, description: "متن را این‌جا بنویسید.", technologies: [], images: [image] }] });
+                  onDataChange({ ...raw, projects: [...structuredClone(list), { id: newId(), title: target.label, description: P("متن را این\u200cجا بنویسید."), technologies: [], images: [image] }] });
                   setTarget(null);
                   return;
                 }
@@ -687,14 +690,14 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
                   // A new team member (music studio): name, role and a short text are written on the page.
                   const shop = raw.site?.shop ?? shown.site?.shop ?? { categories: [], products: [] };
                   const list = raw.site?.shop?.banners ?? shown.site?.shop?.banners ?? [];
-                  onDataChange({ ...raw, site: { ...site, shop: { ...shop, banners: [...structuredClone(list), { id: newId(), title: "عضو تازه", kicker: "سمت", text: "معرفی کوتاه", image }] } } });
+                  onDataChange({ ...raw, site: { ...site, shop: { ...shop, banners: [...structuredClone(list), { id: newId(), title: P("عضو تازه"), kicker: P("سمت"), text: P("معرفی کوتاه"), image }] } } });
                   setTarget(null);
                   return;
                 }
                 if (target.path === "site.gallery.store") {
                   // A new store of the contact page (bookshop): its name and lines are written on the page.
                   const list = raw.site?.gallery?.length ? raw.site.gallery : (shown.site?.gallery ?? []);
-                  onDataChange({ ...raw, site: { ...site, gallery: [...structuredClone(list), { id: newId(), title: "شعبه‌ی تازه", image, description: "نشانی\nتلفن\nساعت کاری" }] } });
+                  onDataChange({ ...raw, site: { ...site, gallery: [...structuredClone(list), { id: newId(), title: P("شعبه\u200cی تازه"), image, description: P("نشانی\\nتلفن\\nساعت کاری") }] } });
                   setTarget(null);
                   return;
                 }
@@ -702,8 +705,8 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
                   ...raw,
                   site:
                     target.path === "site.clients"
-                      ? { ...site, clients: [...(site.clients ?? []), { id: newId(), name: "مشتری", image }] }
-                      : { ...site, gallery: [...site.gallery, { id: newId(), title: "مدرک جدید", image }] },
+                      ? { ...site, clients: [...(site.clients ?? []), { id: newId(), name: P("مشتری"), image }] }
+                      : { ...site, gallery: [...site.gallery, { id: newId(), title: P("مدرک جدید"), image }] },
                 });
                 setTarget(null);
                 return;
@@ -739,26 +742,26 @@ function PortfolioInbox({ resumeId, shop, onRestart }: { resumeId?: string; shop
     );
   }, [resumeId]);
   const sample = useMemo(() => ({ ...api, ...sampleMessagesApi(shop, false) }), [shop]);
-  if (real === null) return <p className="muted shm-hint">در حال بارگذاری…</p>;
+  if (real === null) return <p className="muted shm-hint">{P("در حال بارگذاری…")}</p>;
   return (
     <ShopApiContext.Provider value={real ? api : sample}>
       <div className="shm-body">
         {!real && (
           <p className="shm-sample">
             <span>
-              🧪 <b>حالت دمو:</b> این پیام‌ها نمونه‌اند؛ از فرم تماس سایت (پیش‌نمایش) هم پیام بفرستید تا این‌جا بیاید. تغییرها فقط در همین مرورگر است و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد.
+              🧪 <b>{P("حالت دمو:")}</b> {P("این پیام‌ها نمونه‌اند؛ از فرم تماس سایت (پیش‌نمایش) هم پیام بفرستید تا این‌جا بیاید. تغییرها فقط در همین مرورگر است و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد.")}
             </span>
             <button
               type="button"
               className="btn ghost small"
               onClick={() => {
-                if (!window.confirm(onRestart ? "همه‌چیز به حالت اول قالب برگردد؟ متن‌ها، عکس‌ها و رنگ‌ها، و پیام‌های نمونه." : "همه‌ی تغییرهای دمو پاک شود و پیام‌های نمونه از اول ساخته شوند؟")) return;
+                if (!window.confirm(onRestart ? P("همه‌چیز به حالت اول قالب برگردد؟ متن‌ها، عکس‌ها و رنگ‌ها، و پیام‌های نمونه.") : P("همه‌ی تغییرهای دمو پاک شود و پیام‌های نمونه از اول ساخته شوند؟"))) return;
                 resetSampleInbox(shop, false);
                 onRestart?.();
                 setRound((n) => n + 1);
               }}
             >
-              ↺ ریست داده‌های دمو
+              {P("↺ ریست داده‌های دمو")}
             </button>
           </p>
         )}

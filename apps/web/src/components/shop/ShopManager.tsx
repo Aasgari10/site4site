@@ -32,6 +32,7 @@ import { Products, stockOf } from "./ShopProducts";
 import { resetSample, sampleShopApi, sampleShopFor } from "./sampleData";
 import { ShopApiContext } from "./shopApi";
 import { Tour, tourIsOff, type Step } from "../TryTour";
+import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 type Tab = "gifts" | "escape-events" | "hero" | "gold" | "schedule" | "events" | "studio" | "calendar" | "clients" | "studio-reports" | "inbox" | "qr" | "dashboard" | "quotes" | "pages" | "blog" | "extras" | "products" | "categories" | "banners" | "coupons" | "orders" | "reports" | "reviews" | "tickets" | "customers" | "trash" | "seo" | "settings";
 
@@ -111,31 +112,31 @@ const TRY_COUPONS: NonNullable<Shop["coupons"]> = [
   { id: "try-c2", code: "YALDA", amount: 150_000, minTotal: 1_000_000 },
 ];
 /** Customer quotes for the home page of a template being tried, when its sample has none. */
-const TRY_QUOTES: NonNullable<NonNullable<ResumeData["site"]>["testimonials"]> = [
-  { id: "try-q1", name: "مریم احمدی", text: "سفارشم خیلی زود رسید و دقیقاً همانی بود که در عکس دیدم. حتماً دوباره خرید می‌کنم.", rating: 5 },
-  { id: "try-q2", name: "علی رضایی", text: "پشتیبانی عالی بود؛ سؤالم را همان روز جواب دادند.", rating: 5 },
-  { id: "try-q3", name: "سارا کریمی", text: "کیفیت خوب و قیمت مناسب. بسته‌بندی هم خیلی مرتب بود.", rating: 4 },
-];
+const TRY_QUOTES = (): NonNullable<NonNullable<ResumeData["site"]>["testimonials"]> => ([
+  { id: "try-q1", name: P("مریم احمدی"), text: P("سفارشم خیلی زود رسید و دقیقاً همانی بود که در عکس دیدم. حتماً دوباره خرید می‌کنم."), rating: 5 },
+  { id: "try-q2", name: P("علی رضایی"), text: P("پشتیبانی عالی بود؛ سؤالم را همان روز جواب دادند."), rating: 5 },
+  { id: "try-q3", name: P("سارا کریمی"), text: P("کیفیت خوب و قیمت مناسب. بسته‌بندی هم خیلی مرتب بود."), rating: 4 },
+]);
 
 /**
  * One line at the top of the tabs that have no introduction of their own: what the tab is for. (The
  * other tabs open with their own explanation.)
  */
-const TAB_HINTS: Partial<Record<Tab, string>> = {
-  studio: "خلاصه‌ی رزروها در یک نگاه: درخواست‌های تازه، رزروهای امروز و روزهای پیش رو، و درآمد این ماه.",
-  dashboard: "خلاصه‌ی فروشگاه در یک نگاه: فروش و سفارش‌های تازه، و محصولاتی که موجودی‌شان تمام شده یا رو به اتمام است.",
-  products: "محصولات سایت: عکس، قیمت، موجودی، تخفیف و دسته‌ی هر محصول را این‌جا اضافه یا ویرایش کنید؛ تغییرها همان لحظه در سایت دیده می‌شوند.",
-  orders: "سفارش‌هایی که مشتری‌ها از سایت ثبت کرده‌اند؛ وضعیت هر سفارش را این‌جا عوض کنید تا مشتری در حساب خودش ببیند.",
-  customers: "کسانی که در سایت حساب کاربری ساخته‌اند، با اطلاعات تماس و سفارش‌هایشان.",
-  reviews: "نظرهایی که بازدیدکننده‌ها زیر محصولات می‌گذارند؛ هر نظر بعد از تأیید شما در سایت دیده می‌شود.",
-  tickets: "پرسش‌ها و درخواست‌های پشتیبانی مشتری‌ها؛ همین‌جا جواب بدهید و تیکت را ببندید.",
-  coupons: "کد تخفیف بسازید: درصدی یا مبلغ ثابت، با سقف تخفیف و حداقل مبلغ خرید؛ مشتری کد را هنگام پرداخت وارد می‌کند.",
-  quotes: "نظرهای کوتاهی که در صفحه‌ی اول سایت دیده می‌شوند؛ نام، متن و عکس هر نفر را این‌جا بنویسید.",
-  blog: "نوشته‌های بلاگ سایت: مطلب تازه بنویسید یا قبلی‌ها را ویرایش کنید؛ بلاگ به دیده شدن سایت در گوگل کمک می‌کند.",
-  pages: "متن صفحه‌هایی مثل «درباره‌ی ما» و «قوانین»، و راه‌های تماس (تلفن، آدرس و شبکه‌های اجتماعی) که در سایت نشان داده می‌شوند.",
-  reports: "گزارش فروش: نمودار فروش و پرفروش‌ترین محصولات، در بازه و دسته‌ای که انتخاب کنید.",
-  trash: "چیزهایی که حذف کرده‌اید این‌جا می‌مانند تا اگر لازم شد برشان گردانید.",
-};
+const TAB_HINTS = (): Partial<Record<Tab, string>> => ({
+  studio: P("خلاصه‌ی رزروها در یک نگاه: درخواست‌های تازه، رزروهای امروز و روزهای پیش رو، و درآمد این ماه."),
+  dashboard: P("خلاصه‌ی فروشگاه در یک نگاه: فروش و سفارش‌های تازه، و محصولاتی که موجودی‌شان تمام شده یا رو به اتمام است."),
+  products: P("محصولات سایت: عکس، قیمت، موجودی، تخفیف و دسته‌ی هر محصول را این‌جا اضافه یا ویرایش کنید؛ تغییرها همان لحظه در سایت دیده می‌شوند."),
+  orders: P("سفارش‌هایی که مشتری‌ها از سایت ثبت کرده‌اند؛ وضعیت هر سفارش را این‌جا عوض کنید تا مشتری در حساب خودش ببیند."),
+  customers: P("کسانی که در سایت حساب کاربری ساخته‌اند، با اطلاعات تماس و سفارش‌هایشان."),
+  reviews: P("نظرهایی که بازدیدکننده‌ها زیر محصولات می‌گذارند؛ هر نظر بعد از تأیید شما در سایت دیده می‌شود."),
+  tickets: P("پرسش‌ها و درخواست‌های پشتیبانی مشتری‌ها؛ همین‌جا جواب بدهید و تیکت را ببندید."),
+  coupons: P("کد تخفیف بسازید: درصدی یا مبلغ ثابت، با سقف تخفیف و حداقل مبلغ خرید؛ مشتری کد را هنگام پرداخت وارد می‌کند."),
+  quotes: P("نظرهای کوتاهی که در صفحه‌ی اول سایت دیده می‌شوند؛ نام، متن و عکس هر نفر را این‌جا بنویسید."),
+  blog: P("نوشته‌های بلاگ سایت: مطلب تازه بنویسید یا قبلی‌ها را ویرایش کنید؛ بلاگ به دیده شدن سایت در گوگل کمک می‌کند."),
+  pages: P("متن صفحه‌هایی مثل «درباره‌ی ما» و «قوانین»، و راه‌های تماس (تلفن، آدرس و شبکه‌های اجتماعی) که در سایت نشان داده می‌شوند."),
+  reports: P("گزارش فروش: نمودار فروش و پرفروش‌ترین محصولات، در بازه و دسته‌ای که انتخاب کنید."),
+  trash: P("چیزهایی که حذف کرده‌اید این‌جا می‌مانند تا اگر لازم شد برشان گردانید."),
+});
 
 const PANEL_TOUR_OFF = "s4s-panel-tour-off";
 const PANEL_TOUR_SEEN = "s4s-panel-tour-seen";
@@ -160,16 +161,16 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
   // Templates with a booking form get the bookings overview, calendar, clients and reports.
   const bookingKind: BookingKind | undefined = arch ? "consult" : gym ? "gym" : cake ? "cake" : stay ? "stay" : rental ? "space" : escape ? "room" : clinic ? "clinic" : studio ? "studio" : bookings ? (services ? "salon" : "table") : undefined;
   const BOOKING_LABELS: Record<BookingKind, [string, string, string, string]> = {
-    studio: ["📊 داشبورد", "🗓 تقویم نوبت‌ها", "👥 مشتریان", "📈 گزارش‌ها"],
-    salon: ["📅 داشبورد نوبت‌ها", "🗓 تقویم نوبت‌ها", "🙋 نوبت‌گیرندگان", "📈 گزارش نوبت‌ها"],
-    table: ["🍽 داشبورد رزروها", "🗓 تقویم رزروها", "🙋 مهمان‌ها", "📈 گزارش رزروها"],
-    clinic: ["📊 داشبورد", "🗓 تقویم نوبت‌ها", "🙋 مراجعان", "📈 گزارش‌ها"],
-    room: ["📊 داشبورد رزروها", "🗓 تقویم سانس‌ها", "🙋 مشتریان", "📈 گزارش‌ها"],
-    space: ["📊 داشبورد رزروها", "🗓 تقویم رزروها", "🙋 مشتریان", "📈 گزارش‌ها"],
-    stay: ["📊 داشبورد رزروها", "🗓 تقویم ورودها", "🙋 مهمان‌ها", "📈 گزارش‌ها"],
-    consult: ["🏛 داشبورد مشاوره‌ها", "🗓 تقویم جلسه‌ها", "🙋 کارفرماها", "📈 گزارش‌ها"],
-    gym: ["🏋️ داشبورد رزروها", "🗓 تقویم کلاس‌ها", "🙋 ورزشکاران", "📈 گزارش رزروها"],
-    cake: ["🎂 سفارش‌های کیک", "🗓 تقویم تحویل کیک", "🙋 سفارش‌دهندگان کیک", "📈 گزارش کیک‌ها"],
+    studio: [P("📊 داشبورد"), P("🗓 تقویم نوبت‌ها"), P("👥 مشتریان"), P("📈 گزارش‌ها")],
+    salon: [P("📅 داشبورد نوبت‌ها"), P("🗓 تقویم نوبت‌ها"), P("🙋 نوبت‌گیرندگان"), P("📈 گزارش نوبت‌ها")],
+    table: [P("🍽 داشبورد رزروها"), P("🗓 تقویم رزروها"), P("🙋 مهمان‌ها"), P("📈 گزارش رزروها")],
+    clinic: [P("📊 داشبورد"), P("🗓 تقویم نوبت‌ها"), P("🙋 مراجعان"), P("📈 گزارش‌ها")],
+    room: [P("📊 داشبورد رزروها"), P("🗓 تقویم سانس‌ها"), P("🙋 مشتریان"), P("📈 گزارش‌ها")],
+    space: [P("📊 داشبورد رزروها"), P("🗓 تقویم رزروها"), P("🙋 مشتریان"), P("📈 گزارش‌ها")],
+    stay: [P("📊 داشبورد رزروها"), P("🗓 تقویم ورودها"), P("🙋 مهمان‌ها"), P("📈 گزارش‌ها")],
+    consult: [P("🏛 داشبورد مشاوره‌ها"), P("🗓 تقویم جلسه‌ها"), P("🙋 کارفرماها"), P("📈 گزارش‌ها")],
+    gym: [P("🏋️ داشبورد رزروها"), P("🗓 تقویم کلاس‌ها"), P("🙋 ورزشکاران"), P("📈 گزارش رزروها")],
+    cake: [P("🎂 سفارش‌های کیک"), P("🗓 تقویم تحویل کیک"), P("🙋 سفارش‌دهندگان کیک"), P("📈 گزارش کیک‌ها")],
   };
   const bl = bookingKind ? BOOKING_LABELS[bookingKind] : BOOKING_LABELS.studio;
   // Only a menu site that sells nothing gets the short menu panel.
@@ -259,7 +260,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         gallery: [],
         ...data.site,
         shop: { ...nextShop, coupons: nextShop.coupons?.length ? nextShop.coupons : TRY_COUPONS },
-        testimonials: data.site?.testimonials?.length ? data.site.testimonials : sample?.site?.testimonials?.length ? structuredClone(sample.site.testimonials) : TRY_QUOTES,
+        testimonials: data.site?.testimonials?.length ? data.site.testimonials : sample?.site?.testimonials?.length ? structuredClone(sample.site.testimonials) : TRY_QUOTES(),
       },
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -267,12 +268,12 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
 
   const resetDemo = () => {
     const all = Boolean(onRestart);
-    if (!window.confirm(all ? "همه‌چیز به حالت اول قالب برگردد؟ محصولات، متن‌ها، عکس‌ها و رنگ‌ها، و سفارش‌ها، نوبت‌ها، پیام‌ها و مشتری‌های نمونه." : "همه‌ی تغییرهای دمو (سفارش‌ها، نوبت‌ها، پیام‌ها، مشتری‌ها) پاک شود و داده‌های نمونه از اول ساخته شوند؟")) return;
+    if (!window.confirm(all ? P("همه‌چیز به حالت اول قالب برگردد؟ محصولات، متن‌ها، عکس‌ها و رنگ‌ها، و سفارش‌ها، نوبت‌ها، پیام‌ها و مشتری‌های نمونه.") : P("همه‌ی تغییرهای دمو (سفارش‌ها، نوبت‌ها، پیام‌ها، مشتری‌ها) پاک شود و داده‌های نمونه از اول ساخته شوند؟"))) return;
     resetSample(demoShop, hasBookings);
     onRestart?.();
     setRound((n) => n + 1);
   };
-  const DEMO_NOTE = `${onRestart ? "محصولات و متن‌ها، و " : ""}سفارش‌ها، مشتری‌ها، نوبت‌ها و پیام‌ها نمونه‌اند تا همه‌چیز را امتحان کنید؛ از خود سایت هم نوبت بگیرید، سفارش بدهید یا پیام بفرستید و این‌جا ببینیدش. تغییرها فقط در همین مرورگر می‌ماند و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد.`;
+  const DEMO_NOTE = `${onRestart ? P("محصولات و متن‌ها، و ") : ""}${P("سفارش‌ها، مشتری‌ها، نوبت‌ها و پیام‌ها نمونه‌اند تا همه‌چیز را امتحان کنید؛ از خود سایت هم نوبت بگیرید، سفارش بدهید یا پیام بفرستید و این‌جا ببینیدش. تغییرها فقط در همین مرورگر می‌ماند و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد.")}`;
   const [demoInfo, setDemoInfo] = useState(false);
   const [panelTour, setPanelTour] = useState(panelTourDue);
   const closePanelTour = () => {
@@ -289,35 +290,35 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
   // the tabs this kind of site has, in their order
   const visibleTabs = (
             [
-              ["dashboard", "📊 داشبورد"],
-              ["gold", "💰 نرخ روز طلا"],
+              ["dashboard", P("📊 داشبورد")],
+              ["gold", P("💰 نرخ روز طلا")],
               ["studio", bl[0]],
-              ["schedule", stay ? "⏰ ورود، خروج و شب‌های بسته" : cake ? "🎂 روزهای تحویل و ظرفیت کیک" : gym ? "🏋️ کلاس‌ها، اشتراک‌ها و روزهای باز" : "⏰ ساعت کاری و ظرفیت"],
-              ["events", "🎟 رویدادها"],
-              ["gifts", "🎁 کارت‌های هدیه", shop.giftCards?.cards?.length ? <i key="n" className="shm-count">{showNumber(shop.giftCards.cards.length)}</i> : null],
-              ["escape-events", "🎉 رویدادها و جشن‌ها"],
-              ["hero", "🖼 عکس بالای صفحه‌ی اول"],
+              ["schedule", stay ? P("⏰ ورود، خروج و شب‌های بسته") : cake ? P("🎂 روزهای تحویل و ظرفیت کیک") : gym ? P("🏋️ کلاس‌ها، اشتراک‌ها و روزهای باز") : P("⏰ ساعت کاری و ظرفیت")],
+              ["events", P("🎟 رویدادها")],
+              ["gifts", P("🎁 کارت‌های هدیه"), shop.giftCards?.cards?.length ? <i key="n" className="shm-count">{showNumber(shop.giftCards.cards.length)}</i> : null],
+              ["escape-events", P("🎉 رویدادها و جشن‌ها")],
+              ["hero", P("🖼 عکس بالای صفحه‌ی اول")],
               ["calendar", bl[1]],
               ["clients", bl[2]],
               ["studio-reports", bl[3]],
-              ["products", cinema ? "🎬 فیلم‌ها" : arch ? "🏛 پروژه‌ها" : stay ? "🛏 اتاق‌ها و خدمات اضافه" : rental ? "🎚 استودیوها" : escape ? "🚪 اتاق‌ها" : clinic ? "💳 تعرفه‌ی جلسات" : studio ? "📸 پکیج‌های عکاسی" : menu ? "☕ منو" : services ? "💇 خدمات و محصولات" : menuSite ? "☕ منو و محصولات" : "📦 محصولات", <i key="n" className="shm-count">{showNumber(live.length)}</i>],
-              ["qr", "▦ QR کد منو"],
-              ["categories", cinema ? "🎭 ژانرها" : arch ? "📂 نوع پروژه‌ها" : stay ? "🏷 نوع اتاق‌ها" : rental ? "🎧 خدمات" : clinic ? "🧩 حوزه‌های درمان" : "📂 دسته‌ها"],
-              ["orders", "📋 سفارش‌ها", badge(counts?.newOrders)],
-              ["inbox", "📥 پیام‌ها و نوبت‌ها", badge(inboxNew)],
-              ["customers", cinema ? "👥 اعضا" : studio || menu ? "🔐 حساب‌های کاربری سایت" : "👥 مشتریان"],
-              ["reviews", cinema ? "💬 نظر تماشاگران" : "💬 نظرات", badge(counts?.waitingReviews)],
-              ["tickets", "🎫 تیکت‌ها", badge(counts?.openTickets)],
-              ["coupons", "🏷 کدهای تخفیف"],
-              ["banners", arch ? "🖼 خدمات (نوار چهارستونه)" : studio ? "🖼 اسلایدها و اعضای تیم" : "🖼 بنرها و اسلایدها"],
-              ["quotes", "⭐ نظرات صفحه‌ی اول"],
-              ["extras", arch ? "✨ روند کار و افتخارات" : rental ? "✨ ویژگی‌ها، آمار و لوگوها" : escape ? "✨ «مناسب برای» و آمار" : clinic ? "📚 ویژگی‌های کتاب" : studio ? "🎯 خدمات و لوگوها" : "✨ ویژگی‌ها، برندها و آرم‌ها"],
-              ["pages", "📄 صفحه‌ها و تماس"],
-              ["blog", "📰 بلاگ", shop.posts?.length ? <i key="n" className="shm-count">{showNumber(shop.posts.length)}</i> : null],
-              ["reports", "📈 گزارش‌ها"],
-              ["seo", "🔎 سئو و گوگل"],
-              ["trash", "🗑 سطل زباله", trashCount ? <i key="n" className="shm-count">{showNumber(trashCount)}</i> : null],
-              ["settings", "⚙️ تنظیمات فروشگاه"],
+              ["products", cinema ? P("🎬 فیلم‌ها") : arch ? P("🏛 پروژه‌ها") : stay ? P("🛏 اتاق‌ها و خدمات اضافه") : rental ? P("🎚 استودیوها") : escape ? P("🚪 اتاق‌ها") : clinic ? P("💳 تعرفه‌ی جلسات") : studio ? P("📸 پکیج‌های عکاسی") : menu ? P("☕ منو") : services ? P("💇 خدمات و محصولات") : menuSite ? P("☕ منو و محصولات") : P("📦 محصولات"), <i key="n" className="shm-count">{showNumber(live.length)}</i>],
+              ["qr", P("▦ QR کد منو")],
+              ["categories", cinema ? P("🎭 ژانرها") : arch ? P("📂 نوع پروژه‌ها") : stay ? P("🏷 نوع اتاق‌ها") : rental ? P("🎧 خدمات") : clinic ? P("🧩 حوزه‌های درمان") : P("📂 دسته‌ها")],
+              ["orders", P("📋 سفارش‌ها"), badge(counts?.newOrders)],
+              ["inbox", P("📥 پیام‌ها و نوبت‌ها"), badge(inboxNew)],
+              ["customers", cinema ? P("👥 اعضا") : studio || menu ? P("🔐 حساب‌های کاربری سایت") : P("👥 مشتریان")],
+              ["reviews", cinema ? P("💬 نظر تماشاگران") : P("💬 نظرات"), badge(counts?.waitingReviews)],
+              ["tickets", P("🎫 تیکت‌ها"), badge(counts?.openTickets)],
+              ["coupons", P("🏷 کدهای تخفیف")],
+              ["banners", arch ? P("🖼 خدمات (نوار چهارستونه)") : studio ? P("🖼 اسلایدها و اعضای تیم") : P("🖼 بنرها و اسلایدها")],
+              ["quotes", P("⭐ نظرات صفحه‌ی اول")],
+              ["extras", arch ? P("✨ روند کار و افتخارات") : rental ? P("✨ ویژگی‌ها، آمار و لوگوها") : escape ? P("✨ «مناسب برای» و آمار") : clinic ? P("📚 ویژگی‌های کتاب") : studio ? P("🎯 خدمات و لوگوها") : P("✨ ویژگی‌ها، برندها و آرم‌ها")],
+              ["pages", P("📄 صفحه‌ها و تماس")],
+              ["blog", P("📰 بلاگ"), shop.posts?.length ? <i key="n" className="shm-count">{showNumber(shop.posts.length)}</i> : null],
+              ["reports", P("📈 گزارش‌ها")],
+              ["seo", P("🔎 سئو و گوگل")],
+              ["trash", P("🗑 سطل زباله"), trashCount ? <i key="n" className="shm-count">{showNumber(trashCount)}</i> : null],
+              ["settings", P("⚙️ تنظیمات فروشگاه")],
             ] as [Tab, string, ReactNode?][]
           )
             .filter(([id]) => (clinic ? CLINIC_TABS.includes(id) : studio ? STUDIO_TABS.includes(id) : (bookingKind ? (id !== "events" || gym) && (id !== "schedule" || bookingKind !== "studio") : !STUDIO_ONLY.includes(id)) && (menu ? MENU_TABS.includes(id) : (menuSite && !services) || id !== "qr")))
@@ -334,20 +335,20 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
     .slice(0, 3)
     .map(([, label]) => `«${label.replace(/^\S+\s/, "")}»`);
   const panelSteps: Step[] = [
-    { title: "این پنل مدیریت سایت شماست 👋", text: "هر چیزی را این‌جا تغییر دهید، همان لحظه در سایت دیده می‌شود؛ مثلاً یک قیمت یا متن را عوض کنید، پنل را ببندید و نتیجه را در سایت ببینید." },
-    { target: ".shm-tabs", title: "🗂 بخش‌های پنل", text: `از این فهرست به هر بخش بروید؛ بالای هر بخش توضیح کوتاهی هست. برای شروع: ${keyTabs.slice(0, -1).join("، ")}${keyTabs.length > 1 ? " و " : ""}${keyTabs[keyTabs.length - 1] ?? ""}.` },
-    { target: ".shm-head-acts", title: "🧪 دمو، ↺ ریست و بستن", text: "داده‌ها نمونه‌اند و تغییرها فقط در همین مرورگر می‌ماند. «ریست» همه‌چیز را به حالت اول برمی‌گرداند و «بستن» شما را به سایت برمی‌گرداند." },
+    { title: P("این پنل مدیریت سایت شماست 👋"), text: P("هر چیزی را این‌جا تغییر دهید، همان لحظه در سایت دیده می‌شود؛ مثلاً یک قیمت یا متن را عوض کنید، پنل را ببندید و نتیجه را در سایت ببینید.") },
+    { target: ".shm-tabs", title: P("🗂 بخش‌های پنل"), text: `${P("از این فهرست به هر بخش بروید؛ بالای هر بخش توضیح کوتاهی هست. برای شروع:")} ${keyTabs.slice(0, -1).join(P("، "))}${keyTabs.length > 1 ? P(" و ") : ""}${keyTabs[keyTabs.length - 1] ?? ""}.` },
+    { target: ".shm-head-acts", title: P("🧪 دمو، ↺ ریست و بستن"), text: P("داده‌ها نمونه‌اند و تغییرها فقط در همین مرورگر می‌ماند. «ریست» همه‌چیز را به حالت اول برمی‌گرداند و «بستن» شما را به سایت برمی‌گرداند.") },
   ];
 
   return (
-    <div className="shm" dir="rtl" role="dialog" aria-label={menu || cinema ? "مدیریت سایت" : "مدیریت فروشگاه"}>
+    <div className="shm" dir={panelLang() === "en" ? "ltr" : "rtl"} role="dialog" aria-label={menu || cinema ? P("مدیریت سایت") : P("مدیریت فروشگاه")}>
       <header className="shm-head">
-        <h2>{cinema ? "🎬 مدیریت سایت" : stay ? "🏡 مدیریت اقامتگاه" : rental ? "🎙 مدیریت استودیو" : escape ? "🔐 مدیریت اتاق فرار" : clinic ? "🩺 مدیریت مطب" : studio ? "📸 مدیریت آتلیه" : menu ? "☕ مدیریت سایت" : gold ? "💍 مدیریت طلافروشی" : cake ? "🧁 مدیریت شیرینی‌پزی" : gym ? "🏋️ مدیریت باشگاه" : "🛍 مدیریت فروشگاه"}</h2>
+        <h2>{cinema ? P("🎬 مدیریت سایت") : stay ? P("🏡 مدیریت اقامتگاه") : rental ? P("🎙 مدیریت استودیو") : escape ? P("🔐 مدیریت اتاق فرار") : clinic ? P("🩺 مدیریت مطب") : studio ? P("📸 مدیریت آتلیه") : menu ? P("☕ مدیریت سایت") : gold ? P("💍 مدیریت طلافروشی") : cake ? P("🧁 مدیریت شیرینی‌پزی") : gym ? P("🏋️ مدیریت باشگاه") : P("🛍 مدیریت فروشگاه")}</h2>
         <div className="shm-head-acts">
           {mode === "sample" && (
             <span className="shm-pop">
               <button type="button" className="shm-demo" aria-expanded={demoInfo} title={DEMO_NOTE} onClick={() => setDemoInfo(!demoInfo)}>
-                🧪 دمو
+                {P("🧪 دمو")}
               </button>
               {demoInfo && (
                 <span className="shm-demo-note" role="note" onClick={() => setDemoInfo(false)}>
@@ -357,17 +358,17 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
             </span>
           )}
           {mode === "sample" && (
-            <button type="button" className="btn ghost small shm-reset" title="ریست داده‌های دمو: همه‌چیز به حالت اول برمی‌گردد" aria-label="ریست داده‌های دمو" onClick={resetDemo}>
-              ↺<span> ریست دمو</span>
+            <button type="button" className="btn ghost small shm-reset" title={P("ریست داده‌های دمو: همه‌چیز به حالت اول برمی‌گردد")} aria-label={P("ریست داده‌های دمو")} onClick={resetDemo}>
+              ↺<span> {P("ریست دمو")}</span>
             </button>
           )}
-          <button type="button" className="btn small" title="بستن و برگشت به سایت" onClick={onClose}>
-            بستن ✕
+          <button type="button" className="btn small" title={P("بستن و برگشت به سایت")} onClick={onClose}>
+            {P("بستن ✕")}
           </button>
         </div>
       </header>
       <div className="shm-main">
-        <nav className="shm-tabs" role="tablist" aria-label="بخش‌های مدیریت فروشگاه">
+        <nav className="shm-tabs" role="tablist" aria-label={P("بخش‌های مدیریت فروشگاه")}>
           {visibleTabs
             .map(([id, label, extra]) => (
             <button key={id} type="button" role="tab" aria-selected={tab === id} onClick={() => setTab(id)}>
@@ -378,8 +379,8 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         </nav>
       <ShopApiContext.Provider value={source}>
       <div className="shm-body">
-        {mode !== "loading" && TAB_HINTS[tab] && !ownIntro(tab) && <p className="muted shm-tabhint">{TAB_HINTS[tab]}</p>}
-        {mode === "loading" && <p className="muted shm-hint">در حال بارگذاری…</p>}
+        {mode !== "loading" && TAB_HINTS()[tab] && !ownIntro(tab) && <p className="muted shm-tabhint">{TAB_HINTS()[tab]}</p>}
+        {mode === "loading" && <p className="muted shm-hint">{P("در حال بارگذاری…")}</p>}
         {mode !== "loading" && (
           <>
         {tab === "gold" && <GoldRateTab shop={shop} setShop={setShop} />}
@@ -387,7 +388,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         {tab === "schedule" && stay && <StaySchedule shop={shop} setShop={setShop} />}
         {tab === "schedule" && cake && <CakeSchedule shop={shop} setShop={setShop} />}
         {tab === "schedule" && gym && <GymSchedule shop={shop} setShop={setShop} />}
-        {tab === "schedule" && pet && <CategoryRoles shop={shop} setShop={setShop} first="دسته‌ی خدمات (آرایش، هتل…)" firstHint="محصولات این دسته کارت خدمات می‌شوند و از «نوبت‌دهی آنلاین» رزرو می‌شوند." second="دسته‌ی پکیج‌ها (تعرفه‌ها)" />}
+        {tab === "schedule" && pet && <CategoryRoles shop={shop} setShop={setShop} first={P("دسته‌ی خدمات (آرایش، هتل…)")} firstHint={P("محصولات این دسته کارت خدمات می‌شوند و از «نوبت‌دهی آنلاین» رزرو می‌شوند.")} second={P("دسته‌ی پکیج‌ها (تعرفه‌ها)")} />}
         {tab === "schedule" && !stay && !cake && !gym && <ScheduleEditor shop={shop} setShop={setShop} seats={bookingKind === "table"} rooms={bookingKind === "room"} spaces={bookingKind === "space"} />}
         {tab === "events" && <EventsEditor shop={shop} setShop={setShop} />}
         {tab === "gifts" && <GiftCards shop={shop} setShop={setShop} />}
@@ -422,8 +423,8 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
       </div>
       </ShopApiContext.Provider>
       </div>
-      <footer className="shm-foot muted">{resumeId ? "تغییرات خودکار ذخیره می‌شوند و بعد از «انتشار» در سایت دیده می‌شوند." : "حالت امتحانی: تغییرات فقط در همین مرورگر می‌ماند و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد."}</footer>
-      {panelTour && mode === "sample" && <Tour steps={panelSteps} offKey={PANEL_TOUR_OFF} label="راهنمای پنل مدیریت" onClose={closePanelTour} />}
+      <footer className="shm-foot muted">{resumeId ? P("تغییرات خودکار ذخیره می‌شوند و بعد از «انتشار» در سایت دیده می‌شوند.") : P("حالت امتحانی: تغییرات فقط در همین مرورگر می‌ماند و بعد از ۱۰ دقیقه دوری به حالت اول برمی‌گردد.")}</footer>
+      {panelTour && mode === "sample" && <Tour steps={panelSteps} offKey={PANEL_TOUR_OFF} label={P("راهنمای پنل مدیریت")} onClose={closePanelTour} />}
     </div>
   );
 }
@@ -434,7 +435,7 @@ function Categories({ shop, setShop, sells, services }: { shop: Shop; setShop: (
   const count = (id: string) => shop.products.filter((p) => p.categoryId === id && !p.trashed).length;
   const update = (id: string, patch: Partial<Shop["categories"][number]>) => setShop({ categories: shop.categories.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
   const remove = (id: string) => {
-    if (count(id) && !window.confirm("محصولات این دسته بدون دسته می‌مانند. ادامه می‌دهید؟")) return;
+    if (count(id) && !window.confirm(P("محصولات این دسته بدون دسته می‌مانند. ادامه می‌دهید؟"))) return;
     setShop({ categories: shop.categories.filter((c) => c.id !== id), products: shop.products.map((p) => (p.categoryId === id ? { ...p, categoryId: undefined } : p)) });
   };
   const move = (k: number, by: number) => {
@@ -445,42 +446,42 @@ function Categories({ shop, setShop, sells, services }: { shop: Shop; setShop: (
   };
   return (
     <div className="shm-cats">
-      <p className="muted">دسته‌ها در منو و صفحه‌ی اول نمایش داده می‌شوند؛ دسته‌ی بدون محصول خودش پنهان می‌شود.</p>
+      <p className="muted">{P("دسته‌ها در منو و صفحه‌ی اول نمایش داده می‌شوند؛ دسته‌ی بدون محصول خودش پنهان می‌شود.")}</p>
       {sells && (
         <p className="muted">
           {services
-            ? "هر دسته یک خدمت است و آیتم‌هایش لیست قیمت آن؛ برای دسته‌هایی که محصولشان را آنلاین می‌فروشید (مثل لاک ناخن) «فروش آنلاین» را روشن کنید."
-            : "«فروش آنلاین» را برای دسته‌هایی روشن کنید که مشتری می‌تواند از سایت بخرد (مثل دانه‌ی قهوه)؛ بقیه‌ی منو فقط برای دیدن است."}
+            ? P("هر دسته یک خدمت است و آیتم‌هایش لیست قیمت آن؛ برای دسته‌هایی که محصولشان را آنلاین می‌فروشید (مثل لاک ناخن) «فروش آنلاین» را روشن کنید.")
+            : P("«فروش آنلاین» را برای دسته‌هایی روشن کنید که مشتری می‌تواند از سایت بخرد (مثل دانه‌ی قهوه)؛ بقیه‌ی منو فقط برای دیدن است.")}
         </p>
       )}
       {shop.categories.map((c, k) => (
         <div key={c.id} className="shm-cat">
           <span className="shm-thumb">{c.image ? <img src={c.image} alt="" /> : "🗂"}</span>
-          <input value={c.name} maxLength={60} onChange={(e) => update(c.id, { name: e.target.value })} aria-label="نام دسته" />
-          <small className="muted">{showNumber(count(c.id))} محصول</small>
+          <input value={c.name} maxLength={60} onChange={(e) => update(c.id, { name: e.target.value })} aria-label={P("نام دسته")} />
+          <small className="muted">{showNumber(count(c.id))} {P("محصول")}</small>
           <ImagePicker value={c.image} onChange={(url) => update(c.id, { image: url })} />
           {services && !c.sell && (
-            <textarea className="shm-cat-text" value={c.text ?? ""} maxLength={1500} rows={2} placeholder="توضیح این خدمت (در صفحه‌ی خدمت نمایش داده می‌شود)" onChange={(e) => update(c.id, { text: e.target.value || undefined })} />
+            <textarea className="shm-cat-text" value={c.text ?? ""} maxLength={1500} rows={2} placeholder={P("توضیح این خدمت (در صفحه‌ی خدمت نمایش داده می‌شود)")} onChange={(e) => update(c.id, { text: e.target.value || undefined })} />
           )}
           {sells && (
             <label className="shm-sell">
               <input type="checkbox" checked={Boolean(c.sell)} onChange={(e) => update(c.id, { sell: e.target.checked || undefined })} />
-              فروش آنلاین
+              {P("فروش آنلاین")}
             </label>
           )}
-          <button type="button" className="btn ghost small" disabled={k === 0} onClick={() => move(k, -1)} aria-label="بالاتر">
+          <button type="button" className="btn ghost small" disabled={k === 0} onClick={() => move(k, -1)} aria-label={P("بالاتر")}>
             ↑
           </button>
-          <button type="button" className="btn ghost small" disabled={k === shop.categories.length - 1} onClick={() => move(k, 1)} aria-label="پایین‌تر">
+          <button type="button" className="btn ghost small" disabled={k === shop.categories.length - 1} onClick={() => move(k, 1)} aria-label={P("پایین‌تر")}>
             ↓
           </button>
           <button type="button" className="btn ghost small danger" onClick={() => remove(c.id)}>
-            حذف
+            {P("حذف")}
           </button>
         </div>
       ))}
-      <button type="button" className="btn small" onClick={() => setShop({ categories: [...shop.categories, { id: newId(), name: "دسته‌ی جدید", image: "" }] })}>
-        + دسته‌ی جدید
+      <button type="button" className="btn small" onClick={() => setShop({ categories: [...shop.categories, { id: newId(), name: P("دسته‌ی جدید"), image: "" }] })}>
+        {P("+ دسته‌ی جدید")}
       </button>
     </div>
   );
@@ -501,40 +502,40 @@ function Banners({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) =>
     next.splice(Math.max(0, Math.min(next.length, k + by)), 0, x!);
     save(next);
   };
-  const remove = (id: string) => window.confirm("این اسلاید حذف شود؟") && save(slides.filter((x) => x.id !== id));
+  const remove = (id: string) => window.confirm(P("این اسلاید حذف شود؟")) && save(slides.filter((x) => x.id !== id));
   return (
     <div className="shm-cats">
-      <p className="muted">اسلایدهای بالای صفحه‌ی اول (حداکثر ۵). بازدیدکننده با فلش‌ها بینشان جابه‌جا می‌شود. عکس با پس‌زمینه‌ی روشن و ساده بهترین نتیجه را می‌دهد.</p>
+      <p className="muted">{P("اسلایدهای بالای صفحه‌ی اول (حداکثر ۵). بازدیدکننده با فلش‌ها بینشان جابه‌جا می‌شود. عکس با پس‌زمینه‌ی روشن و ساده بهترین نتیجه را می‌دهد.")}</p>
       {slides.map((x, k) => (
         <div key={x.id} className="shm-slide">
           <span className="shm-thumb wide">{x.image ? <img src={x.image} alt="" /> : "🖼"}</span>
           <div className="shm-slide-fields">
-            <input value={x.title ?? ""} maxLength={120} placeholder="تیتر اسلاید" onChange={(e) => update(x.id, { title: e.target.value || undefined })} aria-label="تیتر اسلاید" />
-            <textarea rows={2} value={x.text ?? ""} maxLength={400} placeholder="متن کوتاه زیر تیتر" onChange={(e) => update(x.id, { text: e.target.value || undefined })} aria-label="متن اسلاید" />
+            <input value={x.title ?? ""} maxLength={120} placeholder={P("تیتر اسلاید")} onChange={(e) => update(x.id, { title: e.target.value || undefined })} aria-label={P("تیتر اسلاید")} />
+            <textarea rows={2} value={x.text ?? ""} maxLength={400} placeholder={P("متن کوتاه زیر تیتر")} onChange={(e) => update(x.id, { text: e.target.value || undefined })} aria-label={P("متن اسلاید")} />
             <div className="row gap wrap">
               <ImagePicker value={x.image} onChange={(url) => update(x.id, { image: url })} />
-              <button type="button" className="btn ghost small" disabled={k === 0} onClick={() => move(k, -1)} aria-label="جلوتر">
+              <button type="button" className="btn ghost small" disabled={k === 0} onClick={() => move(k, -1)} aria-label={P("جلوتر")}>
                 ↑
               </button>
-              <button type="button" className="btn ghost small" disabled={k === slides.length - 1} onClick={() => move(k, 1)} aria-label="عقب‌تر">
+              <button type="button" className="btn ghost small" disabled={k === slides.length - 1} onClick={() => move(k, 1)} aria-label={P("عقب‌تر")}>
                 ↓
               </button>
               <button type="button" className="btn ghost small danger" onClick={() => remove(x.id)}>
-                حذف
+                {P("حذف")}
               </button>
             </div>
           </div>
         </div>
       ))}
       {slides.length < 5 && (
-        <button type="button" className="btn small" onClick={() => save([...slides, { id: newId(), title: "تیتر اسلاید جدید", image: "" }])}>
-          + اسلاید جدید
+        <button type="button" className="btn small" onClick={() => save([...slides, { id: newId(), title: P("تیتر اسلاید جدید"), image: "" }])}>
+          {P("+ اسلاید جدید")}
         </button>
       )}
       {(shop.bandItems !== undefined || shop.lookTitle !== undefined) && (
         <>
-      <h3>نوار متحرک وسط صفحه</h3>
-      <Field label="متن‌ها (هر خط یکی، حداکثر ۶)" wide>
+      <h3>{P("نوار متحرک وسط صفحه")}</h3>
+      <Field label={P("متن‌ها (هر خط یکی، حداکثر ۶)")} wide>
         <textarea
           rows={4}
           defaultValue={(shop.bandItems ?? []).join("\n")}
@@ -549,17 +550,17 @@ function Banners({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) =>
       {/* Each template uses some of these sections; show only the ones this shop has. */}
       {(shop.banners !== undefined || shop.showcaseTitle !== undefined || shop.bestTitle !== undefined) && (
         <>
-          <h3>بنرهای تبلیغاتی و ویترین</h3>
+          <h3>{P("بنرهای تبلیغاتی و ویترین")}</h3>
           <AdBanners shop={shop} setShop={setShop} />
         </>
       )}
       {(shop.lookTitle !== undefined || shop.lookImage !== undefined || shop.lookSpots !== undefined) && (
         <>
-          <h3>بخش عکس با نقطه‌های محصول</h3>
+          <h3>{P("بخش عکس با نقطه‌های محصول")}</h3>
           <LookSpots shop={shop} setShop={setShop} />
         </>
       )}
-      <p className="muted">عکس‌ها و متن‌های بقیه‌ی بخش‌ها را مستقیم روی خود سایت ویرایش کنید؛ روی هر کدام بزنید.</p>
+      <p className="muted">{P("عکس‌ها و متن‌های بقیه‌ی بخش‌ها را مستقیم روی خود سایت ویرایش کنید؛ روی هر کدام بزنید.")}</p>
     </div>
   );
 }
@@ -579,12 +580,12 @@ function LookSpots({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) 
   return (
     <div className="shm-spots">
       <p className="muted">
-        روی عکس بزرگ این بخش نقطه‌هایی هست که با کلیک روی هر کدام، محصول همان نقطه در کارت کنار عکس نمایش داده می‌شود. جای هر نقطه را با درصد فاصله از چپ و از بالای عکس تعیین کنید.
+        {P("روی عکس بزرگ این بخش نقطه‌هایی هست که با کلیک روی هر کدام، محصول همان نقطه در کارت کنار عکس نمایش داده می‌شود. جای هر نقطه را با درصد فاصله از چپ و از بالای عکس تعیین کنید.")}
       </p>
       {spots.map((x, k) => (
         <div key={x.id} className="shm-spot">
-          <b>نقطه‌ی {new Intl.NumberFormat("fa-IR").format(k + 1)}</b>
-          <select value={x.productId} onChange={(e) => update(x.id, { productId: e.target.value })} aria-label="محصول این نقطه">
+          <b>{P("نقطه‌ی")} {new Intl.NumberFormat(numLocale()).format(k + 1)}</b>
+          <select value={x.productId} onChange={(e) => update(x.id, { productId: e.target.value })} aria-label={P("محصول این نقطه")}>
             {shop.products.filter((p) => !p.trashed).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -592,27 +593,27 @@ function LookSpots({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) 
             ))}
           </select>
           <label>
-            از چپ ٪
+            {P("از چپ ٪")}
             <input inputMode="numeric" defaultValue={String(x.x)} onBlur={(e) => update(x.id, { x: percent(e.target.value) })} />
           </label>
           <label>
-            از بالا ٪
+            {P("از بالا ٪")}
             <input inputMode="numeric" defaultValue={String(x.y)} onBlur={(e) => update(x.id, { y: percent(e.target.value) })} />
           </label>
           <button type="button" className="btn ghost small danger" onClick={() => save(spots.filter((y) => y.id !== x.id))}>
-            حذف
+            {P("حذف")}
           </button>
         </div>
       ))}
       {spots.length < 4 && shop.products.length > 0 && (
         <button type="button" className="btn small" onClick={() => save([...spots, { id: newId(), productId: shop.products[0]!.id, x: 50, y: 50 }])}>
-          + نقطه‌ی جدید
+          {P("+ نقطه‌ی جدید")}
         </button>
       )}
       {spots.length < 2 && (
-        <Field label="محصول کارت (وقتی کمتر از دو نقطه دارید)">
+        <Field label={P("محصول کارت (وقتی کمتر از دو نقطه دارید)")}>
           <select value={shop.lookProductId ?? ""} onChange={(e) => setShop({ lookProductId: e.target.value || undefined })}>
-            <option value="">خودکار (اولین محصول ویژه)</option>
+            <option value="">{P("خودکار (اولین محصول ویژه)")}</option>
             {shop.products.filter((p) => !p.trashed).map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
@@ -630,24 +631,24 @@ function LookSpots({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) 
 function Settings({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) => void }) {
   return (
     <div className="shm-form shm-settings">
-      <h3>ارسال</h3>
+      <h3>{P("ارسال")}</h3>
       <div className="shm-grid">
-        <Field label="هزینه‌ی ارسال هر سفارش" hint="خالی یا صفر: ارسال رایگان">
+        <Field label={P("هزینه‌ی ارسال هر سفارش")} hint={P("خالی یا صفر: ارسال رایگان")}>
           <MoneyInput value={shop.shippingFee} onChange={(n) => setShop({ shippingFee: n })} />
         </Field>
-        <Field label="ارسال رایگان برای خریدهای بالای" hint="خالی: همیشه هزینه‌ی ارسال گرفته می‌شود">
+        <Field label={P("ارسال رایگان برای خریدهای بالای")} hint={P("خالی: همیشه هزینه‌ی ارسال گرفته می‌شود")}>
           <MoneyInput value={shop.freeShippingFrom} onChange={(n) => setShop({ freeShippingFrom: n })} />
         </Field>
       </div>
-      <h3>پرداخت و پیام‌ها</h3>
+      <h3>{P("پرداخت و پیام‌ها")}</h3>
       <div className="shm-grid">
-        <Field label="روش پرداخت (در صفحه‌ی ثبت سفارش نمایش داده می‌شود)" wide hint="درگاه پرداخت اختصاصی فروشگاه در مرحله‌ی بعد اضافه می‌شود. فعلاً روش پرداخت را توضیح دهید.">
+        <Field label={P("روش پرداخت (در صفحه‌ی ثبت سفارش نمایش داده می‌شود)")} wide hint={P("درگاه پرداخت اختصاصی فروشگاه در مرحله‌ی بعد اضافه می‌شود. فعلاً روش پرداخت را توضیح دهید.")}>
           <textarea rows={3} maxLength={600} value={shop.paymentNote ?? ""} onChange={(e) => setShop({ paymentNote: e.target.value || undefined })} />
         </Field>
-        <Field label="پیام بعد از ثبت سفارش" wide>
+        <Field label={P("پیام بعد از ثبت سفارش")} wide>
           <textarea rows={2} maxLength={300} value={shop.orderNote ?? ""} onChange={(e) => setShop({ orderNote: e.target.value || undefined })} />
         </Field>
-        <Field label="اطلاعیه‌های نوار بالای سایت (هر خط یکی، حداکثر ۴)" wide>
+        <Field label={P("اطلاعیه‌های نوار بالای سایت (هر خط یکی، حداکثر ۴)")} wide>
           <textarea
             rows={4}
             defaultValue={(shop.announcements ?? []).join("\n")}
@@ -658,7 +659,7 @@ function Settings({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) =
           />
         </Field>
       </div>
-      <p className="muted">تیترها، عکس‌ها و متن‌های صفحه‌ی اول را مستقیم روی خود سایت ویرایش کنید.</p>
+      <p className="muted">{P("تیترها، عکس‌ها و متن‌های صفحه‌ی اول را مستقیم روی خود سایت ویرایش کنید.")}</p>
     </div>
   );
 }
