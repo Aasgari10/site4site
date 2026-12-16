@@ -17,6 +17,7 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Opt, PageLink, Socials, blockOn, ed, item, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { toDollars } from "../usd";
 import { L, Lf, digits, templateLocale, useTemplateLang } from "../i18n";
 import { PARDEH_EN } from "./pardeh.en";
 import { pardehSampleEn } from "./pardeh.sample-en";
@@ -124,6 +125,8 @@ function Svg({ name, className = "pd-ico" }: { name: string; className?: string 
   );
 }
 
+/** A critic's line in the page's quotation marks. */
+const quoted = (t: string) => (templateLocale() === "fa" ? `«${t}»` : `“${t}”`);
 const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 /** A year, without a thousands separator. */
 const yr = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { useGrouping: false }).format(n);
@@ -383,50 +386,101 @@ function featured(shop: Shop) {
   return marked.length ? marked : [...list].sort((a, b) => (b.film?.score ?? 0) - (a.film?.score ?? 0)).slice(0, 4);
 }
 
+/** The featured film's text, scores, buttons and poster (the hero, and each slide of the English carousel). */
+function HeroBody({ view, main }: { view: View; main: Product }) {
+  const a = audience(view, main);
+  const f = main.film ?? {};
+  return (
+    <>
+    <div className="pd-hero-text">
+      <span className="pd-kicker">
+        <Svg name="star" /> {L("فیلم ویژه")}
+      </span>
+      <h1 {...edFilm(main, "name", L("نام فیلم"))}>{main.name}</h1>
+      <p className="pd-meta">{[f.year ? yr(f.year) : "", genreName(view.shop, main), runtime(f.minutes), f.age].filter(Boolean).join("  ·  ")}</p>
+      {f.quote && <blockquote>{quoted(f.quote)}</blockquote>}
+      <div className="pd-hero-scores">
+        {f.score !== undefined && (
+          <span>
+            <Score value={f.score} kind="critic" /> {L("امتیاز منتقد")}
+          </span>
+        )}
+        {a && (
+          <span>
+            <Score value={a.score} kind="audience" /> {fa(a.count)} {L("رأی تماشاگران")}
+          </span>
+        )}
+      </div>
+      <div className="pd-hero-do">
+        <PageLink to={filmPath(main)} link={view.link} className="pd-btn" product={main.id}>
+          {L("خواندن نقد")}
+        </PageLink>
+        {safeUrl(f.trailer) && (
+          <a className="pd-btn ghost" href={safeUrl(f.trailer)} target="_blank" rel="noopener noreferrer">
+            <Svg name="play" /> {L("تریلر")}
+          </a>
+        )}
+        <WatchButton view={view} p={main} wide />
+      </div>
+    </div>
+    <PageLink to={filmPath(main)} link={view.link} className="pd-hero-poster" product={main.id} label={main.name}>
+      {poster(main) && <img src={poster(main)} alt="" />}
+    </PageLink>
+    </>
+  );
+}
+
+const SLIDE = 7; // seconds each film stays on the English carousel
+
+/** English hero: the featured films take turns (CSS only), with a strip of posters showing which is on. */
+function HeroCarousel({ view, list }: { view: View; list: Product[] }) {
+  const n = list.length;
+  const cycle = n * SLIDE;
+  const on = 100 / n;
+  const fade = Math.min(4, on / 4);
+  const keys = `@keyframes pd-car { 0% { opacity: 0; visibility: hidden; } ${fade}% { opacity: 1; visibility: visible; } ${on}% { opacity: 1; visibility: visible; } ${on + fade}% { opacity: 0; visibility: hidden; } 100% { opacity: 0; visibility: hidden; } }
+@keyframes pd-kb { 0% { transform: scale(1.12); } ${on + fade}% { transform: scale(1); } 100% { transform: scale(1); } }
+@keyframes pd-bar { 0% { transform: scaleX(0); } ${on}% { transform: scaleX(1); } ${on + .01}% { transform: scaleX(0); } 100% { transform: scaleX(0); } }`;
+  const timing = (i: number) => ({ animationDuration: `${cycle}s`, animationDelay: `${i * SLIDE}s` });
+  return (
+    <section className="pd-hero pd-hero-car" data-product={list[0]!.id}>
+      <style>{keys}</style>
+      <div className="pd-slides">
+        {list.map((p, i) => (
+          <div key={p.id} className="pd-slide" style={timing(i)}>
+            {still(p) && <img className="pd-hero-bg" src={still(p)} alt="" style={timing(i)} />}
+            <div className="pd-wrap pd-hero-in">
+              <HeroBody view={view} main={p} />
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="pd-wrap pd-car-strip">
+        {list.map((p, i) => (
+          <PageLink key={p.id} to={filmPath(p)} link={view.link} className="pd-car-thumb" product={p.id}>
+            {poster(p) && <img src={poster(p)} alt="" loading="lazy" />}
+            <span>
+              <b>{p.name}</b>
+              <small>{[p.film?.year, genreName(view.shop, p)].filter(Boolean).join(" · ")}</small>
+            </span>
+            <i style={timing(i)} />
+          </PageLink>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function Hero(view: View) {
   const list = featured(view.shop);
   const main = list[0];
   if (!main) return null;
-  const a = audience(view, main);
-  const f = main.film ?? {};
+  if (templateLocale() === "en" && list.length > 1) return <HeroCarousel view={view} list={list.slice(0, 5)} />;
   return (
     <section className="pd-hero" data-product={main.id}>
       {still(main) && <img className="pd-hero-bg" src={still(main)} alt="" />}
       <div className="pd-wrap pd-hero-in">
-        <div className="pd-hero-text">
-          <span className="pd-kicker">
-            <Svg name="star" /> {L("فیلم ویژه")}
-          </span>
-          <h1 {...edFilm(main, "name", L("نام فیلم"))}>{main.name}</h1>
-          <p className="pd-meta">{[f.year ? yr(f.year) : "", genreName(view.shop, main), runtime(f.minutes), f.age].filter(Boolean).join("  ·  ")}</p>
-          {f.quote && <blockquote>«{f.quote}»</blockquote>}
-          <div className="pd-hero-scores">
-            {f.score !== undefined && (
-              <span>
-                <Score value={f.score} kind="critic" /> {L("امتیاز منتقد")}
-              </span>
-            )}
-            {a && (
-              <span>
-                <Score value={a.score} kind="audience" /> {fa(a.count)} {L("رأی تماشاگران")}
-              </span>
-            )}
-          </div>
-          <div className="pd-hero-do">
-            <PageLink to={filmPath(main)} link={view.link} className="pd-btn" product={main.id}>
-              {L("خواندن نقد")}
-            </PageLink>
-            {safeUrl(f.trailer) && (
-              <a className="pd-btn ghost" href={safeUrl(f.trailer)} target="_blank" rel="noopener noreferrer">
-                <Svg name="play" /> {L("تریلر")}
-              </a>
-            )}
-            <WatchButton view={view} p={main} wide />
-          </div>
-        </div>
-        <PageLink to={filmPath(main)} link={view.link} className="pd-hero-poster" product={main.id} label={main.name}>
-          {poster(main) && <img src={poster(main)} alt="" />}
-        </PageLink>
+        <HeroBody view={view} main={main} />
       </div>
       {list.length > 1 && (
         <div className="pd-wrap pd-hero-next">
@@ -762,7 +816,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
                 </span>
               </div>
             </div>
-            {f.quote && <blockquote className="pd-film-quote">«{f.quote}»</blockquote>}
+            {f.quote && <blockquote className="pd-film-quote">{quoted(f.quote)}</blockquote>}
             <div className="pd-hero-do">
               {safeUrl(f.trailer) && (
                 <a className="pd-btn" href={safeUrl(f.trailer)} target="_blank" rel="noopener noreferrer">
@@ -965,7 +1019,7 @@ function Top(view: View) {
                   <b>{p.name}</b>
                 </PageLink>
                 <small>{[p.film?.year ? yr(p.film.year) : "", genreName(view.shop, p), p.film?.director].filter(Boolean).join(" · ")}</small>
-                {p.film?.quote && <p>«{p.film.quote}»</p>}
+                {p.film?.quote && <p>{quoted(p.film.quote)}</p>}
               </div>
               <div className="pd-top-scores">
                 <Score value={p.film?.score} kind="critic" />
@@ -1170,7 +1224,7 @@ function Contact(view: View) {
 /* ───────────── Sample ───────────── */
 
 export function pardehSample(locale: ResumeData["locale"]): ResumeData {
-  if (locale === "en") return pardehSampleEn();
+  if (locale === "en") return toDollars(pardehSampleEn());
   const base = sampleResume(locale);
   const pic = (kind: "poster" | "still", id: string) => sampleImage(`pd-${kind}-${id}`);
   const ago = (days: number) => new Date(Date.now() - days * 86400000).toISOString();
@@ -1402,6 +1456,25 @@ const css = /* css */ `
 .pd-hero-poster { display: none; }
 .pd-hero-next { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 28px; }
 .pd-hero-next > small { grid-column: 1 / -1; color: var(--mute); font-weight: 700; }
+/* English hero carousel */
+.pd-hero-car { padding: 0 0 26px; }
+.pd-hero-car::after { display: none; }
+.pd-slides { display: grid; }
+.pd-slide { grid-area: 1 / 1; position: relative; overflow: hidden; padding: 70px 0 40px; opacity: 0; visibility: hidden; animation: pd-car linear infinite backwards; }
+.pd-slide .pd-hero-bg { opacity: .6; animation: pd-kb linear infinite backwards; }
+.pd-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, rgb(12 11 16 / .6) 45%, rgb(12 11 16 / .15) 100%), linear-gradient(0deg, var(--bg) 0%, transparent 40%); }
+.pd-slide .pd-hero-in { position: relative; z-index: 1; }
+.pd-hero-car h1 { font-family: Inter, system-ui, sans-serif; font-weight: 800; letter-spacing: -.03em; font-size: clamp(44px, 7vw, 92px); }
+.pd-car-strip { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-top: -10px; }
+.pd-car-thumb { position: relative; display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; overflow: hidden; background: rgb(255 255 255 / .05); border: 1px solid rgb(255 255 255 / .08); color: #fff; text-decoration: none; transition: background .2s, transform .2s; }
+.pd-car-thumb:hover { background: rgb(255 255 255 / .1); transform: translateY(-2px); }
+.pd-car-thumb img { width: 44px; height: 64px; border-radius: 8px; object-fit: cover; flex: none; }
+.pd-car-thumb span { display: grid; gap: 3px; min-width: 0; }
+.pd-car-thumb b { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.pd-car-thumb small { color: var(--mute); font-size: 11.5px; }
+.pd-car-thumb i { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--coral); transform-origin: left; transform: scaleX(0); animation: pd-bar linear infinite backwards; }
+@media (prefers-reduced-motion: reduce) { .pd-slide, .pd-slide .pd-hero-bg, .pd-car-thumb i { animation: none; } .pd-slide:first-child { opacity: 1; visibility: visible; } }
+
 .pd-next { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: rgb(21 19 28 / .8); box-shadow: inset 0 0 0 1px var(--line); }
 .pd-next:hover { background: var(--panel2); }
 .pd-next img { width: 44px; height: 64px; border-radius: 8px; object-fit: cover; }

@@ -115,7 +115,7 @@ export function StudioDashboard({ resumeId, shop, onTab, kind = "studio" }: { re
               <b>{toman(doneMonth.reduce((s, b) => s + priceOf(shop, b.service), 0))}</b>
             </div>
             <div>
-              <small>{P("پرطرفدارترین")} {w.what}</small>
+              <small>{Pf("پرطرفدارترین {0}", w.what.toLowerCase())}</small>
               <b>{top ? `${top[0]} (${showNumber(top[1])})` : "—"}</b>
             </div>
           </>
@@ -138,12 +138,12 @@ export function StudioDashboard({ resumeId, shop, onTab, kind = "studio" }: { re
           ))}
         </ul>
       ) : (
-        <p className="muted">{P("امروز")} {w.one}{P("ی ثبت نشده است.")}</p>
+        <p className="muted">{Pf("امروز {0}ی ثبت نشده است.", w.one)}</p>
       )}
       {fresh.length > 0 && (
         <p>
           <button type="button" className="btn small" onClick={() => onTab("inbox")}>
-            {P("بررسی")} {showNumber(fresh.length)} {P("درخواست جدید")}
+            {Pf("بررسی {0} درخواست جدید", showNumber(fresh.length))}
           </button>
         </p>
       )}

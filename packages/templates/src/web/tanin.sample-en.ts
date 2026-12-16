@@ -57,7 +57,7 @@ export function taninSampleEn(): ResumeData {
       contactTitle: "We work openly and together — every step lines up with your goal, from first idea to final track.",
       contactText: "The heart of our creative space, built for clean recordings with pro gear and expert support.",
       contactNote: "Sat–Wed: 9 am – 11 pm\nThu: 10 am – 6 pm\nFri: closed",
-      address: "99 Shariati St, north of Sadr Bridge, Tehran",
+      address: "99 Music Row, Nashville, TN 37203",
       mapUrl: "https://www.openstreetmap.org/?mlat=35.7660&mlon=51.4430",
       gallery: [
         { id: "a1", title: "Amir Milani", image: img("artist1") },

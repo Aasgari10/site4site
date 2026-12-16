@@ -14,6 +14,7 @@ import { WebPage, webCtx, type Ctx } from "./kit";
 import { safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
+import { toDollars } from "../usd";
 import { L, Lf, digits, templateLocale, useTemplateLang } from "../i18n";
 import { ESCAPE_EN } from "./escape.en";
 import { escapeSampleEn } from "./escape.sample-en";
@@ -1204,7 +1205,7 @@ function Track(view: View) {
 /* ───────────── Example content (in Persian) ───────────── */
 
 export function escapeSample(locale: ResumeData["locale"]): ResumeData {
-  if (locale === "en") return escapeSampleEn();
+  if (locale === "en") return toDollars(escapeSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`eg-${n}`);
   const room = (id: string, name: string, pic: string, price: number, facts: string): Product => ({ id, name, price, images: [img(`room-${pic}`)], description: facts });

@@ -16,6 +16,7 @@ import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
 import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, partsCss } from "./parts";
 import { ZoomOpen } from "./zoom";
+import { toDollars } from "../usd";
 import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
 import { PAPO_EN } from "./papo.en";
 import { papoSampleEn } from "./papo.sample-en";
@@ -2446,7 +2447,7 @@ function Track(view: View) {
 }
 
 export function papoSample(locale: ResumeData["locale"]): ResumeData {
-  if (locale === "en") return papoSampleEn();
+  if (locale === "en") return toDollars(papoSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`pa-${n}`);
   const png = (n: string) => sampleImage(`pa-${n}`, "png");

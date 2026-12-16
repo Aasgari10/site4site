@@ -458,7 +458,7 @@ export function priceBands(prices: number[]): [number | undefined, number | unde
 export function PriceFilterBox({ link, here, query, prices, className, buttonClass }: { link: Link; here: string; query: Record<string, string>; prices: number[]; className?: string; buttonClass?: string }) {
   if (!prices.length) return null;
   const bands = priceBands(prices);
-  const t = (n: number) => (n >= 1_000_000 && n % 100_000 === 0 ? Lf("{0} میلیون", fa(n / 1_000_000)) : n >= 1000 && n % 1000 === 0 ? Lf("{0} هزار", fa(n / 1000)) : fa(n));
+  const t = (n: number) => (templateLocale() === "en" ? formatToman(n, "en") : n >= 1_000_000 && n % 100_000 === 0 ? Lf("{0} میلیون", fa(n / 1_000_000)) : n >= 1000 && n % 1000 === 0 ? Lf("{0} هزار", fa(n / 1000)) : fa(n));
   const label = ([a, b]: [number | undefined, number | undefined]) => (a === undefined ? Lf("تا {0} تومان", t(b!)) : b === undefined ? Lf("بالای {0} تومان", t(a)) : Lf("{0} تا {1} تومان", t(a), t(b)));
   const keep = Object.entries(query).filter(([k, v]) => v && !["min", "max", "p"].includes(k));
   const href = (a?: number, b?: number) => {

@@ -54,7 +54,7 @@ const PLACES_FA: [string, number, string[]][] = [
 type Place = { city: string; address: string; postalCode: string };
 const place = (): Place => {
   const [city, , streets] = weighted(PLACES(), (p) => p[1]);
-  return { city, address: panelLang() === "en" ? `${int(2, 140)} ${pick(streets)}${chance(0.6) ? `, Unit ${int(1, 24)}` : ""}` : `${pick(streets)}، پلاک ${int(2, 140)}${chance(0.6) ? `، واحد ${int(1, 24)}` : ""}`, postalCode: String(int(1000000000, 9999999999)) };
+  return { city, address: panelLang() === "en" ? `${int(12, 980)} ${pick(streets)}${chance(0.6) ? `, Apt ${int(1, 24)}` : ""}` : `${pick(streets)}، پلاک ${int(2, 140)}${chance(0.6) ? `، واحد ${int(1, 24)}` : ""}`, postalCode: panelLang() === "en" ? String(int(10001, 98199)) : String(int(1000000000, 9999999999)) };
 };
 const NOTES_FA = ["لطفاً قبل از ارسال تماس بگیرید.", "بعد از ساعت ۵ عصر تحویل بگیرم.", "زنگ واحد خراب است، تماس بگیرید.", "بسته‌بندی کادویی باشد لطفاً.", "اگر امکانش هست سریع‌تر ارسال شود."];
 

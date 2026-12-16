@@ -45,7 +45,7 @@ export const PARDEH_EN: Record<string, string> = {
   "· همه‌ی حقوق محفوظ است. پوسترها و تصاویر متعلق به صاحبان آثار است.": "· All rights reserved. Posters and stills belong to their owners.",
   "فیلم ویژه": "Featured",
   "نام فیلم": "Film title",
-  "رأی تماشاگران": "Audience vote",
+  "رأی تماشاگران": "audience votes",
   "خواندن نقد": "Read the review",
   "تریلر": "Trailer",
   "فیلم‌های ویژه‌ی دیگر": "More featured films",

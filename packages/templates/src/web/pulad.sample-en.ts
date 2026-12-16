@@ -70,7 +70,7 @@ export function puladSampleEn(): ResumeData {
       avatarUrl: "",
       email: "info@example.com",
       phone: "021 1234 5678",
-      location: "100 Valiasr St, Tehran",
+      location: "100 Market St, San Francisco",
       summary: "Forgefit: strength, fat-burn, yoga and group classes with experienced coaches, every day of the week.",
       links: [
         { id: "pl1", type: "instagram", url: "https://instagram.com/example" },
@@ -80,7 +80,7 @@ export function puladSampleEn(): ResumeData {
     },
     site: {
       ...base.site,
-      address: "100 Valiasr St, Tehran",
+      address: "100 Market St, San Francisco, CA 94105",
       contactNote: "Sat–Thu, 6 am – 11 pm",
       contactTitle: "Contact the gym",
       contactText: "Free consultation, a trial session or any question — leave a message or give us a call.",
