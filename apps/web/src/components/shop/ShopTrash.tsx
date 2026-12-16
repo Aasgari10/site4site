@@ -69,7 +69,7 @@ function ServerTrash({ shop, setShop, resumeId, onChanged }: { shop: Shop; setSh
   const rows: { id: string; title: string; sub: string; deletedAt: string }[] = !trash
     ? []
     : kind === "orders"
-      ? trash.orders.map((o) => ({ id: o.id, title: `سفارش ${o.code} — ${o.customerName}`, sub: `${formatToman(o.total, panelLang())} · ${SHOP_ORDER_STATUS_LABELS[o.status]} · ${faDate(o.createdAt)}`, deletedAt: o.deletedAt }))
+      ? trash.orders.map((o) => ({ id: o.id, title: `${Pf("سفارش {0}", o.code)} — ${o.customerName}`, sub: `${formatToman(o.total, panelLang())} · ${P(SHOP_ORDER_STATUS_LABELS[o.status])} · ${faDate(o.createdAt)}`, deletedAt: o.deletedAt }))
       : kind === "customers"
         ? trash.customers.map((c) => ({ id: c.id, title: c.name, sub: `${c.phone}${c.reviews || c.tickets ? ` · همراه با ${showNumber(c.reviews)} نظر و ${showNumber(c.tickets)} تیکت` : ""}`, deletedAt: c.deletedAt }))
         : kind === "reviews"
