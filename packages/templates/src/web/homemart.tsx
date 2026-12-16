@@ -457,8 +457,8 @@ function Home(view: View) {
                   <img src={safeUrl(p.images[0])} alt={p.name} />
                 </PageLink>
               ))}
-              <b className="hm-chip hm-chip-a">★ 4.9 · 2,000+ reviews</b>
-              {shop.freeShippingFrom ? <b className="hm-chip hm-chip-b">🚚 Free delivery over {formatToman(shop.freeShippingFrom, "en")}</b> : null}
+              <b className="hm-float hm-float-a">★ 4.9 · 2,000+ reviews</b>
+              {shop.freeShippingFrom ? <b className="hm-float hm-float-b">🚚 Free delivery over {formatToman(shop.freeShippingFrom, "en")}</b> : null}
             </span>
           ) : (
             <span className="hm-hero-pic" {...ed("site.shop.heroImage", "image", L("عکس بالای صفحه"))}>
@@ -1366,9 +1366,9 @@ const css = /* css */ `
 .hm-c img { width: 100%; height: 100%; object-fit: cover; }
 .hm-c1 { grid-row: 1 / 3; }
 .hm-c2 img, .hm-c3 img { object-fit: contain; padding: 10%; }
-.hm-chip { position: absolute; padding: 9px 14px; border-radius: 999px; background: #fff; color: var(--hm-ink); font-size: .82em; font-weight: 700; box-shadow: 0 10px 26px -10px rgb(0 0 0 / .3); animation: hm-bob 3.4s ease-in-out infinite; white-space: nowrap; }
-.hm-chip-a { left: -18px; bottom: 16%; }
-.hm-chip-b { right: 6%; top: -14px; animation-delay: 1.2s; background: var(--hm-red); color: #fff; }
+.hm-float { position: absolute; padding: 9px 14px; border-radius: 999px; background: #fff; color: var(--hm-ink); font-size: .82em; font-weight: 700; box-shadow: 0 10px 26px -10px rgb(0 0 0 / .3); animation: hm-bob 3.4s ease-in-out infinite; white-space: nowrap; }
+.hm-float-a { left: -18px; bottom: 16%; }
+.hm-float-b { right: 6%; top: -14px; animation-delay: 1.2s; background: var(--hm-red); color: #fff; }
 @keyframes hm-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
 /* As on the original shop: the picture on the right, the text on the left. */
@@ -1467,6 +1467,19 @@ ${Array.from({ length: 11 }, (_, k) => `.hm-best:has(.hm-pill:nth-child(${k + 2}
 .hm-arrow.prev { right: -19px; }
 .hm-arrow.next { left: -19px; }
 .hm-offer .hm-dots { position: absolute; bottom: 16px; inset-inline: 0; }
+/* English: a wider offers card, arrows on the reading side, and the reviews side by side */
+.w-page[dir="ltr"] .hm-offer { width: min(1120px, 100%); grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); padding: 28px 34px; }
+.w-page[dir="ltr"] .hm-arrow.prev { right: auto; left: -19px; }
+.w-page[dir="ltr"] .hm-arrow.next { left: auto; right: -19px; }
+.w-page[dir="ltr"] .hm-arrow svg { transform: scaleX(-1); }
+/* the countdown reads days, hours, minutes in English */
+.w-page[dir="ltr"] .hm-timer > :nth-child(4) { order: 1; }
+.w-page[dir="ltr"] .hm-timer > :nth-child(3) { order: 2; }
+.w-page[dir="ltr"] .hm-timer > :nth-child(2) { order: 3; }
+.w-page[dir="ltr"] .hm-quote-stack { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+.w-page[dir="ltr"] .hm-quote { grid-area: auto; opacity: 1; visibility: visible; transform: none; }
+.w-page[dir="ltr"] .hm-quotes .hm-dots, .w-page[dir="ltr"] .hm-quotes .hm-arrow { display: none; }
+
 
 /* Customer comments */
 .hm-quote { display: grid; justify-items: center; gap: 10px; width: min(560px, 100%); margin-inline: auto; padding: 30px 30px 24px; background: #fff; border-radius: 20px; box-shadow: var(--hm-shadow); text-align: center; }
@@ -1667,7 +1680,7 @@ ${[1, 2, 3, 4, 5, 6].map((n) => `.hm-gallery:has(.hm-thumb:nth-child(${n}) input
   .hm-hero-btns .hm-btn { padding: 10px 18px; }
   .hm-hero-en .hm-hero-in { grid-template-columns: 1fr; }
   .hm-collage { height: 300px; }
-  .hm-chip-a { left: 8px; }
+  .hm-float-a { left: 8px; }
   /* Product rows scroll sideways on phones, as in the design */
   .hm-grid.five, .hm-grid.four { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; scrollbar-width: none; }
   .hm-grid.five > *, .hm-grid.four > * { flex: 0 0 46%; scroll-snap-align: start; }
@@ -1698,7 +1711,7 @@ ${[1, 2, 3, 4, 5, 6].map((n) => `.hm-gallery:has(.hm-thumb:nth-child(${n}) input
   .hm-tabbar b { position: absolute; top: -4px; left: calc(50% - 18px); min-width: 16px; height: 16px; padding: 0 3px; display: grid; place-items: center; border-radius: 999px; background: var(--hm-red); color: #fff; font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hm-hero-text, .hm-hero-pic, .hm-card, .hm-done, .hm-collage, .hm-chip { animation: none !important; }
+  .hm-hero-text, .hm-hero-pic, .hm-card, .hm-done, .hm-collage, .hm-float { animation: none !important; }
   .hm-offer, .hm-quote, .hm-gallery-main > * { transition: none !important; }
 }
 `;
