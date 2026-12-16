@@ -4,7 +4,7 @@ import type { ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";
 
 const ABOUT =
-  "Hi! I'm Alex Carter, a front-end developer based in Portland, Oregon. I fell for programming as a teenager, and building software — and untangling hard problems with code — has never stopped being fun.\nFor the last seven years I've built fast, accessible web apps with React and TypeScript, from small landing pages to dashboards used by thousands of people every day.\nI care about clean code, clear interfaces and the small details that make a product feel effortless.";
+  "Hi! I'm Alex Carter, a front-end developer based in Portland, Oregon. I fell for programming as a teenager, and the idea of building software — and untangling hard problems with code — has never stopped being exciting to me.\n\nI started out making simple websites for friends and small businesses in my neighborhood, then slowly moved on to bigger and more demanding projects: admin dashboards, online stores and web apps that thousands of people open every single day.\n\nToday I get to work in the field I love, and every project teaches me something new. I care that the finished product is fast and reliable, and just as much that it feels effortless and enjoyable for the people who use it.\n\nYou'll find a summary of my skills further down this page, and you're welcome to browse my projects too. Thanks for taking the time to visit — I'd love to hear about what you're building!";
 
 export function asemanSampleEn(): ResumeData {
   const base = sampleResume("en");
@@ -65,12 +65,12 @@ export function asemanSampleEn(): ResumeData {
       },
     ],
     skills: [
-      { id: "as1", name: "JavaScript", description: "JavaScript is where I started, and I still enjoy how much it lets you build. I'm at home with the DOM, async code and modern browser APIs, and I write it so the next person can read it easily." },
-      { id: "as2", name: "TypeScript", description: "TypeScript lets me write large projects that are safer and easier to read. With clear types, mistakes show up while I'm coding, long before a user can trip over them." },
-      { id: "as3", name: "Next.js", description: "With Next.js I build sites that are fast and easy for search engines to read — from a simple introduction page to a complete online store with server-rendered pages." },
-      { id: "as4", name: "React", description: "I design interactive interfaces with React that stay easy to maintain: reusable components, sensible state and real care for accessibility, so everyone can use them." },
-      { id: "as5", name: "Node.js", description: "On the server I use Node.js to build APIs, connect databases, sign users in and handle payments — always with an eye on security, speed and code that's simple to change." },
-      { id: "as6", name: "UI design", description: "Before writing code I sketch the pages and the paths people will take through them. Working in Figma with designers, I make sure the finished product looks the way it was meant to." },
+      { id: "as1", name: "JavaScript", description: "As a JavaScript developer, I use the flexibility of the language to build rich features into web apps. Working with the DOM, asynchronous code with Promises and async/await, and modern language features is part of my everyday work. I rely on solid design patterns to solve problems creatively, and with a close understanding of how browsers work, I make sure apps run smoothly and quickly on every browser and device." },
+      { id: "as2", name: "TypeScript", description: "TypeScript helps me write large projects that are safer and easier to read. With precise types, mistakes are caught long before they reach a user, and working as a team becomes simpler. I use generics, clear interfaces and strict checking so the code stays maintainable for years and changing it never feels risky." },
+      { id: "as3", name: "Next.js", description: "With Next.js I build sites that are both fast and search-engine friendly. From simple introduction pages to complete online stores, I work with server-side rendering, static generation and image optimization so visitors see content in no time and the site earns a better place in Google results." },
+      { id: "as4", name: "React", description: "I design interactive, maintainable interfaces with React. Reusable components, sensible state management and real care for accessibility are the constants of my work. My goal is for people to get things done without thinking about the interface, and for the team to ship new features quickly." },
+      { id: "as5", name: "Node.js", description: "On the server I write Node.js: building APIs, connecting databases, signing users in and processing payments. I focus on security, fast responses and code that stays stable as the number of users keeps growing." },
+      { id: "as6", name: "UI design", description: "Before writing any code, I design the page structure and the path people take through it. I build early prototypes in tools like Figma, test them with real users, and keep refining the details until the experience feels simple and pleasant." },
     ],
     projects: [
       { id: "ap1", title: "Store admin dashboard", url: "https://example.com/shop-admin", technologies: [], images: [] },
