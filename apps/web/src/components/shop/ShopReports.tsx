@@ -306,7 +306,7 @@ function Columns({ rows }: { rows: Group[] }) {
   return (
     <div className="shm-cols" role="img" aria-label={P("نمودار فروش")}>
       {rows.map((r) => (
-        <div key={r.key} className="shm-col" title={`${r.label}: ${formatToman(r.total, panelLang())} (${showNumber(r.count)} سفارش)`}>
+        <div key={r.key} className="shm-col" title={`${r.label}: ${formatToman(r.total, panelLang())} (${Pf("{0} سفارش", showNumber(r.count))})`}>
           <i style={{ height: `${Math.max(2, (r.total / max) * 100)}%` }} />
           <small>{r.label}</small>
         </div>

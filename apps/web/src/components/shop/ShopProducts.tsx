@@ -243,7 +243,7 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
             const st = stats[p.id];
             return (
               <li key={p.id} className={p.hidden ? "off" : ""}>
-                <input type="checkbox" aria-label={`انتخاب ${p.name}`} checked={sel.has(p.id)} onChange={() => sel.toggle(p.id)} />
+                <input type="checkbox" aria-label={Pf("انتخاب {0}", p.name)} checked={sel.has(p.id)} onChange={() => sel.toggle(p.id)} />
                 <button type="button" className="shm-prow" onClick={() => setEditing(p.id)}>
                   <span className="shm-thumb">{p.images[0] ? <img src={p.images[0]} alt="" /> : "🖼"}</span>
                   <span className="shm-prow-name">
@@ -523,10 +523,10 @@ function ProductForm({
       <details className="shm-seo">
         <summary>{P("تنظیمات سئو (نمایش در گوگل)")}</summary>
         <p className="muted">{P("اگر خالی بماند، از نام و توضیحات محصول ساخته می‌شود.")}</p>
-        <Field label={`عنوان در نتایج جست‌وجو (${showNumber((p.seoTitle ?? "").length)} از ۷۰)`}>
+        <Field label={Pf("عنوان در نتایج جست‌وجو ({0} از ۷۰)", showNumber((p.seoTitle ?? "").length))}>
           <input value={p.seoTitle ?? ""} maxLength={70} placeholder={p.name} onChange={(e) => onChange({ seoTitle: e.target.value || undefined })} />
         </Field>
-        <Field label={`توضیح در نتایج جست‌وجو (${showNumber((p.seoDescription ?? "").length)} از ۱۶۰)`}>
+        <Field label={Pf("توضیح در نتایج جست‌وجو ({0} از ۱۶۰)", showNumber((p.seoDescription ?? "").length))}>
           <textarea rows={2} maxLength={160} value={p.seoDescription ?? ""} placeholder={(p.description ?? "").slice(0, 160)} onChange={(e) => onChange({ seoDescription: e.target.value || undefined })} />
         </Field>
         <div className="shm-serp" aria-hidden>

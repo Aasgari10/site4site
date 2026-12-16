@@ -108,10 +108,10 @@ export function SeoPanel({ data, onData, template }: { data: ResumeData; onData:
                   {name} <small dir="ltr">{p}</small>
                   {(own.title || own.description) && <i className="seo-set">{P("تنظیم شده")}</i>}
                 </summary>
-                <Field label={`عنوان (${fa((own.title ?? "").length)} از ۷۰)`}>
+                <Field label={Pf("عنوان ({0} از ۷۰)", fa((own.title ?? "").length))}>
                   <input value={own.title ?? ""} maxLength={70} placeholder={`${name} | ${title}`} onChange={(e) => setPage(p, { title: e.target.value || undefined })} />
                 </Field>
-                <Field label={`توضیح (${fa((own.description ?? "").length)} از ۱۶۰)`}>
+                <Field label={Pf("توضیح ({0} از ۱۶۰)", fa((own.description ?? "").length))}>
                   <textarea rows={2} maxLength={160} value={own.description ?? ""} placeholder={description} onChange={(e) => setPage(p, { description: e.target.value || undefined })} />
                 </Field>
               </details>

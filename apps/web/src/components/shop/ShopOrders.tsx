@@ -112,7 +112,7 @@ export function Dashboard({ resumeId, products, outOfStock, lowStock, onTab }: {
 export function OrderRow({ o, open, onToggle, sel }: { o: ShopOrder; open: boolean; onToggle: () => void; sel?: Selection }) {
   return (
     <div className="shm-order-line">
-      {sel && <input type="checkbox" aria-label={`انتخاب سفارش ${o.code}`} checked={sel.has(o.id)} onChange={() => sel.toggle(o.id)} />}
+      {sel && <input type="checkbox" aria-label={Pf("انتخاب سفارش {0}", o.code)} checked={sel.has(o.id)} onChange={() => sel.toggle(o.id)} />}
       <button type="button" className="shm-order" onClick={onToggle} aria-expanded={open}>
         <b dir="ltr">#{o.code}</b>
         <span>
