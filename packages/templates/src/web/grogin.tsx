@@ -136,7 +136,7 @@ const SVG: Record<string, string> = {
 
 function Svg({ name, className = "gg-ico" }: { name: string; className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} data-ico={name} aria-hidden="true">
       <path d={SVG[name] ?? ""} />
     </svg>
   );
