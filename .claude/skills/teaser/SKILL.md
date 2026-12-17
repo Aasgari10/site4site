@@ -77,3 +77,12 @@ From a Gemini-made product video (its panel was invented — never show a made-u
 | Fix the template, then the video | The teaser must show the site as it is | When a teaser shows a template flaw (Pulad's phone logo and hero), fix the template first, recapture, then render. |
 
 - Preload every image the end card uses (hidden `<img>`s): background images aren't awaited by the frame renderer and came out black in a sample render.
+
+### Round two of the Pulad notes
+
+| His note | What it really meant | What worked |
+|---|---|---|
+| "The laptop suddenly changes size around second 5" | Not the camera tilt: **Gemini stitches its clip from ~1 s pieces**, and at each seam (x.5 s) the frame jumps ~1–1.5 % in scale | Measure each seam (search scale/shift that makes the last frame before it match the first after), then **ramp the 12 frames before the seam** up to that scale. Keep the film's own camera move and its own on-screen words; don't replace them with ours. |
+| Remove the "for athletes / for managers" list cards | Text cards between scenes felt like filler | Give their time to the best panel scenes instead. |
+| The online booking looked ugly (a raw form screenshot) | A feature should look as good as it works | Draw the feature in the template's own style when the screenshot is plain: a Pulad-coloured week calendar with real classes, trainers and seats, a tap that selects, the form typing in, "booked" with a tracking code, one seat fewer, and the full session shaking with a "full" stamp. |
+| Let the timing follow the music, "you decide" | Not every cut on a beat; actions inside a scene on the beats | One scene per musical phrase, its steps on the beats. |
