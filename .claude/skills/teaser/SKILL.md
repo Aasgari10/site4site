@@ -32,3 +32,33 @@ The Gorizgah (escape room) teaser is the reference: a horror-trailer feel, every
 - Pitch-shifting the original (+1/+2 semitones, rubberband, same tempo) is probably still recognised (~50%); test before relying on it.
 - Music synthesised in code (numpy instruments) was judged poor, even when transcribed note for note from the original; don't offer it as the main option. Better: a royalty-free track without a Content ID notice, a track made with an AI music tool (commercial licence), or Instagram's own library audio added in the app (then deliver the video without music, cut to that song's beat).
 - Find the beats of any song with librosa (`beat_track`), key with chroma; `analyse-song.py` transcribes melody, bass and drum hits on a half-beat grid.
+
+## Film openings made with Gemini (Pulad, the gym)
+
+Ali makes the opening film scene with Gemini and sends it muted. Ask for (or adapt his prompt to):
+
+- **Vertical 9:16** — a 16:9 film cut to 9:16 loses the sides and any text on a screen.
+- **Start mid-action** (the argument already going in frame one) — the hook is the first second.
+- Text on a screen in **two short lines** that fit inside it; nothing else written anywhere, no logos.
+- The last shot: the laptop/phone screen **straight on and flat**, filling most of the frame, **held still 1–1.5 s** — then our real site is composited on that screen and the teaser goes into it.
+- Fewer people (about a dozen) and "realistic hands and faces": crowds make AI faces break. Check the frames and drop broken ones.
+- Trim it to 3–5 s in the teaser (Gemini gives 8–10 s).
+
+The gym prompt Ali liked: POV from behind a cluttered gym reception desk with an open laptop, a busy tense men's gym in dark navy/charcoal with crimson accents, two men arguing heatedly while others watch, slight handheld shake; the camera tilts down and pushes into the laptop, whose dark screen reads «باید اینجا رو سر و سامون بدی!».
+
+## Ideas worth borrowing (optional, not rules)
+
+From a Gemini-made product video (its panel was invented — never show a made-up panel; use these only with real captures of the template):
+
+- **Numbered feature cards** ("Card 1: trainers' daily timetable and class capacity", "Card 2: quick online booking without clashes", "Card 3: desktop and phone") — they explain a silent reel. At most three, short.
+- A **glowing ring opening around a click** (on the booking button), landing on a beat.
+- **Confirmation toasts popping up** ("Booking confirmed") — shows the site really works.
+- Captures with a **slight 3D tilt** on a dark background in the template's colour — keep it gentle; fake-looking zooms and spins were rejected before.
+- **End card**: monitor and phone side by side with the template's name, plus `site4site.ir`.
+
+## Lessons from the Pulad teaser
+
+- **A sudden camera jump in a Gemini clip** (the laptop growing in half a second): slow that stretch down with motion-interpolated frames (`minterpolate`, ~1.6x) and add a vertical motion blur that peaks mid-move; take the extra time from the start of the clip so the drop stays on its beat. Interpolation alone leaves visible ghosting on faces; the blur hides it.
+- **Plain screenshots on a dark background look raw.** Give each scene one thing that comes out of the screen: the panel's real numbers as floating tiles that count up on the beats, a magnifier on the key value, chips with real session data, member cards fanning out, a status pill that flips (new → confirmed), the booking landing in a small panel card beside the phone. Dim the screenshot behind them. Keep made-up flourishes few (a "full" stamp, the brand's own X sweeping across on the title hits, slow slashes and particles behind) — never the whole video.
+- **Short captions on every scene** for a silent reel, and panel captures at a narrower width (about 1000px) so their text reads on a phone.
+- A transform on the scenes' container makes it the containing block: give it `position: absolute; inset: 0` or absolute children collapse to zero height during a shake.

@@ -45,6 +45,14 @@ Every template is built in Persian **and** English; the site's EN button shows t
 - **Screenshots:** scroll the page before a full-page shot (sections fade in on scroll) and wait for lazy images; if every image is broken, the local API has probably stopped (restart `npm run dev:api`).
 - **CI:** the Postgres service comes from `public.ecr.aws/docker/library/postgres` because Docker Hub pulls from GitHub's machines failed for hours.
 
+## Ali's design rules (from his notes on finished templates)
+
+The reason behind each, so they apply to new cases too:
+
+- **The logo sits at the start of the bar** (right in Persian, left in English), never drifted to the middle by a shared phone rule. A brand reads first where the eye starts; check the phone header of every template (Pulad had `.pl-logo { justify-self: center }` from a shared rule).
+- **The hero's person stays whole on the phone.** A cropped body (an arm and a shoulder) looks like a mistake. On narrow screens, put the photo in the top part of the hero (`height ~66%`, an `object-position` that keeps the subject, a fade into the dark), and the words below it, rather than words over a cut-off body.
+- **English changes only English.** Scope English-only design with `[dir="ltr"]`, and Persian fixes with `[dir="rtl"]`, so one never moves the other.
+
 ## Checks before shipping
 
 - `npm run typecheck`, `npm test`, `npm run build`.
