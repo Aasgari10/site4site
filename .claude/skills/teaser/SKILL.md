@@ -55,3 +55,10 @@ From a Gemini-made product video (its panel was invented — never show a made-u
 - **Confirmation toasts popping up** ("Booking confirmed") — shows the site really works.
 - Captures with a **slight 3D tilt** on a dark background in the template's colour — keep it gentle; fake-looking zooms and spins were rejected before.
 - **End card**: monitor and phone side by side with the template's name, plus `site4site.ir`.
+
+## Lessons from the Pulad teaser
+
+- **A sudden camera jump in a Gemini clip** (the laptop growing in half a second): slow that stretch down with motion-interpolated frames (`minterpolate`, ~1.6x) and add a vertical motion blur that peaks mid-move; take the extra time from the start of the clip so the drop stays on its beat. Interpolation alone leaves visible ghosting on faces; the blur hides it.
+- **Plain screenshots on a dark background look raw.** Give each scene one thing that comes out of the screen: the panel's real numbers as floating tiles that count up on the beats, a magnifier on the key value, chips with real session data, member cards fanning out, a status pill that flips (new → confirmed), the booking landing in a small panel card beside the phone. Dim the screenshot behind them. Keep made-up flourishes few (a "full" stamp, the brand's own X sweeping across on the title hits, slow slashes and particles behind) — never the whole video.
+- **Short captions on every scene** for a silent reel, and panel captures at a narrower width (about 1000px) so their text reads on a phone.
+- A transform on the scenes' container makes it the containing block: give it `position: absolute; inset: 0` or absolute children collapse to zero height during a shake.
