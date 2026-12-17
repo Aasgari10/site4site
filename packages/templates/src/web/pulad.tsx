@@ -4049,6 +4049,11 @@ ${[1, 2, 3, 4, 5].map((n) => `.pl-q-in:nth-of-type(${n}):checked ~ .pl-q-list > 
   .w-page[dir="ltr"] .pl-hero-pic { transform: scaleX(-1); object-position: 20% center; }
   .pl-hero::after { background: linear-gradient(to top, rgb(5 7 12 / .85), rgb(5 7 12 / .35)); }
   .pl-hero-in { align-self: end; padding-bottom: 50px; }
+  /* Persian phone: the logo sits at the start of the bar, and the runner stays whole above the words. */
+  .w-page[dir="rtl"] .pl-head-logo .pl-logo { justify-self: start; }
+  .w-page[dir="rtl"] .pl-hero { min-height: 660px; }
+  .w-page[dir="rtl"] .pl-hero-pic { height: 66%; object-position: 80% 20%; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+  .w-page[dir="rtl"] .pl-hero::after { background: linear-gradient(to top, rgb(5 7 12 / .95) 30%, rgb(5 7 12 / .1) 60%); }
   .pl-services { grid-template-columns: 1fr 1fr; }
   .pl-svc-title { grid-column: 1 / -1; }
   .pl-tile.t3 { grid-column: 1 / -1; grid-row: auto; min-height: 340px; }
