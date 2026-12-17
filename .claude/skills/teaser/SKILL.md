@@ -86,3 +86,15 @@ From a Gemini-made product video (its panel was invented — never show a made-u
 | Remove the "for athletes / for managers" list cards | Text cards between scenes felt like filler | Give their time to the best panel scenes instead. |
 | The online booking looked ugly (a raw form screenshot) | A feature should look as good as it works | Draw the feature in the template's own style when the screenshot is plain: a Pulad-coloured week calendar with real classes, trainers and seats, a tap that selects, the form typing in, "booked" with a tracking code, one seat fewer, and the full session shaking with a "full" stamp. |
 | Let the timing follow the music, "you decide" | Not every cut on a beat; actions inside a scene on the beats | One scene per musical phrase, its steps on the beats. |
+
+### Round three of the Pulad notes
+
+| His note | What it really meant | What worked |
+|---|---|---|
+| "Look at the screen's lower edge between seconds 3 and 4" | Gemini slowly **stretches the laptop lid**: its lower edge slides down while the keyboard stays — not a jump, so jump detection missed it | Keep everything below a line inside the screen's empty area from one steady frame (feathered), and the rest live; the film's own words and push stay. Ask Ali for the exact second and what moves before guessing again. |
+| Capacity, dashboard and members look bad | Raw panel screenshots | Redraw them in the template's style with its real data: open-day chips ticking on, a capacity stepper counting up, filling seat bars; a member file (membership, booking history with the new booking sliding in, call button); a dashboard whose numbers count and bump and whose chart grows. |
+| The site on the laptop is so far away nothing shows | A small device on a big canvas | A tall browser window filling the frame, the page wide enough to read, the camera moving down its sections on the beats. |
+| Site and panel are separate | Two halves with no link | Pair them: **the customer does X on the site → the manager sees/does Y in the panel** (sees free seats → sets capacity; books → confirms → member file; buys a plan → dashboard). If no pair fits, still interleave. |
+| Some scenes are cropped square, like a post | Cards ~1000×900 left empty bands | Every scene fills the 9:16 frame (cards ~980×1590, phones full height). |
+| Bring back the camera from the last teaser, but not too much | Static scenes feel flat | A small zoom punch on each beat, a slow drift on the drawn cards, a shake only on the big hits. |
+| (Bug) a number styled as a red pill | A new element reused the class `.cap` of the captions | Give drawn elements their own class names. |
