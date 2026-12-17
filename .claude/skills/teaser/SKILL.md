@@ -62,3 +62,18 @@ From a Gemini-made product video (its panel was invented — never show a made-u
 - **Plain screenshots on a dark background look raw.** Give each scene one thing that comes out of the screen: the panel's real numbers as floating tiles that count up on the beats, a magnifier on the key value, chips with real session data, member cards fanning out, a status pill that flips (new → confirmed), the booking landing in a small panel card beside the phone. Dim the screenshot behind them. Keep made-up flourishes few (a "full" stamp, the brand's own X sweeping across on the title hits, slow slashes and particles behind) — never the whole video.
 - **Short captions on every scene** for a silent reel, and panel captures at a narrower width (about 1000px) so their text reads on a phone.
 - A transform on the scenes' container makes it the containing block: give it `position: absolute; inset: 0` or absolute children collapse to zero height during a shake.
+
+## Ali's notes on the Pulad teaser, and what fixed them
+
+| His note | Why it mattered | What worked |
+|---|---|---|
+| The laptop suddenly grows in the intro | Gemini's camera jumps; slowing and blurring it still reads as a jump | Play the film only until the camera *starts* moving, and do **our own quick zoom** into the screen just before the jump (frames tracked: the screen box is steady until the move). Then the screen is ours: clean navy, the sentence in Vazirmatn, pulsing on the last beats. |
+| The blur when diving into the laptop isn't nice | Blur looks cheap and hides the site | No blur in transitions: the site lights up on the screen, the laptop **pulls back** (scale) to reveal itself. |
+| Screens are raw | A screenshot on a dark background says nothing | Every scene gets one thing that comes out of it (tiles that count up, magnifier, chips, status pill, member cards, burst, mini panel) — see "Lessons from the Pulad teaser". |
+| Too fast, a viewer won't follow | One idea per cut, a cut every beat | Fewer, longer scenes (1–2.5 s); actions land on beats *inside* a scene (scroll steps, ticks, ring, flip). |
+| Not enough of the site's beauty, too much panel | Buyers first fall for how the site looks | Right after the intro, show the **home page** scrolling on a laptop (section chips on the steps) and then on a phone. |
+| Remove scenes that add little (classes, plans pages) | Filler slows the story | Cut them; keep only scenes that show a feature or the look. |
+| Don't stretch the song to fit every feature | The reel should be as long as the song | List the remaining features in **feature-list cards** ("for athletes", "for the gym manager") ticked off on the beats, instead of a cut per feature. Keep only the best-edited panel moments. |
+| Fix the template, then the video | The teaser must show the site as it is | When a teaser shows a template flaw (Pulad's phone logo and hero), fix the template first, recapture, then render. |
+
+- Preload every image the end card uses (hidden `<img>`s): background images aren't awaited by the frame renderer and came out black in a sample render.
