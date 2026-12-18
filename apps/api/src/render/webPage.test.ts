@@ -106,6 +106,7 @@ test("web pages: robots and sitemap of the main site", () => {
 
 test("short addresses open their template to try; other paths are not short addresses", () => {
   assert.equal(shortLinkTarget("/escape"), "/resume/new?site=escape-site");
+  assert.equal(shortLinkTarget("/gym"), "/resume/new?site=pulad-site");
   assert.equal(shortLinkTarget("/Escape/"), "/resume/new?site=escape-site");
   assert.equal(shortLinkTarget("/templates"), null);
   assert.equal(shortLinkTarget("/escape/x"), null);

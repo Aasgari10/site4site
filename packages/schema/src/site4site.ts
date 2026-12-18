@@ -16,6 +16,7 @@ export const SITE4SITE_CONTACT = {
  */
 export const SITE4SITE_SHORT_LINKS: Record<string, string> = {
   "/escape": "escape-site",
+  "/gym": "pulad-site",
 };
 
 /** Where a short address leads, or null when the path is not one. */
