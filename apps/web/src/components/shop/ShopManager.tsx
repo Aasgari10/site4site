@@ -157,6 +157,19 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
   const clinic = clinicSite || escape || rental || stay || arch;
   const CLINIC_TABS = arch ? ARCH_TABS : stay ? STAY_TABS : rental ? RENTAL_TABS : escape ? ESCAPE_TABS : CLINIC_TABS_ALL;
   const studio = studioSite || clinic;
+  // The panel wears the site's own main colour (Corretto brown, Pulad red...), unless that colour is too
+  // light for white text on its buttons: then it is darkened a little.
+  const [accent, setAccent] = useState<string | null>(null);
+  useEffect(() => {
+    const page = document.querySelector(".w-page");
+    const c = page ? getComputedStyle(page).getPropertyValue("--color-primary").trim() : "";
+    const m = /^#([0-9a-f]{6})$/i.exec(c);
+    if (!m) return;
+    let rgb = [0, 8, 16].map((sh) => (parseInt(m[1]!, 16) >> (16 - sh)) & 255);
+    const lum = () => (0.299 * rgb[0]! + 0.587 * rgb[1]! + 0.114 * rgb[2]!) / 255;
+    for (let i = 0; i < 8 && lum() > 0.5; i++) rgb = rgb.map((v) => Math.round(v * 0.85));
+    setAccent(`rgb(${rgb.join(" ")})`);
+  }, [template]);
   const sells = sellsMenu || services;
   // Templates with a booking form get the bookings overview, calendar, clients and reports.
   const bookingKind: BookingKind | undefined = arch ? "consult" : gym ? "gym" : cake ? "cake" : stay ? "stay" : rental ? "space" : escape ? "room" : clinic ? "clinic" : studio ? "studio" : bookings ? (services ? "salon" : "table") : undefined;
@@ -341,7 +354,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
   ];
 
   return (
-    <div className="shm" dir={panelLang() === "en" ? "ltr" : "rtl"} role="dialog" aria-label={menu || cinema ? P("مدیریت سایت") : P("مدیریت فروشگاه")}>
+    <div className="shm" style={accent ? ({ "--primary": accent } as React.CSSProperties) : undefined} dir={panelLang() === "en" ? "ltr" : "rtl"} role="dialog" aria-label={menu || cinema ? P("مدیریت سایت") : P("مدیریت فروشگاه")}>
       <header className="shm-head">
         <h2>{cinema ? P("🎬 مدیریت سایت") : stay ? P("🏡 مدیریت اقامتگاه") : rental ? P("🎙 مدیریت استودیو") : escape ? P("🔐 مدیریت اتاق فرار") : clinic ? P("🩺 مدیریت مطب") : studio ? P("📸 مدیریت آتلیه") : menu ? P("☕ مدیریت سایت") : gold ? P("💍 مدیریت طلافروشی") : cake ? P("🧁 مدیریت شیرینی‌پزی") : gym ? P("🏋️ مدیریت باشگاه") : P("🛍 مدیریت فروشگاه")}</h2>
         <div className="shm-head-acts">
