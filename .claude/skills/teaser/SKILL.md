@@ -98,3 +98,18 @@ From a Gemini-made product video (its panel was invented — never show a made-u
 | Some scenes are cropped square, like a post | Cards ~1000×900 left empty bands | Every scene fills the 9:16 frame (cards ~980×1590, phones full height). |
 | Bring back the camera from the last teaser, but not too much | Static scenes feel flat | A small zoom punch on each beat, a slow drift on the drawn cards, a shake only on the big hits. |
 | (Bug) a number styled as a red pill | A new element reused the class `.cap` of the captions | Give drawn elements their own class names. |
+
+## Lessons from the Cafeto (café) teaser
+
+A calm, romantic song needs a different cut from the Pulad sport-rock: no shakes, flashes or zoom punches; soft dissolves, slow drifts, a scene per musical phrase, soft cream captions. A Gemini film with a story (barista POV, QR scan at the table, the shelf, the phone, the café front at night) carries the reel; the site and panel scenes sit inside that story.
+
+| His note | What it really meant | What worked |
+|---|---|---|
+| The template's sample name isn't nice | The teaser shows the brand on the logo, bags and sign | Rename the sample in the template first (logo re-lettered in the same font, bag labels, texts), release, recapture. |
+| The first site shot isn't centred; the browser/panel sits low | Uneven margins look careless | Desktop page at the browser's full width; device or card with equal top and bottom margins, the caption above it, not on it. |
+| Screens laid on the phone have odd corners | A rounded rectangle never matches the real screen | Use the phone's own **white screen in each frame as the mask** (largest white area, holes filled, eroded 1px, feathered), place the page in its box and multiply by the screen's light. Corners, notch and moves then match. |
+| Empty space at second 38, product photos missing | Lazy images and scroll-driven reveals hadn't loaded in the capture | Scroll the page through before the full-page capture, set images eager, turn off animations whose `animation-timeline` is view/scroll, and wait until every image is complete. Check each beauty window shows whole sections. |
+| The sold-out / new moment is too quick to read | A story beat the rest depends on | Slow that part of the film (motion-interpolated ×4–5) for ~3 s, labels one by one, and hold. On the menu: lean in on the two rows, boxes with **padding** around the content. |
+| Put the labels on the jars, not at the bottom | Text should belong to the object | Track the real tags in the wide clip and write the text **on them**, moving with them; when both don't fit one 9:16 crop, pan the crop slowly from one tag to the other during the pause and back as the next action comes in. |
+| The sign above the window looks added; letters not raised; blurry; flickers | It must look installed | Bake it into the film frames: a board with thickness and a wall shadow, two small lamps lighting it from above, raised letters (extrusion, bevel, cast shadow), a bold even-stroke font (Bevan; hairline serifs blur), letters drawn 4× and scaled down. Make it follow the camera (track the window edges per frame), compute it once as `out = frame*A + B` and warp A/B per frame, **supersampled 3×** so thin lines don't flicker. Show the client 2–4 colour stills before the render. |
+| The sign shows the café's name at the end | The ending is for site4site | The sign reads site4site.ir with the café's emblem beside it, not the café name alone. |
