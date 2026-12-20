@@ -157,7 +157,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
   const clinic = clinicSite || escape || rental || stay || arch;
   const CLINIC_TABS = arch ? ARCH_TABS : stay ? STAY_TABS : rental ? RENTAL_TABS : escape ? ESCAPE_TABS : CLINIC_TABS_ALL;
   const studio = studioSite || clinic;
-  // The panel wears the site's own main colour (Corretto brown, Pulad red...), unless that colour is too
+  // The panel wears the site's own main colour (Cafeto brown, Pulad red...), unless that colour is too
   // light for white text on its buttons: then it is darkened a little.
   const [accent, setAccent] = useState<string | null>(null);
   useEffect(() => {
