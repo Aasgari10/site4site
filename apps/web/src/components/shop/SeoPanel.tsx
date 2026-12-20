@@ -76,7 +76,7 @@ export function SeoPanel({ data, onData, template }: { data: ResumeData; onData:
       <section className="seo-box">
         <h3>{P("صفحه‌ی اول")}</h3>
         <Serp title={title} url="your-site.ir" description={description} />
-        <Field label={Pf("عنوان در نتایج جست‌وجو ({0} از ۷۰)", fa((seo.title ?? "").length))} hint={P("اسم کسب‌وکار و کاری که می‌کنید؛ مثلاً «کافه کورتو | قهوه‌ی تخصصی در شیراز»")}>
+        <Field label={Pf("عنوان در نتایج جست‌وجو ({0} از ۷۰)", fa((seo.title ?? "").length))} hint={P("اسم کسب‌وکار و کاری که می‌کنید؛ مثلاً «کافه کافتو | قهوه‌ی تخصصی در شیراز»")}>
           <input value={seo.title ?? ""} maxLength={70} placeholder={made.title} onChange={(e) => set({ title: e.target.value || undefined })} />
         </Field>
         <Field label={Pf("توضیح در نتایج جست‌وجو ({0} از ۱۶۰)", fa((seo.description ?? "").length))} hint={P("یک یا دو جمله که بازدیدکننده را به کلیک ترغیب کند.")}>

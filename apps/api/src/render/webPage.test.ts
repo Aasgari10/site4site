@@ -19,7 +19,7 @@ const SHELL = `<!doctype html>
   </body>
 </html>`;
 const BASE = "https://site4site.ir";
-const input = { shell: SHELL, base: BASE, templates: ["کورتو (کافه)", "پاپو (پت‌شاپ)"], posts: [] };
+const input = { shell: SHELL, base: BASE, templates: ["کافتو (کافه)", "پاپو (پت‌شاپ)"], posts: [] };
 
 test("web pages: public pages, posts, app pages and missing addresses", () => {
   assert.deepEqual(classify("/"), { kind: "public", path: "/" });

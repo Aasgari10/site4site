@@ -844,7 +844,7 @@ export function kafeSample(locale: ResumeData["locale"]): ResumeData {
     ...base,
     basics: {
       ...base.basics,
-      fullName: "Corretto",
+      fullName: "Cafeto",
       jobTitle: "کافه و رستوران",
       avatarUrl: png("logo"),
       email: "info@example.com",
@@ -858,7 +858,7 @@ export function kafeSample(locale: ResumeData["locale"]): ResumeData {
     },
     site: {
       ...base.site,
-      aboutTitle: "درباره‌ی کورتو",
+      aboutTitle: "درباره‌ی کافتو",
       aboutText: "از سال ۱۳۸۰ قهوه را با عشق دم می‌کنیم. دانه‌ها را خودمان برشته می‌کنیم و هر فنجان را با دقت آماده می‌کنیم تا طعمی ماندگار داشته باشد.",
       styleText: "باریستاهای ما هر روز دانه‌ی تازه آسیاب می‌کنند و با روش‌های مختلف دم‌آوری، از اسپرسو تا دمی، بهترین طعم هر دانه را بیرون می‌کشند.\nهر فنجان پیش از سرو چشیده می‌شود.",
       signatureImage: png("branch"),
@@ -923,7 +923,7 @@ export function kafeSample(locale: ResumeData["locale"]): ResumeData {
         orderNote: "سفارش شما ثبت شد؛ دانه‌ها همان روز برشته و بسته‌بندی می‌شوند و برای هماهنگی ارسال با شما تماس می‌گیریم.",
         shippingFee: 60000,
         freeShippingFrom: 2000000,
-        coupons: [{ id: "k1", code: "CORRETTO10", percent: 10, maxDiscount: 200000, active: true }],
+        coupons: [{ id: "k1", code: "CAFETO10", percent: 10, maxDiscount: 200000, active: true }],
         bandItems: ["رزرو میز برای جمع‌های دوستانه", "برگزاری جشن تولد و دورهمی", "سفارش کیک و قهوه برای جلسه‌ها", "کارگاه آموزش قهوه"],
         categories: [
           { id: "c1", name: "نوشیدنی‌های گرم", image: "" },
