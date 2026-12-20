@@ -1027,7 +1027,7 @@ export const PANEL_EN: Record<string, string> = {
  "صندلی": "seats",
  "گروه": "group",
  "عنوان در نتایج جست‌وجو ({0} از ۷۰)": "Title in search results ({0} of 70)",
- "اسم کسب‌وکار و کاری که می‌کنید؛ مثلاً «کافه کورتو | قهوه‌ی تخصصی در شیراز»": "Your business name and what you do, e.g. “Corto Café | Specialty coffee in Shiraz”",
+ "اسم کسب‌وکار و کاری که می‌کنید؛ مثلاً «کافه کافتو | قهوه‌ی تخصصی در شیراز»": "Your business name and what you do, e.g. “Corto Café | Specialty coffee in Shiraz”",
  "توضیح در نتایج جست‌وجو ({0} از ۱۶۰)": "Description in search results ({0} of 160)",
  "یک یا دو جمله که بازدیدکننده را به کلیک ترغیب کند.": "One or two sentences that make people want to click.",
  "معرفی سایت به گوگل به‌عنوان «{0}» با نام، تلفن و آدرس": "Tells Google the site is a “{0}”, with name, phone and address",
