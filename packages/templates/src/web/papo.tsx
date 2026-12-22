@@ -3615,6 +3615,12 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-btns .pp-btn { width: 100%; padding-inline: 10px; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) { background: var(--pp-orange); }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) { margin-bottom: 24px; }
+  /* the photo a little smaller, and the line-drawn MEOW cat of the desktop hero beside the title */
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art { width: 78%; margin-inline: auto; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text { grid-template-columns: 1fr 38%; column-gap: 10px; align-items: center; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text > * { grid-column: 1; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text > .pp-hero-btns { grid-column: 1 / -1; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text::before { content: ""; grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: stretch; width: 100%; aspect-ratio: 396 / 343; background: url(${sampleImage("pa-hero-cat", "png")}) center / contain no-repeat; }
   .pp-hero-in { position: static; display: block; width: 100%; padding: 26px clamp(16px, 4cqi, 30px) 14px; background: var(--pp-orange); direction: rtl; }
   .pp-hero-text, .w-page[dir="ltr"] .pp-hero-text { width: auto; margin: 0; padding: 0; }
   .w-page[dir="ltr"] .pp-hero-in { direction: ltr; }
