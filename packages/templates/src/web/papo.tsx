@@ -3597,6 +3597,17 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .w-page[dir="rtl"] .pp-hero-art:has(.pp-hero-m) { aspect-ratio: 1920 / 1130; }
   .w-page[dir="rtl"] .pp-menu { align-self: center; }
   .w-page[dir="rtl"] .pp-burger { display: grid; place-items: center; height: 44px; }
+  /* Persian phone home with the sample photo: like the gym template, the photo comes first, cropped around the dog,
+     fading into the orange where the title and buttons sit */
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art { order: 1; aspect-ratio: 650 / 640; overflow: hidden; margin-top: 4px; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art > img.pp-hero-m { inset: -15.6% auto auto -121.5%; width: 295.4%; height: auto; max-width: none; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art::after { content: ""; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(transparent, var(--pp-orange)); pointer-events: none; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-bubble { left: 56%; top: 74%; width: 34%; font-size: 1.2em; z-index: 2; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-in { order: 2; margin-top: -18px; position: relative; padding: 0 clamp(16px, 4cqi, 30px) 34px; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text { gap: 14px; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-btns { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-btns .pp-btn { width: 100%; padding-inline: 10px; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) { background: var(--pp-orange); }
   .pp-hero-in { position: static; display: block; width: 100%; padding: 26px clamp(16px, 4cqi, 30px) 14px; background: var(--pp-orange); direction: rtl; }
   .pp-hero-text, .w-page[dir="ltr"] .pp-hero-text { width: auto; margin: 0; padding: 0; }
   .w-page[dir="ltr"] .pp-hero-in { direction: ltr; }
