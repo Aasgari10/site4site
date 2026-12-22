@@ -3309,6 +3309,10 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 .pp-drawer-head .pp-logo img { width: 40px; height: 40px; }
 .pp-x { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / .2); color: #fff; }
 .pp-x .pp-ico { width: 18px; height: 18px; stroke-width: 2; }
+/* the drawer head: the name in white on the purple, a small centred close button */
+.pp .pp-drawer-head .pp-logo, .pp .pp-drawer-head .pp-logo b { color: #fff; }
+.pp .pp-menu[open] .pp-drawer-head .pp-x { position: static; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgb(255 255 255 / .2); color: #fff; }
+.pp .pp-menu[open] .pp-drawer-head .pp-x .pp-ico { display: block; width: 16px; height: 16px; margin: 0; }
 .pp-menu[open] .pp-drawer { pointer-events: none; }
 .pp-menu[open] .pp-drawer > :not(.pp-drawer-head) { pointer-events: auto; }
 .pp-drawer-find { display: flex; border: 1px solid var(--pp-line); border-radius: 99px; overflow: hidden; }
@@ -3597,8 +3601,9 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-head.is-home { position: relative; background: var(--pp-purple); }
   /* Persian phone home: no empty purple strip under the icons, and the soft wave of the desktop header */
   .w-page[dir="rtl"] .pp-head.is-home { padding-bottom: 0; }
+  .w-page[dir="rtl"] .pp-head-row { min-height: 58px; }
   .w-page[dir="rtl"] .pp-head:not(.is-home) { background: var(--pp-purple); padding-bottom: 0; margin-bottom: 0; }
-  .w-page[dir="rtl"] .pp-head::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H390V10C350 22 318 24 286 18C246 10 214 2 176 8C136 14 104 24 64 20C38 17 18 12 0 14Z' fill='%238B1BE8'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; pointer-events: none; }
+  .w-page[dir="rtl"] .pp-head::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H390V10C350 22 318 24 286 18C246 10 214 2 176 8C136 14 104 24 64 20C38 17 18 12 0 14Z' fill='%238B1BE8'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; pointer-events: none; }
   .w-page[dir="rtl"] .pp-hero-in { padding-top: 34px; padding-bottom: 2px; }
   .w-page[dir="rtl"] .pp-hero-art:has(.pp-hero-m) { aspect-ratio: 1920 / 1130; }
   .w-page[dir="rtl"] .pp-menu { align-self: center; }
@@ -3615,6 +3620,12 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-btns .pp-btn { width: 100%; padding-inline: 10px; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) { background: var(--pp-orange); }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) { margin-bottom: 24px; }
+  /* the photo a little smaller, and the line-drawn MEOW cat of the desktop hero beside the title */
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art { width: 78%; margin-inline: auto; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text { grid-template-columns: 1fr 38%; column-gap: 10px; align-items: center; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text > * { grid-column: 1; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text > .pp-hero-btns { grid-column: 1 / -1; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text::before { content: ""; grid-column: 2; grid-row: 1 / span 2; align-self: center; justify-self: stretch; width: 100%; aspect-ratio: 396 / 343; background: url(${sampleImage("pa-hero-cat", "png")}) center / contain no-repeat; }
   .pp-hero-in { position: static; display: block; width: 100%; padding: 26px clamp(16px, 4cqi, 30px) 14px; background: var(--pp-orange); direction: rtl; }
   .pp-hero-text, .w-page[dir="ltr"] .pp-hero-text { width: auto; margin: 0; padding: 0; }
   .w-page[dir="ltr"] .pp-hero-in { direction: ltr; }
