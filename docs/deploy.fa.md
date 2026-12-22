@@ -35,19 +35,19 @@ ssh-keygen -t ed25519 -N "" -C "github-deploy" -f ~/.ssh/site4site_deploy
 از پوشه‌ی پروژه، پوشه‌ی اسکریپت‌ها را به سرور بفرستید:
 
 ```bash
-scp -r deploy/server root@109.122.247.137:/root/site4site-setup
+scp -r deploy/server root@<server-ip>:/root/site4site-setup
 ```
 
 کلید عمومی را هم بفرستید:
 
 ```bash
-scp ~/.ssh/site4site_deploy.pub root@109.122.247.137:/root/site4site-setup/
+scp ~/.ssh/site4site_deploy.pub root@<server-ip>:/root/site4site-setup/
 ```
 
 وارد سرور شوید و اسکریپت را اجرا کنید:
 
 ```bash
-ssh root@109.122.247.137
+ssh root@<server-ip>
 ```
 
 ```bash
@@ -62,7 +62,7 @@ bash /root/site4site-setup/setup.sh "$(cat /root/site4site-setup/site4site_deplo
 
 | نام | مقدار |
 |---|---|
-| `DEPLOY_HOST` | `109.122.247.137` |
+| `DEPLOY_HOST` | `<server-ip>` |
 | `DEPLOY_SSH_KEY` | کل محتوای فایل `~/.ssh/site4site_deploy`، از خط `-----BEGIN` تا `-----END` |
 | `DEPLOY_KNOWN_HOSTS` | خروجی دستور زیر |
 
@@ -75,29 +75,29 @@ cat ~/.ssh/site4site_deploy
 برای `DEPLOY_KNOWN_HOSTS` («اثر انگشت» سرور، تا گیت‌هاب مطمئن شود به سرور درست وصل می‌شود):
 
 ```bash
-ssh-keyscan -t ed25519 109.122.247.137
+ssh-keyscan -t ed25519 <server-ip>
 ```
 
-خطی را که با `109.122.247.137 ssh-ed25519` شروع می‌شود کپی کنید. باید با اثر انگشتی که موقع اولین اتصال دیدید (`SHA256:uiwe7…`) یکی باشد.
+خطی را که با `<server-ip> ssh-ed25519` شروع می‌شود کپی کنید. باید با اثر انگشتی که موقع اولین اتصال دیدید (همان `SHA256:…`) یکی باشد.
 
 ## ۴. اولین ارسال
 
 در گیت‌هاب: **Actions ← Deploy ← Run workflow ← Run workflow**.
 
-حدود ۵ تا ۱۰ دقیقه طول می‌کشد، چون بار اول همه‌چیز فرستاده می‌شود. بعد سایت روی `http://109.122.247.137` باز می‌شود. از دفعه‌ی بعد فقط فایل‌های تغییرکرده می‌روند و چند دقیقه بیشتر طول نمی‌کشد.
+حدود ۵ تا ۱۰ دقیقه طول می‌کشد، چون بار اول همه‌چیز فرستاده می‌شود. بعد سایت روی `http://<server-ip>` باز می‌شود. از دفعه‌ی بعد فقط فایل‌های تغییرکرده می‌روند و چند دقیقه بیشتر طول نمی‌کشد.
 
 **ورود به سایت روی IP کار نمی‌کند**، چون کوکی ورود فقط روی HTTPS فرستاده می‌شود. بعد از قدم ۵ درست می‌شود. ورود واقعی کاربرها هم به اتصال پیامک نیاز دارد.
 
 ## ۵. دامنه و HTTPS
 
-اول در پنل دامنه، برای هر دو دامنه و `www` آن‌ها رکورد **A** بسازید که به `109.122.247.137` اشاره کند:
+اول در پنل دامنه، برای هر دو دامنه و `www` آن‌ها رکورد **A** بسازید که به `<server-ip>` اشاره کند:
 
 | نام | نوع | مقدار |
 |---|---|---|
-| `site4site.ir` | A | `109.122.247.137` |
-| `www.site4site.ir` | A | `109.122.247.137` |
-| `siteforsite.ir` | A | `109.122.247.137` |
-| `www.siteforsite.ir` | A | `109.122.247.137` |
+| `site4site.ir` | A | `<server-ip>` |
+| `www.site4site.ir` | A | `<server-ip>` |
+| `siteforsite.ir` | A | `<server-ip>` |
+| `www.siteforsite.ir` | A | `<server-ip>` |
 
 چند ساعت صبر کنید تا DNS پخش شود، بعد روی سرور:
 
