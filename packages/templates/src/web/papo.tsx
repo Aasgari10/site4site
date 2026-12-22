@@ -1801,26 +1801,6 @@ function Title({ view, title, titlePath, text, textPath }: { view: View; title?:
   );
 }
 
-/** The yellow line under the hero title: one slogan per line, shown in turn (CSS only, so it also runs on the published page). */
-function Slogans({ text, editing }: { text: string; editing: boolean }) {
-  const lines = text.split("\n").map((t) => t.trim()).filter(Boolean);
-  const props = ed("site.shop.heroText", "multiline", L("شعارهای زیر تیتر (هر خط یک شعار؛ چرخشی نشان داده می‌شوند)"));
-  if (editing || lines.length < 2) return <p {...props}>{editing ? text : lines[0] ?? ""}</p>;
-  const n = lines.length, slot = 100 / n, step = 3.2;
-  const f = (x: number) => +x.toFixed(2);
-  const keys = `@keyframes pp-rot-${n}{0%{opacity:0;transform:translateY(12px)}${f(slot * 0.1)}%{opacity:1;transform:none}${f(slot * 0.9)}%{opacity:1;transform:none}${f(slot)}%{opacity:0;transform:translateY(-12px)}100%{opacity:0;transform:translateY(-12px)}}`;
-  return (
-    <p className="pp-slogans" {...props}>
-      <style>{keys}</style>
-      {lines.map((t, k) => (
-        <span key={k} style={{ animation: `pp-rot-${n} ${f(n * step)}s ${f(k * step)}s infinite both` }}>
-          {t}
-        </span>
-      ))}
-    </p>
-  );
-}
-
 function Hero({ view }: { view: View }) {
   const { shop, editing, link } = view;
   const img = safeUrl(shop.heroImage);
@@ -1851,10 +1831,8 @@ function Hero({ view }: { view: View }) {
       <div className="pp-wrap pp-hero-in">
         <div className="pp-hero-text">
           <h1 {...ed("site.shop.heroTitle", "multiline", L("تیتر"))}>{shop.heroTitle}</h1>
-          <div className="pp-hero-side">
-          <div className="pp-hero-cta">
-          <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "multiline", L("شعارهای زیر تیتر (هر خط یک شعار؛ چرخشی نشان داده می‌شوند)"))}>
-            <Slogans text={shop.heroText ?? ""} editing={editing} />
+          <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", L("خط زرد زیر تیتر"))}>
+            <p {...ed("site.shop.heroText", "text", L("خط زرد زیر تیتر"))}>{shop.heroText}</p>
           </Opt>
           <div className="pp-hero-btns">
             <PageLink to="/shop" link={link} className="pp-btn white">
@@ -1865,9 +1843,6 @@ function Hero({ view }: { view: View }) {
                 {L("نوبت آرایش و هتل")}
               </PageLink>
             )}
-          </div>
-          </div>
-          <span className="pp-hero-pets" aria-hidden="true" />
           </div>
         </div>
       </div>
@@ -2588,7 +2563,7 @@ export function papoSample(locale: ResumeData["locale"]): ResumeData {
         heroImage: img("hero"),
         heroKicker: "۳۰٪ تخفیف",
         heroTitle: "غذا و لوازم\nحیوانات خانگی",
-        heroText: "هر چیزی که دوست کوچکتان لازم دارد\nنوبت آرایش و هتل، آنلاین و سریع\nارسال غذا و لوازم تا در خانه",
+        heroText: "هر چیزی که دوست کوچکتان لازم دارد",
         banners: [
           { id: "b1", image: img("sale1"), kicker: "حراج", title: "۳۰٪", text: "لوازم حیوانات" },
           { id: "b2", image: img("sale2"), kicker: "حراج", title: "۲۰٪", text: "غذا و تشویقی" },
@@ -3362,18 +3337,11 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 .pp-hero-art > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .pp-hero-bubble { position: absolute; left: 59.5%; top: 55%; width: 14%; color: #fff; font-weight: 900; font-size: clamp(.9em, 2cqi, 1.9em); line-height: 1.2; text-align: center; transform: rotate(-8deg); animation: pp-bob 3s ease-in-out infinite; }
 @keyframes pp-bob { 50% { transform: rotate(-4deg) translateY(-6px); } }
-@keyframes pp-pets { 50% { transform: translateY(-8px) rotate(-2deg); } }
-@keyframes pp-paw { 0%, 100% { opacity: .35; translate: 0 0; } 50% { opacity: .95; translate: 0 -5px; } }
 .pp-hero-in { position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none; }
 .pp-hero-text { display: grid; justify-items: start; gap: 12px; width: 40%; margin-inline-start: auto; padding-top: 4%; color: #fff; pointer-events: auto; direction: rtl; }
 .pp-hero h1 { font-size: clamp(2em, 4.6cqi, 4.4em); line-height: 1.25; white-space: pre-line; animation: pp-in .8s both; }
-.pp-hero-text p { color: var(--pp-yellow); font-size: clamp(1em, 1.7cqi, 1.6em); font-weight: 800; animation: pp-in .8s .15s both; }
+.pp-hero-text > p { color: var(--pp-yellow); font-size: clamp(1em, 1.7cqi, 1.6em); font-weight: 800; animation: pp-in .8s .15s both; }
 .pp-hero-btns { display: flex; flex-wrap: wrap; gap: 10px; animation: pp-in .8s .3s both; }
-.pp-hero-side, .pp-hero-cta { display: contents; }
-.pp-hero-pets { display: none; }
-.pp-slogans { display: grid; }
-.pp-slogans > span { grid-area: 1 / 1; }
-@media (prefers-reduced-motion: reduce) { .pp-slogans > span { animation: none !important; } .pp-slogans > span:not(:first-of-type) { display: none; } }
 @keyframes pp-in { from { opacity: 0; transform: translateY(24px); } }
 [dir="rtl"] .pp-hero-in .pp-wrap, .pp-hero-in { direction: ltr; }
 /* English: the text sits on a solid orange panel on the left, which covers the white curve and the
@@ -3629,16 +3597,6 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .w-page[dir="rtl"] .pp-hero-art:has(.pp-hero-m) { aspect-ratio: 1920 / 1130; }
   .w-page[dir="rtl"] .pp-menu { align-self: center; }
   .w-page[dir="rtl"] .pp-burger { display: grid; place-items: center; height: 44px; }
-  /* Persian phone home: slogans and buttons on the right, the pets in a box bobbing on the left */
-  .w-page[dir="rtl"] .pp-hero-side { display: grid; grid-template-columns: 1fr 36%; align-items: center; gap: 12px; width: 100%; justify-self: stretch; }
-  .w-page[dir="rtl"] .pp-hero-cta { display: grid; gap: 14px; justify-items: stretch; }
-  .w-page[dir="rtl"] .pp-hero-cta .pp-hero-btns { display: grid; gap: 10px; }
-  .w-page[dir="rtl"] .pp-hero-cta .pp-btn { width: 100%; }
-  .w-page[dir="rtl"] .pp-slogans { min-height: 2.6em; align-items: center; }
-  .w-page[dir="rtl"] .pp-hero-pets { display: block; position: relative; aspect-ratio: 1; background: url(${sampleImage("pa-pets-box", "png")}) center / contain no-repeat; animation: pp-pets 3.4s ease-in-out infinite; }
-  .w-page[dir="rtl"] .pp-hero-pets::before, .w-page[dir="rtl"] .pp-hero-pets::after { content: ""; position: absolute; width: 26px; height: 26px; background: url(${sampleImage("pa-paw", "png")}) center / contain no-repeat; opacity: .85; animation: pp-paw 2.6s ease-in-out infinite; }
-  .w-page[dir="rtl"] .pp-hero-pets::before { top: -6px; left: 4px; transform: rotate(-24deg); }
-  .w-page[dir="rtl"] .pp-hero-pets::after { bottom: 2px; right: -4px; width: 20px; height: 20px; animation-delay: 1.3s; transform: rotate(18deg); }
   .pp-hero-in { position: static; display: block; width: 100%; padding: 26px clamp(16px, 4cqi, 30px) 14px; background: var(--pp-orange); direction: rtl; }
   .pp-hero-text, .w-page[dir="ltr"] .pp-hero-text { width: auto; margin: 0; padding: 0; }
   .w-page[dir="ltr"] .pp-hero-in { direction: ltr; }
@@ -3696,6 +3654,6 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-steps { gap: 10px; font-size: .85em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pp-hero-bubble, .pp-hero h1, .pp-hero-text p, .pp-hero-btns, .pp-hero-pets, .pp-hero-pets::before, .pp-hero-pets::after { animation: none !important; }
+  .pp-hero-bubble, .pp-hero h1, .pp-hero-text > p, .pp-hero-btns { animation: none !important; }
 }
 `;
