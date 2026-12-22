@@ -74,7 +74,7 @@ webPagesRouter.get("*", async (req, res, next) => {
             select: { slug: true, title: true, summary: true, coverUrl: true, publishedAt: true, updatedAt: true, body: true },
           })) ?? undefined
         : undefined;
-    const page = renderWebPage({ shell: shell(), base: env.appUrl, route, templates: TEMPLATE_NAMES, posts, post });
+    const page = renderWebPage({ shell: shell(), base: env.appUrl, route, templates: TEMPLATE_NAMES, posts, post, contact: env.site4siteContact });
     send(res, page.status, "text/html", page.html);
   } catch (err) {
     console.error("web page failed:", err);

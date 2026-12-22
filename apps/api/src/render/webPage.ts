@@ -9,7 +9,8 @@
 import {
   PAGE_META,
   PUBLIC_PAGE_PATHS,
-  SITE4SITE_CONTACT,
+  NO_CONTACT,
+  type Site4siteContact,
   SITE4SITE_DEPOSIT_PERCENT,
   SITE4SITE_PACKAGES,
   parseBlogBody,
@@ -69,8 +70,7 @@ const p = (text: string) => `<p>${escapeHtml(text)}</p>`;
 const ul = (items: string[]) => `<ul>${items.map((i) => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`;
 const link = (href: string, text: string) => `<a href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
 
-function contactItems(): string[] {
-  const c = SITE4SITE_CONTACT;
+function contactItems(c: Site4siteContact): string[] {
   return [
     c.phone && `<li>تلفن و واتس‌اپ: <a href="tel:+98${c.phone.replace(/^0/, "")}">${escapeHtml(c.phone)}</a></li>`,
     c.telegram && `<li>تلگرام: <a href="https://t.me/${escapeHtml(c.telegram)}">@${escapeHtml(c.telegram)}</a></li>`,
@@ -93,7 +93,7 @@ const packageLines = () =>
 const moreThan = (count: number) => `بیش از ${fa(Math.max(5, Math.floor((count - 1) / 5) * 5))}`;
 
 /** The text of each public page (Persian, the site's default language). */
-function pageBody(path: PublicPagePath, ctx: { templates: string[]; posts: BlogCardData[] }): string {
+function pageBody(path: PublicPagePath, ctx: { templates: string[]; posts: BlogCardData[]; contact?: Site4siteContact }): string {
   const m = PAGE_META[path].fa;
   switch (path) {
     case "/":
@@ -146,7 +146,7 @@ function pageBody(path: PublicPagePath, ctx: { templates: string[]; posts: BlogC
       return [
         `<h1>تماس با site4site</h1>`,
         p("هر راهی که برایتان راحت‌تر است؛ ما همین‌جا هستیم."),
-        `<ul>${contactItems().join("")}</ul>`,
+        `<ul>${contactItems(ctx.contact ?? NO_CONTACT).join("")}</ul>`,
         p("قالب اختصاصی می‌خواهید؟ طرح یا سایتی که می‌پسندید را بفرستید؛ با هم بررسی‌اش می‌کنیم و برایتان می‌سازیم."),
         p("پیگیری سفارش یا مشکل فنی دارید؟ از بخش پشتیبانی تیکت بفرستید؛ پاسخ ما در حسابتان می‌ماند."),
       ].join("");
@@ -206,11 +206,16 @@ export type WebPageInput = {
   posts: BlogCardData[];
   /** The post, for a post route (undefined: not found). */
   post?: BlogPostData;
+  /** How to reach site4site, from the server's env file (empty when not set). */
+  contact?: Site4siteContact;
 };
 
 /** The page to send and its status. */
 export function renderWebPage(input: WebPageInput): { status: number; html: string } {
-  const { shell, base, route } = input;
+  const { base, route } = input;
+  const contact = input.contact ?? NO_CONTACT;
+  // the web app reads the contact details from here (they are not in its code)
+  const shell = withHead(input.shell, [`<script>window.__S4S_CONTACT__=${jsonForScript(contact)}</script>`]);
   const logo = `${base}/icon-512.png`;
   const image = `${base}/og.jpg`;
 
@@ -248,7 +253,7 @@ export function renderWebPage(input: WebPageInput): { status: number; html: stri
     path = route.path;
     body = pageBody(route.path, input);
     if (path === "/") {
-      const c = SITE4SITE_CONTACT;
+      const c = contact;
       ld.push({
         "@context": "https://schema.org",
         "@type": "Organization",

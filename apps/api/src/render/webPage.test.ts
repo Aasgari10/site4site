@@ -112,3 +112,14 @@ test("short addresses open their template to try; other paths are not short addr
   assert.equal(shortLinkTarget("/templates"), null);
   assert.equal(shortLinkTarget("/escape/x"), null);
 });
+
+test("contact details come from the server's settings, not the code, and reach the app in the page", () => {
+  const contact = { phone: "09120000000", telegram: "example_tg", instagram: "example_ig" };
+  const { html } = renderWebPage({ ...input, route: { kind: "public", path: "/contact" }, contact });
+  assert.match(html, /window\.__S4S_CONTACT__=\{"phone":"09120000000"/);
+  assert.match(html, /t\.me\/example_tg/);
+  const empty = renderWebPage({ ...input, route: { kind: "public", path: "/contact" } }).html;
+  assert.match(empty, /window\.__S4S_CONTACT__=\{"phone":"","telegram":"","instagram":""\}/);
+  assert.doesNotMatch(empty, /t\.me\//);
+});
+

@@ -3,12 +3,14 @@
 // app (which sets them in the browser) and the API (which writes them into the page it sends, so search
 // engines and previews see them without running the app).
 
-/** How to reach site4site. An empty value is not shown; phone "09…" (also used for WhatsApp). */
-export const SITE4SITE_CONTACT = {
-  phone: "09995016686",
-  telegram: "Aasgari10", // without @
-  instagram: "ali_asgari2083",
-};
+/**
+ * How to reach site4site: phone "09…" (also used for WhatsApp), telegram and instagram as usernames (without @).
+ * The real values are kept only in the server's env file (SITE4SITE_PHONE, SITE4SITE_TELEGRAM,
+ * SITE4SITE_INSTAGRAM), not in this public code; the server writes them into each page it sends. An empty
+ * value is not shown.
+ */
+export type Site4siteContact = { phone: string; telegram: string; instagram: string };
+export const NO_CONTACT: Site4siteContact = { phone: "", telegram: "", instagram: "" };
 
 /**
  * Short addresses for sharing (in captions and stories): each opens one template, ready to try, as the

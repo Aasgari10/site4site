@@ -85,6 +85,12 @@ export const env = {
   loginWithoutCode: process.env.LOGIN_WITHOUT_CODE !== "false",
   // The password admin accounts sign in with while login needs no code; kept only in the server's env file.
   adminPassword: adminPassword(),
+  // How to reach site4site, shown on its pages; kept only in the server's env file, not in the public code.
+  site4siteContact: {
+    phone: process.env.SITE4SITE_PHONE?.trim() ?? "",
+    telegram: process.env.SITE4SITE_TELEGRAM?.trim().replace(/^@/, "") ?? "",
+    instagram: process.env.SITE4SITE_INSTAGRAM?.trim().replace(/^@/, "") ?? "",
+  },
   // Sites are served at <subdomain>.<rootDomain> when set (e.g. "example.ir", or "localhost" in development).
   // They are always reachable at /s/<subdomain> as well.
   rootDomain: process.env.ROOT_DOMAIN?.trim().toLowerCase() || undefined,
