@@ -40,3 +40,18 @@ Creator account (not Business: music library), category Web Designer, messages o
 ## Growth
 
 Followers are a slow road (~100 now, mostly friends); customers come faster from direct, personal messages to businesses (escape rooms on Instagram and Google Maps: name the business, one line, the short link, 10–15 a day, one follow-up) once the page has 6–9 posts. Post 3–4 times a week (schedule), mostly reels; trending audio or a trending film scene that fits the template helps reach. Keep track of DMs and template try-outs (admin overview → visits).
+
+## Gym vs café reels (Dec 2026 Insights)
+
+| | Gym (27 s, posted 4 am) | Café (52 s, evening) |
+|---|---|---|
+| Views / non-followers | ~370 / 30% | 427 / 41% |
+| Reels tab + Explore | 14% | 32% |
+| Skip rate | 52.5% | 61.2% |
+| Follows | 0 | 0 |
+
+- The café topic and the evening post got far more reach to strangers, but its slow, pretty opening lost half the viewers in 2 s; the gym opening (two men face to face) held them for 4 s. Open with the funniest/most tense moment and a big text hook in the first second.
+- ~30 s reels keep viewers much better than ~50 s ones.
+- Most views still come from Ali's own story (38–46%) and comments come from friends; follows stay at 0 until the page gives a reason to follow (series, useful tips, a clear call to follow).
+- Viewers are mostly 18–34; business owners are mostly 25–44.
+- Post 20:00–23:00 Tehran time; a 4 am post starved the first-hour test.
