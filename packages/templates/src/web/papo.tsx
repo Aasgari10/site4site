@@ -1806,10 +1806,13 @@ function Hero({ view }: { view: View }) {
   const img = safeUrl(shop.heroImage);
   // the English look is drawn for the sample photo only (Persian, or a customer's own photo, stay as they are)
   const enArt = templateLocale() === "en" && Boolean(img?.includes("pa-hero"));
+  // on a phone the sample photo is shown taller, so its purple top wave is painted orange in a copy (the dog's head stays whole)
+  const phoneImg = !enArt && img?.includes("pa-hero.jpg") ? img.replace("pa-hero.jpg", "pa-hero-m.jpg") : null;
   return (
     <section className={`pp-hero${enArt ? " pp-hero-en" : ""}`}>
       <div className="pp-hero-art" {...ed("site.shop.heroImage", "image", L("عکس بزرگ بالای صفحه"))}>
-        {img && <img src={img} alt="" />}
+        {img && <img src={img} alt="" className={phoneImg ? "pp-hero-pc" : undefined} />}
+        {phoneImg && <img src={phoneImg} alt="" className="pp-hero-m" />}
         {enArt && (
           <>
             {/* English only, over the sample photo: a new wave shape and the meowing cat as a swinging sticker */}
@@ -3250,6 +3253,10 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 .pp-btn.ghost { background: transparent; color: var(--pp-orange) !important; border: 2px solid currentColor; box-shadow: none; }
 .pp-btn.ghost:hover { background: var(--pp-orange); color: #fff !important; border-color: var(--pp-orange); }
 .pp-btn.ghost.light { color: #fff !important; }
+/* Persian: a solid fill, so the button reads over the white wave behind it */
+.w-page[dir="rtl"] .pp-btn.ghost.light { background: var(--pp-purple); border-color: var(--pp-purple); }
+.w-page[dir="rtl"] .pp-btn.ghost.light:hover { background: #fff; color: var(--pp-purple) !important; border-color: #fff; }
+.pp-hero-art > img.pp-hero-m { display: none; }
 .pp-btn.small { min-height: 36px; padding: 0 18px; font-size: .85em; }
 .pp .sk-btn { border-radius: 99px; background: var(--pp-orange); }
 .pp-title { display: grid; justify-items: center; gap: 2px; max-width: 46em; margin: 0 auto clamp(24px, 3cqi, 44px); text-align: center; }
@@ -3586,6 +3593,9 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .w-page[dir="ltr"] .pp-hero-in { direction: ltr; }
   .pp-hero-en .pp-hero-art::after, .pp-en-cat { display: none; }
   .pp-hero-art { order: 2; aspect-ratio: 1920 / 1000; }
+  .pp-hero-art:has(.pp-hero-m) { aspect-ratio: 1920 / 1180; }
+  .pp-hero-art > img.pp-hero-pc { display: none; }
+  .pp-hero-art > img.pp-hero-m { display: block; }
   .pp-hero-art > img { object-position: center bottom; }
   .pp-hero { display: flex; flex-direction: column; }
   .pp-hero-in { order: 1; }
