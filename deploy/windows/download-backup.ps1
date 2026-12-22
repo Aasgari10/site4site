@@ -5,11 +5,13 @@
 #     powershell -ExecutionPolicy Bypass -File deploy\windows\download-backup.ps1
 
 param(
-  [string]$Server = "109.122.247.137",
+  # The server's address. Pass it once (-Server 1.2.3.4) or set SITE4SITE_SERVER in your Windows environment.
+  [string]$Server = $env:SITE4SITE_SERVER,
   [string]$Folder = (Join-Path ([Environment]::GetFolderPath("MyDocuments")) "site4site-backups")
 )
 
 $ErrorActionPreference = "Stop"
+if (-not $Server) { $Server = Read-Host "Server address" }
 New-Item -ItemType Directory -Force -Path $Folder | Out-Null
 
 # The real name of the newest backup (latest.tar.gz points at it).
