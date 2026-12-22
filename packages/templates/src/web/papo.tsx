@@ -3601,8 +3601,9 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-head.is-home { position: relative; background: var(--pp-purple); }
   /* Persian phone home: no empty purple strip under the icons, and the soft wave of the desktop header */
   .w-page[dir="rtl"] .pp-head.is-home { padding-bottom: 0; }
+  .w-page[dir="rtl"] .pp-head-row { min-height: 58px; }
   .w-page[dir="rtl"] .pp-head:not(.is-home) { background: var(--pp-purple); padding-bottom: 0; margin-bottom: 0; }
-  .w-page[dir="rtl"] .pp-head::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H390V10C350 22 318 24 286 18C246 10 214 2 176 8C136 14 104 24 64 20C38 17 18 12 0 14Z' fill='%238B1BE8'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; pointer-events: none; }
+  .w-page[dir="rtl"] .pp-head::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H390V10C350 22 318 24 286 18C246 10 214 2 176 8C136 14 104 24 64 20C38 17 18 12 0 14Z' fill='%238B1BE8'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; pointer-events: none; }
   .w-page[dir="rtl"] .pp-hero-in { padding-top: 34px; padding-bottom: 2px; }
   .w-page[dir="rtl"] .pp-hero-art:has(.pp-hero-m) { aspect-ratio: 1920 / 1130; }
   .w-page[dir="rtl"] .pp-menu { align-self: center; }
