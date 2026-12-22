@@ -3309,6 +3309,10 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 .pp-drawer-head .pp-logo img { width: 40px; height: 40px; }
 .pp-x { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: rgb(255 255 255 / .2); color: #fff; }
 .pp-x .pp-ico { width: 18px; height: 18px; stroke-width: 2; }
+/* the drawer head: the name in white on the purple, a small centred close button */
+.pp .pp-drawer-head .pp-logo, .pp .pp-drawer-head .pp-logo b { color: #fff; }
+.pp .pp-menu[open] .pp-drawer-head .pp-x { position: static; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgb(255 255 255 / .2); color: #fff; }
+.pp .pp-menu[open] .pp-drawer-head .pp-x .pp-ico { display: block; width: 16px; height: 16px; margin: 0; }
 .pp-menu[open] .pp-drawer { pointer-events: none; }
 .pp-menu[open] .pp-drawer > :not(.pp-drawer-head) { pointer-events: auto; }
 .pp-drawer-find { display: flex; border: 1px solid var(--pp-line); border-radius: 99px; overflow: hidden; }
