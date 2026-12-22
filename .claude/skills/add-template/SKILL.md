@@ -58,3 +58,13 @@ The reason behind each, so they apply to new cases too:
 - `npm run typecheck`, `npm test`, `npm run build`.
 - Playwright at 1440×900 and 390×844: every page, the phone menu (opens, closes by backdrop, × and Back), Back steps through pages, section spacing (no big empty gaps), forms in the try-out, the manager tabs, the template guide steps.
 - Then ship with the flow in CLAUDE.md.
+
+## Lessons from the pet shop (Papo) phone fixes
+
+- **Phone hero like the gym:** the photo first, cropped around the subject, fading into the hero colour, then title, line and two buttons side by side. Ali rejected an empty side next to right-aligned text, and also rejected filling it with an animated sticker and rotating slogans ("خیلی بده"): keep it calm and conventional.
+- **A sample photo with a coloured wave baked into it** (Papo's purple top) can't be shown taller on a phone: make a phone copy of the sample with the wave repainted, changing only pixels near the wave so fur and faces stay untouched; show it only for the sample photo, never a customer's.
+- **Pop-out images** (rising above their card) only for cut-out drawings (png); a photo (jpg) stays inside the card with rounded corners. Reordering items can move a photo into a pop-out slot.
+- **Phone header:** no empty band under the icons; give it the desktop's wave as a small inline SVG instead of stretching the desktop wave image; check inner pages too (the wave image left a white strip there).
+- **Inner page tops on a phone:** title and trail on top, decorations (cats, paws) in their own row below, so long titles never run over them.
+- **Newsletter on a phone:** email and button stay side by side inside one pill.
+- After editing a template, if the browser check shows no change, the dev server missed the edit: restart `npm run dev:web` before judging the result.

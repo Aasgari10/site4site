@@ -1960,7 +1960,8 @@ function ServiceCard({ view, p, k }: { view: View; p: Product; k: number }) {
   const art = pic(p);
   const color = specOf(p, L("رنگ کارت")) ?? SERVICE_COLORS[k % SERVICE_COLORS.length];
   return (
-    <article className={`pp-svc s${(k % 4) + 1}`} style={{ "--c": color } as CSSProperties}>
+    // a cut-out drawing (png/svg) may rise above the card; a photo stays inside it
+    <article className={`pp-svc s${(k % 4) + 1}${art && /\.jpe?g(\?|$)/i.test(art) ? " is-photo" : ""}`} style={{ "--c": color } as CSSProperties}>
       <PageLink to={`/service/${p.id}`} link={view.link} className="pp-svc-art">
         {art && <img src={art} alt="" loading="lazy" />}
       </PageLink>
@@ -3409,7 +3410,8 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 .pp-svc { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: end; min-height: 300px; border-radius: 26px; background: var(--c); color: #fff; }
 .pp-svc-art { position: relative; align-self: stretch; display: grid; align-items: end; }
 .pp-svc-art img { width: 100%; max-height: 300px; object-fit: contain; object-position: bottom; transition: transform .5s; }
-.pp-svc.s1 .pp-svc-art img, .pp-svc.s4 .pp-svc-art img { margin-top: -60px; max-height: 360px; }
+.pp-svc.s1:not(.is-photo) .pp-svc-art img, .pp-svc.s4:not(.is-photo) .pp-svc-art img { margin-top: -60px; max-height: 360px; }
+.pp-svc.is-photo .pp-svc-art { overflow: hidden; border-radius: 26px; }
 .pp-svc:hover .pp-svc-art img { transform: translateY(-6px) rotate(-1deg); }
 .pp-svc-text { display: grid; justify-items: start; align-content: center; gap: 8px; align-self: center; padding: 26px; }
 .pp-svc h3 { font-size: 1.6em; font-weight: 800; }
@@ -3432,8 +3434,8 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 /* Newsletter */
 .pp-news { position: relative; margin-top: 60px; background: var(--pp-blue) url(${sampleImage("pa-paw-big", "png")}) 8% 20% / 70px no-repeat; color: #fff; }
 .pp-news::before, .pp-news::after { content: ""; position: absolute; inset-inline: 0; height: 36px; background: var(--pp-blue); }
-.pp-news::before { bottom: 100%; clip-path: polygon(0 70%, 20% 30%, 45% 60%, 70% 20%, 100% 55%, 100% 100%, 0 100%); }
-.pp-news::after { top: 100%; clip-path: polygon(0 0, 100% 0, 100% 45%, 75% 80%, 50% 40%, 25% 75%, 0 35%); }
+.pp-news::before { bottom: calc(100% - 1px); clip-path: polygon(0 70%, 20% 30%, 45% 60%, 70% 20%, 100% 55%, 100% 100%, 0 100%); }
+.pp-news::after { top: calc(100% - 1px); clip-path: polygon(0 0, 100% 0, 100% 45%, 75% 80%, 50% 40%, 25% 75%, 0 35%); }
 .pp-news-in { display: grid; grid-template-columns: 1fr minmax(0, 420px); align-items: end; gap: 30px; }
 .pp-news-text { display: grid; gap: 12px; align-self: center; padding-block: 40px; text-align: start; }
 .pp .pp-news { padding: 0; text-align: start; }
@@ -3445,6 +3447,9 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 .pp-news-form { display: flex; max-width: 520px; padding: 6px; border-radius: 99px; background: #fff; }
 .pp-news-form input { flex: 1; min-width: 0; padding: 8px 16px; border: 0; background: transparent; font: inherit; outline: none; }
 .pp-news-form button { padding: 0 24px; border: 0; border-radius: 99px; background: var(--pp-orange); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.pp .pp-news-form { flex-direction: row; align-items: center; width: 100%; }
+.pp .pp-news-form input { padding-block: 12px; }
+.pp .pp-news-form button { min-height: 46px; flex: none; padding-inline: 22px; }
 .pp-news-pic img { display: block; width: 100%; -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 12%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent), linear-gradient(to bottom, transparent, #000 12%); mask-composite: intersect; }
 
 /* Perks: brown band with round badges */
@@ -3592,7 +3597,8 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-head.is-home { position: relative; background: var(--pp-purple); }
   /* Persian phone home: no empty purple strip under the icons, and the soft wave of the desktop header */
   .w-page[dir="rtl"] .pp-head.is-home { padding-bottom: 0; }
-  .w-page[dir="rtl"] .pp-head.is-home::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H390V10C350 22 318 24 286 18C246 10 214 2 176 8C136 14 104 24 64 20C38 17 18 12 0 14Z' fill='%238B1BE8'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; pointer-events: none; }
+  .w-page[dir="rtl"] .pp-head:not(.is-home) { background: var(--pp-purple); padding-bottom: 0; margin-bottom: 0; }
+  .w-page[dir="rtl"] .pp-head::after { content: ""; position: absolute; inset-inline: 0; top: calc(100% - 1px); height: 22px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 24' preserveAspectRatio='none'%3E%3Cpath d='M0 0H390V10C350 22 318 24 286 18C246 10 214 2 176 8C136 14 104 24 64 20C38 17 18 12 0 14Z' fill='%238B1BE8'/%3E%3C/svg%3E") center top / 100% 100% no-repeat; pointer-events: none; }
   .w-page[dir="rtl"] .pp-hero-in { padding-top: 34px; padding-bottom: 2px; }
   .w-page[dir="rtl"] .pp-hero-art:has(.pp-hero-m) { aspect-ratio: 1920 / 1130; }
   .w-page[dir="rtl"] .pp-menu { align-self: center; }
@@ -3602,12 +3608,13 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art { order: 1; aspect-ratio: 650 / 640; overflow: hidden; margin-top: 4px; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art > img.pp-hero-m { inset: -15.6% auto auto -121.5%; width: 295.4%; height: auto; max-width: none; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art::after { content: ""; position: absolute; inset: auto 0 0; height: 26%; background: linear-gradient(transparent, var(--pp-orange)); pointer-events: none; }
-  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-bubble { left: 56%; top: 74%; width: 34%; font-size: 1.2em; z-index: 2; }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-bubble { left: 56%; top: 82%; width: 34%; font-size: 1.2em; z-index: 2; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-in { order: 2; margin-top: -18px; position: relative; padding: 0 clamp(16px, 4cqi, 30px) 34px; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-text { gap: 14px; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-btns { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-btns .pp-btn { width: 100%; padding-inline: 10px; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) { background: var(--pp-orange); }
+  .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) { margin-bottom: 24px; }
   .pp-hero-in { position: static; display: block; width: 100%; padding: 26px clamp(16px, 4cqi, 30px) 14px; background: var(--pp-orange); direction: rtl; }
   .pp-hero-text, .w-page[dir="ltr"] .pp-hero-text { width: auto; margin: 0; padding: 0; }
   .w-page[dir="ltr"] .pp-hero-in { direction: ltr; }
@@ -3640,6 +3647,14 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-foot-brand { grid-column: 1 / -1; }
   .pp-pagetop { background-size: auto 55%; }
   .pp-pagetop::before { left: 34%; bottom: 14%; width: 80px; }
+  /* Persian phone: the title and trail on top, the cats in their own row below, so a long title never runs over them */
+  .w-page[dir="rtl"] .pp-pagetop { padding: 46px 0 132px; background-size: auto 112px; background-position: left 6% bottom 18px; }
+  .w-page[dir="rtl"] .pp-pagetop::before { left: auto; right: 10%; bottom: 30px; width: 96px; }
+  .w-page[dir="rtl"] .pp-pagetop-in { background: none; }
+  .w-page[dir="rtl"] .pp-pagetop h1 { font-size: 1.75em; line-height: 1.35; }
+  /* Persian phone about page: the text sits on the yellow, below the photo's purple wave */
+  .w-page[dir="rtl"] .pp-about-hero { min-height: 640px; }
+  .w-page[dir="rtl"] .pp-about-in { padding-top: 96px; }
 }
 @container (max-width: 600px) {
   .pp-icons { gap: 8px; }
@@ -3650,7 +3665,8 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-sale-row { grid-auto-columns: 86%; }
   .pp-svc { grid-template-columns: 1fr; min-height: 0; }
   .pp-svc-art img { max-height: 220px; }
-  .pp-svc.s1 .pp-svc-art img, .pp-svc.s4 .pp-svc-art img { margin-top: -40px; max-height: 250px; }
+  .pp-svc.s1:not(.is-photo) .pp-svc-art img, .pp-svc.s4:not(.is-photo) .pp-svc-art img { margin-top: -40px; max-height: 250px; }
+  .pp-svc.is-photo .pp-svc-art { border-radius: 26px 26px 0 0; }
   .pp-svc-text { padding: 18px 22px 24px; }
   .pp-pcards { grid-template-columns: 1fr; }
   .pp-team { grid-template-columns: 1fr; max-width: 320px; margin-inline: auto; }
