@@ -11,6 +11,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { defaultSchedule, emptyVisitor, formatToman, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { LADIVA_EN } from "./ladiva.en";
+import { KAFE_EN } from "./kafe.en";
+import { ladivaSampleEn } from "./ladiva.sample-en";
+import { toDollars } from "../usd";
 import { safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
@@ -71,6 +76,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function LadivaSite(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, { ...KAFE_EN, ...LADIVA_EN });
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = ladivaPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), page, visitor: props.visitor ?? emptyVisitor() };
@@ -82,8 +88,8 @@ export function LadivaSite(props: TemplateProps) {
     : page === "/appointment" ? <Appointment {...view} />
     : page === "/contact" ? <Contact {...view} />
     : kind === "blog" ? (id ? <Post {...view} id={id} /> : <Blog {...view} />)
-    : page === "/shop" ? <ShopList {...view} />
-    : kind === "category" ? <ShopList {...view} categoryId={id} />
+    : page === "/shop" ? <ShopList {...view} shopTitle={L("فروشگاه")} shopText={view.shop.showcaseText} />
+    : kind === "category" ? <ShopList {...view} shopTitle={L("فروشگاه")} shopText={view.shop.showcaseText} categoryId={id} />
     : kind === "product" ? <ProductView {...view} id={id!} />
     : page === "/cart" ? <CartView {...view} />
     : page === "/checkout" ? <CheckoutView {...view} />
@@ -108,10 +114,10 @@ export function LadivaSite(props: TemplateProps) {
 /* ───────────── Small pieces ───────────── */
 
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 const day = (iso?: string) => {
   const d = iso ? new Date(iso) : undefined;
-  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "long" }).format(d) : undefined;
+  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { dateStyle: "long" }).format(d) : undefined;
 };
 
 /** A title whose words between *stars* are written in the flowing script, as in the design. */
@@ -156,7 +162,7 @@ const Kicker = ({ children }: { children: ReactNode }) => <small className="ld-k
 
 function Stars({ n = 5 }: { n?: number }) {
   return (
-    <span className="ld-stars" aria-label={`${fa(n)} ستاره`}>
+    <span className="ld-stars" aria-label={Lf("{0} ستاره", fa(n))}>
       {"★★★★★".slice(0, n)}
     </span>
   );
@@ -220,7 +226,7 @@ function Slider({ id, items, show = 3, dots, className }: { id: string; items: R
     <div className={`ld-sl ${className ?? ""}`} style={{ "--show": show } as CSSProperties}>
       <style dangerouslySetInnerHTML={{ __html: rules }} />
       {items.map((_, k) => (
-        <input key={k} type="radio" name={id} id={`${id}-${k}`} defaultChecked={k === 0} className="ld-sl-radio" aria-label={`اسلاید ${fa(k + 1)}`} />
+        <input key={k} type="radio" name={id} id={`${id}-${k}`} defaultChecked={k === 0} className="ld-sl-radio" aria-label={Lf("اسلاید {0}", fa(k + 1))} />
       ))}
       <div className="ld-sl-view">
         <div className="ld-sl-track">
@@ -236,12 +242,12 @@ function Slider({ id, items, show = 3, dots, className }: { id: string; items: R
           {items.map((_, k) => (
             <span key={k}>
               {k > 0 && (
-                <label htmlFor={`${id}-${k - 1}`} className={`ld-sl-arrow ld-sl-prev ld-sl-prev-${k}`} aria-label="قبلی">
+                <label htmlFor={`${id}-${k - 1}`} className={`ld-sl-arrow ld-sl-prev ld-sl-prev-${k}`} aria-label={L("قبلی")}>
                   <Svg name="arrow" />
                 </label>
               )}
               {k < phoneMax && (
-                <label htmlFor={`${id}-${k + 1}`} className={`ld-sl-arrow ld-sl-next ld-sl-next-${k}`} aria-label="بعدی">
+                <label htmlFor={`${id}-${k + 1}`} className={`ld-sl-arrow ld-sl-next ld-sl-next-${k}`} aria-label={L("بعدی")}>
                   <Svg name="arrow" />
                 </label>
               )}
@@ -252,7 +258,7 @@ function Slider({ id, items, show = 3, dots, className }: { id: string; items: R
       {dots && n > show && (
         <div className="ld-sl-dots">
           {items.map((_, k) => (
-            <label key={k} htmlFor={`${id}-${k}`} aria-label={`اسلاید ${fa(k + 1)}`} />
+            <label key={k} htmlFor={`${id}-${k}`} aria-label={Lf("اسلاید {0}", fa(k + 1))} />
           ))}
         </div>
       )}
@@ -265,12 +271,12 @@ function Slider({ id, items, show = 3, dots, className }: { id: string; items: R
 function menuItems(view: View) {
   const data = view.ctx.data;
   return [
-    { to: "/", label: "خانه" },
-    { to: "/services", label: "خدمات" },
-    ...(soldProducts(view.shop).length ? [{ to: "/shop", label: "فروشگاه" }] : []),
-    ...(pageOn(data, "/about") ? [{ to: "/about", label: "درباره‌ی ما" }] : []),
-    ...(hasBlog(data) ? [{ to: "/blog", label: "بلاگ" }] : []),
-    { to: "/contact", label: "تماس با ما" },
+    { to: "/", label: L("خانه") },
+    { to: "/services", label: L("خدمات") },
+    ...(soldProducts(view.shop).length ? [{ to: "/shop", label: L("فروشگاه") }] : []),
+    ...(pageOn(data, "/about") ? [{ to: "/about", label: L("درباره‌ی ما") }] : []),
+    ...(hasBlog(data) ? [{ to: "/blog", label: L("بلاگ") }] : []),
+    { to: "/contact", label: L("تماس با ما") },
   ];
 }
 const isCurrent = (view: View, to: string) =>
@@ -284,11 +290,11 @@ function Logo({ view, light }: { view: View; light?: boolean }) {
   return (
     <PageLink to="/" link={view.link} className={`ld-logo${light ? " light" : ""}`}>
       {logo ? (
-        <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", "لوگو")} />
+        <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", L("لوگو"))} />
       ) : (
         <>
-          <b {...ed("basics.fullName", "text", "نام سالن")}>{b.fullName}</b>
-          <small {...ed("basics.jobTitle", "text", "زیر نام")}>{b.jobTitle}</small>
+          <b {...ed("basics.fullName", "text", L("نام سالن"))}>{b.fullName}</b>
+          <small {...ed("basics.jobTitle", "text", L("زیر نام"))}>{b.jobTitle}</small>
         </>
       )}
     </PageLink>
@@ -329,19 +335,19 @@ function Header(view: View) {
     <header className="ld-head">
       <div className="ld-top">
         <div className="ld-wrap ld-top-in">
-          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
             <span>
-              <Svg name="pin" /> <span {...ed("site.address", "text", "نشانی")}>{site?.address}</span>
+              <Svg name="pin" /> <span {...ed("site.address", "text", L("نشانی"))}>{site?.address}</span>
             </span>
           </Opt>
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", "ساعات کاری")}>
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", L("ساعات کاری"))}>
             <span>
-              <Svg name="clock" /> <span {...ed("site.contactNote", "multiline", "ساعات کاری")}>{(site?.contactNote ?? "").split("\n").join(" · ")}</span>
+              <Svg name="clock" /> <span {...ed("site.contactNote", "multiline", L("ساعات کاری"))}>{(site?.contactNote ?? "").split("\n").join(" · ")}</span>
             </span>
           </Opt>
           <span className="ld-top-end">
             {b.phone && (
-              <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+              <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                 <Svg name="phone" /> {b.phone}
               </a>
             )}
@@ -352,14 +358,13 @@ function Header(view: View) {
       <div className="ld-bar">
         <div className="ld-wrap ld-bar-in">
           <details className="ld-burger">
-            <summary aria-label="منو">
+            <summary aria-label={L("منو")}>
               <span />
             </summary>
             <nav className="ld-drawer">
               {nav(true)}
               <PageLink to="/appointment" link={link}>
-                رزرو نوبت
-              </PageLink>
+                {L("رزرو نوبت")}</PageLink>
             </nav>
           </details>
           <nav className="ld-nav">{nav(false)}</nav>
@@ -367,12 +372,11 @@ function Header(view: View) {
           <div className="ld-tools">
             <PageLink to="/account" link={link} className="kf-bag" current={view.page === "/account"}>
               <KIcon name="user" />
-              <span className="sr-only">{sells ? "حساب کاربری" : "نوبت‌های من"}</span>
+              <span className="sr-only">{sells ? L("حساب کاربری") : L("نوبت‌های من")}</span>
             </PageLink>
             {sells && <BagLink view={view} />}
             <PageLink to="/appointment" link={link} className="ld-btn line ld-book" current={view.page === "/appointment"}>
-              رزرو نوبت
-            </PageLink>
+              {L("رزرو نوبت")}</PageLink>
           </div>
         </div>
       </div>
@@ -381,7 +385,7 @@ function Header(view: View) {
 }
 
 /** The booking form of the footer, the booking page and the services: the request opens an email to the salon. */
-function BookingForm({ view, className, full, button = "ثبت درخواست نوبت" }: { view: View; className?: string; full?: boolean; button?: string }) {
+function BookingForm({ view, className, full, button = L("ثبت درخواست نوبت") }: { view: View; className?: string; full?: boolean; button?: string }) {
   const services = servicesOf(view.shop);
   // With working hours set, the short forms only carry the service and the name to the booking page,
   // where the free days and times are chosen.
@@ -389,24 +393,24 @@ function BookingForm({ view, className, full, button = "ثبت درخواست ن
     return (
       <form method="get" action={view.link("/appointment")} className={`ld-form ${className ?? ""}`}>
         <label className="ld-field">
-          <span>نام شما</span>
+          <span>{L("نام شما")}</span>
           <input name="name" autoComplete="name" defaultValue={view.visitor.customer?.name} />
         </label>
         <label className="ld-field">
-          <span>شماره‌ی تماس</span>
+          <span>{L("شماره‌ی تماس")}</span>
           <input name="phone" inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={view.visitor.customer?.phone} />
         </label>
         <label className="ld-field ld-full">
-          <span>خدمت</span>
+          <span>{L("خدمت")}</span>
           <select name="service" defaultValue="">
-            <option value="">انتخاب خدمت</option>
+            <option value="">{L("انتخاب خدمت")}</option>
             {services.map((c) => (
               <option key={c.id}>{c.name}</option>
             ))}
           </select>
         </label>
         <button type="submit" className="ld-btn">
-          {button === "ثبت درخواست نوبت" ? "انتخاب روز و ساعت" : button}
+          {button === L("ثبت درخواست نوبت") ? L("انتخاب روز و ساعت") : button}
         </button>
       </form>
     );
@@ -415,11 +419,10 @@ function BookingForm({ view, className, full, button = "ثبت درخواست ن
 <FormMeta kind="booking" back={view.page} />
       {full && (
         <label className="ld-field ld-full">
-          <span>خدمت</span>
+          <span>{L("خدمت")}</span>
           <select name="service" defaultValue="">
             <option value="" disabled>
-              انتخاب خدمت
-            </option>
+              {L("انتخاب خدمت")}</option>
             {services.map((c) => (
               <option key={c.id}>{c.name}</option>
             ))}
@@ -427,31 +430,30 @@ function BookingForm({ view, className, full, button = "ثبت درخواست ن
         </label>
       )}
       <label className="ld-field">
-        <span>نام شما</span>
+        <span>{L("نام شما")}</span>
         <input name="name" required autoComplete="name" />
       </label>
       <label className="ld-field">
-        <span>شماره‌ی تماس</span>
+        <span>{L("شماره‌ی تماس")}</span>
         <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" />
       </label>
       {full ? (
         <>
           <label className="ld-field">
-            <span>تاریخ</span>
+            <span>{L("تاریخ")}</span>
             <input type="date" name="date" dir="ltr" required />
           </label>
           <label className="ld-field">
-            <span>ساعت</span>
+            <span>{L("ساعت")}</span>
             <input type="time" name="time" dir="ltr" required />
           </label>
         </>
       ) : (
         <label className="ld-field ld-full">
-          <span>خدمت</span>
+          <span>{L("خدمت")}</span>
           <select name="service" defaultValue="">
             <option value="" disabled>
-              انتخاب خدمت
-            </option>
+              {L("انتخاب خدمت")}</option>
             {services.map((c) => (
               <option key={c.id}>{c.name}</option>
             ))}
@@ -459,7 +461,7 @@ function BookingForm({ view, className, full, button = "ثبت درخواست ن
         </label>
       )}
       <label className="ld-field ld-full">
-        <span>توضیحات (اختیاری)</span>
+        <span>{L("توضیحات (اختیاری)")}</span>
         <textarea name="body" rows={2} />
       </label>
       <button type="submit" className="ld-btn">
@@ -482,7 +484,7 @@ function Footer(view: View) {
         <div className="ld-strip">
           {strip.map((g) => (
             <ZoomOpen key={g.id} id={g.id} className="ld-strip-pic">
-              <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", "عکس")} />
+              <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", L("عکس"))} />
             </ZoomOpen>
           ))}
         </div>
@@ -494,7 +496,7 @@ function Footer(view: View) {
               <Logo view={view} />
             </div>
             <div>
-              <Kicker>صفحه‌ها</Kicker>
+              <Kicker>{L("صفحه‌ها")}</Kicker>
               <nav className="ld-foot-links">
                 {menuItems(view)
                   .slice(1)
@@ -504,8 +506,7 @@ function Footer(view: View) {
                     </PageLink>
                   ))}
                 <PageLink to="/appointment" link={link}>
-                  رزرو نوبت
-                </PageLink>
+                  {L("رزرو نوبت")}</PageLink>
                 {pages.map((p) => (
                   <PageLink key={p.id} to={`/page/${p.slug}`} link={link}>
                     {p.title}
@@ -514,12 +515,12 @@ function Footer(view: View) {
               </nav>
             </div>
             <div className="ld-foot-contact">
-              <Kicker>راه‌های تماس</Kicker>
-              <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-                <p {...ed("site.address", "text", "نشانی")}>{site?.address}</p>
+              <Kicker>{L("راه‌های تماس")}</Kicker>
+              <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+                <p {...ed("site.address", "text", L("نشانی"))}>{site?.address}</p>
               </Opt>
-              <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", "ساعات کاری")}>
-                <p {...ed("site.contactNote", "multiline", "ساعات کاری")}>{site?.contactNote}</p>
+              <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", L("ساعات کاری"))}>
+                <p {...ed("site.contactNote", "multiline", L("ساعات کاری"))}>{site?.contactNote}</p>
               </Opt>
               {b.phone && (
                 <a className="ld-foot-phone" href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
@@ -535,26 +536,24 @@ function Footer(view: View) {
           </div>
           {blockOn(ctx.data, "newsletter") && (
             <div className="ld-news">
-              <h3>از تازه‌ها باخبر شوید</h3>
+              <h3>{L("از تازه‌ها باخبر شوید")}</h3>
               <form method="post" action={view.link("/_form")}>
 <FormMeta kind="newsletter" back={view.page} />
-                <input name="email" type="email" required placeholder="ایمیل شما" aria-label="ایمیل" dir="ltr" />
+                <input name="email" type="email" required placeholder={L("ایمیل شما")} aria-label={L("ایمیل")} dir="ltr" />
                 <button type="submit" className="ld-btn line">
-                  عضویت
-                </button>
+                  {L("عضویت")}</button>
               </form>
             </div>
           )}
           <div className="ld-foot-end">
             <small>
-              © {fa(new Date().getFullYear())} {b.fullName}. همه‌ی حقوق محفوظ است.
-            </small>
+              © {fa(new Date().getFullYear())} {b.fullName}{L(". همه‌ی حقوق محفوظ است.")}</small>
             <Socials ctx={ctx} editing={editing} className="ld-foot-socials" />
           </div>
         </div>
         <div className="ld-foot-book">
           <h3>
-            <Fancy text="رزرو *نوبت*" />
+            <Fancy text={L("رزرو *نوبت*")} />
           </h3>
           <BookingForm view={view} className="ld-form-light" />
         </div>
@@ -588,26 +587,24 @@ function Home(view: View) {
     <>
       {on("hero") && (
         <section className="ld-hero">
-          <span className="ld-hero-pic" {...ed("site.shop.heroImage", "image", "عکس راست")}>
+          <span className="ld-hero-pic" {...ed("site.shop.heroImage", "image", L("عکس راست"))}>
             {hero1 && <img src={hero1} alt="" />}
           </span>
-          <span className="ld-hero-pic" {...ed("site.heroImage", "image", "عکس چپ")}>
+          <span className="ld-hero-pic" {...ed("site.heroImage", "image", L("عکس چپ"))}>
             {hero2 && <img src={hero2} alt="" />}
           </span>
           <div className="ld-hero-text">
-            <Opt value={shop.heroTitle} editing={editing} edit={ed("site.shop.heroTitle", "text", "تیتر (کلمه‌ی بین دو * با خط دست‌نویس)")}>
-              <h1 {...ed("site.shop.heroTitle", "text", "تیتر (کلمه‌ی بین دو * با خط دست‌نویس)")}>
+            <Opt value={shop.heroTitle} editing={editing} edit={ed("site.shop.heroTitle", "text", L("تیتر (کلمه‌ی بین دو * با خط دست‌نویس)"))}>
+              <h1 {...ed("site.shop.heroTitle", "text", L("تیتر (کلمه‌ی بین دو * با خط دست‌نویس)"))}>
                 <Fancy text={shop.heroTitle} />
               </h1>
             </Opt>
-            <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", "متن زیر تیتر")}>
-              <p {...ed("site.shop.heroText", "text", "متن زیر تیتر")}>{shop.heroText}</p>
+            <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", L("متن زیر تیتر"))}>
+              <p {...ed("site.shop.heroText", "text", L("متن زیر تیتر"))}>{shop.heroText}</p>
             </Opt>
             <PageLink to="/services" link={link} className="ld-round">
-              منوی
-              <br />
-              خدمات ما
-            </PageLink>
+              {L("منوی")}<br />
+              {L("خدمات ما")}</PageLink>
           </div>
         </section>
       )}
@@ -615,15 +612,15 @@ function Home(view: View) {
       {on("booking") && servicesOf(shop).length > 0 && (
         <section className="ld-quick">
           <div className="ld-wrap">
-            <BookingForm view={view} className="ld-form-row" button="رزرو نوبت" />
+            <BookingForm view={view} className="ld-form-row" button={L("رزرو نوبت")} />
           </div>
         </section>
       )}
 
       {on("intro") && (
         <section className="ld-sec ld-wrap ld-intro">
-          <Opt value={site?.tagline} editing={editing} edit={ed("site.tagline", "text", "جمله‌ی خوشامد")}>
-            <p className="ld-rise" {...ed("site.tagline", "text", "جمله‌ی خوشامد")}>
+          <Opt value={site?.tagline} editing={editing} edit={ed("site.tagline", "text", L("جمله‌ی خوشامد"))}>
+            <p className="ld-rise" {...ed("site.tagline", "text", L("جمله‌ی خوشامد"))}>
               {site?.tagline}
             </p>
           </Opt>
@@ -637,16 +634,14 @@ function Home(view: View) {
           <div className="ld-wrap">
             <div className="ld-head-row">
               <div>
-                <Kicker>خدمات ما</Kicker>
-                <h2 className="ld-title" {...ed("site.shop.newTitle", "text", "تیتر خدمات")}>
+                <Kicker>{L("خدمات ما")}</Kicker>
+                <h2 className="ld-title" {...ed("site.shop.newTitle", "text", L("تیتر خدمات"))}>
                   <Fancy text={shop.newTitle} />
                 </h2>
               </div>
               <PageLink to="/services" link={link} className="ld-round small">
-                همه‌ی
-                <br />
-                خدمات
-              </PageLink>
+                {L("همه‌ی")}<br />
+                {L("خدمات")}</PageLink>
             </div>
             <Slider id="ld-sv" items={services.map((c, k) => <ServiceCard key={c.id} view={view} c={c} i={k} />)} show={3} />
           </div>
@@ -656,26 +651,25 @@ function Home(view: View) {
       {on("packages") && (
         <section className="ld-wrap ld-packages">
           <div className="ld-pack-text ld-rise">
-            <h2 className="ld-title" {...ed("site.shop.promoTitle", "text", "تیتر (کلمه‌ی بین دو * با خط دست‌نویس)")}>
+            <h2 className="ld-title" {...ed("site.shop.promoTitle", "text", L("تیتر (کلمه‌ی بین دو * با خط دست‌نویس)"))}>
               <Fancy text={shop.promoTitle} />
             </h2>
-            <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "multiline", "متن")}>
-              <p {...ed("site.shop.promoText", "multiline", "متن")}>{shop.promoText}</p>
+            <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "multiline", L("متن"))}>
+              <p {...ed("site.shop.promoText", "multiline", L("متن"))}>{shop.promoText}</p>
             </Opt>
             <PageLink to="/services" link={link} className="ld-btn light">
-              مشاهده‌ی پکیج‌ها
-            </PageLink>
+              {L("مشاهده‌ی پکیج‌ها")}</PageLink>
           </div>
-          <Pic src={shop.newImage} path="site.shop.newImage" label="عکس پکیج‌ها" className="ld-pack-pic" />
+          <Pic src={shop.newImage} path="site.shop.newImage" label={L("عکس پکیج‌ها")} className="ld-pack-pic" />
         </section>
       )}
 
       {on("stats") && (
         <section className="ld-split ld-stats-block">
-          <Pic src={site?.accentImage} path="site.accentImage" label="عکس کنار اعداد" className="ld-split-pic" />
+          <Pic src={site?.accentImage} path="site.accentImage" label={L("عکس کنار اعداد")} className="ld-split-pic" />
           <div className="ld-split-text ld-rise">
-            <Kicker>فراتر از یک آرایش ساده</Kicker>
-            <h2 className="ld-title" {...ed("site.styleTitle", "text", "تیتر")}>
+            <Kicker>{L("فراتر از یک آرایش ساده")}</Kicker>
+            <h2 className="ld-title" {...ed("site.styleTitle", "text", L("تیتر"))}>
               <Fancy text={site?.styleTitle} />
             </h2>
             <div className="ld-stats">
@@ -683,10 +677,10 @@ function Home(view: View) {
                 const at = item("site.shop.stats", s.id);
                 return (
                   <div key={s.id} className="ld-stat">
-                    <b {...ed(`${at}.value`, "text", "عدد")}>{s.value}</b>
+                    <b {...ed(`${at}.value`, "text", L("عدد"))}>{s.value}</b>
                     <div>
-                      <h3 {...ed(`${at}.label`, "text", "عنوان")}>{s.label}</h3>
-                      {s.text && <p {...ed(`${at}.text`, "text", "متن")}>{s.text}</p>}
+                      <h3 {...ed(`${at}.label`, "text", L("عنوان"))}>{s.label}</h3>
+                      {s.text && <p {...ed(`${at}.text`, "text", L("متن"))}>{s.text}</p>}
                     </div>
                   </div>
                 );
@@ -699,11 +693,11 @@ function Home(view: View) {
       {on("prices") && priced.length > 0 && (
         <section className="ld-sec ld-wrap">
           <div className="ld-center-head">
-            <h2 className="ld-title" {...ed("site.shop.bestTitle", "text", "تیتر راهنمای قیمت")}>
+            <h2 className="ld-title" {...ed("site.shop.bestTitle", "text", L("تیتر راهنمای قیمت"))}>
               <Fancy text={shop.bestTitle} />
             </h2>
-            <Opt value={shop.bestText} editing={editing} edit={ed("site.shop.bestText", "text", "متن")}>
-              <p {...ed("site.shop.bestText", "text", "متن")}>{shop.bestText}</p>
+            <Opt value={shop.bestText} editing={editing} edit={ed("site.shop.bestText", "text", L("متن"))}>
+              <p {...ed("site.shop.bestText", "text", L("متن"))}>{shop.bestText}</p>
             </Opt>
           </div>
           <div className="ld-prices">
@@ -713,21 +707,20 @@ function Home(view: View) {
           </div>
           <div className="ld-center">
             <PageLink to="/services" link={link} className="ld-btn line">
-              راهنمای کامل قیمت‌ها
-            </PageLink>
+              {L("راهنمای کامل قیمت‌ها")}</PageLink>
           </div>
         </section>
       )}
 
       {on("video") && video && safeUrl(video.image) && (
         <section className="ld-video">
-          <Pic src={video.image} path={`${item("site.shop.slides", video.id)}.image`} label="عکس نوار ویدیو" className="ld-video-pic" />
+          <Pic src={video.image} path={`${item("site.shop.slides", video.id)}.image`} label={L("عکس نوار ویدیو")} className="ld-video-pic" />
           {safeUrl(video.text) ? (
-            <a href={safeUrl(video.text)} {...outside(safeUrl(video.text))} className="ld-play" aria-label="پخش ویدیو">
+            <a href={safeUrl(video.text)} {...outside(safeUrl(video.text))} className="ld-play" aria-label={L("پخش ویدیو")}>
               <Svg name="play" />
             </a>
           ) : (
-            <span className="ld-play" aria-hidden="true" {...ed(`${item("site.shop.slides", video.id)}.text`, "url", "لینک ویدیو")}>
+            <span className="ld-play" aria-hidden="true" {...ed(`${item("site.shop.slides", video.id)}.text`, "url", L("لینک ویدیو"))}>
               <Svg name="play" />
             </span>
           )}
@@ -739,9 +732,9 @@ function Home(view: View) {
           <div className="ld-wrap">
             <div className="ld-center-head light">
               <h2 className="ld-title">
-                <Fancy text="نظر *مشتری‌ها*" />
+                <Fancy text={L("نظر *مشتری‌ها*")} />
               </h2>
-              <p>ببینید مشتری‌های راضی ما چه می‌گویند</p>
+              <p>{L("ببینید مشتری‌های راضی ما چه می‌گویند")}</p>
             </div>
             <Slider
               id="ld-qt"
@@ -753,11 +746,11 @@ function Home(view: View) {
                 return (
                   <figure key={t.id} className="ld-quote ld-rise">
                     <Stars n={t.rating ?? 5} />
-                    <blockquote {...ed(`${at}.text`, "multiline", "متن نظر")}>{t.text}</blockquote>
-                    <span className="ld-face" {...ed(`${at}.image`, "image", "عکس")}>
+                    <blockquote {...ed(`${at}.text`, "multiline", L("متن نظر"))}>{t.text}</blockquote>
+                    <span className="ld-face" {...ed(`${at}.image`, "image", L("عکس"))}>
                       {face && <img src={face} alt={t.name} loading="lazy" />}
                     </span>
-                    <figcaption {...ed(`${at}.name`, "text", "نام")}>{t.name}</figcaption>
+                    <figcaption {...ed(`${at}.name`, "text", L("نام"))}>{t.name}</figcaption>
                   </figure>
                 );
               })}
@@ -769,15 +762,15 @@ function Home(view: View) {
       {on("gallery") && (gallery.length > 0 || editing) && (
         <section className="ld-sec">
           <div className="ld-wrap ld-center-head">
-            <Kicker>گالری عکس</Kicker>
-            <h2 className="ld-title" {...ed("site.shop.discountTitle", "text", "تیتر گالری")}>
+            <Kicker>{L("گالری عکس")}</Kicker>
+            <h2 className="ld-title" {...ed("site.shop.discountTitle", "text", L("تیتر گالری"))}>
               <Fancy text={shop.discountTitle} />
             </h2>
           </div>
           <Slider id="ld-gl" show={5} className="ld-gal-slider" items={gallery.map((g) => (
             <ZoomOpen key={g.id} id={g.id} className="ld-gal">
-              <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", "عکس گالری")} />
-              {g.title && <span {...ed(`${item("site.gallery", g.id)}.title`, "text", "متن روی عکس")}>{g.title}</span>}
+              <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", L("عکس گالری"))} />
+              {g.title && <span {...ed(`${item("site.gallery", g.id)}.title`, "text", L("متن روی عکس"))}>{g.title}</span>}
             </ZoomOpen>
           ))} />
         </section>
@@ -787,15 +780,14 @@ function Home(view: View) {
         <section className="ld-sec ld-wrap ld-faq-block">
           <div className="ld-center-head">
             <h2 className="ld-title">
-              <Fancy text="پرسش‌های شما، *پاسخ ما*" />
+              <Fancy text={L("پرسش‌های شما، *پاسخ ما*")} />
             </h2>
           </div>
           <Faq items={faq} />
           <div className="ld-center ld-faq-more">
-            <p>پاسخ سؤالتان را پیدا نکردید؟</p>
+            <p>{L("پاسخ سؤالتان را پیدا نکردید؟")}</p>
             <PageLink to="/contact" link={link} className="ld-btn line">
-              تماس با ما
-            </PageLink>
+              {L("تماس با ما")}</PageLink>
           </div>
         </section>
       )}
@@ -803,11 +795,11 @@ function Home(view: View) {
       {on("quality") && (
         <section className="ld-split ld-quality">
           <div className="ld-split-text ld-rise">
-            <h2 className="ld-title" {...ed("site.contactTitle", "text", "تیتر (کلمه‌ی بین دو * با خط دست‌نویس)")}>
+            <h2 className="ld-title" {...ed("site.contactTitle", "text", L("تیتر (کلمه‌ی بین دو * با خط دست‌نویس)"))}>
               <Fancy text={site?.contactTitle} />
             </h2>
-            <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", "متن")}>
-              <div className="ld-body" {...ed("site.styleText", "multiline", "متن")}>
+            <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", L("متن"))}>
+              <div className="ld-body" {...ed("site.styleText", "multiline", L("متن"))}>
                 <Para text={site?.styleText} />
               </div>
             </Opt>
@@ -818,13 +810,13 @@ function Home(view: View) {
                     <svg viewBox="0 0 40 40" aria-hidden="true">
                       <path d={MARKS[k % MARKS.length]} />
                     </svg>
-                    <span {...ed(`site.shop.bandItems[${k}]`, "text", "عنوان")}>{m}</span>
+                    <span {...ed(`site.shop.bandItems[${k}]`, "text", L("عنوان"))}>{m}</span>
                   </li>
                 ))}
               </ul>
             )}
           </div>
-          <Pic src={site?.signatureImage} path="site.signatureImage" label="عکس کنار متن" className="ld-split-pic" />
+          <Pic src={site?.signatureImage} path="site.signatureImage" label={L("عکس کنار متن")} className="ld-split-pic" />
         </section>
       )}
 
@@ -832,20 +824,18 @@ function Home(view: View) {
         <section className="ld-sec ld-wrap">
           <div className="ld-head-row">
             <div>
-              <h2 className="ld-title" {...ed("site.shop.showcaseTitle", "text", "تیتر محصولات")}>
+              <h2 className="ld-title" {...ed("site.shop.showcaseTitle", "text", L("تیتر محصولات"))}>
                 <Fancy text={shop.showcaseTitle} />
               </h2>
-              <Opt value={shop.showcaseText} editing={editing} edit={ed("site.shop.showcaseText", "text", "متن")}>
-                <p className="ld-lead" {...ed("site.shop.showcaseText", "text", "متن")}>
+              <Opt value={shop.showcaseText} editing={editing} edit={ed("site.shop.showcaseText", "text", L("متن"))}>
+                <p className="ld-lead" {...ed("site.shop.showcaseText", "text", L("متن"))}>
                   {shop.showcaseText}
                 </p>
               </Opt>
             </div>
             <PageLink to="/shop" link={link} className="ld-round small">
-              همه‌ی
-              <br />
-              محصولات
-            </PageLink>
+              {L("همه‌ی")}<br />
+              {L("محصولات")}</PageLink>
           </div>
           <div className="kf-grid">
             {products.map((p, k) => (
@@ -858,26 +848,25 @@ function Home(view: View) {
       {on("rating") && (
         <section className="ld-sec ld-wrap ld-rating">
           <Stars n={5} />
-          <Opt value={site?.bandText} editing={editing} edit={ed("site.bandText", "text", "جمله‌ی بزرگ")}>
-            <blockquote className="ld-rise" {...ed("site.bandText", "text", "جمله‌ی بزرگ")}>
+          <Opt value={site?.bandText} editing={editing} edit={ed("site.bandText", "text", L("جمله‌ی بزرگ"))}>
+            <blockquote className="ld-rise" {...ed("site.bandText", "text", L("جمله‌ی بزرگ"))}>
               «{site?.bandText}»
             </blockquote>
           </Opt>
-          <Opt value={shop.discoverTitle} editing={editing} edit={ed("site.shop.discoverTitle", "text", "خط امتیاز")}>
-            <p {...ed("site.shop.discoverTitle", "text", "خط امتیاز")}>{shop.discoverTitle}</p>
+          <Opt value={shop.discoverTitle} editing={editing} edit={ed("site.shop.discoverTitle", "text", L("خط امتیاز"))}>
+            <p {...ed("site.shop.discoverTitle", "text", L("خط امتیاز"))}>{shop.discoverTitle}</p>
           </Opt>
           <PageLink to="/appointment" link={link} className="ld-btn line">
-            رزرو نوبت
-          </PageLink>
+            {L("رزرو نوبت")}</PageLink>
         </section>
       )}
 
       {on("logos") && logos.length > 0 && (
         <section className="ld-wrap ld-logos-block">
-          <Kicker>رسانه‌هایی که درباره‌ی ما نوشته‌اند</Kicker>
+          <Kicker>{L("رسانه‌هایی که درباره‌ی ما نوشته‌اند")}</Kicker>
           <div className="ld-logos">
             {logos.map((c) => (
-              <span key={c.id} className="ld-logo-item" title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", "لوگو")}>
+              <span key={c.id} className="ld-logo-item" title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", L("لوگو"))}>
                 <img src={safeUrl(c.image)} alt={c.name} loading="lazy" />
               </span>
             ))}
@@ -893,10 +882,10 @@ function Home(view: View) {
             const href = safeUrl(x.link) ?? (k === 0 ? "/contact" : soldProducts(shop).length ? "/shop" : "/services");
             const inner = (
               <>
-                <Pic src={x.image} path={`${at}.image`} label="عکس بنر" className="ld-banner-pic" />
+                <Pic src={x.image} path={`${at}.image`} label={L("عکس بنر")} className="ld-banner-pic" />
                 <span className="ld-banner-text">
-                  <b {...ed(`${at}.title`, "text", "عنوان")}>{x.title}</b>
-                  <span className="ld-btn light">{x.kicker || "بیشتر"}</span>
+                  <b {...ed(`${at}.title`, "text", L("عنوان"))}>{x.title}</b>
+                  <span className="ld-btn light">{x.kicker || L("بیشتر")}</span>
                 </span>
               </>
             );
@@ -916,9 +905,9 @@ function Home(view: View) {
       {on("blog") && posts.length > 0 && (
         <section className="ld-sec ld-wrap">
           <div className="ld-center-head">
-            <Kicker>از بلاگ ما</Kicker>
+            <Kicker>{L("از بلاگ ما")}</Kicker>
             <h2 className="ld-title">
-              <Fancy text="داستان‌های *الهام‌بخش*" />
+              <Fancy text={L("داستان‌های *الهام‌بخش*")} />
             </h2>
           </div>
           <div className="ld-posts">
@@ -939,29 +928,28 @@ function SpaceBlock({ view, title, button = true }: { view: View; title?: ReactN
   return (
     <section className="ld-sec ld-wrap ld-space">
       <div className="ld-tilt ld-rise">
-        <Pic src={shop.lookImage} path="site.shop.lookImage" label="عکس بزرگ" className="ld-tilt-a" />
-        <Pic src={site?.aboutImage} path="site.aboutImage" label="عکس کوچک" className="ld-tilt-b" />
+        <Pic src={shop.lookImage} path="site.shop.lookImage" label={L("عکس بزرگ")} className="ld-tilt-a" />
+        <Pic src={site?.aboutImage} path="site.aboutImage" label={L("عکس کوچک")} className="ld-tilt-b" />
       </div>
       <div className="ld-space-text ld-rise">
-        <Opt value={site?.aboutCaption} editing={editing} edit={ed("site.aboutCaption", "text", "خط بالای تیتر")}>
+        <Opt value={site?.aboutCaption} editing={editing} edit={ed("site.aboutCaption", "text", L("خط بالای تیتر"))}>
           <Kicker>
-            <span {...ed("site.aboutCaption", "text", "خط بالای تیتر")}>{site?.aboutCaption}</span>
+            <span {...ed("site.aboutCaption", "text", L("خط بالای تیتر"))}>{site?.aboutCaption}</span>
           </Kicker>
         </Opt>
         {title ?? (
-          <h2 className="ld-title" {...ed("site.aboutTitle", "text", "تیتر (کلمه‌ی بین دو * با خط دست‌نویس)")}>
+          <h2 className="ld-title" {...ed("site.aboutTitle", "text", L("تیتر (کلمه‌ی بین دو * با خط دست‌نویس)"))}>
             <Fancy text={site?.aboutTitle} />
           </h2>
         )}
-        <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "متن")}>
-          <div className="ld-body" {...ed("site.aboutText", "multiline", "متن")}>
+        <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("متن"))}>
+          <div className="ld-body" {...ed("site.aboutText", "multiline", L("متن"))}>
             <Para text={site?.aboutText} />
           </div>
         </Opt>
         {button && (
           <PageLink to={pageOn(ctx.data, "/about") ? "/about" : "/services"} link={link} className="ld-btn line">
-            بیشتر درباره‌ی ما
-          </PageLink>
+            {L("بیشتر درباره‌ی ما")}</PageLink>
         )}
       </div>
     </section>
@@ -973,14 +961,14 @@ function ServiceCard({ view, c, i }: { view: View; c: Shop["categories"][number]
   const img = safeUrl(c.image);
   return (
     <PageLink to={`/services/${c.id}`} link={view.link} className="ld-service ld-rise">
-      <span className="ld-service-pic" style={{ "--i": i % 3 } as CSSProperties} {...ed(`${item("site.shop.categories", c.id)}.image`, "image", "عکس خدمت")}>
+      <span className="ld-service-pic" style={{ "--i": i % 3 } as CSSProperties} {...ed(`${item("site.shop.categories", c.id)}.image`, "image", L("عکس خدمت"))}>
         {img && <img src={img} alt={c.name} loading="lazy" />}
       </span>
-      {from !== undefined && <span className="ld-from">از {money(view, from)}</span>}
+      {from !== undefined && <span className="ld-from">{L("از")}{" "}{money(view, from)}</span>}
       <span className="ld-service-text">
         <b>{c.name}</b>
         {c.text && <small>{c.text.split("\n")[0]}</small>}
-        <span className="ld-btn light">جزئیات</span>
+        <span className="ld-btn light">{L("جزئیات")}</span>
       </span>
     </PageLink>
   );
@@ -993,7 +981,7 @@ function PriceCard({ view, c, green }: { view: View; c: Shop["categories"][numbe
     .slice(0, 6);
   return (
     <article className={`ld-price-card ld-rise${green ? " green" : ""}`}>
-      <Pic src={c.image} path={`${item("site.shop.categories", c.id)}.image`} label="عکس خدمت" className="ld-price-pic" />
+      <Pic src={c.image} path={`${item("site.shop.categories", c.id)}.image`} label={L("عکس خدمت")} className="ld-price-pic" />
       <div className="ld-price-list">
         <h3>{c.name}</h3>
         <PriceRows view={view} items={items} />
@@ -1009,7 +997,7 @@ function PriceRows({ view, items }: { view: View; items: Product[] }) {
         <li key={p.id} data-product={p.id}>
           <span>{p.name}</span>
           <i aria-hidden="true" />
-          <b>{p.price > 0 ? (onSale(p) ? money(view, p.salePrice!) : money(view, p.price)) : "تماس بگیرید"}</b>
+          <b>{p.price > 0 ? (onSale(p) ? money(view, p.salePrice!) : money(view, p.price)) : L("تماس بگیرید")}</b>
         </li>
       ))}
     </ul>
@@ -1021,12 +1009,12 @@ function Gallery({ view, items }: { view: View; items: NonNullable<ResumeData["s
     <div className="ld-gallery">
       {items.map((g) => (
         <ZoomOpen key={g.id} id={g.id} className="ld-gal ld-rise">
-          <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", "عکس گالری")} />
+          <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", L("عکس گالری"))} />
           {g.title && <span>{g.title}</span>}
         </ZoomOpen>
       ))}
       {view.editing && items.length < 5 && (
-        <span className="ld-gal ld-add" {...ed("site.gallery", "newimage", "افزودن عکس")}>
+        <span className="ld-gal ld-add" {...ed("site.gallery", "newimage", L("افزودن عکس"))}>
           +
         </span>
       )}
@@ -1058,7 +1046,7 @@ function Services(view: View) {
   const services = servicesOf(view.shop);
   return (
     <>
-      <PageTop view={view} kicker="خدمات ما" title="طیفی از خدمات *زیبایی* باکیفیت" text="از مو و ناخن تا میکاپ و ابرو؛ هر خدمت را با بهترین مواد و به دست متخصص‌های با تجربه انجام می‌دهیم." />
+      <PageTop view={view} kicker={L("خدمات ما")} title={L("طیفی از خدمات *زیبایی* باکیفیت")} text={L("از مو و ناخن تا میکاپ و ابرو؛ هر خدمت را با بهترین مواد و به دست متخصص‌های با تجربه انجام می‌دهیم.")} />
       <section className="ld-sec ld-wrap">
         <div className="ld-services">
           {services.map((c, k) => (
@@ -1070,9 +1058,9 @@ function Services(view: View) {
         <div className="ld-wrap">
           <div className="ld-center-head">
             <h2 className="ld-title">
-              <Fancy text="راهنمای *قیمت*" />
+              <Fancy text={L("راهنمای *قیمت*")} />
             </h2>
-            <p>قیمت‌ها ثابت و شفاف است؛ برای خدمات ترکیبی با ما تماس بگیرید.</p>
+            <p>{L("قیمت‌ها ثابت و شفاف است؛ برای خدمات ترکیبی با ما تماس بگیرید.")}</p>
           </div>
           <div className="ld-prices">
             {services.map((c, k) => (
@@ -1096,7 +1084,7 @@ function Service(view: View & { id: string }) {
     <section className="ld-wrap ld-inner ld-service-page">
       <aside className="ld-side">
         <nav className="ld-side-list">
-          <h3>خدمات ما</h3>
+          <h3>{L("خدمات ما")}</h3>
           {services.map((x) => (
             <PageLink key={x.id} to={`/services/${x.id}`} link={link} current={x.id === c.id}>
               {x.name}
@@ -1105,26 +1093,26 @@ function Service(view: View & { id: string }) {
           ))}
         </nav>
         <div className="ld-side-book">
-          <h3>درخواست مشاوره</h3>
-          <BookingForm view={view} button="رزرو نوبت" />
+          <h3>{L("درخواست مشاوره")}</h3>
+          <BookingForm view={view} button={L("رزرو نوبت")} />
         </div>
       </aside>
       <article className="ld-service-main">
         <h1 className="ld-title">{c.name}</h1>
-        <Pic src={c.image} path={`${at}.image`} label="عکس خدمت" className="ld-service-cover" />
-        <h2 className="ld-sub">درباره‌ی {c.name}</h2>
+        <Pic src={c.image} path={`${at}.image`} label={L("عکس خدمت")} className="ld-service-cover" />
+        <h2 className="ld-sub">{L("درباره‌ی")}{" "}{c.name}</h2>
         {c.text ? (
-          <div className="ld-body" {...ed(`${at}.text`, "multiline", "توضیح خدمت")}>
+          <div className="ld-body" {...ed(`${at}.text`, "multiline", L("توضیح خدمت"))}>
             <Para text={c.text} />
           </div>
         ) : (
-          view.editing && <p className="ld-muted">توضیح این خدمت را در پنل، بخش دسته‌ها بنویسید.</p>
+          view.editing && <p className="ld-muted">{L("توضیح این خدمت را در پنل، بخش دسته‌ها بنویسید.")}</p>
         )}
-        <h2 className="ld-sub">قیمت‌ها</h2>
+        <h2 className="ld-sub">{L("قیمت‌ها")}</h2>
         <PriceRows view={view} items={items} />
         {faq.length > 0 && (
           <>
-            <h2 className="ld-sub">پرسش‌های پرتکرار</h2>
+            <h2 className="ld-sub">{L("پرسش‌های پرتکرار")}</h2>
             <Faq items={faq} />
           </>
         )}
@@ -1140,7 +1128,7 @@ function PageTop({ view, kicker, title, text, src, path, label }: { view: View; 
   const url = safeUrl(src ?? view.shop.discoverImage);
   return (
     <section className="ld-top-split">
-      <span className="ld-top-pic" {...ed(path ?? "site.shop.discoverImage", "image", label ?? "عکس بالای صفحه")}>
+      <span className="ld-top-pic" {...ed(path ?? "site.shop.discoverImage", "image", label ?? L("عکس بالای صفحه"))}>
         {url && <img src={url} alt="" />}
       </span>
       <div className="ld-top-text ld-rise">
@@ -1160,25 +1148,25 @@ function About(view: View) {
   const gallery = (site?.gallery ?? []).filter((g) => safeUrl(g.image) && g.title.trim()).slice(0, 5);
   return (
     <>
-      <PageTop view={view} kicker="درباره‌ی ما" title="چرا *ما* بهترینیم؟" text={site?.contactText} src={site?.signatureImage} path="site.signatureImage" />
+      <PageTop view={view} kicker={L("درباره‌ی ما")} title={L("چرا *ما* بهترینیم؟")} text={site?.contactText} src={site?.signatureImage} path="site.signatureImage" />
       <SpaceBlock view={view} button={false} />
       <section className="ld-split ld-about-more">
         <div className="ld-split-text ld-rise">
-          <h2 className="ld-title" {...ed("site.contactTitle", "text", "تیتر")}>
+          <h2 className="ld-title" {...ed("site.contactTitle", "text", L("تیتر"))}>
             <Fancy text={site?.contactTitle} />
           </h2>
-          <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", "متن")}>
-            <div className="ld-body" {...ed("site.styleText", "multiline", "متن")}>
+          <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", L("متن"))}>
+            <div className="ld-body" {...ed("site.styleText", "multiline", L("متن"))}>
               <Para text={site?.styleText} />
             </div>
           </Opt>
         </div>
-        <Pic src={site?.accentImage} path="site.accentImage" label="عکس کنار متن" className="ld-split-pic" />
+        <Pic src={site?.accentImage} path="site.accentImage" label={L("عکس کنار متن")} className="ld-split-pic" />
       </section>
       {gallery.length > 0 && (
         <section className="ld-sec">
           <div className="ld-wrap ld-center-head">
-            <Kicker>گالری عکس</Kicker>
+            <Kicker>{L("گالری عکس")}</Kicker>
             <h2 className="ld-title">
               <Fancy text={view.shop.discountTitle} />
             </h2>
@@ -1188,13 +1176,12 @@ function About(view: View) {
       )}
       <section className="ld-sec ld-wrap">
         <div className="ld-book-card">
-          <Kicker>رزرو آنلاین</Kicker>
-          <h2 className="ld-title">قدم بعدی را بردارید و نوبت بگیرید</h2>
-          <p>رزرو نوبت فقط چند دقیقه طول می‌کشد.</p>
+          <Kicker>{L("رزرو آنلاین")}</Kicker>
+          <h2 className="ld-title">{L("قدم بعدی را بردارید و نوبت بگیرید")}</h2>
+          <p>{L("رزرو نوبت فقط چند دقیقه طول می‌کشد.")}</p>
           {view.shop.schedule ? (
             <PageLink to="/appointment" link={view.link} className="ld-btn">
-              دیدن روزها و ساعت‌های خالی
-            </PageLink>
+              {L("دیدن روزها و ساعت‌های خالی")}</PageLink>
           ) : (
             <BookingForm view={view} full className="ld-form-wide" />
           )}
@@ -1216,13 +1203,12 @@ function SalonPicker({ view }: { view: View }) {
       taken={view.visitor.taken ?? {}}
       query={q}
       keep={{ service: q.service, name: q.name, phone: q.phone }}
-      button="ثبت نوبت"
+      button={L("ثبت نوبت")}
     >
       {services.length > 0 && (
         <label>
-          خدمت
-          <select name="service" defaultValue={q.service ?? ""}>
-            <option value="">انتخاب خدمت</option>
+          {L("خدمت")}<select name="service" defaultValue={q.service ?? ""}>
+            <option value="">{L("انتخاب خدمت")}</option>
             {services.map((c) => (
               <option key={c.id}>{c.name}</option>
             ))}
@@ -1230,16 +1216,13 @@ function SalonPicker({ view }: { view: View }) {
         </label>
       )}
       <label className="half">
-        نام و نام خانوادگی *
-        <input name="name" required autoComplete="name" defaultValue={q.name ?? view.visitor.customer?.name} />
+        {L("نام و نام خانوادگی *")}<input name="name" required autoComplete="name" defaultValue={q.name ?? view.visitor.customer?.name} />
       </label>
       <label className="half">
-        شماره‌ی موبایل *
-        <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={q.phone ?? view.visitor.customer?.phone} />
+        {L("شماره‌ی موبایل *")}<input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={q.phone ?? view.visitor.customer?.phone} />
       </label>
       <label>
-        توضیحات (اختیاری)
-        <textarea name="body" rows={2} />
+        {L("توضیحات (اختیاری)")}<textarea name="body" rows={2} />
       </label>
     </BookingPicker>
   );
@@ -1254,18 +1237,18 @@ function Appointment(view: View) {
       <div className="ld-appt">
         <div className="ld-appt-form ld-rise">
           <h1 className="ld-title">
-            <Fancy text="ثبت *نوبت*" />
+            <Fancy text={L("ثبت *نوبت*")} />
           </h1>
-          <p>رزرو نوبت فقط چند دقیقه طول می‌کشد؛ پس از بررسی برای تأیید با شما تماس می‌گیریم.</p>
+          <p>{L("رزرو نوبت فقط چند دقیقه طول می‌کشد؛ پس از بررسی برای تأیید با شما تماس می‌گیریم.")}</p>
           {view.shop.schedule ? <SalonPicker view={view} /> : <BookingForm view={view} full className="ld-form-wide" />}
-          {site?.contactNote && <p className="ld-muted ld-appt-hours">ساعات کاری: {site.contactNote.split("\n").join(" · ")}</p>}
+          {site?.contactNote && <p className="ld-muted ld-appt-hours">{L("ساعات کاری:")}{" "}{site.contactNote.split("\n").join(" · ")}</p>}
           <p className="ld-mine">
-            <PageLink to="/account" link={view.link}>{view.visitor.customer ? "نوبت‌های من" : "ورود یا ثبت‌نام"}</PageLink>
+            <PageLink to="/account" link={view.link}>{view.visitor.customer ? L("نوبت‌های من") : L("ورود یا ثبت‌نام")}</PageLink>
             <span>·</span>
-            <PageLink to="/track" link={view.link}>پیگیری نوبت با کد</PageLink>
+            <PageLink to="/track" link={view.link}>{L("پیگیری نوبت با کد")}</PageLink>
           </p>
         </div>
-        <span className="ld-appt-pic" {...ed("site.shop.trendImage", "image", "عکس کنار فرم")}>
+        <span className="ld-appt-pic" {...ed("site.shop.trendImage", "image", L("عکس کنار فرم"))}>
           {pic && <img src={pic} alt="" />}
         </span>
       </div>
@@ -1277,9 +1260,9 @@ function Track(view: View) {
   return (
     <section className="ld-wrap ld-inner">
       <h1 className="ld-title ld-track-head">
-        <Fancy text="پیگیری *نوبت*" />
+        <Fancy text={L("پیگیری *نوبت*")} />
       </h1>
-      <p className="ld-muted ld-track-head">کد پیگیری و شماره‌ای را که با آن نوبت گرفتید وارد کنید تا وضعیت نوبت را ببینید یا آن را لغو کنید.</p>
+      <p className="ld-muted ld-track-head">{L("کد پیگیری و شماره‌ای را که با آن نوبت گرفتید وارد کنید تا وضعیت نوبت را ببینید یا آن را لغو کنید.")}</p>
       <TrackBooking link={view.link} visitor={view.visitor} />
     </section>
   );
@@ -1294,27 +1277,27 @@ function Contact(view: View) {
   const places = (shop.perks ?? []).slice(0, 4);
   return (
     <>
-      <PageTop view={view} title="به‌راحتی با ما *در تماس* باشید" text="آنلاین، تلفنی یا با یک سر زدن به سالن؛ هر طور که راحت‌ترید." src={site?.accentImage} path="site.accentImage" />
+      <PageTop view={view} title={L("به‌راحتی با ما *در تماس* باشید")} text={L("آنلاین، تلفنی یا با یک سر زدن به سالن؛ هر طور که راحت‌ترید.")} src={site?.accentImage} path="site.accentImage" />
       <section className="ld-sec ld-wrap ld-contact">
         <div className="ld-rise">
-          <h2 className="ld-title">اطلاعات تماس</h2>
-          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن")}>
-            <div className="ld-body" {...ed("site.contactText", "multiline", "متن")}>
+          <h2 className="ld-title">{L("اطلاعات تماس")}</h2>
+          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن"))}>
+            <div className="ld-body" {...ed("site.contactText", "multiline", L("متن"))}>
               <Para text={site?.contactText} />
             </div>
           </Opt>
           <dl className="ld-info">
             <div>
-              <dt>نشانی</dt>
-              <dd {...ed("site.address", "text", "نشانی")}>{site?.address}</dd>
+              <dt>{L("نشانی")}</dt>
+              <dd {...ed("site.address", "text", L("نشانی"))}>{site?.address}</dd>
             </div>
             <div>
-              <dt>ساعات کاری</dt>
-              <dd {...ed("site.contactNote", "multiline", "ساعات کاری")}>{site?.contactNote}</dd>
+              <dt>{L("ساعات کاری")}</dt>
+              <dd {...ed("site.contactNote", "multiline", L("ساعات کاری"))}>{site?.contactNote}</dd>
             </div>
             {b.phone && (
               <div>
-                <dt>تلفن</dt>
+                <dt>{L("تلفن")}</dt>
                 <dd>
                   <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
                     {b.phone}
@@ -1324,7 +1307,7 @@ function Contact(view: View) {
             )}
             {b.email && (
               <div>
-                <dt>ایمیل</dt>
+                <dt>{L("ایمیل")}</dt>
                 <dd>
                   <a href={`mailto:${b.email}`} dir="ltr">
                     {b.email}
@@ -1334,26 +1317,26 @@ function Contact(view: View) {
             )}
           </dl>
         </div>
-        <div className="ld-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-          {embed ? <iframe src={embed} title="نقشه‌ی سالن" loading="lazy" referrerPolicy="no-referrer" /> : <span>برای نمایش نقشه، لینک مکان سالن را بگذارید.</span>}
+        <div className="ld-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+          {embed ? <iframe src={embed} title={L("نقشه‌ی سالن")} loading="lazy" referrerPolicy="no-referrer" /> : <span>{L("برای نمایش نقشه، لینک مکان سالن را بگذارید.")}</span>}
         </div>
       </section>
       {places.length > 0 && (
         <section className="ld-sec ld-wrap ld-places-block">
           <div className="ld-center-head">
-            <h2 className="ld-title">همه‌ی شعبه‌ها</h2>
+            <h2 className="ld-title">{L("همه‌ی شعبه‌ها")}</h2>
           </div>
           <div className="ld-places">
             {places.map((x) => {
               const at = item("site.shop.perks", x.id);
               return (
                 <article key={x.id} className="ld-place ld-rise">
-                  <Pic src={x.image} path={`${at}.image`} label="عکس شعبه" className="ld-place-pic" />
-                  <h3 {...ed(`${at}.title`, "text", "نام شعبه")}>{x.title}</h3>
-                  {x.text && <p {...ed(`${at}.text`, "text", "نشانی و ساعت")}>{x.text}</p>}
+                  <Pic src={x.image} path={`${at}.image`} label={L("عکس شعبه")} className="ld-place-pic" />
+                  <h3 {...ed(`${at}.title`, "text", L("نام شعبه"))}>{x.title}</h3>
+                  {x.text && <p {...ed(`${at}.text`, "text", L("نشانی و ساعت"))}>{x.text}</p>}
                   {map && (
                     <a href={map} {...outside(map)} className="ld-link">
-                      مسیریابی <Svg name="arrow" />
+                      {L("مسیریابی")}{" "}<Svg name="arrow" />
                     </a>
                   )}
                 </article>
@@ -1363,29 +1346,28 @@ function Contact(view: View) {
         </section>
       )}
       <section className="ld-sec ld-wrap ld-ask">
-        <Pic src={shop.trendImage} path="site.shop.trendImage" label="عکس کنار فرم" className="ld-ask-pic" />
+        <Pic src={shop.trendImage} path="site.shop.trendImage" label={L("عکس کنار فرم")} className="ld-ask-pic" />
         <div className="ld-rise">
           <h2 className="ld-title">
-            <Fancy text="سؤالی *دارید*؟" />
+            <Fancy text={L("سؤالی *دارید*؟")} />
           </h2>
-          <p className="ld-body">سؤالتان را بنویسید؛ با کمال میل راهنمایی‌تان می‌کنیم.</p>
+          <p className="ld-body">{L("سؤالتان را بنویسید؛ با کمال میل راهنمایی‌تان می‌کنیم.")}</p>
           <form method="post" action={view.link("/_form")} className="ld-form ld-form-wide">
 <FormMeta kind="contact" back={view.page} />
               <label className="ld-field">
-                <span>نام شما</span>
+                <span>{L("نام شما")}</span>
                 <input name="name" />
               </label>
               <label className="ld-field">
-                <span>ایمیل شما</span>
+                <span>{L("ایمیل شما")}</span>
                 <input name="email" type="email" dir="ltr" />
               </label>
               <label className="ld-field ld-full">
-                <span>پیام شما</span>
+                <span>{L("پیام شما")}</span>
                 <textarea name="body" rows={3} required />
               </label>
               <button type="submit" className="ld-btn">
-                ارسال پیام
-              </button>
+                {L("ارسال پیام")}</button>
             </form>
         </div>
       </section>
@@ -1410,8 +1392,7 @@ function PostCard({ view, p }: { view: View; p: PostT }) {
         <h3>{p.title}</h3>
       </PageLink>
       <PageLink to={`/blog/${p.id}`} link={view.link} className="ld-btn line">
-        ادامه‌ی مطلب
-      </PageLink>
+        {L("ادامه‌ی مطلب")}</PageLink>
     </article>
   );
 }
@@ -1421,9 +1402,9 @@ function Blog(view: View) {
   return (
     <section className="ld-wrap ld-inner">
       <div className="ld-center-head">
-        <Kicker>بلاگ</Kicker>
+        <Kicker>{L("بلاگ")}</Kicker>
         <h1 className="ld-title">
-          <Fancy text="داستان‌های *الهام‌بخش*" />
+          <Fancy text={L("داستان‌های *الهام‌بخش*")} />
         </h1>
       </div>
       <div className="ld-blog">
@@ -1441,8 +1422,7 @@ function Blog(view: View) {
                 </PageLink>
                 <p>{excerptOf(p)}</p>
                 <PageLink to={`/blog/${p.id}`} link={view.link} className="ld-btn line">
-                  ادامه‌ی مطلب
-                </PageLink>
+                  {L("ادامه‌ی مطلب")}</PageLink>
               </div>
             </article>
           );
@@ -1470,13 +1450,12 @@ function Post(view: View & { id: string }) {
           <Para text={p.text} />
         </div>
         <PageLink to="/blog" link={view.link} className="ld-btn line">
-          بازگشت به بلاگ
-        </PageLink>
+          {L("بازگشت به بلاگ")}</PageLink>
       </article>
       {others.length > 0 && (
         <section className="ld-sec ld-wrap">
           <div className="ld-center-head">
-            <h2 className="ld-title">مطالب دیگر</h2>
+            <h2 className="ld-title">{L("مطالب دیگر")}</h2>
           </div>
           <div className="ld-posts">
             {others.map((x) => (
@@ -1492,6 +1471,7 @@ function Post(view: View & { id: string }) {
 /* ───────────── Example content (in RTL) ───────────── */
 
 export function ladivaSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(ladivaSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`ld-${n}`);
   const item = (id: string, categoryId: string, name: string, price: number, description?: string, extra: Partial<Product> = {}): Product => ({ id, name, categoryId, price, images: [], description, ...extra });
