@@ -431,7 +431,7 @@ function ProductForm({
       {stat && (stat.sold > 0 || stat.reviews) ? (
         <p className="shm-pstat muted">
           {showNumber(stat.sold)} {P("عدد فروخته شده ·")} {formatToman(stat.revenue, panelLang())}
-          {stat.rating ? ` · ★ ${showNumber(stat.rating)} از ${showNumber(stat.reviews ?? 0)} نظر` : ""}
+          {stat.rating ? Pf(" · ★ {0} از {1} نظر", showNumber(stat.rating), showNumber(stat.reviews ?? 0)) : ""}
         </p>
       ) : null}
       <div className="shm-images">
