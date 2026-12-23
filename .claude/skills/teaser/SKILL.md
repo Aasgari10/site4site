@@ -132,3 +132,19 @@ Ali's notes, in order: "the site on the phone shakes", "the cartoon on the TV st
 - **Pace:** play the animation at almost its real speed (≤1.1×) and never cut inside a scene; Ali notices both. Keep the site's share up by adding site scenes (a short home-page scroll right after the phone is picked up), not by cutting the animation. Captions only where they add something. A scene that tells itself (collar, vaccine) needs none.
 - **Only re-render what changed:** shift the unchanged frame files to their new numbers instead of rendering them again, and re-composite only the frame range whose screens changed.
 - **A cartoon on a TV in a film:** a clip Ali sends is fine (muted, a few seconds); crop off the player's bars and buttons first.
+
+### Round two on the Papo screens: measure every frame before showing Ali anything
+
+Ali found the slips one by one over five versions ("it jumps", "it floats like on water", "it looks like the phone is burning", "you didn't see them all"). Each fix cured the frames I had looked at and left the rest. What finally worked:
+
+- **Build the test first, on every frame, and show it.** Warp each film frame so the fitted screen frame stands still ("stabilized view"). The real screen's bezel, notch and corners must then stay still too. Measure what still moves with phase correlation on a 64 px patch at **each corner** (a single shift over the whole ring misses tilting and stretching). Plot it over the video's time and send the chart. Ali understood it at once and it ended the guessing. Only corners that are visible count (a paw or nose over a corner reads as slip).
+- **Don't trust a test you haven't checked.** Optical flow on straight edges (aperture problem) and an edge-residual fitted with the same points both said "fine" while Ali saw jumps. Look at the stabilized frames by eye before believing a number.
+- **What fixed each kind of moment:**
+  - phone in a hand, moving fast: per-corner paths solved by least squares over the whole run (follow each corner's own LK motion, stay near the edge fit only where it is reliable);
+  - a TV partly hidden by a phone in front: the camera's motion measured on the room only (phone area, hand, legs and the screen masked out);
+  - a phone under a paw or nose: the bottom and sides decide, the top is ignored;
+  - a phone being picked up (blurred, turning in depth): lines found by brightness, not by flat white; a few frames may need interpolation;
+  - the first frame a screen lights up (grey, not white): an adaptive threshold, a mask tight to the frame, and the site drawn only when the screen is lit.
+- **Don't switch between methods frame by frame.** Each method is a few pixels off the others, so switching itself makes jumps. Pick one per stretch.
+- **Masks:** grow the screen mask from the flat-white core to the real edge (dilate, stop at dark pixels), and let white pixels connected to the screen but outside the fitted frame count as screen (TV cut by the picture edge, top of a phone under a nose). Otherwise thin white lines stay at the edges.
+- **Next time, avoid the problem:** in Gemini shots keep screens facing away or blurred, and show the site in our own full-frame scenes. Laying a site on a moving, blurred, covered screen costs days.
