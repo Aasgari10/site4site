@@ -1697,12 +1697,12 @@ body:has(.site-editor) { background: #14111f; }
 .shm-film-still img { width: 160px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
 .shm-film-watch { display: grid; grid-template-columns: 1fr 1.4fr auto; gap: 8px; }
 
-/* Editor bar: «مدیریت» menu of sites without a shop manager (SEO, messages) */
+/* Editor bar: "Manage" menu of sites without a shop manager (SEO, messages) */
 .ws-pop { position: relative; display: inline-flex; }
 .ws-menu { position: fixed; z-index: 60; display: flex; flex-direction: column; min-width: 150px; padding: 6px; border-radius: 12px; background: #221d38; border: 1px solid #4a4366; box-shadow: 0 12px 28px rgb(0 0 0 / .45); }
 .ws-menu button { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 12px; border: 0; border-radius: 8px; background: none; color: #e9dff2; font: inherit; font-size: .85rem; font-weight: 600; text-align: start; cursor: pointer; }
 .ws-menu button:hover { background: #2a2348; color: #fff; }
-/* The tools sit in the bar on wide screens; on phones they fold into one «ابزارها» menu under it */
+/* The tools sit in the bar on wide screens; on phones they fold into one "Tools" menu under it */
 .ws-tools { display: contents; }
 .ws-more { display: none !important; }
 @media (max-width: 760px) {
@@ -1747,7 +1747,7 @@ body:has(.site-editor) { background: #14111f; }
 .shm-hero-desk { width: 200px; height: 112px; border-radius: 6px; }
 .shm-hero-phone img, .shm-hero-desk img { width: 100%; height: 100%; object-fit: cover; }
 
-/* Phones keep «نمایش» in the bar and put the edit switch among the tools; wide screens the other way round */
+/* Phones keep "View" in the bar and put the edit switch among the tools; wide screens the other way round */
 .ws-show-m, .ws-edit-tools { display: none !important; }
 @media (max-width: 760px) {
   .ws-show-m { display: inline-flex !important; }

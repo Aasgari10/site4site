@@ -48,7 +48,7 @@ export function visitPath(raw: string): string | null {
   return null;
 }
 
-/** The Tehran calendar day of a moment, as YYYY-MM-DD. */
+/** The local calendar day of a moment, as YYYY-MM-DD. */
 export function tehranDay(now = Date.now()): string {
   return new Date(now + 3.5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }

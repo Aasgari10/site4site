@@ -77,7 +77,7 @@
 /* the slogan's board on the wall: a lamp above it, like the intercom's */
 /* the slogan board stands on the roof on two short legs */
 /* every slide takes the same room, so the board never changes size: two lines of headline, two of text */
-/* beside the intercom: the entrance (its plate says ورود) and one tall engine-room window, tops level with the intercom */
+/* beside the intercom: the entrance (its plate says "Entrance") and one tall engine-room window, tops level with the intercom */
 .s4-entry { position: absolute; left: 654px; bottom: 0; z-index: 1; display: flex; flex-direction: row; align-items: flex-end; gap: 16px; height: 442px; direction: ltr; }
 .s4-entry-door { display: block; width: 300px; height: 100%; border-radius: 4px; }
 .s4-entry-door svg { display: block; width: 100%; height: 100%; }

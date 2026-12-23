@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
 // The online booking picker shared by templates with working hours (a salon, a restaurant): a month
-// of the Persian calendar with the days that still have a free time, then the free times of the
+// of the solar calendar with the days that still have a free time, then the free times of the
 // chosen day and the template's own fields. No scripts: days and months are links (?day=, ?m=), the
 // times radios. Each template colours it through the --bk-* variables.
 
@@ -13,16 +13,16 @@ import { BookingTable } from "./shopkit";
 import { L, digits, templateLocale } from "../i18n";
 
 const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
-// Persian sites use the Persian calendar; in English the calendar is the Gregorian one.
+// RTL sites use the solar calendar; in English the calendar is the Gregorian one.
 export const faDay = (day: string, o: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00Z`).toLocaleDateString(templateLocale() === "fa" ? "fa-IR-u-ca-persian" : "en-GB", { timeZone: "UTC", ...o });
 
-/** Persian calendar parts of a "yyyy-mm-dd" day. */
+/** solar calendar parts of a "yyyy-mm-dd" day. */
 export function jalali(day: string): { y: number; m: number; d: number } {
   const parts = new Intl.DateTimeFormat(`en-u-ca-${templateLocale() === "fa" ? "persian" : "gregory"}-nu-latn`, { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(`${day}T12:00:00Z`));
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return { y: get("year"), m: get("month"), d: get("day") };
 }
-/** A month of the Persian calendar: its first day and its days, as "yyyy-mm-dd". */
+/** A month of the solar calendar: its first day and its days, as "yyyy-mm-dd". */
 export function monthOf(anyDay: string): { first: string; days: string[] } {
   let first = anyDay;
   while (jalali(first).d !== 1) first = addDay(first, -1);

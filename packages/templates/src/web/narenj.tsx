@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
-// "Narenj": a boutique guesthouse, in Persian. A framed page:
+// "Narenj": a boutique guesthouse, in RTL. A framed page:
 // a big slider with the menu over it, then tiles (check availability, breakfast, about, the amenities
 // band, map, check-in, hosts, a guest's words) and a newsletter band. Pages: rooms (with an
 // availability search), each room (pictures, amenities, rules, a two-month calendar of free nights,
@@ -176,7 +176,7 @@ const Svg = ({ name, className = "nr-ico" }: { name: string; className?: string 
     <path d={ICONS[name] ?? ICONS.dot} />
   </svg>
 );
-/** The icon of an amenity, from its words ("وای‌فای", "صبحانه"…); a plain dot for others. */
+/** The icon of an amenity, from its words ("Wi-Fi", "Breakfast"…); a plain dot for others. */
 function amenityIcon(label: string): string {
   const rules: [RegExp, string][] = [
     [/وای|اینترنت/, "wifi"],
@@ -202,7 +202,7 @@ function amenityIcon(label: string): string {
 }
 const AMENITY_ICONS = ["bed", "wifi", "safe", "bath", "gym", "drink"];
 const FEATURE_ICONS = ["star", "moon", "pin", "calx", "card", "tag"];
-/** "بیشتر +" under a tile's title. */
+/** "More +" under a tile's title. */
 const More = ({ label = "بیشتر" }: { label?: string }) => (
   <span className="nr-more">
     {label} <Svg name="plus" className="nr-plus" />
@@ -478,7 +478,7 @@ function Home(view: View) {
 }
 
 /**
- * The check-in day as a list of days in the Persian calendar ("پنجشنبه ۲۹ آبان"), from today up to
+ * The check-in day as a list of days in the solar calendar ("Thursday the 20th"), from today up to
  * the days ahead the guesthouse takes bookings for. Browsers' own date fields show the Gregorian
  * calendar; this needs no script and sends the same yyyy-mm-dd value.
  */
@@ -1019,7 +1019,7 @@ function Room(view: View & { id: string }) {
 }
 
 /**
- * Two months of the Persian calendar with the nights still free for this room. The first click picks
+ * Two months of the solar calendar with the nights still free for this room. The first click picks
  * the check-in day, the second the check-out day (all nights between must be free); links, no scripts.
  */
 function StayCalendar({ view, room, schedule: s, taken, units }: { view: View; room: Product; schedule: Schedule; taken: Record<string, number>; units: number }) {
@@ -1479,7 +1479,7 @@ function Track(view: View) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function narenjSample(locale: ResumeData["locale"]): ResumeData {
   const base = sampleResume(locale);

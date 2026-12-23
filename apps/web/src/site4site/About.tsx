@@ -1,5 +1,5 @@
 // About (unit 21): who builds the sites and why to choose them. The same story is short enough to be
-// read in one screen on a phone. Texts are [English, Persian] pairs.
+// read in one screen on a phone. Texts are [English, RTL] pairs.
 
 import { usePublicPageMeta } from "../lib/meta";
 import { Link } from "react-router-dom";

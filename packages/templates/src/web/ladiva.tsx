@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
-// "La Diva": a women's beauty salon, in Persian. Two-photo hero with
+// "La Diva": a women's beauty salon, in RTL. Two-photo hero with
 // a round "services" badge, a quick booking strip, the salon's story, services (each a category of the
 // shop whose items are its price list), numbers, a price guide, reviews, gallery, questions, products
 // sold online, two banners, blog and an Instagram strip; pages: services and one page per service,
@@ -1489,7 +1489,7 @@ function Post(view: View & { id: string }) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function ladivaSample(locale: ResumeData["locale"]): ResumeData {
   const base = sampleResume(locale);

@@ -1,7 +1,7 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
 // "Patio": a restaurant with online ordering, in
-// Persian. Black and warm orange, serif headings. Home: hero, the pizza menu (round pizzas that spin
+// RTL. Black and warm orange, serif headings. Home: hero, the pizza menu (round pizzas that spin
 // in and stop, a button per size), fresh pasta, the à la carte list, a photo row, about and a visit
 // block; pages: menu, about us with the chefs, order online (shop), product, cart, checkout, contact.
 // Published pages run without scripts: the mini cart opens on hover/focus, the phone menu is <details>.
@@ -203,7 +203,7 @@ const Para = ({ text }: { text?: string }) => (
   </>
 );
 
-/** Opening hours from lines such as «شنبه تا چهارشنبه: ۹ تا ۲۳». */
+/** Opening hours from lines such as "Sat–Wed: 9 to 23". */
 function Hours({ text }: { text?: string }) {
   const rows = (text ?? "").split("\n").map((l) => l.split(/[:：|]/)).filter((x) => x[0]?.trim());
   return (
@@ -1583,7 +1583,7 @@ function Thanks(view: View) {
 
 
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function patioSample(locale: ResumeData["locale"]): ResumeData {
   const base = sampleResume(locale);

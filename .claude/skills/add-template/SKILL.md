@@ -10,7 +10,7 @@ Model it on an existing template of the same kind (escape room → `escape-site`
 ## Files
 
 1. `packages/templates/src/web/<name>.tsx` — the component, its pages (`<name>Pages`), sample data (`<name>Sample`), CSS (scoped under its own prefix, e.g. `.eg-`). Reuse kit parts (`kit.tsx`, `parts.tsx`, `booking.tsx` for bookings, `shopkit.tsx` for shops).
-2. Register in `packages/templates/src/index.ts`: `{ ...web("<id>", "<Persian name> (<kind>)", Component), pages, sample, blocks, optionalPages, shop/bookings/escape/menu… flags, panel: { extras, hide } }`. The flags decide the manager's tabs.
+2. Register in `packages/templates/src/index.ts`: `{ ...web("<id>", "<default-language name> (<kind>)", Component), pages, sample, blocks, optionalPages, shop/bookings/escape/menu… flags, panel: { extras, hide } }`. The flags decide the manager's tabs.
 3. `apps/web/src/site4site/Templates.tsx` — the English name and kind in `EN_NAME`; put it first in `FEATURED` if it is the newest.
 4. `apps/web/src/hub/showcase.ts` — its showcase colour (the try-out uses it when no colour is chosen).
 5. Sample images in `apps/api/assets/samples/` (prefix per template, e.g. `eg-*.jpg`); keep them light (≤ ~250 KB, ~1600 px wide).
@@ -23,24 +23,24 @@ Manager tabs live in `apps/web/src/components/shop/ShopManager.tsx` (tab ids, la
 
 ## Two languages (every template, from now on)
 
-Every template is built in Persian **and** English; the site's EN button shows the template, its sample and its pages in English.
+Every template is built in the default language (RTL) **and** English; the site's EN button shows the template, its sample and its pages in English.
 
-- Wrap every visible Persian text in the template with `L("…")` from `../i18n` (`Lf("… {0} …", value)` for texts with numbers or names). Call `useTemplateLang(ctx.data.locale, <NAME>_EN)` at the top of the template's component.
-- Put the English in `src/web/<name>.en.ts` (`<NAME>_EN`: Persian text → English). Texts shared by all templates (booking, account, shop, tickets) are in `src/shared.en.ts`; add new shared ones there.
+- Wrap every visible default-language text in the template with `L("…")` from `../i18n` (`Lf("… {0} …", value)` for texts with numbers or names). Call `useTemplateLang(ctx.data.locale, <NAME>_EN)` at the top of the template's component.
+- Put the English in `src/web/<name>.en.ts` (`<NAME>_EN`: default-language text → English). Texts shared by all templates (booking, account, shop, tickets) are in `src/shared.en.ts`; add new shared ones there.
 - Write English with the same meaning in natural, different wording — not word for word — and never the wording or names of the design the template was inspired by.
-- The English sample (`src/web/<name>.sample-en.ts`, returned by `<name>Sample("en")`) gets its own brand name, its own item names, and its people's names and addresses written in English. The logo must clearly differ from the Persian one — its own mark, not the old frame with a new word (Ali rejected a Roastwell logo that was only Corretto's frame re-lettered). Change the English brand only where Ali asks; don't rebrand finished templates on your own.
+- The English sample (`src/web/<name>.sample-en.ts`, returned by `<name>Sample("en")`) gets its own brand name, its own item names, and its people's names and addresses written in English. The logo must clearly differ from the default-language one — its own mark, not the old frame with a new word (Ali rejected a Roastwell logo that was only Corretto's frame re-lettered). Change the English brand only where Ali asks; don't rebrand finished templates on your own.
 - No `L()` in module-level constants (they run before the language is set): make them functions, e.g. `const WEEK = () => [...]`.
-- Numbers and dates: `digits()`, `templateLocale()` — Persian digits only in Persian.
-- Check: open `/resume/new?site=<id>` with the EN button on, desktop and phone; no Persian may remain on any page (`missingEnglish()` lists missed texts).
+- Numbers and dates: `digits()`, `templateLocale()` — Arabic-Indic digits only in the RTL version.
+- Check: open `/resume/new?site=<id>` with the EN button on, desktop and phone; no default-language text may remain on any page (`missingEnglish()` lists missed texts).
 
 ## Lessons from making the English versions
 
-- **Compare with the Persian page side by side** (full-page screenshots of both): the English must be as full — same number of paragraphs, footer links, skill texts. A thin English sample leaves empty space beside photos. A template without an English sample falls back to the plain resume sample: no photos and Persian menus (Sepid had this).
-- **Sample in English:** US names, cities, streets and `+1 (xxx) 555-01xx` phones, `@example.com` emails, prices written as toman `usd * 50000` and passed through `toDollars()` (whole dollars). Real brand logos (Adobe, GitHub…) become made-up ones drawn with PIL.
+- **Compare with the RTL page side by side** (full-page screenshots of both): the English must be as full — same number of paragraphs, footer links, skill texts. A thin English sample leaves empty space beside photos. A template without an English sample falls back to the plain resume sample: no photos and RTL menus (Sepid had this).
+- **Sample in English:** US names, cities, streets and `+1 (xxx) 555-01xx` phones, `@example.com` emails, prices written in the shop currency as `usd * 50000` and passed through `toDollars()` (whole dollars). Real brand logos (Adobe, GitHub…) become made-up ones drawn with PIL.
 - **Wrapping texts:** run the wrap script on the component up to the sample function, then fix by hand the lines it reports (template literals → `Lf()`), and list what is still missing against `shared.en.ts` plus the nearest template's dictionary. Shop templates spread `PULAD_EN`.
 - **Left-to-right pitfalls** (check each in the browser, English only, under `.<prefix>[dir="ltr"]`): headers built with `row-reverse` put the logo on the wrong side; hero text placed with `margin-inline-start` can land on top of the photo; prev/next arrows point the wrong way; `«…»` quotes; years formatted with a thousands separator ("2,026"); `fa-IR` number formats. Phone rules may need their own `[dir="ltr"]` override because the attribute selector outranks them.
-- **Panel:** besides visible text, check `aria-label`, `title` and `placeholder` for Persian (shared panel files: `ShopProducts`, `ShopOrders`, `ShopPeople`, `ShopReports`, `SeoPanel`, `MenuQr`); route them through `P()`/`Pf()` and add the English to `panel.en.ts`.
-- **Photos for the English sample:** give Ali a Gemini prompt with one shared style line and one line per image (file name, aspect ratio, subject), in English with a Persian translation, asking for one zip named as listed. First check which image files the template really uses (`grep sampleImage`) — listing unused ones wastes his time. Save them as `<prefix>-en-*.jpg` (resized, quality ~80); keep the Persian files untouched. Round menu photos: crop to a circle PNG with a white ring.
+- **Panel:** besides visible text, check `aria-label`, `title` and `placeholder` for default-language text (shared panel files: `ShopProducts`, `ShopOrders`, `ShopPeople`, `ShopReports`, `SeoPanel`, `MenuQr`); route them through `P()`/`Pf()` and add the English to `panel.en.ts`.
+- **Photos for the English sample:** give Ali a Gemini prompt with one shared style line and one line per image (file name, aspect ratio, subject), in English with a translation in Ali's language, asking for one zip named as listed. First check which image files the template really uses (`grep sampleImage`) — listing unused ones wastes his time. Save them as `<prefix>-en-*.jpg` (resized, quality ~80); keep the default-language files untouched. Round menu photos: crop to a circle PNG with a white ring.
 - **Images with a brand on them** (logos, coffee bags): redraw with PIL; when covering old text on a photo, use the surrounding colour plus random grain and a feathered mask — copying nearby pixels can drag the old text back in.
 - **Screenshots:** scroll the page before a full-page shot (sections fade in on scroll) and wait for lazy images; if every image is broken, the local API has probably stopped (restart `npm run dev:api`).
 - **CI:** the Postgres service comes from `public.ecr.aws/docker/library/postgres` because Docker Hub pulls from GitHub's machines failed for hours.
@@ -49,9 +49,9 @@ Every template is built in Persian **and** English; the site's EN button shows t
 
 The reason behind each, so they apply to new cases too:
 
-- **The logo sits at the start of the bar** (right in Persian, left in English), never drifted to the middle by a shared phone rule. A brand reads first where the eye starts; check the phone header of every template (Pulad had `.pl-logo { justify-self: center }` from a shared rule).
+- **The logo sits at the start of the bar** (right in RTL, left in English), never drifted to the middle by a shared phone rule. A brand reads first where the eye starts; check the phone header of every template (Pulad had `.pl-logo { justify-self: center }` from a shared rule).
 - **The hero's person stays whole on the phone.** A cropped body (an arm and a shoulder) looks like a mistake. On narrow screens, put the photo in the top part of the hero (`height ~66%`, an `object-position` that keeps the subject, a fade into the dark), and the words below it, rather than words over a cut-off body.
-- **English changes only English.** Scope English-only design with `[dir="ltr"]`, and Persian fixes with `[dir="rtl"]`, so one never moves the other.
+- **English changes only English.** Scope English-only design with `[dir="ltr"]`, and RTL fixes with `[dir="rtl"]`, so one never moves the other.
 
 ## Checks before shipping
 
@@ -61,7 +61,7 @@ The reason behind each, so they apply to new cases too:
 
 ## Lessons from the pet shop (Papo) phone fixes
 
-- **Phone hero like the gym:** the photo first, cropped around the subject, fading into the hero colour, then title, line and two buttons side by side. Ali rejected an empty side next to right-aligned text, and also rejected filling it with an animated sticker and rotating slogans ("خیلی بده"): keep it calm and conventional.
+- **Phone hero like the gym:** the photo first, cropped around the subject, fading into the hero colour, then title, line and two buttons side by side. Ali rejected an empty side next to right-aligned text, and also rejected filling it with an animated sticker and rotating slogans (""really bad""): keep it calm and conventional.
 - **A sample photo with a coloured wave baked into it** (Papo's purple top) can't be shown taller on a phone: make a phone copy of the sample with the wave repainted, changing only pixels near the wave so fur and faces stay untouched; show it only for the sample photo, never a customer's.
 - **Pop-out images** (rising above their card) only for cut-out drawings (png); a photo (jpg) stays inside the card with rounded corners. Reordering items can move a photo into a pop-out slot.
 - **Phone header:** no empty band under the icons; give it the desktop's wave as a small inline SVG instead of stretching the desktop wave image; check inner pages too (the wave image left a white strip there).

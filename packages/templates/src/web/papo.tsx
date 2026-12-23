@@ -3,7 +3,7 @@
 // "Papo": a pet shop with services: a purple header with a wavy edge, an
 // orange hero with a dog, coloured sale cards, products in tabs per animal, a brown band of perks, a
 // blue newsletter band and a green wavy footer. Goods carry the animals they are for in their
-// "مناسب برای" spec (the shop filters by it); services (grooming, hotel, walking, training) are the
+// "Suitable for" spec (the shop filters by it); services (grooming, hotel, walking, training) are the
 // products of the services category and are booked by day and time; price packages are the plans
 // category. Phones get everything a computer gets: search, wishlist, cart and sign in stay in the
 // header, the sale cards and the best sellers swipe. Works without scripts.
@@ -354,7 +354,7 @@ function Empty({ view, text }: { view: View; text: string }) {
 
 /* ───────────── Pet shop data: animals, services, plans, team ───────────── */
 
-/** The animals a product is for, read from its "مناسب برای" spec ("سگ، گربه"). */
+/** The animals a product is for, read from its "Suitable for" spec ("dog, cat"). */
 const PETS = (): [string, string][] => [
   ["dog", L("سگ")],
   ["cat", L("گربه")],
@@ -364,7 +364,7 @@ const PETS = (): [string, string][] => [
 ];
 const FOR = "مناسب برای";
 const allLive = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
-// a spec by its Persian label, or the same label in the site's language (the English sample says "Suitable for")
+// a spec by its RTL label, or the same label in the site's language (the English sample says "Suitable for")
 const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label || s.label.trim() === L(label))?.value;
 const isFor = (p: Product, pet: string) => {
   const label = PETS().find(([k]) => k === pet)?.[1];
@@ -871,7 +871,7 @@ function MiniCart({ view }: { view: View }) {
   );
 }
 
-/** Time left of a sale, as "۲ روز و ۵ ساعت تا پایان حراج". */
+/** Time left of a sale, as "2 days and 5 hours left in the sale". */
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
@@ -1107,7 +1107,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 
 /* ───────────── Product ───────────── */
 
-/** "Arrives between ۲۸ آبان and ۲ آذر": three to seven days from today, in the Persian calendar. */
+/** "Arrives between the 19th and the 23rd": three to seven days from today, in the solar calendar. */
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
   return Lf("از فردا، {0}", faDate(day(1), { weekday: "long", day: "numeric", month: "long" }));
@@ -1804,7 +1804,7 @@ function Title({ view, title, titlePath, text, textPath }: { view: View; title?:
 function Hero({ view }: { view: View }) {
   const { shop, editing, link } = view;
   const img = safeUrl(shop.heroImage);
-  // the English look is drawn for the sample photo only (Persian, or a customer's own photo, stay as they are)
+  // the English look is drawn for the sample photo only (RTL, or a customer's own photo, stay as they are)
   const enArt = templateLocale() === "en" && Boolean(img?.includes("pa-hero"));
   // on a phone the sample photo is shown taller, so its purple top wave is painted orange in a copy (the dog's head stays whole)
   const phoneImg = !enArt && img?.includes("pa-hero.jpg") ? img.replace("pa-hero.jpg", "pa-hero-m.jpg") : null;
@@ -1850,7 +1850,7 @@ function Hero({ view }: { view: View }) {
   );
 }
 
-/** The coloured sale cards: a photo, "حراج", a big number, a line and a button; they swipe on phones. */
+/** The coloured sale cards: a photo, "Sale", a big number, a line and a button; they swipe on phones. */
 function SaleCards({ view }: { view: View }) {
   const list = (view.shop.banners ?? []).filter((b) => !b.hidden).slice(0, 6);
   if (!list.length && !view.editing) return null;
@@ -3256,7 +3256,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
 .pp-btn.ghost { background: transparent; color: var(--pp-orange) !important; border: 2px solid currentColor; box-shadow: none; }
 .pp-btn.ghost:hover { background: var(--pp-orange); color: #fff !important; border-color: var(--pp-orange); }
 .pp-btn.ghost.light { color: #fff !important; }
-/* Persian: a solid fill, so the button reads over the white wave behind it */
+/* RTL: a solid fill, so the button reads over the white wave behind it */
 .w-page[dir="rtl"] .pp-btn.ghost.light { background: var(--pp-purple); border-color: var(--pp-purple); }
 .w-page[dir="rtl"] .pp-btn.ghost.light:hover { background: #fff; color: var(--pp-purple) !important; border-color: #fff; }
 .pp-hero-art > img.pp-hero-m { display: none; }
@@ -3599,7 +3599,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-icons { gap: 12px; }
   .pp-sign { min-height: 36px; padding: 0 10px; }
   .pp-head.is-home { position: relative; background: var(--pp-purple); }
-  /* Persian phone home: no empty purple strip under the icons, and the soft wave of the desktop header */
+  /* RTL phone home: no empty purple strip under the icons, and the soft wave of the desktop header */
   .w-page[dir="rtl"] .pp-head.is-home { padding-bottom: 0; }
   .w-page[dir="rtl"] .pp-head-row { min-height: 58px; }
   .w-page[dir="rtl"] .pp-head:not(.is-home) { background: var(--pp-purple); padding-bottom: 0; margin-bottom: 0; }
@@ -3608,7 +3608,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .w-page[dir="rtl"] .pp-hero-art:has(.pp-hero-m) { aspect-ratio: 1920 / 1130; }
   .w-page[dir="rtl"] .pp-menu { align-self: center; }
   .w-page[dir="rtl"] .pp-burger { display: grid; place-items: center; height: 44px; }
-  /* Persian phone home with the sample photo: like the gym template, the photo comes first, cropped around the dog,
+  /* RTL phone home with the sample photo: like the gym template, the photo comes first, cropped around the dog,
      fading into the orange where the title and buttons sit */
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art { order: 1; aspect-ratio: 650 / 640; overflow: hidden; margin-top: 4px; }
   .w-page[dir="rtl"] .pp-hero:has(.pp-hero-m) .pp-hero-art > img.pp-hero-m { inset: -15.6% auto auto -121.5%; width: 295.4%; height: auto; max-width: none; }
@@ -3658,12 +3658,12 @@ ${[1, 2, 3, 4, 5].map((n) => `.pp-q-in:nth-of-type(${n}):checked ~ .pp-q-list > 
   .pp-foot-brand { grid-column: 1 / -1; }
   .pp-pagetop { background-size: auto 55%; }
   .pp-pagetop::before { left: 34%; bottom: 14%; width: 80px; }
-  /* Persian phone: the title and trail on top, the cats in their own row below, so a long title never runs over them */
+  /* RTL phone: the title and trail on top, the cats in their own row below, so a long title never runs over them */
   .w-page[dir="rtl"] .pp-pagetop { padding: 46px 0 132px; background-size: auto 112px; background-position: left 6% bottom 18px; }
   .w-page[dir="rtl"] .pp-pagetop::before { left: auto; right: 10%; bottom: 30px; width: 96px; }
   .w-page[dir="rtl"] .pp-pagetop-in { background: none; }
   .w-page[dir="rtl"] .pp-pagetop h1 { font-size: 1.75em; line-height: 1.35; }
-  /* Persian phone about page: the text sits on the yellow, below the photo's purple wave */
+  /* RTL phone about page: the text sits on the yellow, below the photo's purple wave */
   .w-page[dir="rtl"] .pp-about-hero { min-height: 640px; }
   .w-page[dir="rtl"] .pp-about-in { padding-top: 96px; }
 }

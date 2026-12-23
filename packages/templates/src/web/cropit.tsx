@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
-// "Crop It": a photographer's studio site, in Persian. Hero slider,
+// "Crop It": a photographer's studio site, in RTL. Hero slider,
 // the photographer, eight photo categories, an Instagram row, work experience and skills, a "work with
 // me" band, reviews and partner logos; pages: our services (specialities, services, price plans),
 // about us (mission tabs, team), gallery (filtered by category), blog with posts, contact.
@@ -746,7 +746,7 @@ function Plan({ view, p, k }: { view: View; p: Product; k: number }) {
     <article className={`cr-plan tone-${k % 3}`} data-product={p.id}>
       <div className="cr-plan-head">
         <h3>{p.name}</h3>
-        {/* The number big, the unit small under it (a full price in tomans is long). */}
+        {/* The number big, the unit small under it (a full price in the shop currency is long). */}
         <b>{fa(Math.round((p.salePrice ?? p.price) / 1000))}</b>
         <small>هزار تومان</small>
       </div>
@@ -1140,7 +1140,7 @@ function Contact(view: View) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function cropitSample(locale: ResumeData["locale"]): ResumeData {
   const base = sampleResume(locale);
@@ -1333,7 +1333,7 @@ const css = /* css */ `
 .cr-logo b { font-family: var(--font-heading); font-size: 30px; font-weight: 900; }
 .cr-nav { display: flex; gap: clamp(26px, 3.6cqi, 74px); font-size: 16px; font-weight: 800; }
 .cr-nav a { position: relative; padding: 8px 0; }
-/* Dashes under the hovered page, as long as its name, drawn from the right (where Persian starts). */
+/* Dashes under the hovered page, as long as its name, drawn from the right (where RTL starts). */
 .cr-nav a::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: repeating-linear-gradient(270deg, currentColor 0 7px, transparent 7px 11.5px); transform: scaleX(0); transform-origin: right; transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
 .cr-nav a:hover::after, .cr-nav a[aria-current="page"]::after { transform: scaleX(1); }
 .cr-tools { display: flex; align-items: center; gap: 22px; margin-inline-start: clamp(10px, 3cqi, 60px); }

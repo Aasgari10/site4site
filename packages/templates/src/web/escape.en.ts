@@ -1,4 +1,4 @@
-// English for the escape room template (Gorizgah, "Bolthole" in English): the same meaning as the Persian,
+// English for the escape room template (Gorizgah, "Bolthole" in English): the same meaning as the RTL,
 // written as English copy rather than translated word for word.
 
 export const ESCAPE_EN: Record<string, string> = {

@@ -1,7 +1,7 @@
 # Puts main on the production server, after CI has passed on it (or by hand: Actions → Deploy → Run workflow).
 # build → production node_modules + Node itself in one release folder → copied to the server with rsync
 # (unchanged files are hard-linked from the live release, so only what changed travels) → deploy.sh there
-# (backup, migrations, switch, health check, roll back on failure). See docs/deploy.fa.md.
+# (backup, migrations, switch, health check, roll back on failure). See docs/deploy.md.
 #
 # Repository secrets (Settings → Secrets and variables → Actions):
 #   DEPLOY_HOST         the server's IP or name
@@ -42,7 +42,7 @@ jobs:
           KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
           if [ -z "$HOST" ] || [ -z "$KEY" ] || [ -z "$KNOWN" ]; then
-            echo "::notice::No deploy: DEPLOY_HOST, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS are not all set (docs/deploy.fa.md)."
+            echo "::notice::No deploy: DEPLOY_HOST, DEPLOY_SSH_KEY and DEPLOY_KNOWN_HOSTS are not all set (docs/deploy.md)."
             echo "go=false" >> "$GITHUB_OUTPUT"
           else
             echo "go=true" >> "$GITHUB_OUTPUT"
@@ -82,7 +82,7 @@ jobs:
           cp -a apps/api/dist apps/api/assets apps/api/prisma apps/api/package.json "$R/apps/api/"
           cp -a apps/web/dist "$R/apps/web/"
           cp -a deploy/server "$R/deploy/"
-          # The release brings its own Node, so the server needs nothing from outside Iran to run it.
+          # The release brings its own Node, so the server needs nothing from outside to run it.
           cp "$(command -v node)" "$R/node/bin/node"
           git rev-parse HEAD > "$R/COMMIT"
           echo "id=$ID" >> "$GITHUB_OUTPUT"
@@ -99,7 +99,7 @@ jobs:
           printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$KNOWN" | tr -d '\r' > ~/.ssh/known_hosts
           if ! ssh-keygen -y -f ~/.ssh/deploy > /dev/null; then
-            echo "::error::DEPLOY_SSH_KEY is not a valid private key. Copy the whole file again, from -----BEGIN to -----END (docs/deploy.fa.md, step 3)."
+            echo "::error::DEPLOY_SSH_KEY is not a valid private key. Copy the whole file again, from -----BEGIN to -----END (docs/deploy.md, step 3)."
             exit 1
           fi
           printf 'Host prod\n  HostName %s\n  User site4site\n  IdentityFile ~/.ssh/deploy\n  IdentitiesOnly yes\n  ServerAliveInterval 20\n  ConnectTimeout 20\n' "${{ secrets.DEPLOY_HOST }}" > ~/.ssh/config

@@ -164,7 +164,7 @@ const day = (iso?: string) => {
 /** Reveal-on-scroll class (CSS scroll-driven; nothing happens where that is not supported). */
 const rise = "jn-rise";
 
-/** Small line above section titles: «فروشگاه جونو». */
+/** Small line above section titles: "Juno shop". */
 const shopLine = (view: View) => `فروشگاه ${view.ctx.data.basics.fullName}`;
 
 function Title({ kicker, title, path, center, light, view }: { kicker?: string; title?: string; path?: string; center?: boolean; light?: boolean; view: View }) {
@@ -1764,7 +1764,7 @@ function Pic({ src, path, label, className }: { src?: string; path: string; labe
 }
 
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function junoSample(locale: ResumeData["locale"]): ResumeData {
   const base = sampleResume(locale);

@@ -60,7 +60,7 @@ type Props = {
 
 export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, resumeId, onRestart }: Props) {
   const { t, lang, dir } = useLang();
-  // the template manager and its dialogs speak the visitor's language too (a customer's real panel is Persian)
+  // the template manager and its dialogs speak the visitor's language too (a customer's real panel is RTL)
   setPanelLang(lang);
   const site = getTemplate(theme.templateId);
   const [inboxOpen, setInboxOpen] = useState(false);
@@ -114,7 +114,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
   const [seoOpen, setSeoOpen] = useState(false);
   /** Phones: the tools fold into one menu under the bar. */
   const [toolsOpen, setToolsOpen] = useState(false);
-  /** Sites without a shop manager: SEO and messages sit under one «مدیریت» button. */
+  /** Sites without a shop manager: SEO and messages sit under one "Manage" button. */
   // Back closes what is open over the template (the manager, SEO, messages, full view, the phone tools menu)
   useBackStep(shopOpen, () => {
     setShopOpen(false);
@@ -442,7 +442,7 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
 
   /**
    * The edit switch: in the bar's own place when the page asks for it, else among the tools. With a bar of
-   * its own, phones get it among the tools instead (the bar keeps «نمایش» in its place there).
+   * its own, phones get it among the tools instead (the bar keeps "View" in its place there).
    */
   const makeEdit = (where: string) => (
     <button

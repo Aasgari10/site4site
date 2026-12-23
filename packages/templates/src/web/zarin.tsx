@@ -196,7 +196,7 @@ function Price({ view, p }: { view: View; p: Product }) {
   );
 }
 
-/** "۳٫۲ گرم · ۱۸ عیار" under a gold piece's name. */
+/** "3.2 g · 18K" under a gold piece's name. */
 function GoldLine({ p }: { p: Product }) {
   if (!p.gold) return null;
   return (
@@ -1268,7 +1268,7 @@ function Home(view: View) {
   );
 }
 
-/** Time left of a sale, as "۲ روز و ۵ ساعت تا پایان حراج". */
+/** Time left of a sale, as "2 days and 5 hours left in the sale". */
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
@@ -1533,7 +1533,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 
 /* ───────────── Product ───────────── */
 
-/** "Arrives between ۲۸ آبان and ۲ آذر": three to seven days from today, in the Persian calendar. */
+/** "Arrives between the 19th and the 23rd": three to seven days from today, in the solar calendar. */
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
   const f = (iso: string) => faDate(iso, { day: "numeric", month: "long" });

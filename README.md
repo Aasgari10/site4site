@@ -1,70 +1,44 @@
-<p align="right">
-  <a href="README.fa.md"><img src="https://img.shields.io/badge/language-Persian-ff5fa2?style=flat-square&labelColor=272039" alt="فارسی"></a>
-</p>
+# Website templates platform
 
-# site4site
+A full-stack platform for ready-made business websites. Visitors browse the templates, try one live in the browser (with a working management panel full of sample data), shape it with their own texts and pictures in an inline editor, and order it. The team builds and publishes the site, and keeps the customer posted through their dashboard.
 
-The website of **site4site**, a Persian web design studio. Customers browse ready-made website templates, try one in a live editor with their own texts and pictures, and order it. The team calls the customer, builds the site and keeps them posted through the customer's dashboard.
-
-The site is in Persian (right-to-left) by default, with a button that switches it to English; the choice is kept in the browser. It is drawn as a night-time building: each lit window is a page (templates, pricing, about, blog, support, contact). The editor, the templates' panels and the admin panel are Persian.
+Every site is bilingual (right-to-left and English, switched with one button), responsive, server-rendered and works without JavaScript.
 
 **Stack:** TypeScript · React · Vite · Node.js · Express · Prisma · PostgreSQL · Zod
 
 <p align="center">
-  <img src="docs/screenshots/tanin.jpg" width="49%" alt="Music studio template">
-  <img src="docs/screenshots/escape.jpg" width="49%" alt="Escape room template">
+  <img src="docs/screenshots/basketly.jpg" width="49%" alt="Grocery shop template (Basketly)">
+  <img src="docs/screenshots/forgefit.jpg" width="49%" alt="Gym template (Forgefit)">
 </p>
 <p align="center">
-  <img src="docs/screenshots/editor.jpg" width="49%" alt="Template editor">
-  <img src="docs/screenshots/panel.jpg" width="49%" alt="A template's management panel">
+  <img src="docs/screenshots/frameline.jpg" width="49%" alt="Film reviews template (Frameline)">
+  <img src="docs/screenshots/nestora.jpg" width="49%" alt="Home goods shop template (Nestora)">
+</p>
+<p align="center">
+  <img src="docs/screenshots/roastwell.jpg" width="49%" alt="Coffee shop template (Roastwell)">
+  <img src="docs/screenshots/linea.jpg" width="49%" alt="Architecture studio template (Linea)">
+</p>
+<p align="center">
+  <img src="docs/screenshots/aseman.jpg" width="49%" alt="Personal site template (Aseman)">
+  <img src="docs/screenshots/whitespace.jpg" width="49%" alt="Designer portfolio template (Whitespace)">
 </p>
 
-## How it works
+## What is in it
 
-1. **Browse.** `/templates` shows every template with pictures, a live preview and comments (likes, and answers from the team).
-2. **Try.** Opening a template shows it as the real site, without an account. The «ویرایش» switch turns on editing: texts and pictures (products and films too) are edited right on the page, and any page, section or field can be switched off. Its management panel opens full of sample products, orders, bookings and messages to try. Nothing is saved to an account: the try-out stays in this browser and starts fresh after 10 minutes away, or at once with «ریست داده‌های دمو».
-3. **Order.** Ordering asks for a phone number and a first and last name, and keeps the design shaped in the try-out with the order. Until an SMS provider is connected, signing in needs the number alone (admins also give the admin password). The order form offers three packages, the same site with 1, 3 or 6 months of support («پایه», «حرفه‌ای», «ویژه»; support covers changes and fixes).
-4. **Call and deposit.** The order is «تأیید اولیه» and the customer is told the team will call. The deposit is 30% of the agreed price. There is no payment gateway yet: the card number is given by phone, and the admin marks the order «تأیید شده» once the deposit arrives.
-5. **Build and preview.** The admin moves the order on («در حال ساخت») and writes in its thread. When the site is done, it goes on a preview address and the order becomes «آماده‌ی بررسی».
-6. **Approve or refund.** In the dashboard the customer approves (pays the rest; the site is published, «تحویل شد») or does not like it, and the deposit is paid back («بیعانه برگشت داده شد»). The rules are on `/terms`.
+**Templates**
+- 30 website templates: 19 business sites (shop, café, restaurant, salon, clinic, gym, music studio, escape room, bookshop, guest house, film reviews and more) and personal sites, plus 10 printable PDF resume layouts.
+- Business templates are complete sites: a shop with cart, checkout, coupons and orders; online booking with capacity (per service, room, hour or night); visitor accounts; and a management panel with orders, inbox, calendar, products, discounts and reports.
+- A demo mode: a visitor tries any template and its panel for real, without an account; the try-out stays in the browser and resets after 10 minutes.
 
-Customers do not publish sites themselves: the studio builds and publishes them.
+**Editor**
+- Texts and pictures are edited right on the page; any page, section or field can be switched off.
+- Appearance: colours, fonts, spacing, section order, all as CSS variables, with a live phone preview.
+- SEO tab: titles and descriptions per page with a search preview, share picture, sitemap and robots, schema.org data.
 
-## What is in the site
-
-**For visitors and customers**
-- Home: the building, with an intercom to every page.
-- Templates (30 website templates, 19 of them for businesses: shop, cafe, restaurant, salon, clinic, gym, studio, escape room, bookshop, guest house, a film reviews site and more), pricing with the three packages, terms and refunds (`/terms`), about, contact (phone, WhatsApp, social links).
-- Blog with search, reading time, table of contents, related posts and comments.
-- Support tickets (at most 3 open per customer).
-- Dashboard (`/account`): orders with their status steps and thread, tickets, profile.
-- Notification badges: a count on the dashboard link, on Support and in the dashboard menu when the team answers or changes an order's status; answers to the customer's comments are listed on the dashboard.
-
-**For the team (`/admin`, users with the `ADMIN` role)**
-- Site orders: status, thread with the customer, the customer's design.
-- Tickets, comments (on templates and blog posts), blog posts, users, waitlist, template prices, published sites, payments.
-- Badges on the tabs for new orders, tickets, unanswered comments, new users and waitlist entries.
-
-**SEO**
-- Every template's panel has a «سئو و گوگل» tab (templates without a panel: a «سئو» button in the editor bar): the home page's and each page's title and description with a Google preview, the share picture, Search Console verification and a switch to stay out of search results. Stored in `site.seo`; products have their own fields.
-- Automatic on published sites: `sitemap.xml` and `robots.txt`, Open Graph tags, schema.org data (business templates as their kind of local business, with phone and address; personal sites as a Person), private pages (cart, checkout, accounts) kept out of search results.
-
-**Inside the templates**
-Business templates are complete sites: a shop with cart, checkout, coupons and orders; online booking with capacity (per service, room, hour or night); visitor accounts; a management panel with inbox, calendar and reports; and a demo mode with reset, so visitors can try them for real.
-
-**Also in the code, not shown on the site**
-- 10 printable PDF resume layouts and the earlier resume pages (`/resume`), from the project's first version.
-- An AI appearance assistant, switched off (see [AI appearance assistant](#ai-appearance-assistant)).
-- Premium template payments through Zarinpal, kept for when a gateway is added.
-
-## Status
-
-| | |
-|---|---|
-| SMS | **Not connected.** Login codes and notices are printed in the API log (`apps/api/src/lib/sms.ts`). A provider must be connected before launch, or nobody can sign in. |
-| Payment gateway | Not used: deposits are paid by card transfer (`PAYMENT_PROVIDER=none`). The Zarinpal adapter exists for later. |
-| Trust badges (e-Namad and others) | Space in the footer, empty until the codes arrive (`TRUST_BADGES` in `apps/web/src/site4site/units.tsx`). |
-| AI assistant | Off (`AI_ENABLED`). |
+**For customers and the team**
+- Ordering with packages, a dashboard with order steps and a message thread, support tickets, notifications.
+- An admin panel: orders, tickets, comments, blog posts, users, template prices, published sites, payments and visit statistics.
+- A blog with search, table of contents, related posts and comments.
 
 ## Project structure
 
@@ -74,7 +48,7 @@ npm workspaces monorepo:
 packages/schema     Shared schemas (Zod) for the site content and theme, used by both API and web
 packages/templates  Website and resume templates as pure React components
 apps/api            REST API: Express + Prisma (PostgreSQL); also renders published sites
-apps/web            Web app: React + Vite (site4site pages, editor, dashboard, admin panel)
+apps/web            Web app: React + Vite (public pages, editor, dashboard, admin panel)
 ```
 
 Templates are pure components driven by a theme (colors, typography, spacing, section order) exposed as CSS variables. Layout adapts to the container width, so the editor preview can show a phone, and the same components render published sites on the server.
@@ -105,14 +79,14 @@ npm run dev:web       # http://localhost:5173
 In development, login codes are printed in the API terminal and shown on the login page, so no SMS provider is needed. Make yourself an admin after signing in once:
 
 ```bash
-npm run admin:grant -w @rb/api -- 09121234567
+npm run admin:grant -w @rb/api -- <phone>
 ```
 
 After pulling changes, run `npm run db:migrate -w @rb/api` again when the pull adds migrations.
 
 ## Production
 
-The server is Ubuntu 24.04 (nginx, PostgreSQL, a systemd service). After CI passes on `main`, the **Deploy** workflow builds a release (production `node_modules` and Node itself), copies it with rsync and runs `deploy/server/deploy.sh` there: backup, migrations, seed, switch, health check, automatic rollback. Nightly backups, restore, domain and HTTPS are scripts in `deploy/server/`. Step-by-step guide (Persian): [docs/deploy.fa.md](docs/deploy.fa.md).
+The server is Ubuntu 24.04 (nginx, PostgreSQL, a systemd service). After CI passes on `main`, the **Deploy** workflow builds a release (production `node_modules` and Node itself), copies it with rsync and runs `deploy/server/deploy.sh` there: backup, migrations, seed, switch, health check, automatic rollback. Nightly backups, restore, domain and HTTPS are scripts in `deploy/server/`. Step-by-step guide: [docs/deploy.md](docs/deploy.md).
 
 ## Scripts
 
@@ -191,7 +165,7 @@ In development, set `ROOT_DOMAIN="localhost"` and open `http://<subdomain>.local
 
 ### Payments
 
-Premium templates are sold through a gateway adapter (`apps/api/src/payments`). Zarinpal is implemented; a local **fake** gateway is used in development so the full flow works without a merchant account.
+Premium templates are sold through a gateway adapter (`apps/api/src/payments`). One real gateway is implemented; a local **fake** gateway is used in development so the full flow works without a merchant account.
 
 | Method | Path | Body | Description |
 |---|---|---|---|
@@ -204,7 +178,7 @@ Premium templates are sold through a gateway adapter (`apps/api/src/payments`). 
 - Publishing a site with a premium template requires a purchase (`402 TEMPLATE_NOT_PURCHASED`).
 - `GET /api/templates` includes `owned` for the signed-in user.
 
-Configuration: `APP_URL`, `PAYMENT_PROVIDER` (`none` | `fake` | `zarinpal`; `none` is the default in production), `ZARINPAL_MERCHANT_ID`, `ZARINPAL_SANDBOX`. The fake gateway is refused in production.
+Configuration: `APP_URL`, `PAYMENT_PROVIDER` (`none` | `fake` | a real gateway; `none` is the default in production) and the gateway's merchant settings. The fake gateway is refused in production.
 
 ### Admin
 
@@ -223,13 +197,13 @@ Available to users with the `ADMIN` role, which is checked against the database 
 Grant or revoke the role from the command line (the user must have logged in once):
 
 ```bash
-npm run admin:grant -w @rb/api -- 09121234567
-npm run admin:grant -w @rb/api -- 09121234567 --revoke
+npm run admin:grant -w @rb/api -- <phone>
+npm run admin:grant -w @rb/api -- <phone> --revoke
 ```
 
 ### Site orders
 
-In catalog mode customers do not publish themselves: they shape a template in the editor and order it, choosing a package (`tier`: `STAIRS` پایه, `LIFT` حرفه‌ای or `BELL` ویژه, by months of support). Each order keeps a copy of the design and a message thread.
+In catalog mode customers do not publish themselves: they shape a template in the editor and order it, choosing a package (`tier`: `STAIRS` basic, `LIFT` professional or `BELL` premium, by months of support). Each order keeps a copy of the design and a message thread.
 
 | Method | Path | Body | Description |
 |---|---|---|---|
@@ -241,7 +215,7 @@ In catalog mode customers do not publish themselves: they shape a template in th
 | PATCH | `/api/admin/site-orders/:id` | `{ status?, previewUrl? }` | Move the order on (the customer gets an SMS); `PREVIEW` needs a preview address |
 | POST | `/api/admin/site-orders/:id/messages` | `{ text }` | Answer the customer |
 
-Order statuses: `NEW` «تأیید اولیه» (placed; call and deposit pending) → `CONFIRMED` «تأیید شده» (deposit received) → `BUILDING` → `PREVIEW` «آماده‌ی بررسی» (the finished site on a preview address) → `DELIVERED`; or `CANCELED`, or `REFUNDED` when the customer did not like the preview and the deposit was paid back. A new order's thread starts with a note that the team will call.
+Order statuses: `NEW` (placed; call and deposit pending) → `CONFIRMED` (deposit received) → `BUILDING` → `PREVIEW` (the finished site on a preview address) → `DELIVERED`; or `CANCELED`, or `REFUNDED` when the customer did not like the preview and the deposit was paid back. A new order's thread starts with a note that the team will call.
 
 ### Notifications
 
@@ -295,7 +269,7 @@ The body is plain text: blank lines split paragraphs, `## ` starts a heading and
 
 > **Switched off for now.** The editor, the admin panel and the pages show nothing about it, and the `/api/assistant` routes answer 404. To turn it back on, set `AI_ENABLED=true` for the API and `AI_ENABLED = true` in `apps/web/src/features.ts`.
 
-Users restyle their site with a Persian sentence ("رسمی‌ترش کن"). The model is not trained; it follows instructions and returns a JSON **theme patch** limited to colors, fonts, text size, spacing, corner radius, section order, visibility and headings. The patch is validated with Zod, cannot change the template or content, and text colors are corrected when contrast is too low (WCAG ratios).
+Users restyle their site with a plain sentence ("make it more formal"). The model is not trained; it follows instructions and returns a JSON **theme patch** limited to colors, fonts, text size, spacing, corner radius, section order, visibility and headings. The patch is validated with Zod, cannot change the template or content, and text colors are corrected when contrast is too low (WCAG ratios).
 
 | Method | Path | Body | Description |
 |---|---|---|---|
@@ -304,7 +278,7 @@ Users restyle their site with a Persian sentence ("رسمی‌ترش کن"). The
 | GET | `/api/admin/ai` | — | Token usage today and over 30 days, top users |
 | PATCH | `/api/admin/settings` | `{ aiDailyTokenLimit?, ticketsEnabled? }` | Per-user daily token budget; whether new support tickets are accepted |
 
-- Budgets are counted in real tokens reported by the provider (Tehran day), not in requests.
+- Budgets are counted in real tokens reported by the provider (per local day), not in requests.
 - Each request is bounded: 300-character message, last 6 turns of history, capped reply length, and a per-minute limit.
 - Works with any OpenAI-compatible API (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`). Without a key, development uses a keyword-based fake model.
 
@@ -335,7 +309,7 @@ GitHub Actions runs on every push to `main` and on pull requests: install, Prism
 
 ## Conventions
 
-- Placeholder links (`#`, `example.com`, `example.ir`) always take the visitor to the top of the page:
+- Placeholder links (`#`, `example.com` and similar) always take the visitor to the top of the page:
   in the editor preview (`Preview.tsx`) and on published sites (`renderSitePage`). Templates never invent
   other dummy targets.
 - In every website template, clicking a certificate (gallery picture) shows it large over the page.
@@ -343,10 +317,10 @@ GitHub Actions runs on every push to `main` and on pull requests: install, Prism
   gallery (`web/parts.tsx`). `WebPage` adds the large views itself, outside the page box, so animated
   cards cannot trap them. It needs no scripts, so it works on published sites too.
 - Every page, section and optional field can be removed by the user: templates list their switchable
-  pages (`optionalPages`) and sections (`blocks`), and the editor's "پاک کردن" empties a field for good.
+  pages (`optionalPages`) and sections (`blocks`), and the editor's "Clear" empties a field for good.
 - Shared pieces for website templates live in `web/parts.tsx` (edit markers, icons, social links,
   certificates), so a project-wide rule is written once.
 
-## Private project
+## License
 
-This repository is the private code of site4site. It is not open for outside contributions.
+Private code, not open for outside contributions.

@@ -1,8 +1,8 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
-// "Therapy": a psychologist's practice, in Persian. A dark
+// "Therapy": a psychologist's practice, in RTL. A dark
 // bar with the name, address, hours and phone over a thin cream menu; hero slider, books, a booking
-// call, education, events, prices and a "new book" band. Pages: about me, online booking (a Persian
+// call, education, events, prices and a "new book" band. Pages: about me, online booking (an RTL
 // calendar of the free days and times, from the owner's working hours and the bookings already
 // taken), blog with categories and posts, contact. Every form is saved for the owner's panel; the
 // server checks again that a booked time is still free. No scripts: the slider uses radios.
@@ -73,7 +73,7 @@ export function TherapySite(props: TemplateProps) {
 
 const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
 const faDate = (day: string, o: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "UTC", ...o });
-/** Persian calendar parts of a "yyyy-mm-dd" day. */
+/** solar calendar parts of a "yyyy-mm-dd" day. */
 function jalali(day: string): { y: number; m: number; d: number } {
   const parts = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(`${day}T12:00:00Z`));
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
@@ -641,7 +641,7 @@ function About(view: View) {
 
 const WEEK = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
 
-/** A month of the Persian calendar: its first day and the days, as "yyyy-mm-dd". */
+/** A month of the solar calendar: its first day and the days, as "yyyy-mm-dd". */
 function monthOf(anyDay: string): { first: string; days: string[] } {
   let first = anyDay;
   while (jalali(first).d !== 1) first = addDay(first, -1);
@@ -1108,7 +1108,7 @@ function Post(view: View & { id: string }) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function therapySample(locale: ResumeData["locale"]): ResumeData {
   const base = sampleResume(locale);

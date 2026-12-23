@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
-// "Escape": an escape-room site, in Persian. A thin dark bar with
+// "Escape": an escape-room site, in RTL. A thin dark bar with
 // the phone, email and socials over a transparent menu on a full-screen hero; welcome with three
 // numbered points, the rooms, a corporate band, "our games are perfect for", a video band, the
 // players' reviews, FAQ and a gift-card band. Pages: events, about (gallery, numbers, reviews, blog),
@@ -93,7 +93,7 @@ const Para = ({ text }: { text?: string }) => (
       ))}
   </>
 );
-/** A phone number in Persian digits; its groups keep their order inside right-to-left text. */
+/** A phone number in Arabic-Indic digits; its groups keep their order inside right-to-left text. */
 const faDigits = (v: string) => digits(v);
 const telHref = (v: string) => `tel:${v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^\d+]/g, "")}`;
 const Phone = ({ value }: { value: string }) => <bdi dir="ltr">{faDigits(value)}</bdi>;
@@ -1202,7 +1202,7 @@ function Track(view: View) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function escapeSample(locale: ResumeData["locale"]): ResumeData {
   if (locale === "en") return toDollars(escapeSampleEn());

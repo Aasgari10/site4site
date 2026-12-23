@@ -16,7 +16,7 @@ type View = "BOOKING" | "CONTACT" | "NEWSLETTER" | "TRASH";
 const STATUS = (): Record<SiteMessageStatus, string> => ({ NEW: P("جدید"), SEEN: P("دیده‌شده"), CONFIRMED: P("تأییدشده"), DONE: P("انجام‌شده"), CANCELED: P("لغوشده") });
 const KIND_LABEL = (): Record<SiteMessageKind, string> => ({ BOOKING: P("نوبت / رزرو"), CONTACT: P("پیام"), NEWSLETTER: P("خبرنامه") });
 
-/** "yyyy-mm-dd" as a Persian date, or the text as it is. */
+/** "yyyy-mm-dd" as an RTL date, or the text as it is. */
 const shownDay = (d: string | null) => {
   if (!d) return "";
   const at = new Date(`${d}T12:00:00`);

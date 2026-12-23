@@ -1,5 +1,5 @@
 // The English sample of the cafe template: "Roastwell", a specialty coffee house in Seattle.
-// Prices are written in toman (50,000 = $1) and turned into dollars by toDollars().
+// Prices are written in currency (50,000 = $1) and turned into dollars by toDollars().
 import type { Product, ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";
 

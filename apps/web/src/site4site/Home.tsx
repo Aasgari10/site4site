@@ -189,7 +189,7 @@ function PhoneHome() {
       <SkipLinks />
       <div className="s4-art-wrap" style={size ? { width: size.w, height: size.h } : { visibility: "hidden" }}>
         <div ref={root} className="s4-art" dangerouslySetInnerHTML={{ __html: artIn(phoneArt, fa) }} />
-        {/* the entrance door of the drawing (its plate says ورود) */}
+        {/* the entrance door of the drawing (its plate says "Entrance") */}
         <Link to="/login" className="s4-door" aria-label={t("Sign in", "ورود / ثبت‌نام")} />
       </div>
     </div>

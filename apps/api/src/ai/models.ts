@@ -134,7 +134,7 @@ const FAKE_RULES: FakeRule[] = [
 
 type FakeInfo = { pages?: { path: string; label: string }[]; blocks?: { key: string; label: string }[]; add?: { kind: string; label: string }[] };
 
-/** Showing, hiding or adding by the names in the template info, e.g. «سوالات متداول را حذف کن». */
+/** Showing, hiding or adding by the names in the template info, e.g. "remove the FAQ". */
 function fakeSiteChange(turn: string, request: string): { reply: string; site: Record<string, unknown> } | null {
   const line = turn.split("\n").find((l) => l.startsWith(TEMPLATE_INFO));
   if (!line) return null;
@@ -144,7 +144,7 @@ function fakeSiteChange(turn: string, request: string): { reply: string; site: R
   } catch {
     return null;
   }
-  // «حراج (کالاهای تخفیف‌دار)» is named by «حراج»; «بخش X» and «صفحه‌ی X» by X.
+  // "Sale (discounted items)" is named by "Sale"; "section X" and "page X" by X.
   const named = (label: string) => request.includes(label.replace(/\s*\(.*\)\s*/, "").replace(/^(بخش|صفحه‌ی)\s+/, "").replace(/[«»]/g, "").trim());
   if (/اضافه|بیفزا|جدید/.test(request)) {
     const kind = info.add?.find((a) => named(a.label));
@@ -160,7 +160,7 @@ function fakeSiteChange(turn: string, request: string): { reply: string; site: R
   return null;
 }
 
-/** Deterministic stand-in that understands a few Persian keywords; used when no API key is configured. */
+/** Deterministic stand-in that understands a few keywords; used when no API key is configured. */
 export function createFakeModel(): ChatModel {
   return {
     provider: "fake",

@@ -318,7 +318,7 @@ function Empty({ view, text }: { view: View; text: string }) {
 /* ───────────── Studio data: projects, services, team ───────────── */
 
 const allLive = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
-// a spec by its Persian label, or the same label in the site's language (the English sample says "Year")
+// a spec by its RTL label, or the same label in the site's language (the English sample says "Year")
 const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label || s.label.trim() === L(label))?.value;
 /** The projects: every visible product (a studio sells nothing; a product is a project). */
 const projectsOf = (shop: Shop | undefined) => allLive(shop);
@@ -698,7 +698,7 @@ function LoginPopup({ view }: { view: View }) {
   );
 }
 
-/** Time left of a sale, as "۲ روز و ۵ ساعت تا پایان حراج". */
+/** Time left of a sale, as "2 days and 5 hours left in the sale". */
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
@@ -793,7 +793,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 
 /* ───────────── Product ───────────── */
 
-/** "Arrives between ۲۸ آبان and ۲ آذر": three to seven days from today, in the Persian calendar. */
+/** "Arrives between the 19th and the 23rd": three to seven days from today, in the solar calendar. */
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
   return Lf("از فردا، {0}", faDate(day(1), { weekday: "long", day: "numeric", month: "long" }));
@@ -836,7 +836,7 @@ function Account(view: View) {
 
 /* ───────────── Pieces ───────────── */
 
-/** The small grey word over a heading ("درباره‌ی ما"). */
+/** The small grey word over a heading ("About us"). */
 const Kicker = ({ text }: { text: string }) => <small className="ak-kicker">{text}</small>;
 
 /** A photo that grows a little, slowly, on hover. */

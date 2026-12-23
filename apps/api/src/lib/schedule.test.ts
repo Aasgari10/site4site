@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { addDay, freeAt, openDays, slotsOf, freeFor, scheduleFor, slotKey, spanTimes, takenFor, takenKey, todayTehran, type Schedule } from "@rb/schema";
 
 const s: Schedule = { days: [6, 0, 1, 2, 3], start: "09:00", end: "13:00", slot: 60, capacity: 2, ahead: 10, closed: [], breakStart: "11:00", breakEnd: "12:00" };
-// A Saturday comfortably in the future (Tehran calendar), so "today" never trims its times.
+// A Saturday comfortably in the future (local calendar), so "today" never trims its times.
 const sat = (() => {
   let d = addDay(todayTehran(), 2);
   while (new Date(`${d}T12:00:00Z`).getUTCDay() !== 6) d = addDay(d, 1);

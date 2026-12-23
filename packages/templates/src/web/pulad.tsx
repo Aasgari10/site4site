@@ -368,7 +368,7 @@ const allLive = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) =>
 const classesOf = (shop: Shop | undefined) => allLive(shop).filter((p) => (shop?.showcaseCategoryId && p.categoryId === shop.showcaseCategoryId) || (p.sessions?.length ?? 0) > 0);
 const plansOf = (shop: Shop | undefined) => allLive(shop).filter((p) => shop?.plansCategoryId && p.categoryId === shop.plansCategoryId);
 const coachesOf = (data: ResumeData) => (data.site?.gallery ?? []).filter((g) => g.title.trim());
-// a spec by its Persian label, or the same label in the site's language (the English sample says "Coach")
+// a spec by its RTL label, or the same label in the site's language (the English sample says "Coach")
 const specOf = (p: Product, label: string) => p.specs?.find((s) => s.label.trim() === label || s.label.trim() === L(label))?.value;
 const gymSchedule = (shop: Shop): Schedule => ({ ...gymDefaults(), ...shop.schedule, ...GYM_FIXED });
 const faTime = (t: string) => (templateLocale() === "fa" ? t.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!) : t);
@@ -849,7 +849,7 @@ function MiniCart({ view }: { view: View }) {
   );
 }
 
-/** Time left of a sale, as "۲ روز و ۵ ساعت تا پایان حراج". */
+/** Time left of a sale, as "2 days and 5 hours left in the sale". */
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
@@ -1068,7 +1068,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 
 /* ───────────── Product ───────────── */
 
-/** "Arrives between ۲۸ آبان and ۲ آذر": three to seven days from today, in the Persian calendar. */
+/** "Arrives between the 19th and the 23rd": three to seven days from today, in the solar calendar. */
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
   return Lf("از فردا، {0}", faDate(day(1), { weekday: "long", day: "numeric", month: "long" }));
@@ -4049,7 +4049,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.pl-q-in:nth-of-type(${n}):checked ~ .pl-q-list > 
   .w-page[dir="ltr"] .pl-hero-pic { transform: scaleX(-1); object-position: 20% center; }
   .pl-hero::after { background: linear-gradient(to top, rgb(5 7 12 / .85), rgb(5 7 12 / .35)); }
   .pl-hero-in { align-self: end; padding-bottom: 50px; }
-  /* Persian phone: the logo sits at the start of the bar, and the runner stays whole above the words. */
+  /* RTL phone: the logo sits at the start of the bar, and the runner stays whole above the words. */
   .w-page[dir="rtl"] .pl-head-logo .pl-logo { justify-self: start; }
   .w-page[dir="rtl"] .pl-hero { min-height: 660px; }
   .w-page[dir="rtl"] .pl-hero-pic { height: 66%; object-position: 80% 20%; -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }

@@ -14,7 +14,7 @@ The Gorizgah (escape room) teaser is the reference: a horror-trailer feel, every
 3. **Shocks**: `post.py` on the frames (shake, glitch, whip pan, negative flash, flicker, jump scare, blackout) at exact beat frames.
 4. **Opening**: `film-intro.py` — the reel starts on a film scene (a scared face staring at a laptop; then the laptop with the site scrolling on its screen, the screen quad tracked; no text, **no zoom**, the full film frame), then straight into the build-up.
 5. **Encode**: `ffmpeg -framerate 30 -i frames/%04d.png -i music.wav -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p -c:a aac -b:a 256k -shortest -movflags +faststart`.
-6. **Cover**: `cover.html` + `cover-shot.js` — 1080×1920, the template name big in its own font, the laptop and phone with fresh captures, `site4site.ir`; keep the important part in the middle (the grid crops to 3:4). No advertising text.
+6. **Cover**: `cover.html` + `cover-shot.js` — 1080×1920, the template name big in its own font, the laptop and phone with fresh captures, the main domain; keep the important part in the middle (the grid crops to 3:4). No advertising text.
 
 ## What Ali wants (learned the hard way)
 
@@ -22,12 +22,12 @@ The Gorizgah (escape room) teaser is the reference: a horror-trailer feel, every
 - Transitions fast (cut every 3 beats, hops on beats), shocks on accents; nothing cartoonish (a drawn padlock or monster was rejected), no grain lines, no repeated scenes, not too many hero shots, no laptop entrance gimmicks, no zooms that look fake.
 - **Never leave silence or thin music under busy cuts**; successive cuts need successive hits, as in the original song.
 - End card held about one extra second so the address can be read (extend the song's own tail with a fade, don't cut it).
-- The address on the end card: `site4site.ir` (the short template link goes in the caption).
+- The address on the end card: the main domain (the short template link goes in the caption).
 - Film scenes: a second or two, muted, graded to the teaser, our site composited on any screen in the shot.
 
 ## Music (important)
 
-- A song Instagram **recognises** (its name shows under the reel) follows its catalogue licence: it plays on some VPN countries and is "audio unavailable" on others (Iran is never licensed). Free-site songs can be recognised too. Even fixed IPs flip.
+- A song Instagram **recognises** (its name shows under the reel) follows its catalogue licence: it plays on some VPN countries and is "audio unavailable" on others (some countries are never licensed). Free-site songs can be recognised too. Even fixed IPs flip.
 - Before posting, test as a **Trial reel**: "Original audio" under it = safe everywhere; the song's name = expect cuts.
 - Pitch-shifting the original (+1/+2 semitones, rubberband, same tempo) is probably still recognised (~50%); test before relying on it.
 - Music synthesised in code (numpy instruments) was judged poor, even when transcribed note for note from the original; don't offer it as the main option. Better: a royalty-free track without a Content ID notice, a track made with an AI music tool (commercial licence), or Instagram's own library audio added in the app (then deliver the video without music, cut to that song's beat).
@@ -44,7 +44,7 @@ Ali makes the opening film scene with Gemini and sends it muted. Ask for (or ada
 - Fewer people (about a dozen) and "realistic hands and faces": crowds make AI faces break. Check the frames and drop broken ones.
 - Trim it to 3–5 s in the teaser (Gemini gives 8–10 s).
 
-The gym prompt Ali liked: POV from behind a cluttered gym reception desk with an open laptop, a busy tense men's gym in dark navy/charcoal with crimson accents, two men arguing heatedly while others watch, slight handheld shake; the camera tilts down and pushes into the laptop, whose dark screen reads «باید اینجا رو سر و سامون بدی!».
+The gym prompt Ali liked: POV from behind a cluttered gym reception desk with an open laptop, a busy tense men's gym in dark navy/charcoal with crimson accents, two men arguing heatedly while others watch, slight handheld shake; the camera tilts down and pushes into the laptop, whose dark screen reads «you have to sort this place out!».
 
 ## Ideas worth borrowing (optional, not rules)
 
@@ -54,7 +54,7 @@ From a Gemini-made product video (its panel was invented — never show a made-u
 - A **glowing ring opening around a click** (on the booking button), landing on a beat.
 - **Confirmation toasts popping up** ("Booking confirmed") — shows the site really works.
 - Captures with a **slight 3D tilt** on a dark background in the template's colour — keep it gentle; fake-looking zooms and spins were rejected before.
-- **End card**: monitor and phone side by side with the template's name, plus `site4site.ir`.
+- **End card**: monitor and phone side by side with the template's name, plus the main domain.
 
 ## Lessons from the Pulad teaser
 
@@ -112,7 +112,7 @@ A calm, romantic song needs a different cut from the Pulad sport-rock: no shakes
 | The sold-out / new moment is too quick to read | A story beat the rest depends on | Slow that part of the film (motion-interpolated ×4–5) for ~3 s, labels one by one, and hold. On the menu: lean in on the two rows, boxes with **padding** around the content. |
 | Put the labels on the jars, not at the bottom | Text should belong to the object | Track the real tags in the wide clip and write the text **on them**, moving with them; when both don't fit one 9:16 crop, pan the crop slowly from one tag to the other during the pause and back as the next action comes in. |
 | The sign above the window looks added; letters not raised; blurry; flickers | It must look installed | Bake it into the film frames: a board with thickness and a wall shadow, two small lamps lighting it from above, raised letters (extrusion, bevel, cast shadow), a bold even-stroke font (Bevan; hairline serifs blur), letters drawn 4× and scaled down. Make it follow the camera (track the window edges per frame), compute it once as `out = frame*A + B` and warp A/B per frame, **supersampled 3×** so thin lines don't flicker. Show the client 2–4 colour stills before the render. |
-| The sign shows the café's name at the end | The ending is for site4site | The sign reads site4site.ir with the café's emblem beside it, not the café name alone. |
+| The sign shows the café's name at the end | The ending is for site4site | The sign reads the main domain with the café's emblem beside it, not the café name alone. |
 | "Why does one scene change take so long?" | Every render redrew all ~1500 frames | **Keep the frames folder** between renders and redraw only the frames whose time range changed (render.cjs takes a frame list), then encode. Delete frames only when timing shifts the whole video. |
 
 ## Lessons from the Papo (pet shop) teaser: putting a site or a cartoon on screens inside a Gemini film

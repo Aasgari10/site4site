@@ -80,7 +80,7 @@ authRouter.post(
   asyncHandler(async (req, res) => {
     const body = parseBody(verifyBody, req.body);
     const phone = requirePhone(body.phone);
-    const code = toLatinDigits(body.code.trim()); // accept codes typed with a Persian keyboard
+    const code = toLatinDigits(body.code.trim()); // accept codes typed with a right-to-left keyboard
 
     const otp = await prisma.otpCode.findFirst({
       where: { phone, consumedAt: null, expiresAt: { gt: new Date() } },

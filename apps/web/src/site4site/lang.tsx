@@ -1,6 +1,6 @@
-// The language of the site4site pages: Persian by default, English at the press of a button. The choice
-// is kept in this browser. Texts are written in place as pairs: t("Templates", "قالب‌ها").
-// Pages that must stay Persian (the admin panel) wrap themselves in <LangLock lang="fa">.
+// The language of the site4site pages: RTL by default, English at the press of a button. The choice
+// is kept in this browser. Texts are written in place as pairs: t("Templates", "<the other language>").
+// Pages that must stay RTL (the admin panel) wrap themselves in <LangLock lang="fa">.
 
 import { createContext, useContext, useEffect, useSyncExternalStore, type ReactNode } from "react";
 
@@ -79,7 +79,7 @@ export function useLang(): LangTools {
 
 /**
  * Sets the page's language and direction while a site4site page is shown; the rest of the app (the
- * editor, the template panels) is Persian, so leaving puts Persian back.
+ * editor, the template panels) is RTL, so leaving puts RTL back.
  */
 export function usePageLang() {
   const { lang, dir } = useLang();
@@ -94,7 +94,7 @@ export function usePageLang() {
   }, [lang, dir]);
 }
 
-/** The small button that switches between English and Persian. */
+/** The small button that switches between English and RTL. */
 export function LangButton({ className = "s4-lang" }: { className?: string }) {
   const { fa } = useLang();
   return (

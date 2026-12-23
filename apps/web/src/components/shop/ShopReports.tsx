@@ -12,7 +12,7 @@ import { stockOf } from "./ShopProducts";
 import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
 const DAY = 86400000;
-/** Persian-calendar keys that sort as text: "1405/08/17" and "1405/08". */
+/** RTL-calendar keys that sort as text: "1405/08/17" and "1405/08". */
 const dayKey = (iso: string) => new Date(iso).toLocaleDateString("fa-IR-u-nu-latn", { year: "numeric", month: "2-digit", day: "2-digit" });
 const monthKey = (iso: string) => new Date(iso).toLocaleDateString("fa-IR-u-nu-latn", { year: "numeric", month: "2-digit" });
 const monthName = (iso: string) => new Date(iso).toLocaleDateString(numLocale(), { year: "numeric", month: "long" });

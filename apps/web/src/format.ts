@@ -1,4 +1,4 @@
-/** Rials to a Persian toman label, e.g. 2000000 → «۲۰۰٬۰۰۰ تومان». */
+/** Rials to a currency label, e.g. 2000000 → "200,000". */
 export function formatToman(rials: number): string {
   return `${Math.round(rials / 10).toLocaleString("fa-IR")} تومان`;
 }
@@ -27,7 +27,7 @@ export function readReturnPath(): string {
 
 const dateFormatter = new Intl.DateTimeFormat("fa-IR", { year: "numeric", month: "long", day: "numeric" });
 
-/** A date in the Persian calendar, e.g. «۶ آذر ۱۴۰۵»; "—" when there is none. */
+/** A date in the solar calendar, e.g. "6 Dec 2026"; "—" when there is none. */
 export function formatDate(iso: string | null): string {
   return iso ? dateFormatter.format(new Date(iso)) : "—";
 }

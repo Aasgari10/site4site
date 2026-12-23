@@ -205,7 +205,7 @@ function ProductCard({ view, p, i = 0 }: { view: BView; p: Product; i?: number }
   );
 }
 
-/** Time left of a sale, as "۲ روز و ۵ ساعت" (or minutes in its last hour). */
+/** Time left of a sale, as "2 days and 5 hours" (or minutes in its last hour). */
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
@@ -1375,7 +1375,7 @@ const css = /* css */ `
 .bq-marq:hover .bq-marq-track, .bq-marq:focus-within .bq-marq-track { animation-play-state: paused; }
 .bq-marq-copy { display: flex; flex: none; }
 .bq-marq-copy > span { display: inline-flex; align-items: center; direction: rtl; white-space: nowrap; }
-/* Persian reads right to left, so the text moves to the right. */
+/* RTL reads right to left, so the text moves to the right. */
 @keyframes bq-marq { from { transform: translateX(-50%); } to { transform: none; } }
 
 /* Top strip, info line and header */

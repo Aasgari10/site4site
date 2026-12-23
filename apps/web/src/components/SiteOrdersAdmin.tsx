@@ -154,7 +154,7 @@ function OrderDetail({ order, onChange, onClose }: { order: AdminSiteOrder; onCh
     setBusy(true);
     setError(null);
     try {
-      // Moving to «آماده‌ی بررسی» sends the preview address typed below along with it.
+      // Moving to "Ready for review" sends the preview address typed below along with it.
       onChange((status === "PREVIEW" ? await api.admin.setSiteOrderPreview(order.id, preview.trim(), status) : await api.admin.setSiteOrderStatus(order.id, status)).order);
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "تغییر نکرد");

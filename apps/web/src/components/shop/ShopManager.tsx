@@ -585,7 +585,7 @@ function LookSpots({ shop, setShop }: { shop: Shop; setShop: (s: Partial<Shop>) 
   const spots = shop.lookSpots ?? [];
   const save = (next: Spot[]) => setShop({ lookSpots: next.length ? next : undefined });
   const update = (id: string, patch: Partial<Spot>) => save(spots.map((x) => (x.id === id ? { ...x, ...patch } : x)));
-  // Percent with an optional decimal point, typed with Persian or Latin digits.
+  // Percent with an optional decimal point, typed with Arabic-Indic or Latin digits.
   const percent = (v: string) => {
     const n = Number.parseFloat(v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٫,]/g, "."));
     return Number.isFinite(n) ? Math.round(Math.max(0, Math.min(100, n)) * 10) / 10 : 50;

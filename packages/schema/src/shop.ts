@@ -62,7 +62,7 @@ export function productOptions(p: Pick<Product, "options" | "sizes" | "optionLab
   return p.sizes?.length ? [{ name: p.optionLabel || "سایز", values: p.sizes.map((label) => ({ label })) }] : [];
 }
 
-/** The key of one combination, e.g. "مشکی / 16GB". */
+/** The key of one combination, e.g. "Black / 16GB". */
 export const variantKey = (labels: (string | undefined)[]) => labels.filter(Boolean).join(" / ");
 
 /** Every combination of the product's options (empty when it has none). */
@@ -180,7 +180,7 @@ export const checkoutSchema = z.object({
   deliveryDay: z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/).optional().or(z.literal("").transform(() => undefined)),
 });
 
-/** The order note with the chosen delivery day in front of it, in the Persian calendar. */
+/** The order note with the chosen delivery day in front of it, in the solar calendar. */
 export function withDeliveryDay(note: string | undefined | null, day: string | undefined | null): string | undefined {
   const d = day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? new Date(`${day}T12:00:00Z`) : null;
   const when = d && !Number.isNaN(d.getTime()) ? `روز تحویل: ${d.toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long" })}` : "";
@@ -198,7 +198,7 @@ export const SHOP_ORDER_STATUS_LABELS: Record<ShopOrderStatus, string> = {
   CANCELED: "لغو شد",
 };
 
-/** A price with digit grouping: tomans in Persian, US dollars in English. */
+/** A price with digit grouping: the shop currency in RTL, US dollars in English. */
 // English sites (the English samples) price in US dollars.
 export const formatToman = (n: number, locale: "fa" | "en" = "fa") =>
   locale === "fa" ? `${new Intl.NumberFormat("fa-IR").format(n)} تومان` : "$" + new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(n);
@@ -207,10 +207,10 @@ export const formatToman = (n: number, locale: "fa" | "en" = "fa") =>
 
 export type GoldRate = NonNullable<Shop["goldRate"]>;
 export type GoldPiece = NonNullable<Product["gold"]>;
-/** The price of a gold piece, part by part, the way Iranian gold shops write it on the bill. */
+/** The price of a gold piece, part by part, the way local gold shops write it on the bill. */
 export type GoldQuote = { gold: number; wage: number; profit: number; tax: number; stone: number; total: number; rate: number };
 
-/** Prices are rounded to whole thousands of tomans. */
+/** Prices are rounded to whole thousands of the shop currency. */
 const thousands = (n: number) => Math.round(n / 1000) * 1000;
 
 /**

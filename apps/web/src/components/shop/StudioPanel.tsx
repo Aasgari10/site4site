@@ -156,7 +156,7 @@ export function StudioDashboard({ resumeId, shop, onTab, kind = "studio" }: { re
 export function StudioCalendar({ resumeId, shop, kind = "studio" }: { resumeId?: string; shop: Shop; kind?: BookingKind }) {
   const { bookings, error } = useBookings(resumeId, shop, kind);
   const w = WORDS()[kind];
-  // Weeks start on Saturday, as in the Iranian calendar.
+  // Weeks start on Saturday, as in the local calendar.
   const [offset, setOffset] = useState(0);
   if (error) return <p className="error">{error}</p>;
   if (!bookings) return <p className="muted shm-hint">{P("در حال بارگذاری…")}</p>;
@@ -644,7 +644,7 @@ export function StudioReports({ resumeId, shop, kind = "studio" }: { resumeId?: 
 
 /* ───────────── Working hours and capacity ───────────── */
 
-/** The browser's date box shows the Gregorian date; this shows the same day in the Persian calendar. */
+/** The browser's date box shows the Gregorian date; this shows the same day in the solar calendar. */
 export const jalaliHint = (d?: string) => (d ? new Date(`${d}T12:00:00Z`).toLocaleDateString(dateLocale(), { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" }) : undefined);
 
 export const WEEKDAYS = (): [number, string][] => ([

@@ -1,5 +1,5 @@
 // English sample for the gym template ("Forgefit"): its own names and wording. The logo is the gym's
-// name in text (the Persian sample's placeholder logo image carries the old name).
+// name in text (the RTL sample's placeholder logo image carries the old name).
 import { gymDefaults, type Product, type ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";
 

@@ -10,10 +10,10 @@ import { HttpError, asyncHandler, parseBody } from "../lib/http";
 import { requireAdmin } from "../middleware/admin";
 import { BLOG_SUBJECT } from "./templateComments";
 
-/** Minutes to read a body, at about 130 words a minute (a calm pace for Persian text). */
+/** Minutes to read a body, at about 130 words a minute (a calm pace for right-to-left text). */
 const minutes = (body: string) => Math.max(1, Math.round(body.trim().split(/\s+/).length / 130));
 
-/** An address from a title: Persian and Latin letters and digits, words joined by "-". */
+/** An address from a title: any letters and digits, words joined by "-". */
 export function slugify(text: string): string {
   return text
     .trim()

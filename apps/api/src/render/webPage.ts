@@ -46,7 +46,7 @@ export function classify(rawPath: string): WebRoute {
   return { kind: "missing" };
 }
 
-/** The address of a page on the main site: no trailing slash except for the home page; Persian slugs encoded. */
+/** The address of a page on the main site: no trailing slash except for the home page; non-Latin slugs encoded. */
 export function pageUrl(base: string, path: string): string {
   return base + (path === "/" ? "/" : path.split("/").map((s) => encodeURIComponent(s)).join("/"));
 }
@@ -92,7 +92,7 @@ const packageLines = () =>
 /** "More than N templates", N rounded down to a multiple of 5, so the claim stays true as templates come and go. */
 const moreThan = (count: number) => `بیش از ${fa(Math.max(5, Math.floor((count - 1) / 5) * 5))}`;
 
-/** The text of each public page (Persian, the site's default language). */
+/** The text of each public page (the site's default language). */
 function pageBody(path: PublicPagePath, ctx: { templates: string[]; posts: BlogCardData[] }): string {
   const m = PAGE_META[path].fa;
   switch (path) {
@@ -199,7 +199,7 @@ function postBody(post: BlogPostData): string {
 export type WebPageInput = {
   /** The built index.html of the web app. */
   shell: string;
-  /** The site's address, e.g. "https://site4site.ir" (no trailing slash). */
+  /** The site's address, e.g. "https://example.com" (no trailing slash). */
   base: string;
   route: WebRoute;
   templates: string[];

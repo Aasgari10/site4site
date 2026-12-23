@@ -28,7 +28,7 @@ export function shortLinkTarget(path: string): string | null {
 
 /**
  * The three site packages: the same site, differing only in how long it is supported. Starting prices in
- * million tomans (the final price is agreed on the phone). Keys match SiteOrderTier on the server.
+ * millions of the shop currency (the final price is agreed on the phone). Keys match SiteOrderTier on the server.
  */
 export const SITE4SITE_PACKAGES = [
   { key: "STAIRS", name: "پایه", nameEn: "Basic", from: 15, supportMonths: 1 },
@@ -45,7 +45,7 @@ export type PublicPagePath = (typeof PUBLIC_PAGE_PATHS)[number];
 
 type Meta = { title: string; description: string };
 
-/** Title and description of each public page, in Persian and English. */
+/** Title and description of each public page, in RTL and English. */
 export const PAGE_META: Record<PublicPagePath, { fa: Meta; en: Meta }> = {
   "/": {
     fa: {

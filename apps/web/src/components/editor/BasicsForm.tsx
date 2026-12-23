@@ -59,7 +59,7 @@ export function BasicsForm({ value, onChange }: Props) {
 
 const JALALI_MONTHS = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
 
-/** Jalali birth date as three selects; reports "YYYY/MM/DD" only when all three are chosen. */
+/** solar birth date as three selects; reports "YYYY/MM/DD" only when all three are chosen. */
 function BirthDate({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   const [y = "", m = "", d = ""] = value ? value.split("/") : [];
   const [parts, setParts] = useState({ y, m, d });

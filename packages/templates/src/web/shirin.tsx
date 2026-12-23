@@ -798,7 +798,7 @@ function twoLines(name: string): [string, string] {
   return [w.slice(0, cut).join(" "), w.slice(cut).join(" ")];
 }
 
-/** "۴۹۰ هزار تومان" in the badge (whole thousands of tomans read best on a small round tag). */
+/** "490 thousand" in the badge (whole thousands of the shop currency read best on a small round tag). */
 function Tag({ view, p }: { view: View; p: Product }) {
   const n = unitPrice(p);
   const big = n >= 1000 && n % 1000 === 0;
@@ -939,7 +939,7 @@ function Home(view: View) {
   );
 }
 
-/** Time left of a sale, as "۲ روز و ۵ ساعت تا پایان حراج". */
+/** Time left of a sale, as "2 days and 5 hours left in the sale". */
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
@@ -1158,7 +1158,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 
 /* ───────────── Product ───────────── */
 
-/** "Arrives between ۲۸ آبان and ۲ آذر": three to seven days from today, in the Persian calendar. */
+/** "Arrives between the 19th and the 23rd": three to seven days from today, in the solar calendar. */
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
   return `از فردا، ${faDate(day(1), { weekday: "long", day: "numeric", month: "long" })}`;
@@ -1967,7 +1967,7 @@ function Thanks(view: View) {
 const cakeSchedule = (shop: Shop): Schedule => ({ ...cakeDefaults(), ...shop.schedule, ...CAKE_FIXED });
 const dayLabel = (d: string) => faDate(d, { weekday: "long", day: "numeric", month: "long" });
 
-/** A day in the Persian calendar ("پنجشنبه ۲۹ آبان") from tomorrow on; closed days are left out, full ones say so. */
+/** A day in the solar calendar ("Thursday the 20th") from tomorrow on; closed days are left out, full ones say so. */
 function DaySelect({ name, schedule: s, days, taken, value }: { name: string; schedule: Schedule; days: number; taken?: Record<string, number>; value?: string }) {
   const today = todayTehran();
   const list = Array.from({ length: Math.min(days, s.ahead) }, (_, k) => addDay(today, k + 1)).filter((d) => slotsOf(s, d).length > 0);
