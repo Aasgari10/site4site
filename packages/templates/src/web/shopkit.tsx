@@ -153,7 +153,7 @@ export function Reviews({ p, link, visitor }: Base & { p: Product }) {
               </label>
               <label>
                 {L("شماره‌ی موبایل (نمایش داده نمی‌شود)")}
-                <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+                <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
               </label>
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
             </div>
@@ -724,7 +724,7 @@ function SignInForms({ link, back }: { link: Link; back?: string }) {
             {back && <input type="hidden" name="back" value={back} />}
             <label>
               {L("شماره‌ی موبایل")}
-              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               {L("رمز عبور")}
@@ -744,7 +744,7 @@ function SignInForms({ link, back }: { link: Link; back?: string }) {
             </label>
             <label>
               {L("شماره‌ی موبایل")}
-              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               {L("رمز عبور (دست‌کم ۶ نویسه)")}

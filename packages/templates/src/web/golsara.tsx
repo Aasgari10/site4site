@@ -1194,7 +1194,7 @@ function Checkout(view: GView) {
             {L("نام و نام خانوادگی *")}<input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            {L("شماره‌ی موبایل *")}<input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            {L("شماره‌ی موبایل *")}<input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
             {L("شهر")}<input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />

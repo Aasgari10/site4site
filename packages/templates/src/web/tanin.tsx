@@ -865,7 +865,7 @@ function BookingBand({ view, full, tall }: { view: View; full?: boolean; tall?: 
             <span>
               {L("شماره‌ی موبایل")}<i>*</i>
             </span>
-            <input name="phone" required inputMode="tel" dir="ltr" placeholder="09xx xxx xxxx" autoComplete="tel" defaultValue={q.phone ?? view.visitor.customer?.phone} />
+            <input name="phone" required inputMode="tel" dir="ltr" placeholder={L("09xx xxx xxxx")} autoComplete="tel" defaultValue={q.phone ?? view.visitor.customer?.phone} />
           </label>
           <label>
             <span>

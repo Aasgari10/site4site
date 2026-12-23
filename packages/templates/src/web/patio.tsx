@@ -6,6 +6,7 @@
 // block; pages: menu, about us with the chefs, order online (shop), product, cart, checkout, contact.
 // Published pages run without scripts: the mini cart opens on hover/focus, the phone menu is <details>.
 
+import { L } from "../i18n";
 import type { CSSProperties, ReactNode } from "react";
 import { defaultSchedule, emptyVisitor, formatToman, priceCart, unitPrice, variantOf, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -1474,7 +1475,7 @@ function Checkout(view: View) {
           </label>
           <label>
             شماره‌ی موبایل *
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
             شهر

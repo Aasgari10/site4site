@@ -7,6 +7,7 @@
 // taken), blog with categories and posts, contact. Every form is saved for the owner's panel; the
 // server checks again that a booked time is still free. No scripts: the slider uses radios.
 
+import { L } from "../i18n";
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, freeAt, openDays, slotsOf, todayTehran, addDay, defaultSchedule, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -769,7 +770,7 @@ function Booking(view: View) {
               </label>
               <label>
                 شماره‌ی موبایل *
-                <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={visitor.customer?.phone} />
+                <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={visitor.customer?.phone} />
               </label>
               <label className="th-full">
                 ایمیل (اختیاری)

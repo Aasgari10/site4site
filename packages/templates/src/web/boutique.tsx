@@ -6,6 +6,7 @@
 // The page works without scripts: cart and wishlist buttons are small forms the server answers
 // (see apps/api/src/routes/shop.ts); in the editor the preview answers them itself.
 
+import { L } from "../i18n";
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, priceCart, unitPrice, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -1142,7 +1143,7 @@ function Checkout(view: BView) {
           </label>
           <label>
             شماره‌ی موبایل *
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
             شهر

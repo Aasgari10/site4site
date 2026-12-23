@@ -400,7 +400,7 @@ export function CheckoutView(view: ShopView) {
           </label>
           <label>
             {L("شماره‌ی موبایل *")}
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
             {L("شهر")}
