@@ -9,6 +9,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, priceCart, unitPrice, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { GOLSARA_EN } from "./golsara.en";
+import { golsaraSampleEn } from "./golsara.sample-en";
+import { toDollars } from "../usd";
 import { safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
@@ -48,6 +52,7 @@ type GView = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boole
 
 export function GolsaraShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, GOLSARA_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = golsaraPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: GView = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -126,7 +131,7 @@ const MenuLines = () => (
   </svg>
 );
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 
 const money = (view: GView, n: number) => formatToman(n, view.ctx.data.locale);
 const pic = (p: Product) => safeUrl(p.images[0]);
@@ -172,10 +177,10 @@ function ProductCard({ view, p, i = 0 }: { view: GView; p: Product; i?: number }
             {img ? <img src={img} alt={p.name} loading="lazy" /> : <b>{p.name.charAt(0)}</b>}
           </span>
         </PageLink>
-        {(p.badge || soldOut) && <span className="gs-badge">{soldOut ? "ناموجود" : p.badge}</span>}
-        {!soldOut && onSale(p) && <span className="gs-pct">{fa(percentOff(p))}٪</span>}
+        {(p.badge || soldOut) && <span className="gs-badge">{soldOut ? L("ناموجود") : p.badge}</span>}
+        {!soldOut && onSale(p) && <span className="gs-pct">{fa(percentOff(p))}{L("٪")}</span>}
         <div className="gs-card-acts">
-          <Act view={view} op="wish" id={p.id} className={`gs-round${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+          <Act view={view} op="wish" id={p.id} className={`gs-round${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
             <Svg name="heart" />
           </Act>
         </div>
@@ -188,12 +193,10 @@ function ProductCard({ view, p, i = 0 }: { view: GView; p: Product; i?: number }
       {!soldOut &&
         (hasChoices(p) ? (
           <PageLink to={productPath(p)} link={view.link} className="gs-add-cart" current={false}>
-            انتخاب و خرید
-          </PageLink>
+            {L("انتخاب و خرید")}</PageLink>
         ) : (
-          <Act view={view} op="add" id={p.id} className="gs-add-cart" label="افزودن به سبد خرید">
-            افزودن به سبد
-          </Act>
+          <Act view={view} op="add" id={p.id} className="gs-add-cart" label={L("افزودن به سبد خرید")}>
+            {L("افزودن به سبد")}</Act>
         ))}
     </article>
   );
@@ -203,11 +206,10 @@ function ProductCard({ view, p, i = 0 }: { view: GView; p: Product; i?: number }
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
-  const text = d ? `${fa(d)} روز${h ? ` و ${fa(h)} ساعت` : ""}` : h ? `${fa(h)} ساعت${m ? ` و ${fa(m)} دقیقه` : ""}` : `${fa(Math.max(1, m))} دقیقه`;
+  const text = d ? Lf("{0} روز{1}", fa(d), h ? Lf(" و {0} ساعت", fa(h)) : "") : h ? Lf("{0} ساعت{1}", fa(h), m ? Lf(" و {0} دقیقه", fa(m)) : "") : Lf("{0} دقیقه", fa(Math.max(1, m)));
   return (
-    <span className="gs-clock" title="زمان باقی‌مانده تا پایان حراج">
-      <Svg name="clock" /> {text} تا پایان حراج
-    </span>
+    <span className="gs-clock" title={L("زمان باقی‌مانده تا پایان حراج")}>
+      <Svg name="clock" /> {text} {" "}{L("تا پایان حراج")}</span>
   );
 }
 
@@ -221,13 +223,13 @@ function SaleRow({ view }: { view: GView }) {
       <div className="gs-wrap">
         <div className="gs-sale-head">
           <div>
-            <span className="gs-sale-kicker">تا {fa(top)}٪ تخفیف</span>
-            <h2 {...ed("site.shop.discountTitle", "text", "عنوان بخش حراج")}>{view.shop.discountTitle?.trim() || "حراج فصل"}</h2>
+            <span className="gs-sale-kicker">{L("تا")}{" "}{fa(top)}{L("٪ تخفیف")}</span>
+            <h2 {...ed("site.shop.discountTitle", "text", L("عنوان بخش حراج"))}>{view.shop.discountTitle?.trim() || L("حراج فصل")}</h2>
           </div>
           <form method="get" action={view.link("/shop")}>
             <input type="hidden" name="sale" value="1" />
             <button type="submit" className="gs-link">
-              همه‌ی حراجی‌ها <Svg name="left" />
+              {L("همه‌ی حراجی‌ها")}{" "}<Svg name="left" />
             </button>
           </form>
         </div>
@@ -247,7 +249,7 @@ function SaleRow({ view }: { view: GView }) {
 function Title({ title, text, path, editKind = "text" }: { title?: string; text?: string; path?: string; editKind?: "text" | "multiline" }) {
   return (
     <div className="gs-title">
-      <h2 {...(path ? ed(path, editKind, "عنوان") : {})}>{title}</h2>
+      <h2 {...(path ? ed(path, editKind, L("عنوان")) : {})}>{title}</h2>
       {text && <p>{text}</p>}
     </div>
   );
@@ -259,10 +261,9 @@ function Banner({ view, title, trail, note }: { view: GView; title: string; trai
     <section className="gs-banner">
       <div className="gs-wrap">
         <h1>{title}</h1>
-        <nav className="gs-trail" aria-label="مسیر صفحه">
+        <nav className="gs-trail" aria-label={L("مسیر صفحه")}>
           <PageLink to="/" link={view.link}>
-            خانه
-          </PageLink>
+            {L("خانه")}</PageLink>
           {(trail ?? [{ label: title }]).map((t, k) => (
             <span key={k}>
               <i>/</i>
@@ -285,8 +286,8 @@ function Banner({ view, title, trail, note }: { view: GView; title: string; trai
 /** The small gold line above section headings ("Made with love"); one text for every section. */
 function Kicker({ shop, editing }: { shop: Shop; editing: boolean }) {
   return (
-    <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "خط کوچک بالای تیترها")}>
-      <span className="gs-kicker" {...ed("site.shop.heroKicker", "text", "خط کوچک بالای تیترها")}>
+    <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("خط کوچک بالای تیترها"))}>
+      <span className="gs-kicker" {...ed("site.shop.heroKicker", "text", L("خط کوچک بالای تیترها"))}>
         {shop.heroKicker}
       </span>
     </Opt>
@@ -309,11 +310,11 @@ function Lead({ view, title, titlePath, text, textPath, button, to }: { view: GV
   return (
     <div className="gs-lead">
       <Kicker shop={shop} editing={editing} />
-      <Opt value={title} editing={editing} edit={ed(titlePath, "text", "تیتر")}>
-        <h2 {...ed(titlePath, "text", "تیتر")}>{title}</h2>
+      <Opt value={title} editing={editing} edit={ed(titlePath, "text", L("تیتر"))}>
+        <h2 {...ed(titlePath, "text", L("تیتر"))}>{title}</h2>
       </Opt>
-      <Opt value={text} editing={editing} edit={ed(textPath, "multiline", "متن")}>
-        <p {...ed(textPath, "multiline", "متن")}>{text}</p>
+      <Opt value={text} editing={editing} edit={ed(textPath, "multiline", L("متن"))}>
+        <p {...ed(textPath, "multiline", L("متن"))}>{text}</p>
       </Opt>
       {button && to && (
         <PageLink to={to} link={link} className="gs-btn">
@@ -329,8 +330,7 @@ function Empty({ view, text }: { view: GView; text: string }) {
     <div className="gs-wrap gs-empty">
       <p className="gs-notice">{text}</p>
       <PageLink to="/shop" link={view.link} className="gs-btn">
-        بازگشت به فروشگاه
-      </PageLink>
+        {L("بازگشت به فروشگاه")}</PageLink>
     </div>
   );
 }
@@ -341,12 +341,12 @@ function Empty({ view, text }: { view: GView; text: string }) {
 function menu(view: GView) {
   const hidden = view.ctx.data.site?.hiddenPages ?? [];
   return [
-    { to: "/", label: "خانه" },
-    { to: "/shop", label: "فروشگاه" },
-    { to: "/about", label: "درباره‌ی ما" },
-    { to: "/services", label: "خدمات ما" },
-    { to: "/gallery", label: "گالری" },
-    { to: "/contact", label: "تماس با ما" },
+    { to: "/", label: L("خانه") },
+    { to: "/shop", label: L("فروشگاه") },
+    { to: "/about", label: L("درباره‌ی ما") },
+    { to: "/services", label: L("خدمات ما") },
+    { to: "/gallery", label: L("گالری") },
+    { to: "/contact", label: L("تماس با ما") },
   ].filter((m) => !hidden.includes(m.to));
 }
 
@@ -356,9 +356,9 @@ function Logo({ view }: { view: GView }) {
   const b = view.ctx.data.basics;
   return (
     <PageLink to="/" link={view.link} className="gs-logo">
-      <b {...ed("basics.fullName", "text", "نام فروشگاه")}>{b.fullName}</b>
-      <Opt value={b.jobTitle} editing={view.editing} edit={ed("basics.jobTitle", "text", "زیر نام")}>
-        <small {...ed("basics.jobTitle", "text", "زیر نام")}>{b.jobTitle}</small>
+      <b {...ed("basics.fullName", "text", L("نام فروشگاه"))}>{b.fullName}</b>
+      <Opt value={b.jobTitle} editing={view.editing} edit={ed("basics.jobTitle", "text", L("زیر نام"))}>
+        <small {...ed("basics.jobTitle", "text", L("زیر نام"))}>{b.jobTitle}</small>
       </Opt>
     </PageLink>
   );
@@ -383,19 +383,19 @@ function Header(view: GView) {
           <PageLink to="/cart" link={link} className="gs-icon">
             <Svg name="bag" />
             <b>{fa(count)}</b>
-            <span className="sr-only">سبد خرید</span>
+            <span className="sr-only">{L("سبد خرید")}</span>
           </PageLink>
           <PageLink to="/search" link={link} className="gs-icon">
             <Svg name="search" />
-            <span className="sr-only">جست‌وجو</span>
+            <span className="sr-only">{L("جست‌وجو")}</span>
           </PageLink>
           <PageLink to="/account" link={link} className="gs-icon">
             <Svg name="user" />
-            <span className="sr-only">{visitor.customer ? `حساب ${visitor.customer.name}` : "ورود / ثبت‌نام"}</span>
+            <span className="sr-only">{visitor.customer ? Lf("حساب {0}", visitor.customer.name) : L("ورود / ثبت‌نام")}</span>
           </PageLink>
           {/* The menu opens without scripts: a details element whose summary turns into the close button. */}
           <details className="gs-menu">
-            <summary className="gs-icon gs-burger" aria-label="منو">
+            <summary className="gs-icon gs-burger" aria-label={L("منو")}>
               <MenuLines />
               <Svg name="close" className="gs-ico gs-x" />
             </summary>
@@ -407,14 +407,11 @@ function Header(view: GView) {
               ))}
               <hr />
               <PageLink to="/wishlist" link={link} current={view.page === "/wishlist"}>
-                علاقه‌مندی‌ها
-              </PageLink>
+                {L("علاقه‌مندی‌ها")}</PageLink>
               <PageLink to="/support" link={link} current={view.page.startsWith("/support")}>
-                پشتیبانی
-              </PageLink>
+                {L("پشتیبانی")}</PageLink>
               <PageLink to="/account" link={link} current={view.page === "/account"}>
-                حساب من
-              </PageLink>
+                {L("حساب من")}</PageLink>
             </nav>
           </details>
         </div>
@@ -430,29 +427,27 @@ function Footer(view: GView) {
     <footer className="gs-foot">
       <div className="gs-wrap">
         <Logo view={view} />
-        <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", "معرفی کوتاه فروشگاه")}>
-          <p className="gs-foot-text" {...ed("basics.summary", "multiline", "معرفی کوتاه فروشگاه")}>
+        <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", L("معرفی کوتاه فروشگاه"))}>
+          <p className="gs-foot-text" {...ed("basics.summary", "multiline", L("معرفی کوتاه فروشگاه"))}>
             {b.summary}
           </p>
         </Opt>
         {blockOn(ctx.data, "newsletter") && (
           <form method="post" action={link("/_form")} className="gs-news">
             <FormMeta kind="newsletter" back={view.page} />
-            <input name="email" type="email" required placeholder="ایمیل شما" aria-label="ایمیل" dir="ltr" />
-            <button type="submit">عضویت</button>
+            <input name="email" type="email" required placeholder={L("ایمیل شما")} aria-label={L("ایمیل")} dir="ltr" />
+            <button type="submit">{L("عضویت")}</button>
           </form>
         )}
         <Socials ctx={ctx} editing={editing} className="gs-foot-socials" />
         <small className="gs-copy">
           <PageLink to="/support" link={link}>
-            پشتیبانی
-          </PageLink>
+            {L("پشتیبانی")}</PageLink>
           {(shop.faq ?? []).length > 0 && (
             <PageLink to="/faq" link={link}>
-              سؤالات متداول
-            </PageLink>
+              {L("سؤالات متداول")}</PageLink>
           )}
-          <span>© همه‌ی حقوق برای {b.fullName} محفوظ است.</span>
+          <span>{L("© همه‌ی حقوق برای")}{" "}{b.fullName} {" "}{L("محفوظ است.")}</span>
         </small>
       </div>
     </footer>
@@ -462,7 +457,7 @@ function Footer(view: GView) {
 function Floating() {
   return (
     <div className="gs-float">
-      <a href="#" className="gs-top" aria-label="بالای صفحه">
+      <a href="#" className="gs-top" aria-label={L("بالای صفحه")}>
         <Svg name="chevron" />
       </a>
     </div>
@@ -479,34 +474,33 @@ function Hero({ shop, link, editing }: GView) {
   const n = slides.length;
   return (
     <section className={`gs-hero gs-n${n}`}>
-      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="gs-hero" id={`gs-hero-${k}`} className="gs-dot" aria-label={`اسلاید ${fa(k + 1)}`} />)}
+      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="gs-hero" id={`gs-hero-${k}`} className="gs-dot" aria-label={Lf("اسلاید {0}", fa(k + 1))} />)}
       {/* Checked until an arrow is used: the slides then turn by themselves (paused under the pointer). */}
-      {n > 1 && <input type="radio" name="gs-hero" className="gs-dot gs-auto" defaultChecked aria-label="نمایش خودکار اسلایدها" />}
+      {n > 1 && <input type="radio" name="gs-hero" className="gs-dot gs-auto" defaultChecked aria-label={L("نمایش خودکار اسلایدها")} />}
       <div className="gs-slides">
         {slides.map((s, k) => {
           const img = safeUrl(s.image);
           const H = k === 0 ? "h1" : "h2";
           return (
             <div key={s.id} className="gs-slide">
-              <span className="gs-slide-pic" {...ed(at(s.id, "image"), "image", "عکس اسلاید")}>
+              <span className="gs-slide-pic" {...ed(at(s.id, "image"), "image", L("عکس اسلاید"))}>
                 {img && <img src={img} alt="" loading={k ? "lazy" : undefined} />}
               </span>
               <div className="gs-slide-text">
-                <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", "تیتر اسلاید")}>
-                  <H {...ed(at(s.id, "title"), "text", "تیتر اسلاید")}>{s.title}</H>
+                <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>
+                  <H {...ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>{s.title}</H>
                 </Opt>
-                <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "multiline", "متن اسلاید")}>
-                  <p {...ed(at(s.id, "text"), "multiline", "متن اسلاید")}>{s.text}</p>
+                <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "multiline", L("متن اسلاید"))}>
+                  <p {...ed(at(s.id, "text"), "multiline", L("متن اسلاید"))}>{s.text}</p>
                 </Opt>
                 <PageLink to="/shop" link={link} className="gs-btn">
-                  سفارش گل
-                </PageLink>
+                  {L("سفارش گل")}</PageLink>
                 {n > 1 && (
                   <div className="gs-arrows">
-                    <label htmlFor={`gs-hero-${(k + n - 1) % n}`} title="اسلاید قبلی">
+                    <label htmlFor={`gs-hero-${(k + n - 1) % n}`} title={L("اسلاید قبلی")}>
                       <Svg name="right" />
                     </label>
-                    <label htmlFor={`gs-hero-${(k + 1) % n}`} title="اسلاید بعدی">
+                    <label htmlFor={`gs-hero-${(k + 1) % n}`} title={L("اسلاید بعدی")}>
                       <Svg name="left" />
                     </label>
                   </div>
@@ -530,9 +524,9 @@ function Home(view: GView) {
   const picks = [...products.filter((p) => p.featured), ...products.filter((p) => !p.featured)].slice(0, 8);
   const b = data.basics;
   const boxes: { label: string; value?: string; path: string; href?: string }[] = [
-    { label: "نشانی", value: site?.address || b.location, path: "site.address" },
-    { label: "تلفن", value: b.phone, path: "basics.phone", href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined },
-    { label: "ساعت کاری", value: site?.contactNote, path: "site.contactNote" },
+    { label: L("نشانی"), value: site?.address || b.location, path: "site.address" },
+    { label: L("تلفن"), value: b.phone, path: "basics.phone", href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined },
+    { label: L("ساعت کاری"), value: site?.contactNote, path: "site.contactNote" },
   ];
   return (
     <>
@@ -541,25 +535,24 @@ function Home(view: GView) {
       {on("intro") && (
         <section className="gs-wrap gs-intro">
           <div className="gs-intro-text">
-            <Opt value={site?.styleTitle} editing={editing} edit={ed("site.styleTitle", "text", "تیتر معرفی")}>
-              <h2 {...ed("site.styleTitle", "text", "تیتر معرفی")}>{site?.styleTitle}</h2>
+            <Opt value={site?.styleTitle} editing={editing} edit={ed("site.styleTitle", "text", L("تیتر معرفی"))}>
+              <h2 {...ed("site.styleTitle", "text", L("تیتر معرفی"))}>{site?.styleTitle}</h2>
             </Opt>
-            <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "text", "خط زیر تیتر")}>
-              <p {...ed("site.styleText", "text", "خط زیر تیتر")}>{site?.styleText}</p>
+            <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "text", L("خط زیر تیتر"))}>
+              <p {...ed("site.styleText", "text", L("خط زیر تیتر"))}>{site?.styleText}</p>
             </Opt>
             <PageLink to={(site?.hiddenPages ?? []).includes("/services") ? "/shop" : "/services"} link={link} className="gs-btn">
-              کارهای ما
-            </PageLink>
+              {L("کارهای ما")}</PageLink>
           </div>
-          <Pic src={site?.heroImage} path="site.heroImage" label="عکس بزرگ معرفی" className="gs-intro-big" />
-          <Pic src={site?.accentImage} path="site.accentImage" label="عکس کوچک معرفی" className="gs-intro-small" />
+          <Pic src={site?.heroImage} path="site.heroImage" label={L("عکس بزرگ معرفی")} className="gs-intro-big" />
+          <Pic src={site?.accentImage} path="site.accentImage" label={L("عکس کوچک معرفی")} className="gs-intro-small" />
         </section>
       )}
 
       {on("fresh") && (
         <section className="gs-soft">
           <div className="gs-wrap gs-sec">
-            <Lead view={view} title={shop.newTitle} titlePath="site.shop.newTitle" text={shop.newText} textPath="site.shop.newText" button="خرید گل" to="/shop" />
+            <Lead view={view} title={shop.newTitle} titlePath="site.shop.newTitle" text={shop.newText} textPath="site.shop.newText" button={L("خرید گل")} to="/shop" />
           </div>
         </section>
       )}
@@ -578,8 +571,8 @@ function Home(view: GView) {
 
       {on("touch") && (
         <section className="gs-wrap gs-sec gs-touch">
-          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر تماس")}>
-            <h2 className="gs-h" {...ed("site.contactTitle", "text", "تیتر تماس")}>
+          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر تماس"))}>
+            <h2 className="gs-h" {...ed("site.contactTitle", "text", L("تیتر تماس"))}>
               {site?.contactTitle}
             </h2>
           </Opt>
@@ -614,17 +607,17 @@ function About(view: GView) {
     <>
       <section className="gs-soft gs-about-top">
         <div className="gs-wrap gs-trio">
-          <Pic src={shop.newImage} path="site.shop.newImage" label="عکس راست" />
-          <Pic src={site?.aboutImage} path="site.aboutImage" label="عکس وسط" className="gs-trio-mid" />
-          <Pic src={site?.signatureImage} path="site.signatureImage" label="عکس چپ" />
+          <Pic src={shop.newImage} path="site.shop.newImage" label={L("عکس راست")} />
+          <Pic src={site?.aboutImage} path="site.aboutImage" label={L("عکس وسط")} className="gs-trio-mid" />
+          <Pic src={site?.signatureImage} path="site.signatureImage" label={L("عکس چپ")} />
         </div>
         <div className="gs-wrap gs-sec">
-          <Lead view={view} title={site?.aboutTitle} titlePath="site.aboutTitle" text={site?.aboutText} textPath="site.aboutText" button="خرید گل" to="/shop" />
+          <Lead view={view} title={site?.aboutTitle} titlePath="site.aboutTitle" text={site?.aboutText} textPath="site.aboutText" button={L("خرید گل")} to="/shop" />
         </div>
       </section>
       <section className="gs-wrap gs-sec gs-story">
-        <Pic src={shop.lookImage} path="site.shop.lookImage" label="عکس عریض" className="gs-story-pic" />
-        <Lead view={view} title={shop.lookTitle} titlePath="site.shop.lookTitle" text={shop.lookText} textPath="site.shop.lookText" button="تماس با ما" to="/contact" />
+        <Pic src={shop.lookImage} path="site.shop.lookImage" label={L("عکس عریض")} className="gs-story-pic" />
+        <Lead view={view} title={shop.lookTitle} titlePath="site.shop.lookTitle" text={shop.lookText} textPath="site.shop.lookText" button={L("تماس با ما")} to="/contact" />
       </section>
     </>
   );
@@ -642,9 +635,9 @@ function Services(view: GView) {
         <span className="gs-perk-ico">
           <Svg name={PERK_ICONS[k % PERK_ICONS.length]!} />
         </span>
-        <h3 {...ed(`${at}.title`, "text", "عنوان مزیت")}>{x.title}</h3>
-        <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", "توضیح مزیت")}>
-          <p {...ed(`${at}.text`, "text", "توضیح مزیت")}>{x.text}</p>
+        <h3 {...ed(`${at}.title`, "text", L("عنوان مزیت"))}>{x.title}</h3>
+        <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", L("توضیح مزیت"))}>
+          <p {...ed(`${at}.text`, "text", L("توضیح مزیت"))}>{x.text}</p>
         </Opt>
       </div>
     );
@@ -653,9 +646,9 @@ function Services(view: GView) {
     <>
       <section className="gs-soft">
         <div className="gs-wrap gs-svc-top">
-          <Pic src={shop.discoverImage} path="site.shop.discoverImage" label="عکس بالای صفحه" />
-          <Opt value={shop.discoverTitle} editing={editing} edit={ed("site.shop.discoverTitle", "multiline", "تیتر بالای صفحه")}>
-            <h1 className="gs-h gs-lines" {...ed("site.shop.discoverTitle", "multiline", "تیتر بالای صفحه")}>
+          <Pic src={shop.discoverImage} path="site.shop.discoverImage" label={L("عکس بالای صفحه")} />
+          <Opt value={shop.discoverTitle} editing={editing} edit={ed("site.shop.discoverTitle", "multiline", L("تیتر بالای صفحه"))}>
+            <h1 className="gs-h gs-lines" {...ed("site.shop.discoverTitle", "multiline", L("تیتر بالای صفحه"))}>
               {shop.discoverTitle}
             </h1>
           </Opt>
@@ -669,7 +662,7 @@ function Services(view: GView) {
               <Perk key={x.id} k={k} />
             ))}
           </div>
-          <Pic src={shop.trendImage} path="site.shop.trendImage" label="عکس وسط" className="gs-perks-pic" />
+          <Pic src={shop.trendImage} path="site.shop.trendImage" label={L("عکس وسط")} className="gs-perks-pic" />
           <div className="gs-perk-col">
             {perks.slice(half).map((x, k) => (
               <Perk key={x.id} k={k + half} />
@@ -690,33 +683,31 @@ function Gallery(view: GView) {
   const items = (ctx.data.site?.gallery ?? []).filter((g) => safeUrl(g.image));
   return (
     <>
-      <Banner view={view} title="گالری" />
+      <Banner view={view} title={L("گالری")} />
       <section className="gs-wrap gs-sec gs-album">
         {items.map((g) => {
           const at = item("site.gallery", g.id);
           return (
             <article key={g.id} className="gs-alb">
               <ZoomOpen id={g.id} className="gs-alb-pic">
-                <span {...ed(`${at}.image`, "image", "عکس")}>
+                <span {...ed(`${at}.image`, "image", L("عکس"))}>
                   <img src={safeUrl(g.image)} alt={g.title} loading="lazy" />
                 </span>
               </ZoomOpen>
               <div className="gs-alb-text">
-                <h2 {...ed(`${at}.title`, "text", "عنوان")}>{g.title}</h2>
-                <Opt value={g.description} editing={editing} edit={ed(`${at}.description`, "multiline", "توضیح")}>
-                  <p {...ed(`${at}.description`, "multiline", "توضیح")}>{g.description}</p>
+                <h2 {...ed(`${at}.title`, "text", L("عنوان"))}>{g.title}</h2>
+                <Opt value={g.description} editing={editing} edit={ed(`${at}.description`, "multiline", L("توضیح"))}>
+                  <p {...ed(`${at}.description`, "multiline", L("توضیح"))}>{g.description}</p>
                 </Opt>
                 <PageLink to="/shop" link={link} className="gs-btn">
-                  دیدن محصولات
-                </PageLink>
+                  {L("دیدن محصولات")}</PageLink>
               </div>
             </article>
           );
         })}
         {editing && (
-          <span className="gs-add" {...ed("site.gallery", "newimage", "افزودن عکس به گالری")}>
-            + افزودن عکس
-          </span>
+          <span className="gs-add" {...ed("site.gallery", "newimage", L("افزودن عکس به گالری"))}>
+            {L("+ افزودن عکس")}</span>
         )}
       </section>
     </>
@@ -728,11 +719,10 @@ function MessageForm({ view }: { view: GView }) {
   return (
     <form method="post" action={view.link("/_form")} className="gs-message">
       <FormMeta kind="contact" back={view.page} />
-      <input name="name" placeholder="نام شما" aria-label="نام شما" />
-      <textarea name="body" required rows={6} placeholder="پیام شما" aria-label="پیام شما" />
+      <input name="name" placeholder={L("نام شما")} aria-label={L("نام شما")} />
+      <textarea name="body" required rows={6} placeholder={L("پیام شما")} aria-label={L("پیام شما")} />
       <button type="submit" className="gs-btn">
-        ارسال پیام
-      </button>
+        {L("ارسال پیام")}</button>
     </form>
   );
 }
@@ -759,13 +749,13 @@ function Contact(view: GView) {
   const site = ctx.data.site;
   const map = safeUrl(site?.mapUrl);
   const rows: { icon: string; label: string; value?: string; path: string; href?: string }[] = [
-    { icon: "phone", label: "تلفن", value: b.phone, path: "basics.phone", href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined },
-    { icon: "clock", label: "ساعت کاری", value: site?.contactNote, path: "site.contactNote" },
-    { icon: "pin", label: "نشانی", value: site?.address || b.location, path: "site.address" },
+    { icon: "phone", label: L("تلفن"), value: b.phone, path: "basics.phone", href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined },
+    { icon: "clock", label: L("ساعت کاری"), value: site?.contactNote, path: "site.contactNote" },
+    { icon: "pin", label: L("نشانی"), value: site?.address || b.location, path: "site.address" },
   ];
   return (
     <>
-      <Banner view={view} title="تماس با ما" />
+      <Banner view={view} title={L("تماس با ما")} />
       <section className="gs-wrap gs-sec">
         <div className="gs-contact-row">
           {rows.map((r) => (
@@ -785,29 +775,28 @@ function Contact(view: GView) {
           ))}
         </div>
         {mapEmbed(map) ? (
-          <div className="gs-map-frame" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-            <iframe src={mapEmbed(map)} title="نقشه‌ی محل فروشگاه" loading="lazy" referrerPolicy="no-referrer" />
+          <div className="gs-map-frame" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+            <iframe src={mapEmbed(map)} title={L("نقشه‌ی محل فروشگاه")} loading="lazy" referrerPolicy="no-referrer" />
             <a href={map} {...outside(map)} className="gs-btn small">
-              مسیریابی
-            </a>
+              {L("مسیریابی")}</a>
           </div>
         ) : (
-        <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", "لینک نقشه")}>
-          <a href={map ?? "#"} {...outside(map)} className="gs-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان یا بلد)")}>
+        <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", L("لینک نقشه"))}>
+          <a href={map ?? "#"} {...outside(map)} className="gs-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان یا بلد)"))}>
             <Icon name="pin" className="gs-ico" />
-            <span>مسیریابی روی نقشه</span>
+            <span>{L("مسیریابی روی نقشه")}</span>
           </a>
         </Opt>
         )}
       </section>
       <section className="gs-wrap gs-sec gs-contact-form">
-        <Opt value={shop.bestTitle} editing={editing} edit={ed("site.shop.bestTitle", "text", "تیتر فرم")}>
-          <h2 className="gs-h" {...ed("site.shop.bestTitle", "text", "تیتر فرم")}>
+        <Opt value={shop.bestTitle} editing={editing} edit={ed("site.shop.bestTitle", "text", L("تیتر فرم"))}>
+          <h2 className="gs-h" {...ed("site.shop.bestTitle", "text", L("تیتر فرم"))}>
             {shop.bestTitle}
           </h2>
         </Opt>
-        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن صفحه‌ی تماس")}>
-          <p className="gs-muted" {...ed("site.contactText", "multiline", "متن صفحه‌ی تماس")}>
+        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن صفحه‌ی تماس"))}>
+          <p className="gs-muted" {...ed("site.contactText", "multiline", L("متن صفحه‌ی تماس"))}>
             {site?.contactText}
           </p>
         </Opt>
@@ -822,17 +811,17 @@ function Contact(view: GView) {
 function Listing(view: GView & { categoryId?: string }) {
   const { shop, link, categoryId, visitor } = view;
   const { list, cats, cat, active } = filterProducts(visible(shop), shop.categories ?? [], visitor.query, categoryId);
-  const title = cat?.name ?? "فروشگاه";
+  const title = cat?.name ?? L("فروشگاه");
   const here = categoryId ? `/category/${categoryId}` : "/shop";
   const popular = visible(shop).filter((p) => p.featured).slice(0, 3);
   return (
     <>
-      <Banner view={view} title={title} trail={cat ? [{ label: "فروشگاه", to: "/shop" }, { label: cat.name }] : undefined} />
+      <Banner view={view} title={title} trail={cat ? [{ label: L("فروشگاه"), to: "/shop" }, { label: cat.name }] : undefined} />
       <section className="gs-wrap gs-plp">
         <div className="gs-plp-main">
           <div className="gs-plp-head">
             <h2 className="gs-h">{title}</h2>
-            <small>{fa(list.length)} محصول</small>
+            <small>{fa(list.length)} {" "}{L("محصول")}</small>
             <SortMenu view={view} here={here} />
           </div>
           {list.length ? (
@@ -842,22 +831,21 @@ function Listing(view: GView & { categoryId?: string }) {
               ))}
             </div>
           ) : (
-            <p className="gs-notice">{active ? "محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید." : "هنوز محصولی اضافه نشده است."}</p>
+            <p className="gs-notice">{active ? L("محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید.") : L("هنوز محصولی اضافه نشده است.")}</p>
           )}
         </div>
         <aside className="gs-side">
           <form method="get" action={link("/search")} className="gs-side-search">
-            <input name="q" placeholder="جست‌وجوی محصول..." aria-label="جست‌وجوی محصول" />
-            <button type="submit" aria-label="جست‌وجو">
+            <input name="q" placeholder={L("جست‌وجوی محصول...")} aria-label={L("جست‌وجوی محصول")} />
+            <button type="submit" aria-label={L("جست‌وجو")}>
               <Svg name="search" />
             </button>
           </form>
           <div className="gs-side-box">
-            <h3>دسته‌ها</h3>
+            <h3>{L("دسته‌ها")}</h3>
             <nav className="gs-side-cats">
               <PageLink to="/shop" link={link} current={!cat}>
-                همه‌ی گل‌ها
-              </PageLink>
+                {L("همه‌ی گل‌ها")}</PageLink>
               {cats.map((c) => (
                 <PageLink key={c.id} to={`/category/${c.id}`} link={link} current={cat?.id === c.id}>
                   {c.name}
@@ -867,25 +855,22 @@ function Listing(view: GView & { categoryId?: string }) {
           </div>
           <PriceFilter view={view} here={here} />
           <form method="get" action={link(here)} className="gs-side-box gs-checks">
-            <h3>فقط</h3>
+            <h3>{L("فقط")}</h3>
             {Object.entries(visitor.query)
               .filter(([k, v]) => v && !["sale", "stock"].includes(k))
               .map(([k, v]) => (
                 <input key={k} type="hidden" name={k} value={v} />
               ))}
             <label>
-              <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(visitor.query.sale)} /> تخفیف‌دارها
-            </label>
+              <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(visitor.query.sale)} /> {" "}{L("تخفیف‌دارها")}</label>
             <label>
-              <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(visitor.query.stock)} /> کالاهای موجود
-            </label>
+              <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(visitor.query.stock)} /> {" "}{L("کالاهای موجود")}</label>
             <button type="submit" className="gs-btn small">
-              اعمال
-            </button>
+              {L("اعمال")}</button>
           </form>
           {popular.length > 0 && (
             <div className="gs-side-box">
-              <h3>پرطرفدارها</h3>
+              <h3>{L("پرطرفدارها")}</h3>
               {popular.map((p) => (
                 <PageLink key={p.id} to={productPath(p)} link={link} className="gs-pop">
                   <span className="gs-pop-pic">{pic(p) && <img src={pic(p)} alt="" loading="lazy" />}</span>
@@ -923,7 +908,7 @@ function SortMenu({ view, here }: { view: GView; here: string }) {
   return (
     <details className="gs-sort">
       <summary>
-        مرتب‌سازی: {now[1]}
+        {L("مرتب‌سازی:")}{" "}{now[1]}
         <Svg name="down" />
       </summary>
       <div className="gs-sort-list">
@@ -945,7 +930,7 @@ function SortMenu({ view, here }: { view: GView; here: string }) {
 function PriceFilter({ view, here }: { view: GView; here: string }) {
   return (
     <div className="gs-side-box gs-price-filter">
-      <h3>فیلتر بر اساس قیمت</h3>
+      <h3>{L("فیلتر بر اساس قیمت")}</h3>
       <PriceFilterBox link={view.link} here={here} query={view.visitor.query} prices={visible(view.shop).map(unitPrice)} buttonClass="gs-btn small" />
     </div>
   );
@@ -957,9 +942,9 @@ function Filters({ view, here, cats, fixedCategory, active, count }: { view: GVi
     <details className="gs-filter" open={active || undefined}>
       <summary>
         <span>
-          <Svg name="filter" /> فیلتر و مرتب‌سازی{active && <i className="gs-filter-on" aria-label="فیلتر فعال است" />}
+          <Svg name="filter" /> {" "}{L("فیلتر و مرتب‌سازی")}{active && <i className="gs-filter-on" aria-label={L("فیلتر فعال است")} />}
         </span>
-        <small>{fa(count)} محصول</small>
+        <small>{fa(count)} {" "}{L("محصول")}</small>
       </summary>
       <FilterForm link={view.link} here={here} query={view.visitor.query} cats={cats} fixedCategory={fixedCategory} className="gs-filter-form" submitClass="gs-btn" resetClass="gs-link" />
     </details>
@@ -997,19 +982,17 @@ function ProductPage(view: GView & { id: string }) {
         <div className="gs-info-col">
           <nav className="gs-trail dark">
             <PageLink to="/" link={link}>
-              خانه
-            </PageLink>
+              {L("خانه")}</PageLink>
             <i>/</i>
             <PageLink to={cat ? `/category/${cat.id}` : "/shop"} link={link}>
-              {cat?.name ?? "فروشگاه"}
+              {cat?.name ?? L("فروشگاه")}
             </PageLink>
           </nav>
           <h1>{p.name}</h1>
           <Price view={view} p={p} />
           {onSale(p) && p.stock !== 0 && (
             <span className="gs-save">
-              <b>{fa(percentOff(p))}٪ تخفیف</b> · {money(view, p.price - unitPrice(p))} صرفه‌جویی
-            </span>
+              <b>{fa(percentOff(p))}{L("٪ تخفیف")}</b> · {money(view, p.price - unitPrice(p))} {" "}{L("صرفه‌جویی")}</span>
           )}
           <SaleClock p={p} />
           {p.description && (
@@ -1018,7 +1001,7 @@ function ProductPage(view: GView & { id: string }) {
             </p>
           )}
           {soldOut ? (
-            <p className="gs-notice">این محصول فعلاً ناموجود است.</p>
+            <p className="gs-notice">{L("این محصول فعلاً ناموجود است.")}</p>
           ) : (
             <form method="post" action={link("/_cart")} className="gs-buy">
               <input type="hidden" name="op" value="add" />
@@ -1027,25 +1010,22 @@ function ProductPage(view: GView & { id: string }) {
               <OptionPicker p={p} />
               <div className="gs-buy-row">
                 <label className="gs-qty">
-                  <span className="sr-only">تعداد</span>
+                  <span className="sr-only">{L("تعداد")}</span>
                   <input type="number" name="qty" min={1} max={p.stock ?? 20} defaultValue={1} />
                 </label>
                 <button type="submit" className="gs-btn">
-                  افزودن به سبد خرید
-                </button>
+                  {L("افزودن به سبد خرید")}</button>
               </div>
             </form>
           )}
-          <Act view={view} op="wish" id={p.id} className="gs-under" label="علاقه‌مندی">
-            <Svg name="heart" /> {wished ? "در فهرست علاقه‌مندی‌های شماست" : "افزودن به علاقه‌مندی‌ها"}
+          <Act view={view} op="wish" id={p.id} className="gs-under" label={L("علاقه‌مندی")}>
+            <Svg name="heart" /> {wished ? L("در فهرست علاقه‌مندی‌های شماست") : L("افزودن به علاقه‌مندی‌ها")}
           </Act>
           <ul className="gs-assure">
             <li>
-              <Svg name="truck" /> ارسال به سراسر کشور
-            </li>
+              <Svg name="truck" /> {" "}{L("ارسال به سراسر کشور")}</li>
             <li>
-              <Svg name="shield" /> ضمانت اصل بودن کالا
-            </li>
+              <Svg name="shield" /> {" "}{L("ضمانت اصل بودن کالا")}</li>
           </ul>
         </div>
       </section>
@@ -1055,7 +1035,7 @@ function ProductPage(view: GView & { id: string }) {
       </section>
       {related.length > 0 && (
         <section className="gs-wrap gs-sec">
-          <Title title="محصولات مشابه" />
+          <Title title={L("محصولات مشابه")} />
           <div className="gs-grid">
             {related.map((x, k) => (
               <ProductCard key={x.id} view={view} p={x} i={k} />
@@ -1074,9 +1054,9 @@ function Cart(view: GView) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <>
-      <Banner view={view} title="سبد خرید" />
+      <Banner view={view} title={L("سبد خرید")} />
       {cart.lines.length === 0 ? (
-        <Empty view={view} text="سبد خرید شما خالی است." />
+        <Empty view={view} text={L("سبد خرید شما خالی است.")} />
       ) : (
         <section className="gs-wrap gs-cart">
           <div className="gs-lines">
@@ -1089,48 +1069,47 @@ function Cart(view: GView) {
                   <PageLink to={productPath(l.product)} link={link}>
                     <b>{l.product.name}</b>
                   </PageLink>
-                  {l.size && <small>سایز: {l.size}</small>}
+                  {l.size && <small>{L("سایز:")}{" "}{l.size}</small>}
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="gs-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     −
                   </Act>
-                  <span>{new Intl.NumberFormat("fa-IR").format(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <span>{fa(l.qty)}</span>
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     +
                   </Act>
                 </div>
                 <b className="gs-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="gs-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="gs-remove" label={L("حذف از سبد")}>
                   <Svg name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="gs-sum">
-            <h2>جمع سبد خرید</h2>
+            <h2>{L("جمع سبد خرید")}</h2>
             <dl>
-              <dt>جمع کالاها</dt>
+              <dt>{L("جمع کالاها")}</dt>
               <dd>{money(view, cart.subtotal)}</dd>
               {cart.discount > 0 && (
                 <>
-                  <dt>کد تخفیف</dt>
+                  <dt>{L("کد تخفیف")}</dt>
                   <dd className="gs-off">− {money(view, cart.discount)}</dd>
                 </>
               )}
-              <dt>هزینه‌ی ارسال</dt>
-              <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-              <dt className="total">مبلغ قابل پرداخت</dt>
+              <dt>{L("هزینه‌ی ارسال")}</dt>
+              <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+              <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
               <dd className="total">{money(view, cart.total)}</dd>
             </dl>
             {shop.freeShippingFrom && cart.shipping > 0 ? (
-              <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small>
+              <small>{L("برای خریدهای بالای")}{" "}{money(view, shop.freeShippingFrom)} {" "}{L("ارسال رایگان است.")}</small>
             ) : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="gs-btn wide">
-              ادامه و ثبت سفارش
-            </PageLink>
+              {L("ادامه و ثبت سفارش")}</PageLink>
           </aside>
         </section>
       )}
@@ -1142,15 +1121,15 @@ function Wishlist(view: GView) {
   const items = visible(view.shop).filter((p) => view.visitor.wishlist.includes(p.id));
   return (
     <>
-      <Banner view={view} title="علاقه‌مندی‌ها" />
+      <Banner view={view} title={L("علاقه‌مندی‌ها")} />
       {items.length === 0 ? (
         <>
-          <h2 className="gs-wrap gs-big">فهرست علاقه‌مندی‌ها</h2>
-          <Empty view={view} text="فهرست علاقه‌مندی‌های شما خالی است." />
+          <h2 className="gs-wrap gs-big">{L("فهرست علاقه‌مندی‌ها")}</h2>
+          <Empty view={view} text={L("فهرست علاقه‌مندی‌های شما خالی است.")} />
         </>
       ) : (
         <section className="gs-wrap gs-sec">
-          <h2 className="gs-big">فهرست علاقه‌مندی‌ها</h2>
+          <h2 className="gs-big">{L("فهرست علاقه‌مندی‌ها")}</h2>
           <div className="gs-grid">
             {items.map((p, k) => (
               <ProductCard key={p.id} view={view} p={p} i={k} />
@@ -1169,8 +1148,8 @@ function Search(view: GView) {
   return (
     <section className="gs-wrap gs-search">
       <form method="get" action={view.link("/search")} className="gs-search-box">
-        <input name="q" defaultValue={q} placeholder="چه چیزی می‌خواهید؟" aria-label="جست‌وجو" />
-        <button type="submit" aria-label="جست‌وجو">
+        <input name="q" defaultValue={q} placeholder={L("چه چیزی می‌خواهید؟")} aria-label={L("جست‌وجو")} />
+        <button type="submit" aria-label={L("جست‌وجو")}>
           <Svg name="search" />
         </button>
       </form>
@@ -1183,7 +1162,7 @@ function Search(view: GView) {
             ))}
           </div>
         ) : (
-          <p className="gs-notice">{q ? <>محصولی با «{q}» پیدا نشد.</> : "محصولی با این فیلترها وجود ندارد."}</p>
+          <p className="gs-notice">{q ? <>{L("محصولی با «")}{q}{L("» پیدا نشد.")}</> : L("محصولی با این فیلترها وجود ندارد.")}</p>
         ))}
     </section>
   );
@@ -1200,55 +1179,48 @@ function Checkout(view: GView) {
   if (cart.lines.length === 0)
     return (
       <>
-        <Banner view={view} title="ثبت سفارش" />
-        <Empty view={view} text="سبد خرید شما خالی است؛ اول چند محصول اضافه کنید." />
+        <Banner view={view} title={L("ثبت سفارش")} />
+        <Empty view={view} text={L("سبد خرید شما خالی است؛ اول چند محصول اضافه کنید.")} />
       </>
     );
   return (
     <>
-      <Banner view={view} title="ثبت سفارش" trail={[{ label: "سبد خرید", to: "/cart" }, { label: "ثبت سفارش" }]} />
+      <Banner view={view} title={L("ثبت سفارش")} trail={[{ label: L("سبد خرید"), to: "/cart" }, { label: L("ثبت سفارش") }]} />
       <section className="gs-wrap gs-cart">
         <form method="post" action={link("/_order")} className="gs-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="gs-error">{error}</p>}
           <label>
-            نام و نام خانوادگی *
-            <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
+            {L("نام و نام خانوادگی *")}<input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            {L("شماره‌ی موبایل *")}<input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
-            <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
+            {L("شهر")}<input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
-            <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
+            {L("کد پستی")}<input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
-            <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
+            {L("نشانی کامل *")}<textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
-            <textarea name="note" maxLength={400} rows={2} />
+            {L("توضیحات سفارش")}<textarea name="note" maxLength={400} rows={2} />
           </label>
           {/* Left empty by people; filled only by spam robots. */}
           <input name="website" tabIndex={-1} autoComplete="off" className="gs-trap" aria-hidden="true" />
           <button type="submit" className="gs-btn full">
-            ثبت سفارش
-          </button>
+            {L("ثبت سفارش")}</button>
         </form>
         <aside className="gs-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="gs-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
                 <span>
                   {l.product.name}
-                  {l.size && ` (${l.size})`} × {new Intl.NumberFormat("fa-IR").format(l.qty)}
+                  {l.size && ` (${l.size})`} × {fa(l.qty)}
                 </span>
                 <b>{money(view, l.total)}</b>
               </li>
@@ -1257,16 +1229,16 @@ function Checkout(view: GView) {
           <dl>
             {cart.discount > 0 && (
               <>
-                <dt>کد تخفیف «{cart.coupon}»</dt>
+                <dt>{L("کد تخفیف «")}{cart.coupon}{L("»")}</dt>
                 <dd className="gs-off">− {money(view, cart.discount)}</dd>
               </>
             )}
-            <dt>هزینه‌ی ارسال</dt>
-            <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-            <dt className="total">مبلغ قابل پرداخت</dt>
+            <dt>{L("هزینه‌ی ارسال")}</dt>
+            <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+            <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
             <dd className="total">{money(view, cart.total)}</dd>
           </dl>
-          {shop.paymentNote && <p className="gs-pay" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>{shop.paymentNote}</p>}
+          {shop.paymentNote && <p className="gs-pay" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>{shop.paymentNote}</p>}
         </aside>
       </section>
     </>
@@ -1276,7 +1248,7 @@ function Checkout(view: GView) {
 function Account(view: GView) {
   return (
     <>
-      <Banner view={view} title={view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام"} />
+      <Banner view={view} title={view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام")} />
       <section className="gs-wrap gs-sec">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
       </section>
@@ -1289,22 +1261,21 @@ function Thanks(view: GView) {
   const shop = view.shop;
   return (
     <>
-      <Banner view={view} title="سفارش ثبت شد" />
+      <Banner view={view} title={L("سفارش ثبت شد")} />
       <section className="gs-wrap gs-thanks">
         <span className="gs-check" aria-hidden="true">
           ✓
         </span>
-        <h2>ممنون از خرید شما!</h2>
+        <h2>{L("ممنون از خرید شما!")}</h2>
         {code && (
           <p>
-            کد پیگیری سفارش: <b dir="ltr">{code}</b>
+            {L("کد پیگیری سفارش:")}{" "}<b dir="ltr">{code}</b>
           </p>
         )}
-        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
         {shop.paymentNote && <p className="gs-pay">{shop.paymentNote}</p>}
         <PageLink to="/shop" link={view.link} className="gs-btn">
-          بازگشت به فروشگاه
-        </PageLink>
+          {L("بازگشت به فروشگاه")}</PageLink>
       </section>
     </>
   );
@@ -1313,6 +1284,7 @@ function Thanks(view: GView) {
 /* ───────────── Example content ───────────── */
 
 export function golsaraSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(golsaraSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`gs-${n}`);
   const cats = [
@@ -1955,6 +1927,7 @@ ${[1, 2, 3, 4].map((n) => `.gs-look:has(.gs-spot:nth-of-type(${n}) input:not(:ch
   .gs-perks { grid-template-columns: 1fr 1fr; }
   .gs-perks-pic { grid-column: 1 / -1; order: -1; width: min(240px, 100%); justify-self: center; }
   .gs-plp { grid-template-columns: 1fr; }
+  .gs-product { grid-template-columns: minmax(0, 1fr); }
   .gs-touch-row, .gs-contact-row { grid-template-columns: 1fr; width: min(320px, 100%); margin-inline: auto; }
   .gs-alb, .gs-alb:nth-child(even) { grid-template-columns: 1fr; width: min(340px, 100%); margin-inline: auto; }
   .gs-alb:nth-child(even) .gs-alb-pic { order: 0; }
