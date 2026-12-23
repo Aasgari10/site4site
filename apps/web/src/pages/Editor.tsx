@@ -1,6 +1,6 @@
 // Website editor: the live site fills the screen and is edited by clicking its texts and pictures;
 // the side panel holds the AI assistant. Changes are saved automatically. Customers do not publish:
-// "ثبت سفارش" sends the design to the team (see components/siteOrders). A new site can be tried without
+// "Place order" sends the design to the team (see components/siteOrders). A new site can be tried without
 // signing in; saving or ordering it asks for sign-in first and comes back here with the changes kept.
 
 import { useEffect, useState, type ReactNode } from "react";

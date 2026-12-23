@@ -1,4 +1,4 @@
-// English sample for the Aseman portfolio: as full as the Persian one, with its own person, places and
+// English sample for the Aseman portfolio: as full as the RTL one, with its own person, places and
 // wording (not a translation line by line).
 import type { ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";

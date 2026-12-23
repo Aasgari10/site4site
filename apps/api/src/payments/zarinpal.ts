@@ -1,4 +1,4 @@
-// Zarinpal REST v4 adapter. Amounts are sent in rials (the gateway default).
+// Payment gateway REST v4 adapter. Amounts are sent in rials (the gateway default).
 
 import { PaymentGatewayError, type PaymentProvider } from "./types";
 

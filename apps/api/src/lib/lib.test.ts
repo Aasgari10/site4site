@@ -200,7 +200,7 @@ test("withGoldPrice: the price and the sale price follow the rate; other product
 });
 
 test("gym classes: only their weekly meetings, with the places left", () => {
-  const now = new Date("2026-11-16T06:00:00Z"); // Monday 9:30 in Tehran
+  const now = new Date("2026-11-16T06:00:00Z"); // Monday 9:30 local time
   const s = { ...gymDefaults(), ahead: 7 };
   const sessions = [
     { day: 1, time: "08:00" }, // Monday: today's is already over

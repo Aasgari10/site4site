@@ -7,13 +7,13 @@ description: Instagram for site4site — captions, posting a reel with its story
 
 ## Captions (the format Ali approved)
 
-Formal Persian. A question hook → what the template is → "try it free" as customer and as manager (the «⚙️ مدیریت» button) → features for customers → features of the Persian admin panel → the template's short link (`site4site.ir/escape` …) → «📩 جهت ثبت سفارش، به دایرکت پیام دهید.» → a few hashtags. Only claim features that exist and work. Links in captions are not clickable; the bio link is the main site.
+Formal, in the audience's language. A question hook → what the template is → "try it free" as customer and as manager (the "⚙️ Manage" button) → features for customers → features of the admin panel → the template's short link (`<main domain>/escape` …) → «📩 to order, send us a direct message.» → a few hashtags. Only claim features that exist and work. Links in captions are not clickable; the bio link is the main site.
 
 ## Posting a reel
 
 1. Post the reel (cover + caption).
 2. Share it to the story (✈️ → Add to story), add a **Link sticker** with the template's short link *before* publishing the story.
-3. Add that story to the one highlight «قالب‌ها» (one highlight for all templates, not one each). Highlights are made from stories only.
+3. Add that story to the one highlight "Templates" (one highlight for all templates, not one each). Highlights are made from stories only.
 A reel's audio cannot be replaced after posting; reposting starts the views from zero — prefer leaving a working reel alone.
 
 ## Showcase posts
@@ -23,10 +23,10 @@ Carousel posts of a template are pure showcases (desktop-like frames of its page
 ## Bio (as agreed)
 
 ```
-👨‍💻 برنامه‌نویس فول‌استک وب
-🌐 طراحی وب‌سایت برای کسب‌وکار شما
-👇 قالب‌های آماده را در site4site رایگان امتحان کنید
-📩 جهت سفارش به دایرکت پیام دهید
+👨‍💻 Full-stack web developer
+🌐 Websites for your business
+👇 Try the ready-made templates for free
+📩 Message us to order
 ```
 Creator account (not Business: music library), category Web Designer, messages open (Message controls → requests).
 
@@ -54,4 +54,4 @@ Followers are a slow road (~100 now, mostly friends); customers come faster from
 - ~30 s reels keep viewers much better than ~50 s ones.
 - Most views still come from Ali's own story (38–46%) and comments come from friends; follows stay at 0 until the page gives a reason to follow (series, useful tips, a clear call to follow).
 - Viewers are mostly 18–34; business owners are mostly 25–44.
-- Post 20:00–23:00 Tehran time; a 4 am post starved the first-hour test.
+- Post 20:00–23:00 local time; a 4 am post starved the first-hour test.

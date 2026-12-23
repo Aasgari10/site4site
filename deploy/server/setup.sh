@@ -12,7 +12,7 @@
 #   - /srv/site4site: releases/, shared/uploads/, backups/, bin/ (scripts), current -> the live release;
 #   - the systemd service "site4site-api" (Node on 127.0.0.1:4000) and nightly backups (systemd timer);
 #   - nginx in front: the built web app, and /api, /s, /_assets, /_uploads and the pages passed to Node;
-#   - automatic security updates, a 2 GB swap file, Tehran time.
+#   - automatic security updates, a 2 GB swap file, local time.
 # The domain and HTTPS come later, with domain.sh.
 
 set -euo pipefail

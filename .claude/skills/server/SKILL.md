@@ -5,7 +5,7 @@ description: Work on the site4site production server — connecting over SSH, re
 
 # The server
 
-Ubuntu 24.04 VPS (Parspack). Ali connects from Git Bash on Windows with an SSH key (it asks for the key's passphrase). The address is not in this public repo: ask him, or use the one he gives in the conversation.
+Ubuntu 24.04 VPS. Ali connects from Git Bash on Windows with an SSH key (it asks for the key's passphrase). The address is not in this public repo: ask him, or use the one he gives in the conversation.
 
 **Always give the connect command first**, then each command in its own block, then `exit`:
 
@@ -23,9 +23,9 @@ Logs keep about two weeks (`/var/log/nginx/access.log*`, read with `zcat -f`). C
 zcat -f /var/log/nginx/access.log* | grep -viE "bot|crawl|spider" | grep -E "GET /assets/index-[^ ]+\.js" | awk '{print $1}' | sort -u | wc -l
 ```
 
-Per day: add `awk '{print substr($4,2,11), $1}' | sort -u | awk '{print $1}' | uniq -c`. Instagram in-app visitors have "Instagram" in the user agent; Telegram and WhatsApp usually send no referrer, so most real visits show as direct. Check secrets are not served: `curl -s -o /dev/null -w "%{http_code}\n" https://site4site.ir/.env` must give 404.
+Per day: add `awk '{print substr($4,2,11), $1}' | sort -u | awk '{print $1}' | uniq -c`. Instagram in-app visitors have "Instagram" in the user agent; Telegram and WhatsApp usually send no referrer, so most real visits show as direct. Check secrets are not served: `curl -s -o /dev/null -w "%{http_code}\n" https://<main domain>/.env` must give 404.
 
-The admin overview («نمای کلی» → «آمار بازدید سایت») now counts visits by day, page, source and template without the logs.
+The admin overview ("Overview" → "Site visits") now counts visits by day, page, source and template without the logs.
 
 ## After a deploy
 

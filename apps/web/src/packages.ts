@@ -1,9 +1,9 @@
 // The three site packages: the same site, differing only in how long it is supported (support covers
 // changes and fixes, so there is no count of revisions); fast delivery is an extra on any of them.
 // Shared by the pricing page, the order form, the terms and the order views. The keys match
-// SiteOrderTier on the server (STAIRS = پایه, LIFT = حرفه‌ای, BELL = ویژه).
+// SiteOrderTier on the server (STAIRS = basic, LIFT = professional, BELL = premium).
 //
-// Prices are starting prices in million tomans; the final price is agreed on the phone.
+// Prices are starting prices in millions of the shop currency; the final price is agreed on the phone.
 
 import { SITE4SITE_DEPOSIT_PERCENT, SITE4SITE_PACKAGES } from "@rb/schema";
 import type { SiteOrderTier } from "./api";
@@ -35,7 +35,7 @@ export type Package = {
   /** Who it is for, in a few words. */
   kind: string;
   kindEn: string;
-  /** Starting price, million tomans. */
+  /** Starting price, millions of the shop currency. */
   from: number;
   /** Months of support after the site goes live. */
   supportMonths: number;
@@ -57,7 +57,7 @@ export const PACKAGES: Package[] = SITE4SITE_PACKAGES.map((p) => ({ ...p, ...LOO
 
 export const packageOf = (key: SiteOrderTier | null | undefined) => PACKAGES.find((p) => p.key === key) ?? null;
 
-/** "حرفه‌ای · ۳ ماه پشتیبانی · از ۱۸ میلیون" (or in English), with "+ تحویل فوری" when rush. */
+/** "Professional · 3 months of support · from 18 million" (or in English), with "+ rush delivery" when rush. */
 export const packageLabel = (key: SiteOrderTier | null | undefined, rush = false, l: LangTools = tools("fa")) => {
   const p = packageOf(key);
   const { t, num } = l;

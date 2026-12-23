@@ -1,5 +1,5 @@
 // English sample for the architecture & interiors template ("Linea"): its own names, places and wording.
-// The logo is the studio's name in text (the Persian sample's placeholder logo carries the old name).
+// The logo is the studio's name in text (the RTL sample's placeholder logo carries the old name).
 import type { Product, ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";
 import { consultSchedule } from "./arka";

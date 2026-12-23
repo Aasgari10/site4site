@@ -90,7 +90,7 @@ type Meta = {
   features: string[];
 };
 
-/** "برگ (کتاب‌فروشی)" → title «برگ», kind «کتاب‌فروشی»; the category and features come from what the template can do. */
+/** "Barg (bookshop)" → title "Barg", kind "bookshop"; the category and features come from what the template can do. */
 function metaOf(t: TemplateDefinition, tr: T): Meta {
   const m = /^(.*?)\s*\((.*)\)$/.exec(t.name);
   const en = EN_NAME[t.id];

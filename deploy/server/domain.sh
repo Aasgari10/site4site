@@ -3,7 +3,7 @@
 # main one; "www." of it and every other domain given redirect to it (301). Run as root, once the domains'
 # DNS A records point at this server.
 #
-#   domain.sh site4site.ir siteforsite.ir            [EMAIL=you@example.com for expiry notices]
+#   domain.sh example.com example.net            [EMAIL=you@example.com for expiry notices]
 
 set -euo pipefail
 

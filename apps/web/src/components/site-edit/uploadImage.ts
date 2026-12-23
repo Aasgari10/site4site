@@ -33,7 +33,7 @@ async function toJpeg(file: File): Promise<string> {
   }
 }
 
-/** Uploads a picture chosen by the user; throws an Error with a Persian message on failure. */
+/** Uploads a picture chosen by the user; throws an Error with an RTL message on failure. */
 export async function uploadPicture(file: File): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("لطفاً یک فایل تصویری انتخاب کنید.");
   if (file.size > MAX_INPUT_BYTES) throw new Error("حجم تصویر بیشتر از ۱۵ مگابایت است.");

@@ -401,7 +401,7 @@ export const SORTS = (): [string, string][] => [
   ["sale", L("بیشترین تخفیف")],
 ];
 
-/** A whole number typed with Persian or Latin digits and separators. */
+/** A whole number typed with Arabic-Indic or Latin digits and separators. */
 const readAmount = (v?: string) => {
   const d = (v ?? "").replace(/[۰-۹]/g, (x) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(x))).replace(/\D/g, "");
   return d ? Number(d) : undefined;

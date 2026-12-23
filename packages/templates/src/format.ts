@@ -138,15 +138,15 @@ export function formatYearMonth(value: string | undefined, locale: Locale, dateF
   const year = Number(match[1]);
   const month = Number(match[2]);
   if (month < 1 || month > 12) return "";
-  // Mid-month avoids calendar boundary shifts when converting to Jalali.
+  // Mid-month avoids calendar boundary shifts when converting to solar.
   const parts = monthFormatter(locale, dateFormat).formatToParts(new Date(Date.UTC(year, month - 1, 15)));
-  // Compose "month year" explicitly: Intl orders the Persian calendar as "year month".
+  // Compose "month year" explicitly: Intl orders the solar calendar as "year month".
   const monthName = parts.find((p) => p.type === "month")?.value ?? "";
   const yearValue = parts.find((p) => p.type === "year")?.value ?? "";
   return `${monthName} ${yearValue}`.trim();
 }
 
-/** Formats a number with the locale's digits (Persian digits for "fa"). */
+/** Formats a number with the locale's digits (Arabic-Indic digits for "fa"). */
 export function formatNumber(value: number, locale: Locale): string {
   return new Intl.NumberFormat(locale === "fa" ? "fa-IR" : "en-US", { useGrouping: false }).format(value);
 }

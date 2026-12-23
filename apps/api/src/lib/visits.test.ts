@@ -33,5 +33,5 @@ test("crawlers are not people; a visitor key lasts one day", () => {
   const a = visitorKey("2026-12-14", "1.2.3.4", CHROME, "s");
   assert.equal(a, visitorKey("2026-12-14", "1.2.3.4", CHROME, "s"));
   assert.notEqual(a, visitorKey("2026-12-15", "1.2.3.4", CHROME, "s"));
-  assert.equal(tehranDay(Date.UTC(2026, 11, 13, 21, 0)), "2026-12-14"); // 00:30 in Tehran
+  assert.equal(tehranDay(Date.UTC(2026, 11, 13, 21, 0)), "2026-12-14"); // 00:30 local time
 });

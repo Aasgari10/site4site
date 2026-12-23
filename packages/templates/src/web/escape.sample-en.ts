@@ -1,4 +1,4 @@
-// English sample for the escape-room template ("Bolthole"). Same structure and images as the Persian
+// English sample for the escape-room template ("Bolthole"). Same structure and images as the RTL
 // sample, with its own names and wording — not a translation line by line.
 import type { Product, ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";

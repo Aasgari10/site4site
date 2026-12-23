@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
-// "Kafe": a cafe site, in Persian. Dark hero slider with a round
+// "Kafe": a cafe site, in RTL. Dark hero slider with a round
 // badge, the cafe's offer, three stories, a badge band, numbers, favourites from the menu, a photo
 // gallery, partner logos, a call to contact and a dark footer; pages: menu (the page the printed QR
 // code opens), about us, what we offer, contact. The menu is for reading; the categories the owner
@@ -808,7 +808,7 @@ function Contact(view: View) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function kafeSample(locale: ResumeData["locale"]): ResumeData {
   if (locale === "en") return toDollars(kafeSampleEn());

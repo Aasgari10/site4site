@@ -55,7 +55,7 @@ function draftFromParams(params: URLSearchParams, lang: Lang) {
   const color = HEX.test(requested) ? requested : PRIMARY_SWATCHES[0].value;
   const base = defaultTheme(site?.id ?? DEFAULT_PORTFOLIO_TEMPLATE_ID, lang);
   return {
-    // A site starts with its template's short name ("بوتیک", not "سایت با قالب بوتیک (فروشگاه)").
+    // A site starts with its template's short name ("Boutique", not "A site with the Boutique template (shop)").
     // in English, the name of the template's English sample ("Bolthole")
     title: site ? (lang === "en" && site.sample?.("en").basics.fullName) || site.name.replace(/\s*\(.*\)\s*$/, "") : `رزومه با قالب ${pdf.name}`,
     theme: { ...base, pdfTemplateId: pdf.id, colors: { ...base.colors, primary: color } } satisfies Theme,

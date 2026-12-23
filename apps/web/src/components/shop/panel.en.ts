@@ -1,5 +1,5 @@
-// English for the template manager (texts wrapped in P() / Pf()). Written to match each Persian text's
-// meaning, not word for word; a few Persian sentences are built from pieces, and their English follows them.
+// English for the template manager (texts wrapped in P() / Pf()). Written to match each right-to-left text's
+// meaning, not word for word; a few RTL sentences are built from pieces, and their English follows them.
 export const PANEL_EN: Record<string, string> = {
  "مریم احمدی": "Emily Davis",
  "سفارشم خیلی زود رسید و دقیقاً همانی بود که در عکس دیدم. حتماً دوباره خرید می‌کنم.": "My order came really fast and was exactly what I saw in the photo. I'll definitely order again.",

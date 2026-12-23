@@ -1,11 +1,11 @@
 # site4site
 
-site4site.ir sells ready-made business websites. A visitor tries a template (with a working admin panel) in the browser, then orders it; the owner (Ali) personalises and publishes it.
+The project sells ready-made business websites. A visitor tries a template (with a working admin panel) in the browser, then orders it; the owner (Ali) personalises and publishes it.
 
 ## Working with Ali
 
-- **Reply in Persian.** Short progress notes during long work; answer a question asked mid-work right away, before going on.
-- **Don't start until told.** «یادداشت کن» or «فقط نظر» means note it / give an opinion only. Start on «شروع», «انجام بده», «بساز».
+- **Reply in the language Ali writes in.** Short progress notes during long work; answer a question asked mid-work right away, before going on.
+- **Don't start until told.** "Note it" or "just an opinion" means note it / give an opinion only. Start on "start", "do it", "build".
 - **Commands:** each shell command in its own ```bash block. For anything on the server, give the SSH connect command first (ask for the address; it is not kept in this public repo). Never ask for, or echo, passwords or private keys.
 - Give an honest opinion when asked, including "this won't work well" — then the better alternative.
 - He follows the work on a phone: send finished files (videos, images, audio) with the file tool and give their full path.
@@ -35,7 +35,7 @@ site4site.ir sells ready-made business websites. A visitor tries a template (wit
 
 - Check changes in a real browser (Playwright, desktop 1440×900 and phone 390×844) before shipping UI; template CSS must not leak from the app (`.center`, `.small` are scoped with `:not(.w-page *)`).
 - The template guide (`TryTour.tsx`) and the panel guide point at real buttons by class (`.ws-try-manage`, `.ws-edit-bar`, `.ws-show-m`, `.shm-tabs`, `.shm-head-acts`): keep those classes when changing the bars.
-- Public texts must stay true: the template count in page texts ("بیش از ۲۵") is computed from the templates on the server.
+- Public texts must stay true: the template count in page texts ("more than 25") is computed from the templates on the server.
 - Visit numbers (`/api/visits`, admin overview) count once per visitor, page and day, and leave out bots and admins.
 
 ## Skills

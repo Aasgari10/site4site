@@ -30,7 +30,7 @@ import { PaymentResult } from "./pages/PaymentResult";
 import { PdfEditor } from "./pages/PdfEditor";
 import { PrintResume } from "./pages/PrintResume";
 
-/** The public site4site pages and a template being tried follow the visitor's language; everything else (editor, panels, admin) is Persian. */
+/** The public site4site pages and a template being tried follow the visitor's language; everything else (editor, panels, admin) is RTL. */
 const PUBLIC_PAGES = /^\/(templates|about|pricing|support|contact|terms|blog(\/[^/]+)?|login|account(\/(orders|tickets|profile))?|resumes\/new)?\/?$/;
 
 export function App() {
@@ -86,7 +86,7 @@ function AppRoutes() {
     );
   }
 
-  // A short address for sharing (site4site.ir/escape): the server redirects it; this covers development.
+  // A short address for sharing (the main domain/escape): the server redirects it; this covers development.
   const short = shortLinkTarget(pathname);
   if (short) return <Navigate to={short} replace />;
 

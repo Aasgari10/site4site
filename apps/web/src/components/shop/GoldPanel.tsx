@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { formatToman, goldQuote, withGoldPrice, type GoldRate, type Product, type Shop } from "@rb/schema";
 import { Field, MoneyInput, showNumber } from "./fields";
 
-/** Reads a number with Persian or Latin digits and a decimal point (۲٫۳۵ or 2.35); empty stays empty. */
+/** Reads a number with Arabic-Indic or Latin digits and a decimal point (e.g. 2.35); empty stays empty. */
 export function readDecimal(text: string): number | undefined {
   const t = text
     .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))

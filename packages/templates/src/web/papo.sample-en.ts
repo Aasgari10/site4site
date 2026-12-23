@@ -1,5 +1,5 @@
 // English sample for the pet-shop template ("Wagwell"): its own names and wording. The logo is the
-// shop's name in text (the Persian sample's placeholder logo carries the old name).
+// shop's name in text (the RTL sample's placeholder logo carries the old name).
 import type { Product, ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";
 import { petSchedule } from "./papo";

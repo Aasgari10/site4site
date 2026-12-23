@@ -5,7 +5,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 
 export const settingsSchema = z.object({
-  /** Tokens each user may spend on the AI assistant per day (Tehran time). */
+  /** Tokens each user may spend on the AI assistant per day (local time). */
   aiDailyTokenLimit: z.number().int().min(0).max(10_000_000),
   /** Whether customers may open new support tickets (tickets already open carry on either way). */
   ticketsEnabled: z.boolean(),
@@ -39,7 +39,7 @@ export async function updateSettings(patch: Partial<Settings>): Promise<Settings
   return getSettings();
 }
 
-/** Start of the current day in Tehran (UTC+03:30, no daylight saving since 2022). */
+/** Start of the current local day (UTC+03:30, no daylight saving since 2022). */
 export function startOfTehranDay(now = Date.now()): Date {
   const offset = 3.5 * 60 * 60 * 1000;
   const day = 24 * 60 * 60 * 1000;

@@ -87,7 +87,7 @@ const TICKETS_FA: Script[] = [
   { subject: "پرداخت در محل", talk: ["سلام، امکان پرداخت در محل دارید؟"] },
   { subject: "خرید عمده", talk: ["سلام، برای خرید ۲۰ عدد {product} برای دفتر شرکت تخفیف دارید؟"] },
 ];
-// Sample pools in the panel's language (the Persian texts above, looked up in panel.en.ts in English).
+// Sample pools in the panel's language (the RTL texts above, looked up in panel.en.ts in English).
 const FIRST = () => FIRST_FA.map(P);
 const LAST = () => LAST_FA.map(P);
 const NOTES = () => NOTES_FA.map(P);

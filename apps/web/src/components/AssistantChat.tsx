@@ -1,4 +1,4 @@
-// Chat that changes the site from a Persian sentence: its look, and where the template allows,
+// Chat that changes the site from a plain sentence: its look, and where the template allows,
 // which pages and sections it shows and which items it has. Changes apply to the preview
 // immediately and are saved by the editor's autosave; each change can be undone.
 

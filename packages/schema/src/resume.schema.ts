@@ -40,7 +40,7 @@ function buildResumeSchemas(strict: boolean) {
 
   const optionalUrl = url().optional().or(z.literal(""));
 
-  // Gregorian "YYYY-MM". Templates convert to Jalali for display when needed.
+  // Gregorian "YYYY-MM". Templates convert to solar for display when needed.
   const yearMonth = z
     .string()
     .regex(strict ? YEAR_MONTH : YEAR_MONTH_OR_EMPTY, "فرمت تاریخ باید YYYY-MM باشد");
@@ -89,11 +89,11 @@ function buildResumeSchemas(strict: boolean) {
     location: z.string().max(100).optional(),
     summary: z.string().max(1500).optional(), // "about me" paragraph
     links: z.array(link).max(10).default([]),
-    // Details many Iranian employers expect on a printed resume. Shown on PDF templates only,
+    // Details many local employers expect on a printed resume. Shown on PDF templates only,
     // never on the public website.
     personal: z
       .object({
-        birthDate: z.string().regex(/^\d{4}\/\d{2}\/\d{2}$/).optional().or(z.literal("")), // Jalali YYYY/MM/DD
+        birthDate: z.string().regex(/^\d{4}\/\d{2}\/\d{2}$/).optional().or(z.literal("")), // solar YYYY/MM/DD
         gender: z.enum(["male", "female"]).optional(),
         marital: z.enum(["single", "married"]).optional(),
         military: z.enum(["done", "exempt", "serving", "student", "none"]).optional(),
@@ -201,7 +201,7 @@ function buildResumeSchemas(strict: boolean) {
   });
   const clientLogo = z.object({ id, name: z.string().max(80), image: optionalUrl.default(""), text: z.string().max(200).optional() }); // text: a line under the name (some shop templates)
 
-  // Online shop (shop templates). Prices are whole tomans. Shown by shop templates only.
+  // Online shop (shop templates). Prices are whole units of the shop currency. Shown by shop templates only.
   const price = z.number().int().min(0).max(10_000_000_000);
   // sell: a menu site (cafe) sells this category online (cart and checkout); the rest of the menu is for reading.
   // text: a description some templates show (a salon's service page).
@@ -216,13 +216,13 @@ function buildResumeSchemas(strict: boolean) {
     description: z.string().max(3000).optional(),
     sizes: z.array(z.string().max(20)).max(12).optional(), // e.g. S, M, L or 38, 40
     stock: z.number().int().min(0).max(100000).optional(), // left out: not tracked; 0: sold out
-    badge: z.string().max(20).optional(), // small label on the picture, e.g. "حراج" or "جدید"
+    badge: z.string().max(20).optional(), // small label on the picture, e.g. "Sale" or "New"
     featured: z.boolean().optional(), // shown in the home page's "newest trends" list
     seoTitle: z.string().max(70).optional(), // the product page's title in search results
     seoDescription: z.string().max(160).optional(), // and its description there
     hidden: z.boolean().optional(), // kept in the panel but not shown on the site
     specs: z.array(z.object({ label: z.string().max(40), value: z.string().max(80) })).max(12).optional(), // e.g. brand, weight, size
-    optionLabel: z.string().max(30).optional(), // what the "sizes" choices are called, e.g. "رنگ" or "حافظه"
+    optionLabel: z.string().max(30).optional(), // what the "sizes" choices are called, e.g. "Colour" or "Storage"
     saleEndsAt: z.string().max(40).optional(), // ISO date; the sale price shows a countdown until then
     // Choices such as colour and size (at most two), and the combinations with their own price/stock.
     options: z
@@ -384,7 +384,7 @@ function buildResumeSchemas(strict: boolean) {
     paymentNote: z.string().max(600).optional(), // how to pay for now (card-to-card, on delivery…)
     // Paid extras a guest can add to a stay (breakfast, airport transfer…), priced per stay, per night or per guest.
     extras: z.array(z.object({ id, title: z.string().max(60), price, per: z.enum(["stay", "night", "guest"]).default("stay"), hidden: z.boolean().optional() })).max(12).optional(),
-    // The day's gold rate (tomans per gram of 18 karat), the seller's profit and the tax on wage and profit, in percent.
+    // The day's gold rate (the shop currency per gram of 18 karat), the seller's profit and the tax on wage and profit, in percent.
     goldRate: z.object({ rate: price, profit: z.number().min(0).max(50).default(7), tax: z.number().min(0).max(30).default(10), updatedAt: z.string().max(40).optional() }).optional(),
     // Online booking: working days and hours, appointment length, places at a time, days off.
     schedule: scheduleSchema.optional(),
@@ -450,9 +450,9 @@ function buildResumeSchemas(strict: boolean) {
     bandText: z.string().max(200).optional(),
     address: z.string().max(200).optional(),
     contactNote: z.string().max(500).optional(),
-    mapUrl: optionalUrl, // a map link (Google Maps, Neshan, Balad) for directions
+    mapUrl: optionalUrl, // a map link (Google Maps, a local map app) for directions
     shop: shop.optional(),
-    // Search engines: set in the site's panel ("سئو"); anything empty is made from the content.
+    // Search engines: set in the site's panel ("SEO"); anything empty is made from the content.
     seo: z
       .object({
         title: z.string().max(70).optional(), // the home page's title in search results

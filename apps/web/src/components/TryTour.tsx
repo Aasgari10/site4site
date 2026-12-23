@@ -1,6 +1,6 @@
 // The short guide shown when a visitor opens a template to try: a see-through dark layer over the page
 // with the button being explained left clear, and a card beside it. It comes back on every visit unless
-// the visitor ticks "don't show again" (kept in this browser). On phones some buttons sit in the «ابزارها»
+// the visitor ticks "don't show again" (kept in this browser). On phones some buttons sit in the "Tools"
 // menu, so the guide opens that menu for the steps that point into it.
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
@@ -28,14 +28,14 @@ function turnOff(key: string) {
 export type Step = {
   /** CSS selector of the button to leave clear; none for a card in the middle of the screen. */
   target?: string;
-  /** The step points into the phone's «ابزارها» menu, which is opened for it. */
+  /** The step points into the phone's "Tools" menu, which is opened for it. */
   inTools?: boolean;
   title: string;
   text: string;
 };
 
 type Props = {
-  /** What a visitor can do on this kind of site, for the first card ("یک سانس رزرو کنید"). */
+  /** What a visitor can do on this kind of site, for the first card ("Book a session"). */
   firstTry: string;
   /** What the manager panel holds on this kind of site. */
   manages: string;
@@ -46,7 +46,7 @@ type Props = {
 
 type TourProps = {
   steps: Step[];
-  /** The localStorage key that «دیگر نمایش نده» sets. */
+  /** The localStorage key that "Don't show again" sets. */
   offKey: string;
   label: string;
   /** Open or close the phone tools menu, for steps marked inTools. */

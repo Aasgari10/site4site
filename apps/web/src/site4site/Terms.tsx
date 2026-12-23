@@ -1,5 +1,5 @@
 // Terms and refunds: how ordering, paying, the preview and the deposit refund work. Linked from the footer,
-// the pricing page and the order form; e-Namad also asks for such a page.
+// the pricing page and the order form; trust badge also asks for such a page.
 
 import { usePublicPageMeta } from "../lib/meta";
 import { Link } from "react-router-dom";

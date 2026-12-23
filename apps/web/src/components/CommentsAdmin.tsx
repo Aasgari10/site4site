@@ -8,7 +8,7 @@ import { formatDate } from "../format";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
-/** What a comment is about: "قالب: …" or "بلاگ: …". */
+/** What a comment is about: "Template: …" or "Blog: …". */
 function subjectName(id: string, posts: Map<string, string>): string {
   if (id.startsWith("blog:")) return `بلاگ: ${posts.get(id.slice(5)) ?? "نوشته‌ی حذف‌شده"}`;
   try {

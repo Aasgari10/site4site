@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { uploadPicture } from "../site-edit/uploadImage";
 import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
-/** Reads a whole number typed with Persian or Latin digits and separators; empty stays empty. */
+/** Reads a whole number typed with Arabic-Indic or Latin digits and separators; empty stays empty. */
 export function readNumber(text: string): number | undefined {
   const digits = text.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^\d]/g, "");
   return digits ? Math.min(Number(digits), 10_000_000_000) : undefined;

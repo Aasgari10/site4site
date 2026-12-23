@@ -1,4 +1,4 @@
-// AI appearance assistant: turns a Persian request into a validated theme change.
+// AI appearance assistant: turns a plain-language request into a validated theme change.
 
 import { Router } from "express";
 import { z } from "zod";

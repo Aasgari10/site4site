@@ -1,8 +1,8 @@
-// English samples price in US dollars: their shop's amounts, written in tomans like the Persian ones, are
+// English samples price in US dollars: their shop's amounts, written in the shop currency like the RTL ones, are
 // converted at one rate and rounded to whole dollars.
 import type { ResumeData } from "@rb/schema";
 
-const RATE = 50_000; // tomans per dollar, for sample prices only
+const RATE = 50_000; // the shop currency per dollar, for sample prices only
 const MONEY = new Set(["price", "salePrice", "shippingFee", "freeShippingFrom", "maxDiscount", "minTotal", "amount"]);
 const usd = (n: number) => (n > 0 ? Math.max(1, Math.round(n / RATE)) : n);
 

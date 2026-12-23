@@ -713,7 +713,7 @@ function BottomNav({ link, page, visitor, shop }: View) {
 
 /* ───────────── Home ───────────── */
 
-/** The wavy round badge of the hero ("۱۵٪ تخفیف"). */
+/** The wavy round badge of the hero ("15% off"). */
 function Badge({ text, path, editing }: { text?: string; path: string; editing: boolean }) {
   return (
     <Opt value={text} editing={editing} edit={ed(path, "text", L("متن نشان گرد اسلایدر"))}>
@@ -795,7 +795,7 @@ function Hero({ view }: { view: View }) {
   );
 }
 
-/** The moving band of numbers ("۱۵٬۲۵۴ عنوان کتاب ✱ ۱٬۲۵۸ نویسنده …"), repeated so it never ends. */
+/** The moving band of numbers ("15,254 titles ✱ 1,258 authors …"), repeated so it never ends. */
 function Ticker({ view }: { view: View }) {
   const stats = (view.shop.stats ?? []).filter((s) => s.value.trim() || s.label.trim());
   if (!stats.length) return null;
@@ -2087,7 +2087,7 @@ function Thanks(view: View) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function bargSample(locale: ResumeData["locale"]): ResumeData {
   if (locale === "en") return toDollars(bargSampleEn());
@@ -2865,7 +2865,7 @@ ${[1, 2, 3, 4, 5].map((n) => `.brg-dot:nth-of-type(${n}):checked ~ .brg-dots lab
   .brg-books > *, .brg-cats > *, .brg-grid > * { animation: brg-up linear both; animation-timeline: view(); animation-range: entry 0% cover 18%; }
 } }
 @keyframes brg-up { from { opacity: 0; transform: translateY(36px); } }
-/* "end" is the left side in Persian: the books slide in from there. */
+/* "end" is the left side in RTL: the books slide in from there. */
 @keyframes brg-from-end { from { opacity: 0; transform: translateX(-60px); } }
 @keyframes brg-zoom { from { transform: scale(1.12); } }
 .brg-main > :first-child:not(.brg-hero) { animation: brg-up .8s cubic-bezier(.2, .7, .2, 1) both; }

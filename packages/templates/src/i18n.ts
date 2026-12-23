@@ -1,6 +1,6 @@
-// Templates in English. A template's fixed texts are written in Persian and passed through L(); when the
+// Templates in English. A template's fixed texts are written in RTL and passed through L(); when the
 // site's locale is English, L returns the template's own English for that text (each template registers a
-// dictionary), so the Persian source stays the one place the text is edited. Sentences with values in them
+// dictionary), so the RTL source stays the one place the text is edited. Sentences with values in them
 // use Lf("… {0} … {1}", a, b), so English can put the values where English needs them.
 // The locale is set by the template at the top of its render (useTemplateLang); one template renders at a
 // time, on the server and in the browser alike.
@@ -27,7 +27,7 @@ export function useTemplateLang(locale: Locale, english: Record<string, string> 
 export const templateLocale = () => current;
 
 const missing = new Set<string>();
-/** Persian texts with no English yet (for the coverage test). */
+/** RTL texts with no English yet (for the coverage test). */
 export const missingEnglish = () => [...missing];
 
 /** The text in the template's language. */
@@ -46,7 +46,7 @@ export function Lf(fa: string, ...values: (string | number)[]): string {
   return L(fa).replace(/\{(\d+)\}/g, (_, i) => String(values[Number(i)] ?? ""));
 }
 
-/** Digits in the template's language (Persian digits for Persian, Latin for English). */
+/** Digits in the template's language (Arabic-Indic digits for RTL, Latin for English). */
 export function digits(v: string | number): string {
   const s = String(v);
   return current === "fa" ? s.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!) : s.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));

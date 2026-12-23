@@ -179,7 +179,7 @@ model ShopOrder {
   postalCode   String?
   note         String?
   items        Json // [{ id, name, size, qty, unit, total }]
-  subtotal     Int // tomans
+  subtotal     Int // the shop currency
   discount     Int             @default(0) // taken off by a discount code
   couponCode   String?
   shipping     Int
@@ -201,7 +201,7 @@ model ShopCustomer {
   id           String    @id @default(cuid())
   siteId       String
   name         String
-  phone        String // Iranian mobile number, the login name
+  phone        String // mobile number, the login name
   passwordHash String
   addresses    Json      @default("[]") // [{ id, title, city, address, postalCode }]
   createdAt    DateTime  @default(now())
@@ -496,7 +496,7 @@ model SiteOrder {
   @@index([status, createdAt])
 }
 
-// The packages of the pricing page, by how much is built: STAIRS = پایه, LIFT = حرفه‌ای, BELL = ویژه.
+// The packages of the pricing page, by how much is built: STAIRS = basic, LIFT = professional, BELL = premium.
 // (The keys are from an earlier version, when packages differed only in how soon work started.)
 enum SiteOrderTier {
   STAIRS
@@ -616,7 +616,7 @@ model BlogPost {
 // of the address, browser and day (with the server secret), so nobody can be traced across days.
 model SiteVisit {
   id        String   @id @default(cuid())
-  day       String // Tehran calendar day, YYYY-MM-DD
+  day       String // local calendar day, YYYY-MM-DD
   visitor   String // hash, see above
   path      String // the page ("/", "/templates", "/blog/…") or "/try/<template id>"
   source    String // instagram | google | telegram | whatsapp | facebook | other | direct

@@ -199,7 +199,7 @@ function ProductCard({ view, p, i = 0 }: { view: GView; p: Product; i?: number }
   );
 }
 
-/** Time left of a sale, as "۲ روز و ۵ ساعت" (or minutes in its last hour). */
+/** Time left of a sale, as "2 days and 5 hours" (or minutes in its last hour). */
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
@@ -282,7 +282,7 @@ function Banner({ view, title, trail, note }: { view: GView; title: string; trai
   );
 }
 
-/** The small gold line above section headings («ساخته‌شده با عشق»); one text for every section. */
+/** The small gold line above section headings ("Made with love"); one text for every section. */
 function Kicker({ shop, editing }: { shop: Shop; editing: boolean }) {
   return (
     <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "خط کوچک بالای تیترها")}>
@@ -739,7 +739,7 @@ function MessageForm({ view }: { view: GView }) {
 
 /**
  * An OpenStreetMap view around the position in a map link: Google Maps ("@35.7,51.4" or "q=35.7,51.4"),
- * OpenStreetMap ("mlat=…&mlon=…"), Neshan or Balad ("35.7,51.4" in the address). None: no map.
+ * OpenStreetMap ("mlat=…&mlon=…"), a local map app ("35.7,51.4" in the address). None: no map.
  */
 export function mapEmbed(url: string | undefined): string | undefined {
   if (!url) return undefined;

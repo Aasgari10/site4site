@@ -1,5 +1,5 @@
 // English sample for the supermarket template ("Basketly"): its own names and wording. The logo is the
-// shop name in text (the Persian sample's logo image carries the old name).
+// shop name in text (the RTL sample's logo image carries the old name).
 import type { Product, ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";
 

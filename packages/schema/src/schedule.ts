@@ -1,6 +1,6 @@
 // Online booking rules shared by the booking templates (which days and times to offer), the API
 // (which requests to accept) and the panel (where the owner sets them), so all three agree.
-// Days are "yyyy-mm-dd" in Tehran time; times "hh:mm".
+// Days are "yyyy-mm-dd" local time; times "hh:mm".
 
 import { z } from "zod";
 
@@ -50,12 +50,12 @@ export function scheduleFor(s: Schedule, own?: { days?: number[]; start?: string
   };
 }
 
-/** Today in Tehran, as "yyyy-mm-dd" (bookings follow the clinic's clock, not the server's). */
+/** Today in local time, as "yyyy-mm-dd" (bookings follow the clinic's clock, not the server's). */
 export function todayTehran(now = new Date()): string {
   const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tehran", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   return parts; // en-CA formats as yyyy-mm-dd
 }
-/** The time now in Tehran, as minutes after midnight. */
+/** The local time now, as minutes after midnight. */
 function nowMinutesTehran(now = new Date()): number {
   const [h, m] = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tehran", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(now).split(":").map(Number);
   return h! * 60 + m!;
@@ -191,7 +191,7 @@ export const stayNights = (n?: number | null) => Math.min(30, Math.max(1, Math.f
 export const stayDays = (checkIn: string, nights: number) => Array.from({ length: stayNights(nights) }, (_, k) => addDay(checkIn, k));
 /** Whole days from one "yyyy-mm-dd" to another. */
 export const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86400000);
-/** Nights of Wednesday and Thursday: the Iranian weekend, often priced higher. */
+/** Nights of Wednesday and Thursday: the local weekend, often priced higher. */
 export const isWeekendNight = (day: string) => [3, 4].includes(weekdayOf(day));
 
 /** A night can be booked: inside the booking window, on an open weekday and not a day off. */

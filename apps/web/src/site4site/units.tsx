@@ -8,7 +8,7 @@ export type UnitKey = "templates" | "pricing" | "about" | "blog" | "support" | "
 
 export type Unit = {
   key: UnitKey;
-  /** Persian and English names. */
+  /** RTL and English names. */
   label: string;
   en: string;
   path: string;
@@ -59,9 +59,9 @@ export function Icon({ name }: { name: IconName }) {
 export const CONTACT = SITE4SITE_CONTACT;
 
 /**
- * Trust badges shown in the footer (e-Namad, Samandehi, …). Empty until the real badges are issued: each
+ * Trust badges shown in the footer (national e-commerce badges and the like). Empty until the real badges are issued: each
  * needs the picture and the verification link the issuer gives, e.g.
- * { label: "نماد اعتماد الکترونیکی", img: "https://…/logo.png", href: "https://trustseal.enamad.ir/?id=…" }.
+ * { label: "Trust badge", img: "https://…/logo.png", href: "https://trust.example.com/?id=…" }.
  */
 export const TRUST_BADGES: { label: string; img: string; href: string }[] = [];
 
@@ -135,5 +135,5 @@ export const unitByKey = (key: UnitKey): Unit => UNITS.find((u) => u.key === key
 
 /** A unit's name in the current language. */
 export const unitName = (u: Unit, t: T) => t(u.en, u.label);
-/** The words on a unit's brass plate: "Unit 12" / "واحد ۱۲". */
+/** The words on a unit's brass plate: "Unit 12" in either language. */
 export const unitPlate = (u: Unit, t: T, num: (n: number) => string) => `${t("Unit", "واحد")} ${num(u.no)}`;

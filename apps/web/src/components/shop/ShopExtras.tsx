@@ -38,7 +38,7 @@ function Order({ k, count, onMove }: { k: number; count: number; onMove: (by: -1
 }
 
 export function Extras({ data, onData, shop, setShop, menu, sections: given = { perks: "✨ ویژگی‌های فروشگاه", brands: "🏷 برندهای محبوب", trust: "💳 آرم‌های پایین صفحه" } }: Props) {
-  // headings come from the template (in Persian) and are shown in the panel's language
+  // headings come from the template (in RTL) and are shown in the panel's language
   const sections = Object.fromEntries(Object.entries(given).map(([k, v]) => [k, v && P(v)])) as Sections;
   const stats = shop.stats ?? [];
   const saveStats = (next: Stat[]) => setShop({ stats: next.length ? next : undefined });

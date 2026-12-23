@@ -1,6 +1,6 @@
 /** @jsxRuntime automatic @jsxImportSource react */
 // Pinned per file: this package is compiled by different tools (Vite, tsx, tsup).
-// "Tanin": a recording studio, in Persian. A transparent menu over
+// "Tanin": a recording studio, in RTL. A transparent menu over
 // a full-screen hero with the latest song; records, client logos, a studio band cut in bars, features,
 // a strip of services whose picture follows the hovered one, studio tabs, artists, a booking band,
 // reviews and news. Pages: about, services, studios, booking (each studio rented by the hour, from the
@@ -87,7 +87,7 @@ export function TaninSite(props: TemplateProps) {
 
 /* ───────────── Small pieces ───────────── */
 
-/** A page title in two words (the second coloured): Persian and English word order differ. */
+/** A page title in two words (the second coloured): RTL and English word order differ. */
 const two = (fa: [string, string], en: [string, string]): [string, string] => (templateLocale() === "fa" ? fa : en);
 const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US", { useGrouping: false }).format(n);
 const faDigits = (v: string) => (templateLocale() === "fa" ? v.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!) : v);
@@ -104,7 +104,7 @@ const Para = ({ text }: { text?: string }) => (
       ))}
   </>
 );
-/** A heading where a word written between stars sits on a painted brush stroke: "صدایت را *اوج* بده". */
+/** A heading where a word written between stars sits on a painted brush stroke: "Let your voice *soar*". */
 function Brush({ text }: { text?: string }) {
   // A line break in the text starts a new line of the heading.
   return (
@@ -131,7 +131,7 @@ function Brush({ text }: { text?: string }) {
     </>
   );
 }
-/** "استودیو ۱ - ضبط": the part after the dash in the accent color. */
+/** "Studio 1 - Recording": the part after the dash in the accent color. */
 function SplitName({ name }: { name: string }) {
   const [a, b] = name.split(/\s+-\s+/, 2);
   return (
@@ -1657,7 +1657,7 @@ function Contact(view: View) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function taninSample(locale: ResumeData["locale"]): ResumeData {
   if (locale === "en") return toDollars(taninSampleEn());
@@ -2311,7 +2311,7 @@ const css = /* css */ `
 }
 @keyframes tn-up { from { opacity: 0; transform: translateY(40px); } }
 @keyframes tn-drop { from { opacity: 0; transform: translateY(-12px); } }
-/* "start" is the right side in Persian: the element comes in from where the line begins. */
+/* "start" is the right side in RTL: the element comes in from where the line begins. */
 @keyframes tn-from-start { from { opacity: 0; transform: translateX(60px); } }
 @keyframes tn-from-end { from { opacity: 0; transform: translateX(-60px); } }
 @keyframes tn-zoom { from { transform: scale(1.12); } }

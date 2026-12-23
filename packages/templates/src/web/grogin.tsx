@@ -209,7 +209,7 @@ function Price({ view, p }: { view: View; p: Product }) {
   );
 }
 
-/** The small label under the picture («ارگانیک», «منجمد»…): blue for cold goods, green for the rest. */
+/** The small label under the picture ("Organic", "Frozen"…): blue for cold goods, green for the rest. */
 function Chip({ text }: { text?: string }) {
   if (!text) return null;
   const cold = /منجمد|یخ|سرد|cold|frozen/i.test(text);
@@ -1896,7 +1896,7 @@ function Thanks(view: View) {
   );
 }
 
-/* ───────────── Example content (in Persian) ───────────── */
+/* ───────────── Example content (in RTL) ───────────── */
 
 export function groginSample(locale: ResumeData["locale"]): ResumeData {
   if (locale === "en") return toDollars(groginSampleEn());

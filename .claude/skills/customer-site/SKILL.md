@@ -5,7 +5,7 @@ description: Turn a customer's order into their own live site — personalise a 
 
 # A customer's site
 
-Read the order in the admin («سفارش‌های سایت»): template, package (پایه / حرفه‌ای / ویژه = 1 / 3 / 6 months of support), contact. Prices and the deposit rule are in `packages/schema/src/site4site.ts`; the price is agreed on the phone, 30% deposit by card transfer, the card number only ever given by Ali on the phone.
+Read the order in the admin ("Site orders"): template, package (basic / professional / premium = 1 / 3 / 6 months of support), contact. Prices and the deposit rule are in `packages/schema/src/site4site.ts`; the price is agreed on the phone, 30% deposit by card transfer, the card number only ever given by Ali on the phone.
 
 ## Steps
 
