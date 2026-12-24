@@ -8,6 +8,7 @@
 // Published pages run without scripts: menus are <details>, the slider and tabs use radios, and
 // the gentle motion is CSS only (switched off for visitors who ask for less motion).
 
+import { L } from "../i18n";
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, priceCart, unitPrice, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -1553,7 +1554,7 @@ function Checkout(view: View) {
           </label>
           <label>
             شماره‌ی موبایل *
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
             شهر

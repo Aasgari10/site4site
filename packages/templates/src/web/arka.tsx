@@ -650,7 +650,7 @@ function LoginPopup({ view }: { view: View }) {
               <span>
                 {L("شماره‌ی موبایل")} <i>*</i>
               </span>
-              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               <span>
@@ -680,7 +680,7 @@ function LoginPopup({ view }: { view: View }) {
               <span>
                 {L("شماره‌ی موبایل")} <i>*</i>
               </span>
-              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               <span>

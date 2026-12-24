@@ -909,7 +909,7 @@ function FilmPage({ id, ...view }: View & { id: string }) {
                   </label>
                   <label>
                     {L("شماره‌ی موبایل (نمایش داده نمی‌شود)")}
-                    <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+                    <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
                   </label>
                   <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" style={{ position: "absolute", width: 1, height: 1, opacity: 0, pointerEvents: "none" }} />
                 </div>

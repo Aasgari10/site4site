@@ -13,7 +13,7 @@ import { ZoomOpen } from "./zoom";
 import { L, Lf, templateLocale } from "../i18n";
 import { AccountPage, CouponBox, OptionPicker, Reviews, SORTS, SpecsTable, Stars, filterProducts, hasChoices, onSale, percentOff } from "./shopkit";
 
-export type ShopView = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolean; page: string; visitor: Visitor };
+export type ShopView = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolean; page: string; visitor: Visitor; shopTitle?: string; shopText?: string };
 
 const live = (shop: Shop | undefined) => (shop?.products ?? []).filter((p) => !p.hidden && !p.trashed && p.name.trim());
 /** Categories sold online. */
@@ -142,7 +142,7 @@ export function ShopList(view: ShopView & { categoryId?: string }) {
   const sort = SORTS().find(([k]) => k === (q.sort ?? "new")) ?? SORTS()[0]!;
   return (
     <section className="kf-wrap kf-inner">
-      <Heading title={cat?.name ?? L("فروشگاه قهوه")} text={L("دانه‌ی تازه‌برشته و هر آنچه برای یک قهوه‌ی خوب در خانه لازم دارید.")} />
+      <Heading title={cat?.name ?? view.shopTitle ?? L("فروشگاه قهوه")} text={view.shopText ?? L("دانه‌ی تازه‌برشته و هر آنچه برای یک قهوه‌ی خوب در خانه لازم دارید.")} />
       {cats.length > 1 && (
         <nav className="kf-scats">
           <PageLink to="/shop" link={link} current={!cat}>
@@ -400,7 +400,7 @@ export function CheckoutView(view: ShopView) {
           </label>
           <label>
             {L("شماره‌ی موبایل *")}
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
             {L("شهر")}

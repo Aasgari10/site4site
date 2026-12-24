@@ -737,7 +737,7 @@ function LoginPopup({ view }: { view: View }) {
               <span>
                 {L("شماره‌ی موبایل")} <i>*</i>
               </span>
-              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               <span>
@@ -767,7 +767,7 @@ function LoginPopup({ view }: { view: View }) {
               <span>
                 {L("شماره‌ی موبایل")} <i>*</i>
               </span>
-              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               <span>
@@ -1647,7 +1647,7 @@ function Checkout(view: View) {
           </label>
           <label>
             {L("شماره‌ی موبایل *")}
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
             {L("شهر")}
@@ -2583,7 +2583,7 @@ function ClassPage(view: View & { id: string }) {
                     </label>
                     <label>
                       <span>{L("شماره‌ی موبایل")}</span>
-                      <input name="phone" required inputMode="tel" dir="ltr" maxLength={20} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={visitor.customer?.phone} />
+                      <input name="phone" required inputMode="tel" dir="ltr" maxLength={20} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={visitor.customer?.phone} />
                     </label>
                     <label className="full">
                       <span>{L("توضیحات (اختیاری)")}</span>

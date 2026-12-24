@@ -9,6 +9,7 @@
 // The page works without scripts: cart and wishlist buttons are small forms the server answers,
 // the gallery and the product tabs are radio buttons, menus are details elements.
 
+import { L } from "../i18n";
 import type { CSSProperties, ReactNode } from "react";
 import { CAKE_FIXED, addDay, cakeDefaults, emptyVisitor, formatToman, freeFor, priceCart, slotsOf, takenFor, todayTehran, unitPrice, type Product, type ResumeData, type Schedule, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -676,7 +677,7 @@ function LoginPopup({ view }: { view: View }) {
               <span>
                 شماره‌ی موبایل <i>*</i>
               </span>
-              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               <span>
@@ -706,7 +707,7 @@ function LoginPopup({ view }: { view: View }) {
               <span>
                 شماره‌ی موبایل <i>*</i>
               </span>
-              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder="09xx xxx xxxx" />
+              <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               <span>
@@ -1860,7 +1861,7 @@ function Checkout(view: View) {
           </label>
           <label>
             شماره‌ی موبایل *
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={me?.phone} />
+            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
             شهر
@@ -2068,7 +2069,7 @@ function Custom(view: View) {
             </label>
             <label>
               <span>شماره‌ی موبایل</span>
-              <input name="phone" required inputMode="tel" dir="ltr" maxLength={20} autoComplete="tel" placeholder="09xx xxx xxxx" defaultValue={visitor.customer?.phone} />
+              <input name="phone" required inputMode="tel" dir="ltr" maxLength={20} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={visitor.customer?.phone} />
             </label>
           </div>
           <button type="submit" className="sn-btn">

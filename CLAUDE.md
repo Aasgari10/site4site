@@ -13,6 +13,7 @@ The project sells ready-made business websites. A visitor tries a template (with
 ## Git and shipping
 
 - Commits are authored by Ali only: `git config user.name "Ali Asgari"` and `git config user.email "alimanu.s.s2002@gmail.com"` in the repo before committing (a fresh container resets it). No Co-Authored-By or Claude-Session trailers, no mention of Claude in commits or PR bodies.
+- Commit and PR titles: short and general ("Update templates", "Update docs"), without saying why something was removed or changed.
 - Flow: branch → PR (mirror `.github/pull_request_template.md`) → wait for CI → squash merge via `gh api -X PUT repos/Aasgari10/site4site/pulls/N/merge -f merge_method=squash -f commit_title=… -f commit_message=…` → Deploy runs by itself (workflow_run); wait for `Deploy:completed:success`. `gh pr create` is blocked (no GraphQL): open PRs with `gh api repos/Aasgari10/site4site/pulls`.
 - The repo is **public**: no secrets, backups, server addresses or personal files in it. Upload personal files to a private repo or elsewhere.
 - Explain each GitHub step briefly when Ali asks how things work.

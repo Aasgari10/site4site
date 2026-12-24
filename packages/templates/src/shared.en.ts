@@ -3,6 +3,7 @@
 import { sharedEnglish } from "./i18n";
 
 sharedEnglish({
+  "09xx xxx xxxx": "(555) 123-4567",
   // calendar
   "شنبه": "Sat", "یکشنبه": "Sun", "دوشنبه": "Mon", "سه‌شنبه": "Tue", "چهارشنبه": "Wed", "پنجشنبه": "Thu", "جمعه": "Fri",
   "ماه قبل": "Previous month",

@@ -303,6 +303,7 @@ export const PANEL_EN: Record<string, string> = {
  "عدد مثبت قیمت‌ها را بالا می‌برد و منفی پایین؛ به هزار تومان گرد می‌شود.": "A positive number raises prices, a negative one lowers them; rounded to whole dollars.",
  "حراج این محصولات برداشته می‌شود.": "The sale on these products will end.",
  "عدد فروخته شده ·": "sold ·",
+ " · ★ {0} از {1} نظر": " · ★ {0} from {1} reviews",
  "حذف عکس": "Remove photo",
  "پوستر": "Poster",
  "عکس اصلی": "Main photo",
