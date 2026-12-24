@@ -37,7 +37,7 @@ test("multi-page templates render every page and reject unknown ones", () => {
 });
 
 // Templates translated to English: in English, every page of the English sample shows no right-to-left text.
-const ENGLISH_READY = ["sepid-portfolio", "kafe-site", "escape-site", "pardeh-site", "barg-shop", "tanin-site", "grogin-shop", "pulad-site", "papo-shop", "homemart-shop", "arka-site", "golsara-shop", "ladiva-site", "therapy-site", "cropit-site", "narenj-site", "juno-shop", "boutique-shop"];
+const ENGLISH_READY = ["sepid-portfolio", "kafe-site", "escape-site", "pardeh-site", "barg-shop", "tanin-site", "grogin-shop", "pulad-site", "papo-shop", "homemart-shop", "arka-site", "golsara-shop", "ladiva-site", "therapy-site", "cropit-site", "narenj-site", "juno-shop", "boutique-shop", "shirin-shop"];
 test("English templates show no Persian on any page", () => {
   for (const id of ENGLISH_READY) {
     const t = TEMPLATES[id]!;
