@@ -9,6 +9,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { ResumeData } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
+import { L, Lf, useTemplateLang } from "../i18n";
+import { GRID_EN } from "./grid.en";
 import { ZoomOpen } from "./zoom";
 import { FormMeta } from "./parts";
 import { formatNumber, formatPeriod, formatYearMonth, isDummyUrl, linkLabel, safeUrl } from "../format";
@@ -46,47 +48,47 @@ export function gridPages(data: ResumeData): string[] {
 
 const TEXT = {
   fa: {
-    menu: { "/": "خانه", "/about": "درباره", "/works": "نمونه‌کارها", "/contact": "تماس" } as Record<string, string>,
-    talk: "بیایید صحبت کنیم",
-    credentials: "سوابق",
-    moreAbout: "بیشتر درباره‌ی من",
-    showcase: "نمایشگاه",
-    projects: "پروژه‌ها",
-    gallery: "مدارک",
-    certificates: "گواهی‌ها",
-    myCerts: "مدارک من",
-    addCert: "افزودن مدرک",
-    close: "بستن",
-    specialization: "تخصص",
-    services: "خدماتی که ارائه می‌دهم",
-    stayWithMe: "همراه من باشید",
-    profiles: "شبکه‌های اجتماعی",
-    years: "سال تجربه",
-    totalProjects: "پروژه‌ی انجام‌شده",
-    totalCerts: "مدرک و گواهی",
-    lets: "بیایید",
-    together: "با هم کار کنیم.",
-    summary: "خلاصه‌ی من",
-    experience: "سوابق کاری",
-    education: "تحصیلات",
-    aboutMe: "درباره‌ی من",
-    skills: "مهارت‌ها",
-    awards: "دوره‌ها و جوایز",
-    contactMe: "تماس با من",
-    allProjects: "همه‌ی پروژه‌ها",
-    offerings: "خدمات من",
-    contactInfo: "اطلاعات تماس",
-    mail: "ایمیل",
-    phone: "تلفن",
-    location: "نشانی",
-    social: "شبکه‌های اجتماعی",
-    name: "نام",
-    email: "ایمیل",
-    subject: "موضوع",
-    message: "پیام شما",
-    send: "ارسال پیام",
-    rights: "همه‌ی حقوق محفوظ است",
-    notFound: "این صفحه پیدا نشد.",
+    menu: { "/": L("خانه"), "/about": L("درباره"), "/works": L("نمونه‌کارها"), "/contact": L("تماس") } as Record<string, string>,
+    talk: L("بیایید صحبت کنیم"),
+    credentials: L("سوابق"),
+    moreAbout: L("بیشتر درباره‌ی من"),
+    showcase: L("نمایشگاه"),
+    projects: L("پروژه‌ها"),
+    gallery: L("مدارک"),
+    certificates: L("گواهی‌ها"),
+    myCerts: L("مدارک من"),
+    addCert: L("افزودن مدرک"),
+    close: L("بستن"),
+    specialization: L("تخصص"),
+    services: L("خدماتی که ارائه می‌دهم"),
+    stayWithMe: L("همراه من باشید"),
+    profiles: L("شبکه‌های اجتماعی"),
+    years: L("سال تجربه"),
+    totalProjects: L("پروژه‌ی انجام‌شده"),
+    totalCerts: L("مدرک و گواهی"),
+    lets: L("بیایید"),
+    together: L("با هم کار کنیم."),
+    summary: L("خلاصه‌ی من"),
+    experience: L("سوابق کاری"),
+    education: L("تحصیلات"),
+    aboutMe: L("درباره‌ی من"),
+    skills: L("مهارت‌ها"),
+    awards: L("دوره‌ها و جوایز"),
+    contactMe: L("تماس با من"),
+    allProjects: L("همه‌ی پروژه‌ها"),
+    offerings: L("خدمات من"),
+    contactInfo: L("اطلاعات تماس"),
+    mail: L("ایمیل"),
+    phone: L("تلفن"),
+    location: L("نشانی"),
+    social: L("شبکه‌های اجتماعی"),
+    name: L("نام"),
+    email: L("ایمیل"),
+    subject: L("موضوع"),
+    message: L("پیام شما"),
+    send: L("ارسال پیام"),
+    rights: L("همه‌ی حقوق محفوظ است"),
+    notFound: L("این صفحه پیدا نشد."),
   },
   en: {
     menu: { "/": "Home", "/about": "About", "/works": "Works", "/contact": "Contact" } as Record<string, string>,
@@ -159,6 +161,7 @@ type View = { ctx: Ctx; link: Link; editing: boolean; t: (typeof TEXT)["fa"] };
 
 export function GridPortfolio(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, GRID_EN);
   const view: View = { ctx, link: props.link ?? ((p: string) => p), editing: Boolean(props.editing), t: TEXT[ctx.data.locale] };
   const page = props.page ?? "/";
   const pages = gridPages(ctx.data);
@@ -212,7 +215,7 @@ function Header(view: View & { page: string }) {
   return (
     <header className="gx-head">
       <PageLink to="/" link={link} className="gx-logo">
-        <span {...ed("basics.fullName", "text", "نام")}>{ctx.data.basics.fullName.trim().split(/\s+/)[0]}</span>
+        <span {...ed("basics.fullName", "text", L("نام"))}>{ctx.data.basics.fullName.trim().split(/\s+/)[0]}</span>
       </PageLink>
       <nav className="gx-nav">
         {Object.keys(t.menu)
@@ -317,7 +320,7 @@ function Label({ small, title }: { small: string; title: ReactNode }) {
 function Photo({ ctx, className = "" }: { ctx: Ctx; className?: string }) {
   const src = safeUrl(ctx.data.site?.aboutImage || ctx.data.basics.avatarUrl);
   return (
-    <div className={`gx-photo ${className}`} {...ed("site.aboutImage", "image", "عکس من")}>
+    <div className={`gx-photo ${className}`} {...ed("site.aboutImage", "image", L("عکس من"))}>
       {src ? <img src={src} alt={ctx.data.basics.fullName} /> : <span>{ctx.data.basics.fullName.charAt(0)}</span>}
     </div>
   );
@@ -363,7 +366,7 @@ function Socials({ ctx, editing }: { ctx: Ctx; editing: boolean }) {
         </a>
       ))}
       {editing && (
-        <span className="gx-ghost" {...ed("basics.links", "newlink", "افزودن راه ارتباطی")}>
+        <span className="gx-ghost" {...ed("basics.links", "newlink", L("افزودن راه ارتباطی"))}>
           +
         </span>
       )}
@@ -392,7 +395,7 @@ function CredentialsCard({ view, i }: { view: View; i: number }) {
   return (
     <Card className="gx-small" i={i}>
       <To view={view} to="/credentials" className="gx-fill">
-        <div className="gx-thumb" {...ed("site.signatureImage", "image", "تصویر امضا")}>
+        <div className="gx-thumb" {...ed("site.signatureImage", "image", L("تصویر امضا"))}>
           {sign && <img src={sign} alt="" />}
         </div>
         <Label small={view.t.moreAbout} title={view.t.credentials} />
@@ -436,12 +439,12 @@ function Home(view: View) {
         <To view={view} to="/about" className="gx-fill gx-row">
           <Photo ctx={ctx} />
           <div className="gx-intro">
-            <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", "عنوان شغلی")}>
-              <small {...ed("basics.jobTitle", "text", "عنوان شغلی")}>{b.jobTitle}</small>
+            <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
+              <small {...ed("basics.jobTitle", "text", L("عنوان شغلی"))}>{b.jobTitle}</small>
             </Opt>
-            <h1 {...ed("basics.fullName", "text", "نام")}>{b.fullName}</h1>
-            <Opt value={site?.tagline} editing={editing} edit={ed("site.tagline", "multiline", "معرفی کوتاه")}>
-              <p {...ed("site.tagline", "multiline", "معرفی کوتاه")}>{site?.tagline}</p>
+            <h1 {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</h1>
+            <Opt value={site?.tagline} editing={editing} edit={ed("site.tagline", "multiline", L("معرفی کوتاه"))}>
+              <p {...ed("site.tagline", "multiline", L("معرفی کوتاه"))}>{site?.tagline}</p>
             </Opt>
           </div>
           <Go />
@@ -451,7 +454,7 @@ function Home(view: View) {
       <div className="gx-side">
         {shown(view, "marquee") && (
           <Card className="gx-marquee" i={1}>
-            <div className="gx-track" {...ed("site.bandText", "text", "متن نوار متحرک")}>
+            <div className="gx-track" {...ed("site.bandText", "text", L("متن نوار متحرک"))}>
               {Array.from({ length: 8 }, (_, k) => (
                 <span key={k}>
                   {marquee} <i aria-hidden="true">●</i>
@@ -465,7 +468,7 @@ function Home(view: View) {
           {shown(view, "works") && (
             <Card className="gx-small" i={3}>
               <To view={view} to="/works" className="gx-fill">
-                <div className="gx-thumb" {...ed("site.accentImage", "image", "تصویر کارت نمونه‌کارها")}>
+                <div className="gx-thumb" {...ed("site.accentImage", "image", L("تصویر کارت نمونه‌کارها"))}>
                   {works && <img src={works} alt="" />}
                 </div>
                 <Label small={t.showcase} title={t.projects} />
@@ -507,7 +510,7 @@ function Home(view: View) {
       {shown(view, "stats") && (
         <Card className="gx-stats" i={7}>
           <div>
-            <b>{num(years).padStart(2, data.locale === "fa" ? "۰" : "0")}</b>
+            <b>{num(years).padStart(2, data.locale === "fa" ? L("۰") : "0")}</b>
             <small>{t.years}</small>
           </div>
           <div>
@@ -543,9 +546,9 @@ function About(view: View) {
           <Title>{t.summary}</Title>
           <Card className="gx-summary" i={1}>
             <Hang />
-            <h2 {...ed("basics.fullName", "text", "نام")}>{data.basics.fullName}</h2>
-            <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
-              <div className="gx-text" {...ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
+            <h2 {...ed("basics.fullName", "text", L("نام"))}>{data.basics.fullName}</h2>
+            <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
+              <div className="gx-text" {...ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
                 {paragraphs(text).map((p, k) => (
                   <p key={k}>{p}</p>
                 ))}
@@ -559,9 +562,9 @@ function About(view: View) {
           <h3 className="gx-h3">{t.experience}</h3>
           {data.experience.map((x) => (
             <div key={x.id} className="gx-entry">
-              <small {...ed(`${item("experience", x.id)}.period`, "period", "تاریخ")}>{formatPeriod(x.period, data.locale, fmt)}</small>
-              <strong {...ed(`${item("experience", x.id)}.position`, "text", "سمت")}>{x.position}</strong>
-              <span {...ed(`${item("experience", x.id)}.company`, "text", "شرکت")}>{x.company}</span>
+              <small {...ed(`${item("experience", x.id)}.period`, "period", L("تاریخ"))}>{formatPeriod(x.period, data.locale, fmt)}</small>
+              <strong {...ed(`${item("experience", x.id)}.position`, "text", L("سمت"))}>{x.position}</strong>
+              <span {...ed(`${item("experience", x.id)}.company`, "text", L("شرکت"))}>{x.company}</span>
             </div>
           ))}
         </Card>
@@ -569,9 +572,9 @@ function About(view: View) {
           <h3 className="gx-h3">{t.education}</h3>
           {data.education.map((x) => (
             <div key={x.id} className="gx-entry">
-              <small {...ed(`${item("education", x.id)}.period`, "period", "تاریخ")}>{formatPeriod(x.period, data.locale, fmt)}</small>
-              <strong {...ed(`${item("education", x.id)}.degree`, "text", "مقطع و رشته")}>{[x.degree, x.field].filter(Boolean).join(" ") || x.institution}</strong>
-              <span {...ed(`${item("education", x.id)}.institution`, "text", "دانشگاه")}>{x.institution}</span>
+              <small {...ed(`${item("education", x.id)}.period`, "period", L("تاریخ"))}>{formatPeriod(x.period, data.locale, fmt)}</small>
+              <strong {...ed(`${item("education", x.id)}.degree`, "text", L("مقطع و رشته"))}>{[x.degree, x.field].filter(Boolean).join(" ") || x.institution}</strong>
+              <span {...ed(`${item("education", x.id)}.institution`, "text", L("دانشگاه"))}>{x.institution}</span>
             </div>
           ))}
         </Card>
@@ -598,9 +601,9 @@ function Credentials(view: View) {
       <aside>
         <Card className="gx-profile" i={0}>
           <Photo ctx={ctx} />
-          <h2 {...ed("basics.fullName", "text", "نام")}>{data.basics.fullName}</h2>
-          <Opt value={data.basics.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", "عنوان شغلی")}>
-            <small {...ed("basics.jobTitle", "text", "عنوان شغلی")}>{data.basics.jobTitle}</small>
+          <h2 {...ed("basics.fullName", "text", L("نام"))}>{data.basics.fullName}</h2>
+          <Opt value={data.basics.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
+            <small {...ed("basics.jobTitle", "text", L("عنوان شغلی"))}>{data.basics.jobTitle}</small>
           </Opt>
           <Socials ctx={ctx} editing={editing} />
           <To view={view} to="/contact" className="gx-btn">
@@ -611,8 +614,8 @@ function Credentials(view: View) {
       <div className="gx-cv-body">
         <section>
           <h3 className="gx-h3">{t.aboutMe}</h3>
-          <Opt value={text} editing={editing} edit={ed("basics.summary", "multiline", "خلاصه")}>
-            <p className="gx-text" {...ed("basics.summary", "multiline", "خلاصه")}>
+          <Opt value={text} editing={editing} edit={ed("basics.summary", "multiline", L("خلاصه"))}>
+            <p className="gx-text" {...ed("basics.summary", "multiline", L("خلاصه"))}>
               {text}
             </p>
           </Opt>
@@ -624,13 +627,13 @@ function Credentials(view: View) {
               const at = item("experience", x.id);
               return (
                 <div key={x.id} className="gx-entry wide">
-                  <small {...ed(`${at}.period`, "period", "تاریخ")}>{formatPeriod(x.period, data.locale, fmt)}</small>
-                  <strong className="gx-accent" {...ed(`${at}.position`, "text", "سمت")}>
+                  <small {...ed(`${at}.period`, "period", L("تاریخ"))}>{formatPeriod(x.period, data.locale, fmt)}</small>
+                  <strong className="gx-accent" {...ed(`${at}.position`, "text", L("سمت"))}>
                     {x.position}
                   </strong>
-                  <span {...ed(`${at}.company`, "text", "شرکت")}>{x.company}</span>
-                  <Opt value={x.description} editing={editing} edit={ed(`${at}.description`, "multiline", "توضیحات")}>
-                    <p className="gx-text" {...ed(`${at}.description`, "multiline", "توضیحات")}>
+                  <span {...ed(`${at}.company`, "text", L("شرکت"))}>{x.company}</span>
+                  <Opt value={x.description} editing={editing} edit={ed(`${at}.description`, "multiline", L("توضیحات"))}>
+                    <p className="gx-text" {...ed(`${at}.description`, "multiline", L("توضیحات"))}>
                       {x.description}
                     </p>
                   </Opt>
@@ -646,13 +649,13 @@ function Credentials(view: View) {
               const at = item("education", x.id);
               return (
                 <div key={x.id} className="gx-entry wide">
-                  <small {...ed(`${at}.period`, "period", "تاریخ")}>{formatPeriod(x.period, data.locale, fmt)}</small>
-                  <strong className="gx-accent" {...ed(`${at}.degree`, "text", "مقطع و رشته")}>
+                  <small {...ed(`${at}.period`, "period", L("تاریخ"))}>{formatPeriod(x.period, data.locale, fmt)}</small>
+                  <strong className="gx-accent" {...ed(`${at}.degree`, "text", L("مقطع و رشته"))}>
                     {[x.degree, x.field].filter(Boolean).join(" ") || x.institution}
                   </strong>
-                  <span {...ed(`${at}.institution`, "text", "دانشگاه")}>{x.institution}</span>
-                  <Opt value={x.description} editing={editing} edit={ed(`${at}.description`, "multiline", "توضیحات")}>
-                    <p className="gx-text" {...ed(`${at}.description`, "multiline", "توضیحات")}>
+                  <span {...ed(`${at}.institution`, "text", L("دانشگاه"))}>{x.institution}</span>
+                  <Opt value={x.description} editing={editing} edit={ed(`${at}.description`, "multiline", L("توضیحات"))}>
+                    <p className="gx-text" {...ed(`${at}.description`, "multiline", L("توضیحات"))}>
                       {x.description}
                     </p>
                   </Opt>
@@ -667,10 +670,10 @@ function Credentials(view: View) {
             <div className="gx-skills">
               {skills.map((s) => (
                 <div key={s.id} className="gx-entry">
-                  {s.level && <small>{formatNumber(s.level * 20, data.locale)}٪</small>}
-                  <strong {...ed(`${item("skills", s.id)}.name`, "text", "مهارت")}>{s.name}</strong>
-                  <Opt value={s.category} editing={editing} edit={ed(`${item("skills", s.id)}.category`, "text", "دسته")}>
-                    <span {...ed(`${item("skills", s.id)}.category`, "text", "دسته")}>{s.category}</span>
+                  {s.level && <small>{formatNumber(s.level * 20, data.locale)}{L("٪")}</small>}
+                  <strong {...ed(`${item("skills", s.id)}.name`, "text", L("مهارت"))}>{s.name}</strong>
+                  <Opt value={s.category} editing={editing} edit={ed(`${item("skills", s.id)}.category`, "text", L("دسته"))}>
+                    <span {...ed(`${item("skills", s.id)}.category`, "text", L("دسته"))}>{s.category}</span>
                   </Opt>
                 </div>
               ))}
@@ -682,12 +685,12 @@ function Credentials(view: View) {
             <h3 className="gx-h3">{t.awards}</h3>
             {data.certificates.map((c) => (
               <div key={c.id} className="gx-entry">
-                <Opt value={c.date} editing={editing} edit={ed(`${item("certificates", c.id)}.date`, "month", "تاریخ")}>
-                  <small {...ed(`${item("certificates", c.id)}.date`, "month", "تاریخ")}>{formatYearMonth(c.date, data.locale, fmt)}</small>
+                <Opt value={c.date} editing={editing} edit={ed(`${item("certificates", c.id)}.date`, "month", L("تاریخ"))}>
+                  <small {...ed(`${item("certificates", c.id)}.date`, "month", L("تاریخ"))}>{formatYearMonth(c.date, data.locale, fmt)}</small>
                 </Opt>
-                <strong {...ed(`${item("certificates", c.id)}.title`, "text", "عنوان")}>{c.title}</strong>
-                <Opt value={c.issuer} editing={editing} edit={ed(`${item("certificates", c.id)}.issuer`, "text", "صادرکننده")}>
-                  <span {...ed(`${item("certificates", c.id)}.issuer`, "text", "صادرکننده")}>{c.issuer}</span>
+                <strong {...ed(`${item("certificates", c.id)}.title`, "text", L("عنوان"))}>{c.title}</strong>
+                <Opt value={c.issuer} editing={editing} edit={ed(`${item("certificates", c.id)}.issuer`, "text", L("صادرکننده"))}>
+                  <span {...ed(`${item("certificates", c.id)}.issuer`, "text", L("صادرکننده"))}>{c.issuer}</span>
                 </Opt>
               </div>
             ))}
@@ -714,16 +717,16 @@ function Works(view: View) {
     return (
       <Card key={p.id} className="gx-project" i={k}>
         <a href={href ?? "#"} target={href && !isDummyUrl(href) ? "_blank" : undefined} rel="noopener noreferrer" className="gx-fill">
-          <div className="gx-shot" {...ed(`${at}.images.0`, "image", "تصویر پروژه")}>
+          <div className="gx-shot" {...ed(`${at}.images.0`, "image", L("تصویر پروژه"))}>
             {img ? <img src={img} alt={p.title} loading="lazy" /> : <span>{p.title.charAt(0)}</span>}
           </div>
           <div className="gx-label">
-            <Opt value={p.role} editing={editing} edit={ed(`${at}.role`, "text", "دسته")}>
-              <small {...ed(`${at}.role`, "text", "دسته")}>{p.role}</small>
+            <Opt value={p.role} editing={editing} edit={ed(`${at}.role`, "text", L("دسته"))}>
+              <small {...ed(`${at}.role`, "text", L("دسته"))}>{p.role}</small>
             </Opt>
-            <strong {...ed(`${at}.title`, "text", "عنوان پروژه")}>{p.title}</strong>
+            <strong {...ed(`${at}.title`, "text", L("عنوان پروژه"))}>{p.title}</strong>
           </div>
-          <span className="gx-go-edit" {...ed(`${at}.url`, "url", "لینک پروژه")}>
+          <span className="gx-go-edit" {...ed(`${at}.url`, "url", L("لینک پروژه"))}>
             <Go />
           </span>
         </a>
@@ -757,14 +760,14 @@ function Gallery(view: View) {
             <Card key={g.id} className="gx-cert" i={k}>
               <ZoomOpen id={g.id} className="gx-fill">
                 {/* The certificate sits on a dark mat, so any paper colour or shape looks at home. */}
-                <div className="gx-mat" {...ed(`${at}.image`, "image", "تصویر مدرک")}>
+                <div className="gx-mat" {...ed(`${at}.image`, "image", L("تصویر مدرک"))}>
                   <img src={src} alt={g.title} loading="lazy" />
                 </div>
                 <div className="gx-label">
-                  <Opt value={g.description} editing={editing} edit={ed(`${at}.description`, "text", "صادرکننده یا توضیح")}>
-                    <small {...ed(`${at}.description`, "text", "صادرکننده یا توضیح")}>{g.description}</small>
+                  <Opt value={g.description} editing={editing} edit={ed(`${at}.description`, "text", L("صادرکننده یا توضیح"))}>
+                    <small {...ed(`${at}.description`, "text", L("صادرکننده یا توضیح"))}>{g.description}</small>
                   </Opt>
-                  <strong {...ed(`${at}.title`, "text", "عنوان مدرک")}>{g.title}</strong>
+                  <strong {...ed(`${at}.title`, "text", L("عنوان مدرک"))}>{g.title}</strong>
                 </div>
                 <Go />
               </ZoomOpen>
@@ -805,9 +808,9 @@ function Services(view: View) {
               const at = item("skills", s.id);
               return (
                 <div key={s.id} className="gx-offer-item">
-                  <small {...ed(`${at}.name`, "text", "عنوان خدمت")}>{s.name}</small>
-                  <Opt value={s.description} editing={editing} edit={ed(`${at}.description`, "multiline", "توضیح خدمت")}>
-                    <p {...ed(`${at}.description`, "multiline", "توضیح خدمت")}>{s.description}</p>
+                  <small {...ed(`${at}.name`, "text", L("عنوان خدمت"))}>{s.name}</small>
+                  <Opt value={s.description} editing={editing} edit={ed(`${at}.description`, "multiline", L("توضیح خدمت"))}>
+                    <p {...ed(`${at}.description`, "multiline", L("توضیح خدمت"))}>{s.description}</p>
                   </Opt>
                 </div>
               );
@@ -840,8 +843,8 @@ function Contact(view: View) {
           </span>
           <div>
             <small>{t.mail}</small>
-            <Opt value={email} editing={editing} edit={ed("basics.email", "text", "ایمیل")}>
-              <a href={`mailto:${email}`} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+            <Opt value={email} editing={editing} edit={ed("basics.email", "text", L("ایمیل"))}>
+              <a href={`mailto:${email}`} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
                 {email}
               </a>
             </Opt>
@@ -853,8 +856,8 @@ function Contact(view: View) {
           </span>
           <div>
             <small>{t.phone}</small>
-            <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", "تلفن")}>
-              <a href={`tel:${(b.phone ?? "").replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+            <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", L("تلفن"))}>
+              <a href={`tel:${(b.phone ?? "").replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                 {b.phone}
               </a>
             </Opt>
@@ -866,8 +869,8 @@ function Contact(view: View) {
           </span>
           <div>
             <small>{t.location}</small>
-            <Opt value={ctx.data.site?.address || b.location} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-              <span {...ed("site.address", "text", "نشانی")}>{ctx.data.site?.address || b.location}</span>
+            <Opt value={ctx.data.site?.address || b.location} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+              <span {...ed("site.address", "text", L("نشانی"))}>{ctx.data.site?.address || b.location}</span>
             </Opt>
           </div>
         </div>

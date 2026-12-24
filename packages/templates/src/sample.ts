@@ -158,10 +158,10 @@ const SAMPLE_EN: ResumeData = {
   version: 1,
   locale: "en",
   basics: {
-    fullName: "Sara Mohammadi",
+    fullName: "Sarah Mitchell",
     jobTitle: "Front-End Developer",
-    email: "sara@example.com",
-    location: "Tehran",
+    email: "sarah@example.com",
+    location: "Seattle",
     summary:
       "Front-end developer with five years of experience building fast, accessible interfaces with React and TypeScript.",
     links: [

@@ -7,6 +7,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { ResumeData } from "@rb/schema";
 import { WebPage, webCtx } from "./kit";
+import { L, Lf, useTemplateLang } from "../i18n";
+import { VCARD_EN } from "./vcard.en";
 import { formatNumber, formatPeriod, formatYearMonth, safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
@@ -26,6 +28,7 @@ const TITLES: Record<string, string> = { "/": "درباره‌ی من", "/resume
 
 export function VcardPortfolio(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, VCARD_EN);
   const view: View = { ctx, link: props.link ?? ((p) => p), editing: Boolean(props.editing) };
   const pages = vcardPages(ctx.data);
   const page = pages.includes(props.page ?? "/") ? (props.page ?? "/") : "/";
@@ -38,12 +41,12 @@ export function VcardPortfolio(props: TemplateProps) {
           <nav className="vc-tabs">
             {pages.map((p) => (
               <PageLink key={p} to={p} link={view.link} current={p === page}>
-                {TABS[p]}
+                {L(TABS[p]!)}
               </PageLink>
             ))}
           </nav>
           <h1 className="vc-title" key={page}>
-            {TITLES[page]}
+            {L(TITLES[page]!)}
           </h1>
           <div className="vc-page" key={`b${page}`}>
             {page === "/resume" ? <Resume {...view} /> : page === "/works" ? <Works {...view} /> : page === "/gallery" ? <Certificates ctx={ctx} editing={view.editing} className="vc-certs" /> : page === "/contact" ? <Contact {...view} /> : <About {...view} />}
@@ -58,18 +61,18 @@ function Side({ ctx, editing, link, pages }: View & { pages: string[] }) {
   const b = ctx.data.basics;
   const photo = safeUrl(b.avatarUrl);
   const rows: { icon: string; label: string; value?: string; href?: string; path: string }[] = [
-    { icon: "mail", label: "ایمیل", value: b.email, href: b.email ? `mailto:${b.email}` : undefined, path: "basics.email" },
-    { icon: "phone", label: "تلفن", value: b.phone, href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined, path: "basics.phone" },
-    { icon: "pin", label: "شهر", value: b.location, path: "basics.location" },
+    { icon: "mail", label: L("ایمیل"), value: b.email, href: b.email ? `mailto:${b.email}` : undefined, path: "basics.email" },
+    { icon: "phone", label: L("تلفن"), value: b.phone, href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined, path: "basics.phone" },
+    { icon: "pin", label: L("شهر"), value: b.location, path: "basics.location" },
   ];
   return (
     <aside className="vc-side">
-      <div className="vc-photo" {...ed("basics.avatarUrl", "image", "عکس پروفایل")}>
+      <div className="vc-photo" {...ed("basics.avatarUrl", "image", L("عکس پروفایل"))}>
         {photo ? <img src={photo} alt={b.fullName} /> : <span>{b.fullName.charAt(0)}</span>}
       </div>
-      <h2 {...ed("basics.fullName", "text", "نام")}>{b.fullName}</h2>
-      <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", "عنوان شغلی")}>
-        <span className="vc-role" {...ed("basics.jobTitle", "text", "عنوان شغلی")}>
+      <h2 {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</h2>
+      <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
+        <span className="vc-role" {...ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
           {b.jobTitle}
         </span>
       </Opt>
@@ -97,8 +100,7 @@ function Side({ ctx, editing, link, pages }: View & { pages: string[] }) {
       </ul>
       <Socials ctx={ctx} editing={editing} className="vc-socials" />
       <ToPage pages={pages} to="/contact" link={link} className="vc-cta">
-        پیام بدهید
-      </ToPage>
+        {L("پیام بدهید")}</ToPage>
     </aside>
   );
 }
@@ -111,8 +113,8 @@ function About({ ctx, editing }: View) {
   const n = (v: number) => formatNumber(v, ctx.data.locale);
   return (
     <>
-      <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
-        <div className="vc-text" {...ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
+      <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
+        <div className="vc-text" {...ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
           {paragraphs(text).map((p, k) => (
             <p key={k}>{p}</p>
           ))}
@@ -121,20 +123,20 @@ function About({ ctx, editing }: View) {
       <div className="vc-stats">
         <div>
           <b>{n(years)}+</b>
-          <small>سال تجربه</small>
+          <small>{L("سال تجربه")}</small>
         </div>
         <div>
           <b>{n(ctx.data.projects.length)}</b>
-          <small>پروژه</small>
+          <small>{L("پروژه")}</small>
         </div>
         <div>
           <b>{n(ctx.data.site?.gallery.length ?? 0)}</b>
-          <small>مدرک</small>
+          <small>{L("مدرک")}</small>
         </div>
       </div>
       {services.length > 0 && (
         <>
-          <h3 className="vc-h3">کارهایی که انجام می‌دهم</h3>
+          <h3 className="vc-h3">{L("کارهایی که انجام می‌دهم")}</h3>
           <div className="vc-services">
             {services.map((s, k) => (
               <div key={s.id} className="vc-box" style={{ "--i": k } as CSSProperties}>
@@ -142,8 +144,8 @@ function About({ ctx, editing }: View) {
                   <Icon name={SERVICE_ICONS[k % 4]!} />
                 </span>
                 <div>
-                  <strong {...ed(`${item("skills", s.id)}.name`, "text", "عنوان خدمت")}>{s.name}</strong>
-                  <p {...ed(`${item("skills", s.id)}.description`, "multiline", "توضیح خدمت")}>{s.description}</p>
+                  <strong {...ed(`${item("skills", s.id)}.name`, "text", L("عنوان خدمت"))}>{s.name}</strong>
+                  <p {...ed(`${item("skills", s.id)}.description`, "multiline", L("توضیح خدمت"))}>{s.description}</p>
                 </div>
               </div>
             ))}
@@ -175,18 +177,18 @@ function Resume({ ctx, editing }: View) {
   return (
     <>
       {data.experience.length > 0 && (
-        <Timeline title="سوابق کاری" icon="layers">
+        <Timeline title={L("سوابق کاری")} icon="layers">
           {data.experience.map((x) => {
             const at = item("experience", x.id);
             return (
               <li key={x.id}>
-                <strong {...ed(`${at}.position`, "text", "سمت")}>{x.position}</strong>
+                <strong {...ed(`${at}.position`, "text", L("سمت"))}>{x.position}</strong>
                 <span className="vc-sub">
-                  <span {...ed(`${at}.company`, "text", "شرکت")}>{x.company}</span> ·{" "}
-                  <span {...ed(`${at}.period`, "period", "تاریخ")}>{formatPeriod(x.period, data.locale, fmt)}</span>
+                  <span {...ed(`${at}.company`, "text", L("شرکت"))}>{x.company}</span> ·{" "}
+                  <span {...ed(`${at}.period`, "period", L("تاریخ"))}>{formatPeriod(x.period, data.locale, fmt)}</span>
                 </span>
-                <Opt value={x.description} editing={editing} edit={ed(`${at}.description`, "multiline", "توضیحات")}>
-                  <p {...ed(`${at}.description`, "multiline", "توضیحات")}>{x.description}</p>
+                <Opt value={x.description} editing={editing} edit={ed(`${at}.description`, "multiline", L("توضیحات"))}>
+                  <p {...ed(`${at}.description`, "multiline", L("توضیحات"))}>{x.description}</p>
                 </Opt>
               </li>
             );
@@ -194,15 +196,15 @@ function Resume({ ctx, editing }: View) {
         </Timeline>
       )}
       {data.education.length > 0 && (
-        <Timeline title="تحصیلات" icon="calendar">
+        <Timeline title={L("تحصیلات")} icon="calendar">
           {data.education.map((x) => {
             const at = item("education", x.id);
             return (
               <li key={x.id}>
-                <strong {...ed(`${at}.institution`, "text", "دانشگاه")}>{x.institution}</strong>
+                <strong {...ed(`${at}.institution`, "text", L("دانشگاه"))}>{x.institution}</strong>
                 <span className="vc-sub">
-                  <span {...ed(`${at}.degree`, "text", "مقطع")}>{[x.degree, x.field].filter(Boolean).join("، ")}</span> ·{" "}
-                  <span {...ed(`${at}.period`, "period", "تاریخ")}>{formatPeriod(x.period, data.locale, fmt)}</span>
+                  <span {...ed(`${at}.degree`, "text", L("مقطع"))}>{[x.degree, x.field].filter(Boolean).join(L("، "))}</span> ·{" "}
+                  <span {...ed(`${at}.period`, "period", L("تاریخ"))}>{formatPeriod(x.period, data.locale, fmt)}</span>
                 </span>
               </li>
             );
@@ -211,13 +213,13 @@ function Resume({ ctx, editing }: View) {
       )}
       {skills.length > 0 && (
         <>
-          <h3 className="vc-h3">مهارت‌ها</h3>
+          <h3 className="vc-h3">{L("مهارت‌ها")}</h3>
           <div className="vc-skills">
             {skills.map((s) => (
               <div key={s.id}>
                 <span>
-                  <b {...ed(`${item("skills", s.id)}.name`, "text", "مهارت")}>{s.name}</b>
-                  {s.level && <small>{formatNumber(s.level * 20, data.locale)}٪</small>}
+                  <b {...ed(`${item("skills", s.id)}.name`, "text", L("مهارت"))}>{s.name}</b>
+                  {s.level && <small>{formatNumber(s.level * 20, data.locale)}{L("٪")}</small>}
                 </span>
                 <i style={{ "--w": `${(s.level ?? 3) * 20}%` } as CSSProperties} />
               </div>
@@ -226,10 +228,10 @@ function Resume({ ctx, editing }: View) {
         </>
       )}
       {data.certificates.length > 0 && (
-        <Timeline title="دوره‌ها" icon="spark">
+        <Timeline title={L("دوره‌ها")} icon="spark">
           {data.certificates.map((c) => (
             <li key={c.id}>
-              <strong {...ed(`${item("certificates", c.id)}.title`, "text", "عنوان")}>{c.title}</strong>
+              <strong {...ed(`${item("certificates", c.id)}.title`, "text", L("عنوان"))}>{c.title}</strong>
               <span className="vc-sub">
                 {[c.issuer, formatYearMonth(c.date, data.locale, fmt)].filter(Boolean).join(" · ")}
               </span>
@@ -251,15 +253,15 @@ function Works({ ctx, editing }: View) {
         const img = safeUrl(p.images[0]);
         return (
           <a key={p.id} href={href ?? "#"} {...outside(href)} className="vc-work" style={{ "--i": k } as CSSProperties}>
-            <span className="vc-shot" {...ed(`${at}.images.0`, "image", "تصویر پروژه")}>
+            <span className="vc-shot" {...ed(`${at}.images.0`, "image", L("تصویر پروژه"))}>
               {img ? <img src={img} alt={p.title} loading="lazy" /> : <b>{p.title.charAt(0)}</b>}
               <i className="vc-eye">
                 <Icon name="arrow" />
               </i>
             </span>
-            <strong {...ed(`${at}.title`, "text", "عنوان پروژه")}>{p.title}</strong>
-            <Opt value={p.role} editing={editing} edit={ed(`${at}.role`, "text", "دسته")}>
-              <small {...ed(`${at}.role`, "text", "دسته")}>{p.role}</small>
+            <strong {...ed(`${at}.title`, "text", L("عنوان پروژه"))}>{p.title}</strong>
+            <Opt value={p.role} editing={editing} edit={ed(`${at}.role`, "text", L("دسته"))}>
+              <small {...ed(`${at}.role`, "text", L("دسته"))}>{p.role}</small>
             </Opt>
           </a>
         );
@@ -271,18 +273,17 @@ function Works({ ctx, editing }: View) {
 function Contact({ link }: View) {
   return (
     <>
-      <p className="vc-text">برای همکاری، سفارش یا هر سؤالی پیام بگذارید؛ زود جواب می‌دهم.</p>
+      <p className="vc-text">{L("برای همکاری، سفارش یا هر سؤالی پیام بگذارید؛ زود جواب می‌دهم.")}</p>
       {/* Saved for the owner's inbox in the panel. */}
       <form className="vc-form" action={link("/_form")} method="post">
         <FormMeta kind="contact" back="/contact" />
         <div>
-          <input name="name" placeholder="نام شما" required />
-          <input name="email" type="email" placeholder="ایمیل شما" required />
+          <input name="name" placeholder={L("نام شما")} required />
+          <input name="email" type="email" placeholder={L("ایمیل شما")} required />
         </div>
-        <textarea name="message" rows={6} placeholder="پیام شما" required />
+        <textarea name="message" rows={6} placeholder={L("پیام شما")} required />
         <button type="submit">
-          <Icon name="telegram" /> ارسال پیام
-        </button>
+          <Icon name="telegram" /> {" "}{L("ارسال پیام")}</button>
       </form>
     </>
   );

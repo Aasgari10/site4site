@@ -8,6 +8,8 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { ResumeData } from "@rb/schema";
 import { WebPage, webCtx } from "./kit";
+import { L, Lf, useTemplateLang } from "../i18n";
+import { SIMPLE_EN } from "./simple.en";
 import { formatPeriod, safeUrl } from "../format";
 import { sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
@@ -25,6 +27,7 @@ export const simplePages = () => ["/"];
 
 export function SimplePortfolio(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, SIMPLE_EN);
   const view: View = { ctx, link: props.link ?? ((p) => p), editing: Boolean(props.editing) };
   const { data } = ctx;
   const on = (k: string) => blockOn(data, k);
@@ -36,27 +39,27 @@ export function SimplePortfolio(props: TemplateProps) {
         <Profile {...view} />
         {on("about") && <About {...view} i={i++} />}
         {on("projects") && data.projects.length > 0 && (
-          <Card title="پروژه‌ها" i={i++}>
+          <Card title={L("پروژه‌ها")} i={i++}>
             <Projects {...view} />
           </Card>
         )}
         {on("experience") && data.experience.length > 0 && (
-          <Card title="سوابق کاری" i={i++}>
+          <Card title={L("سوابق کاری")} i={i++}>
             <Experience {...view} />
           </Card>
         )}
         {on("certificates") && (hasCerts || view.editing) && (
-          <Card title="مدارک" i={i++}>
+          <Card title={L("مدارک")} i={i++}>
             <Certificates ctx={ctx} editing={view.editing} className="sm-certs" />
           </Card>
         )}
         {on("skills") && data.skills.length > 0 && (
-          <Card title="مهارت‌ها" i={i++}>
+          <Card title={L("مهارت‌ها")} i={i++}>
             <div className="sm-tags">
               {data.skills
                 .filter((s) => s.name.trim())
                 .map((s) => (
-                  <span key={s.id} {...ed(`${item("skills", s.id)}.name`, "text", "مهارت")}>
+                  <span key={s.id} {...ed(`${item("skills", s.id)}.name`, "text", L("مهارت"))}>
                     {s.name}
                   </span>
                 ))}
@@ -91,37 +94,34 @@ function Profile({ ctx, editing }: View) {
   const whatsapp = b.links.find((l) => l.type === "whatsapp" && safeUrl(l.url));
   return (
     <header className="sm-profile">
-      <div className="sm-photo" {...ed("basics.avatarUrl", "image", "عکس پروفایل")}>
+      <div className="sm-photo" {...ed("basics.avatarUrl", "image", L("عکس پروفایل"))}>
         {photo ? <img src={photo} alt={b.fullName} /> : <span>{b.fullName.charAt(0)}</span>}
         <i aria-hidden="true" />
       </div>
-      <h1 {...ed("basics.fullName", "text", "نام")}>{b.fullName}</h1>
-      <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", "عنوان شغلی")}>
-        <p className="sm-job" {...ed("basics.jobTitle", "text", "عنوان شغلی")}>
+      <h1 {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</h1>
+      <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
+        <p className="sm-job" {...ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
           {b.jobTitle}
           {b.location && <span> · {b.location}</span>}
         </p>
       </Opt>
-      <Opt value={tagline} editing={editing} edit={ed("site.tagline", "multiline", "جمله‌ی معرفی")}>
-        <p className="sm-tag" {...ed("site.tagline", "multiline", "جمله‌ی معرفی")}>
+      <Opt value={tagline} editing={editing} edit={ed("site.tagline", "multiline", L("جمله‌ی معرفی"))}>
+        <p className="sm-tag" {...ed("site.tagline", "multiline", L("جمله‌ی معرفی"))}>
           {tagline}
         </p>
       </Opt>
       <div className="sm-buttons">
         {b.email && (
           <a href={`mailto:${b.email}`} className="sm-btn main">
-            <Icon name="mail" /> ایمیل بزنید
-          </a>
+            <Icon name="mail" /> {" "}{L("ایمیل بزنید")}</a>
         )}
         {whatsapp ? (
           <a href={safeUrl(whatsapp.url)} {...outside(safeUrl(whatsapp.url))} className="sm-btn">
-            <Icon name="whatsapp" /> واتس‌اپ
-          </a>
+            <Icon name="whatsapp" /> {" "}{L("واتس‌اپ")}</a>
         ) : (
           b.phone && (
             <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} className="sm-btn">
-              <Icon name="phone" /> تماس
-            </a>
+              <Icon name="phone" /> {" "}{L("تماس")}</a>
           )
         )}
       </div>
@@ -133,9 +133,9 @@ function Profile({ ctx, editing }: View) {
 function About({ ctx, editing, i }: View & { i: number }) {
   const text = ctx.data.site?.aboutText?.trim() || ctx.data.basics.summary?.trim() || "";
   return (
-    <Card title="درباره" i={i}>
-      <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
-        <div className="sm-text" {...ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
+    <Card title={L("درباره")} i={i}>
+      <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
+        <div className="sm-text" {...ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
           {paragraphs(text).map((p, k) => (
             <p key={k}>{p}</p>
           ))}
@@ -156,13 +156,13 @@ function Projects({ ctx, editing }: View) {
           const img = safeUrl(p.images[0]);
           return (
             <a key={p.id} href={href ?? "#"} {...outside(href)} className="sm-link">
-              <span className="sm-thumb" {...ed(`${at}.images.0`, "image", "تصویر پروژه")}>
+              <span className="sm-thumb" {...ed(`${at}.images.0`, "image", L("تصویر پروژه"))}>
                 {img ? <img src={img} alt="" loading="lazy" /> : <b>{p.title.charAt(0)}</b>}
               </span>
               <span className="sm-link-text">
-                <strong {...ed(`${at}.title`, "text", "عنوان پروژه")}>{p.title}</strong>
-                <Opt value={p.description} editing={editing} edit={ed(`${at}.description`, "multiline", "توضیح کوتاه")}>
-                  <small {...ed(`${at}.description`, "multiline", "توضیح کوتاه")}>{p.description}</small>
+                <strong {...ed(`${at}.title`, "text", L("عنوان پروژه"))}>{p.title}</strong>
+                <Opt value={p.description} editing={editing} edit={ed(`${at}.description`, "multiline", L("توضیح کوتاه"))}>
+                  <small {...ed(`${at}.description`, "multiline", L("توضیح کوتاه"))}>{p.description}</small>
                 </Opt>
               </span>
               <Icon name="arrow" className="p-ico sm-go" />
@@ -185,10 +185,10 @@ function Experience({ ctx }: View) {
               {x.company.trim().charAt(0)}
             </span>
             <span className="sm-link-text">
-              <strong {...ed(`${at}.position`, "text", "سمت")}>{x.position}</strong>
+              <strong {...ed(`${at}.position`, "text", L("سمت"))}>{x.position}</strong>
               <small>
-                <span {...ed(`${at}.company`, "text", "شرکت")}>{x.company}</span> ·{" "}
-                <span {...ed(`${at}.period`, "period", "تاریخ")}>{formatPeriod(x.period, ctx.data.locale, fmt)}</span>
+                <span {...ed(`${at}.company`, "text", L("شرکت"))}>{x.company}</span> ·{" "}
+                <span {...ed(`${at}.period`, "period", L("تاریخ"))}>{formatPeriod(x.period, ctx.data.locale, fmt)}</span>
               </small>
             </span>
           </div>
