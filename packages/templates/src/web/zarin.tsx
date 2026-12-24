@@ -8,7 +8,12 @@
 // The page works without scripts: cart and wishlist buttons are small forms the server answers,
 // the gallery and the product tabs are radio buttons, menus are details elements.
 
-import { L } from "../i18n";
+import { L, Lf, useTemplateLang, templateLocale } from "../i18n";
+import { ZARIN_EN } from "./zarin.en";
+import { zarinSampleEn } from "./zarin.sample-en";
+import { GOLSARA_EN } from "./golsara.en";
+import { JUNO_EN } from "./juno.en";
+import { SHIRIN_EN } from "./shirin.en";
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, goldQuote, priceCart, unitPrice, withGoldPrice, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -59,6 +64,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function ZarinShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, { ...GOLSARA_EN, ...JUNO_EN, ...SHIRIN_EN, ...ZARIN_EN });
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = zarinPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -80,7 +86,7 @@ export function ZarinShop(props: TemplateProps) {
   else
     body = (
       <>
-        <Trail view={view} items={[{ label: "اطلاعات" }]} />
+        <Trail view={view} items={[{ label: L("اطلاعات") }]} />
         <div className="zr-wrap zr-sec">
           <InfoPage data={ctx.data} page={page} link={view.link} editing={view.editing} visitor={view.visitor} />
         </div>
@@ -149,16 +155,17 @@ function Svg({ name, className = "zr-ico" }: { name: string; className?: string 
   );
 }
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
-const faDec = (n: number) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(n);
+const isFa = () => templateLocale() === "fa";
+const fa = (n: number) => new Intl.NumberFormat(isFa() ? "fa-IR" : "en-US").format(n);
+const faDec = (n: number) => new Intl.NumberFormat(isFa() ? "fa-IR" : "en-US", { maximumFractionDigits: 3 }).format(n);
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
 const faDate = (iso: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) => {
   const d = new Date(iso.length <= 10 ? `${iso}T12:00:00Z` : iso);
-  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "Asia/Tehran", ...opts });
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString(isFa() ? "fa-IR-u-ca-persian" : "en-US", { timeZone: isFa() ? "Asia/Tehran" : "UTC", ...opts });
 };
 const pic = (p: Product, k = 0) => safeUrl(p.images[k]);
 const productPath = (p: Product) => `/product/${p.id}`;
-const telHref = (v: string) => `tel:${v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^\d+]/g, "")}`;
+const telHref = (v: string) => `tel:${v.replace(/[۰-۹]/g, (d) => String(L("۰۱۲۳۴۵۶۷۸۹").indexOf(d))).replace(/[^\d+]/g, "")}`;
 const Para = ({ text }: { text?: string }) => (
   <>
     {(text ?? "")
@@ -202,17 +209,16 @@ function GoldLine({ p }: { p: Product }) {
   if (!p.gold) return null;
   return (
     <small className="zr-goldline">
-      {faDec(p.gold.weight)} گرم · {fa(p.gold.karat)} عیار
-    </small>
+      {faDec(p.gold.weight)} {" "}{L("گرم ·")}{" "}{fa(p.gold.karat)} {" "}{L("عیار")}</small>
   );
 }
 
 function Badge({ p }: { p: Product }) {
   const soldOut = p.stock === 0;
-  if (soldOut) return <span className="zr-badge out">ناموجود</span>;
+  if (soldOut) return <span className="zr-badge out">{L("ناموجود")}</span>;
   return (
     <span className="zr-badges">
-      {onSale(p) && <span className="zr-badge off">{fa(percentOff(p))}٪ تخفیف</span>}
+      {onSale(p) && <span className="zr-badge off">{fa(percentOff(p))}{L("٪ تخفیف")}</span>}
       {p.badge && <span className="zr-badge hot">{p.badge}</span>}
     </span>
   );
@@ -235,14 +241,14 @@ function ProductCard({ view, p, i = 0, row }: { view: View; p: Product; i?: numb
         </PageLink>
         <Badge p={p} />
         <div className="zr-card-acts">
-          <Act view={view} op="wish" id={p.id} className={`zr-round${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+          <Act view={view} op="wish" id={p.id} className={`zr-round${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
             <Svg name="heart" />
           </Act>
-          <PageLink to={productPath(p)} link={view.link} className="zr-round" label="دیدن محصول">
+          <PageLink to={productPath(p)} link={view.link} className="zr-round" label={L("دیدن محصول")}>
             <Svg name="eye" />
           </PageLink>
           {!soldOut && !hasChoices(p) && (
-            <Act view={view} op="add" id={p.id} className="zr-round" label="افزودن به سبد خرید">
+            <Act view={view} op="add" id={p.id} className="zr-round" label={L("افزودن به سبد خرید")}>
               <Svg name="bag" />
             </Act>
           )}
@@ -261,12 +267,10 @@ function ProductCard({ view, p, i = 0, row }: { view: View; p: Product; i?: numb
             {!soldOut &&
               (hasChoices(p) ? (
                 <PageLink to={productPath(p)} link={view.link} className="zr-btn small ghost">
-                  انتخاب گزینه‌ها
-                </PageLink>
+                  {L("انتخاب گزینه‌ها")}</PageLink>
               ) : (
-                <Act view={view} op="add" id={p.id} className="zr-btn small ghost" label="افزودن به سبد خرید">
-                  افزودن به سبد
-                </Act>
+                <Act view={view} op="add" id={p.id} className="zr-btn small ghost" label={L("افزودن به سبد خرید")}>
+                  {L("افزودن به سبد")}</Act>
               ))}
           </>
         )}
@@ -288,15 +292,15 @@ function Pic({ src, path, label, className }: { src?: string; path: string; labe
 /** A centred heading with an optional line of text under it. */
 function Head({ view, title, titlePath, text, textPath, fallback }: { view: View; title?: string; titlePath?: string; text?: string; textPath?: string; fallback?: string }) {
   // A heading without a path is fixed text (nothing to edit on the page).
-  const edit = titlePath ? ed(titlePath, "text", "تیتر") : undefined;
+  const edit = titlePath ? ed(titlePath, "text", L("تیتر")) : undefined;
   return (
     <div className="zr-head-c">
       <Opt value={title || fallback} editing={view.editing} edit={edit}>
         <h2 {...edit}>{title || fallback}</h2>
       </Opt>
       {textPath && (
-        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", "متن زیر تیتر")}>
-          <p {...ed(textPath, "text", "متن زیر تیتر")}>{text}</p>
+        <Opt value={text} editing={view.editing} edit={ed(textPath, "text", L("متن زیر تیتر"))}>
+          <p {...ed(textPath, "text", L("متن زیر تیتر"))}>{text}</p>
         </Opt>
       )}
     </div>
@@ -307,10 +311,9 @@ function Head({ view, title, titlePath, text, textPath, fallback }: { view: View
 function Trail({ view, items, children }: { view: View; items: { label: string; to?: string }[]; children?: ReactNode }) {
   return (
     <div className="zr-wrap zr-trail-row">
-      <nav className="zr-trail" aria-label="مسیر صفحه">
+      <nav className="zr-trail" aria-label={L("مسیر صفحه")}>
         <PageLink to="/" link={view.link}>
-          خانه
-        </PageLink>
+          {L("خانه")}</PageLink>
         {items.map((t, k) => (
           <span key={k}>
             <Svg name="left" className="zr-ico zr-sep" />
@@ -333,14 +336,13 @@ function Trail({ view, items, children }: { view: View; items: { label: string; 
 function Banner({ view, title, items }: { view: View; title: string; items: { label: string; to?: string }[] }) {
   const img = safeUrl(view.shop.heroImage);
   return (
-    <section className="zr-banner" {...ed("site.shop.heroImage", "image", "عکس بالای صفحه‌ی فروشگاه")}>
+    <section className="zr-banner" {...ed("site.shop.heroImage", "image", L("عکس بالای صفحه‌ی فروشگاه"))}>
       {img && <img src={img} alt="" />}
       <div>
         <h1>{title}</h1>
-        <nav className="zr-trail" aria-label="مسیر صفحه">
+        <nav className="zr-trail" aria-label={L("مسیر صفحه")}>
           <PageLink to="/" link={view.link}>
-            خانه
-          </PageLink>
+            {L("خانه")}</PageLink>
           {items.map((t, k) => (
             <span key={k}>
               <i>/</i>
@@ -364,8 +366,7 @@ function Empty({ view, text }: { view: View; text: string }) {
     <div className="zr-wrap zr-empty">
       <p className="zr-notice">{text}</p>
       <PageLink to="/shop" link={view.link} className="zr-btn">
-        بازگشت به فروشگاه
-      </PageLink>
+        {L("بازگشت به فروشگاه")}</PageLink>
     </div>
   );
 }
@@ -375,12 +376,12 @@ function Empty({ view, text }: { view: View; text: string }) {
 function menu(view: View) {
   const data = view.ctx.data;
   return [
-    { to: "/", label: "خانه" },
-    { to: "/shop", label: "فروشگاه", cats: true },
-    { to: "/shop?sale=1", label: "حراج ویژه", sale: true },
-    { to: "/about", label: "درباره‌ی ما" },
-    { to: "/blog", label: "بلاگ" },
-    { to: "/contact", label: "تماس با ما" },
+    { to: "/", label: L("خانه") },
+    { to: "/shop", label: L("فروشگاه"), cats: true },
+    { to: "/shop?sale=1", label: L("حراج ویژه"), sale: true },
+    { to: "/about", label: L("درباره‌ی ما") },
+    { to: "/blog", label: L("بلاگ") },
+    { to: "/contact", label: L("تماس با ما") },
   ].filter((m) => (m.to === "/about" || m.to === "/blog" ? pageOn(data, m.to) : m.sale ? saleProducts(visible(view.shop)).length > 0 : true));
 }
 
@@ -393,9 +394,9 @@ function Logo({ view, className = "zr-logo" }: { view: View; className?: string 
   return (
     <PageLink to="/" link={view.link} className={className}>
       {logo ? (
-        <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", "لوگو (خالی: نام فروشگاه)")} />
+        <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", L("لوگو (خالی: نام فروشگاه)"))} />
       ) : (
-        <b {...ed("basics.fullName", "text", "نام فروشگاه")}>{b.fullName}</b>
+        <b {...ed("basics.fullName", "text", L("نام فروشگاه"))}>{b.fullName}</b>
       )}
       <span className="sr-only">{b.fullName}</span>
     </PageLink>
@@ -409,7 +410,7 @@ function RateNote({ view }: { view: View }) {
   return (
     <span className="zr-rate">
       <Svg name="gem" className="zr-ico" />
-      نرخ هر گرم طلای ۱۸ عیار: <b>{money(view, r.rate)}</b>
+      {L("نرخ هر گرم طلای ۱۸ عیار:")}{" "}<b>{money(view, r.rate)}</b>
       {r.updatedAt && <small>({faDate(r.updatedAt, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })})</small>}
     </span>
   );
@@ -422,7 +423,7 @@ function TopStrip(view: View) {
     <>
       {view.page === "/" && note && (
         <div className="zr-announce">
-          <span {...ed("site.shop.announcements", "lines", "نوار اطلاعیه‌ی بالای صفحه")}>{note}</span>
+          <span {...ed("site.shop.announcements", "lines", L("نوار اطلاعیه‌ی بالای صفحه"))}>{note}</span>
         </div>
       )}
       <div className="zr-top">
@@ -433,19 +434,15 @@ function TopStrip(view: View) {
           </div>
           <nav className="zr-top-links">
             <PageLink to="/contact" link={link}>
-              نشانی فروشگاه
-            </PageLink>
+              {L("نشانی فروشگاه")}</PageLink>
             <PageLink to="/account" link={link}>
-              پیگیری سفارش
-            </PageLink>
+              {L("پیگیری سفارش")}</PageLink>
             {(shop.faq ?? []).length > 0 && (
               <PageLink to="/faq" link={link}>
-                سؤالات متداول
-              </PageLink>
+                {L("سؤالات متداول")}</PageLink>
             )}
             <PageLink to="/support" link={link}>
-              پشتیبانی
-            </PageLink>
+              {L("پشتیبانی")}</PageLink>
           </nav>
         </div>
       </div>
@@ -489,7 +486,7 @@ function MegaPanel({ view }: { view: View }) {
   const all = visible(shop);
   const cats = shopCats(shop);
   const karats = [18, 21, 24].filter((k) => all.some((p) => p.gold?.karat === k));
-  const weights = WEIGHTS.filter((w) => all.some((p) => p.gold && p.gold.weight >= w[2] && p.gold.weight < w[3]));
+  const weights = WEIGHTS().filter((w) => all.some((p) => p.gold && p.gold.weight >= w[2] && p.gold.weight < w[3]));
   const sale = saleProducts(all);
   const top = sale.length ? Math.max(...sale.map(percentOff)) : 0;
   const img = safeUrl(shop.newImage);
@@ -497,7 +494,7 @@ function MegaPanel({ view }: { view: View }) {
     <div className="zr-mega">
       <div className="zr-wrap zr-mega-in">
         <div>
-          <h4>بر اساس دسته</h4>
+          <h4>{L("بر اساس دسته")}</h4>
           {cats.map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link}>
               {c.name}
@@ -506,15 +503,14 @@ function MegaPanel({ view }: { view: View }) {
         </div>
         {karats.length > 0 && (
           <div>
-            <h4>بر اساس عیار</h4>
+            <h4>{L("بر اساس عیار")}</h4>
             {karats.map((k) => (
               <PageLink key={k} to={`/shop?k${k}=1`} link={link}>
-                طلای {fa(k)} عیار
-              </PageLink>
+                {L("طلای")}{" "}{fa(k)} {" "}{L("عیار")}</PageLink>
             ))}
             {weights.length > 0 && (
               <>
-                <h4 className="zr-mega-h2">بر اساس وزن</h4>
+                <h4 className="zr-mega-h2">{L("بر اساس وزن")}</h4>
                 {weights.map((w) => (
                   <PageLink key={w[0]} to={`/shop?w=${w[0]}`} link={link}>
                     {w[1]}
@@ -525,29 +521,25 @@ function MegaPanel({ view }: { view: View }) {
           </div>
         )}
         <div>
-          <h4>پیشنهاد ما</h4>
+          <h4>{L("پیشنهاد ما")}</h4>
           <PageLink to="/shop" link={link}>
-            محصولات جدید
-          </PageLink>
+            {L("محصولات جدید")}</PageLink>
           {sale.length > 0 && (
             <PageLink to="/shop?sale=1" link={link}>
-              حراج امروز
-            </PageLink>
+              {L("حراج امروز")}</PageLink>
           )}
           <PageLink to="/shop?sort=cheap" link={link}>
-            ارزان‌ترین‌ها
-          </PageLink>
+            {L("ارزان‌ترین‌ها")}</PageLink>
           <PageLink to="/shop?stock=1" link={link}>
-            آماده‌ی ارسال
-          </PageLink>
+            {L("آماده‌ی ارسال")}</PageLink>
         </div>
         <PageLink to={sale.length ? "/shop?sale=1" : "/shop"} link={link} className="zr-mega-card">
-          <span className="zr-mega-pic" {...ed("site.shop.newImage", "image", "عکس منوی بزرگ")}>
+          <span className="zr-mega-pic" {...ed("site.shop.newImage", "image", L("عکس منوی بزرگ"))}>
             {img && <img src={img} alt="" loading="lazy" />}
           </span>
           <span className="zr-mega-note">
-            <b>{sale.length ? "حراج و پیشنهاد ویژه" : "کالکشن جدید"}</b>
-            {top > 0 && <small>تا {fa(top)}٪ تخفیف</small>}
+            <b>{sale.length ? L("حراج و پیشنهاد ویژه") : L("کالکشن جدید")}</b>
+            {top > 0 && <small>{L("تا")}{" "}{fa(top)}{L("٪ تخفیف")}</small>}
           </span>
         </PageLink>
       </div>
@@ -564,29 +556,29 @@ function Icons({ view, search }: { view: View; search?: boolean }) {
       {search && (
         <PageLink to="/search" link={link} className="zr-icon zr-icon-search">
           <Svg name="search" />
-          <span className="sr-only">جست‌وجو</span>
+          <span className="sr-only">{L("جست‌وجو")}</span>
         </PageLink>
       )}
       {visitor.customer ? (
         <PageLink to="/account" link={link} className="zr-icon zr-icon-user">
           <Svg name="user" />
-          <span className="sr-only">حساب {visitor.customer.name}</span>
+          <span className="sr-only">{L("حساب")}{" "}{visitor.customer.name}</span>
         </PageLink>
       ) : (
-        <label htmlFor="zr-login" className="zr-icon zr-icon-user" title="ورود / ثبت‌نام">
+        <label htmlFor="zr-login" className="zr-icon zr-icon-user" title={L("ورود / ثبت‌نام")}>
           <Svg name="user" />
-          <span className="sr-only">ورود / ثبت‌نام</span>
+          <span className="sr-only">{L("ورود / ثبت‌نام")}</span>
         </label>
       )}
       <PageLink to="/wishlist" link={link} className="zr-icon zr-icon-wish">
         <Svg name="heart" />
         <i>{fa(wishes)}</i>
-        <span className="sr-only">علاقه‌مندی‌ها</span>
+        <span className="sr-only">{L("علاقه‌مندی‌ها")}</span>
       </PageLink>
       <PageLink to="/cart" link={link} className="zr-icon">
         <Svg name="bag" />
         <i>{fa(count)}</i>
-        <span className="sr-only">سبد خرید</span>
+        <span className="sr-only">{L("سبد خرید")}</span>
       </PageLink>
     </div>
   );
@@ -598,7 +590,7 @@ function Drawer({ view }: { view: View }) {
   return (
     <details className="zr-menu">
       {/* Open, the summary covers the page behind the menu: a click there (or on its close button) shuts it. */}
-      <summary className="zr-icon zr-burger" aria-label="منو">
+      <summary className="zr-icon zr-burger" aria-label={L("منو")}>
         <Svg name="menu" className="zr-ico zr-burger-ico" />
         <Svg name="close" className="zr-ico zr-x" />
       </summary>
@@ -607,34 +599,31 @@ function Drawer({ view }: { view: View }) {
           <Logo view={view} />
         </div>
         <form method="get" action={link("/search")} className="zr-drawer-search">
-          <input name="q" placeholder="جست‌وجوی محصول" aria-label="جست‌وجوی محصول" />
-          <button type="submit" aria-label="جست‌وجو">
+          <input name="q" placeholder={L("جست‌وجوی محصول")} aria-label={L("جست‌وجوی محصول")} />
+          <button type="submit" aria-label={L("جست‌وجو")}>
             <Svg name="search" />
           </button>
         </form>
         <input type="radio" name="zr-dtab" id="zr-dtab-1" className="zr-dtab" defaultChecked />
         <input type="radio" name="zr-dtab" id="zr-dtab-2" className="zr-dtab" />
         <div className="zr-dtabs">
-          <label htmlFor="zr-dtab-1">منو</label>
-          <label htmlFor="zr-dtab-2">دسته‌ها</label>
+          <label htmlFor="zr-dtab-1">{L("منو")}</label>
+          <label htmlFor="zr-dtab-2">{L("دسته‌ها")}</label>
         </div>
         <div className="zr-dpanel zr-dpanel-1">
           <Nav view={view} className="zr-drawer-nav" />
           <PageLink to="/wishlist" link={link}>
-            علاقه‌مندی‌ها
-          </PageLink>
+            {L("علاقه‌مندی‌ها")}</PageLink>
           <PageLink to="/account" link={link}>
-            {view.visitor.customer ? "حساب من" : "ورود / ثبت‌نام"}
+            {view.visitor.customer ? L("حساب من") : L("ورود / ثبت‌نام")}
           </PageLink>
         </div>
         <div className="zr-dpanel zr-dpanel-2">
           <PageLink to="/shop" link={link}>
-            محصولات جدید
-          </PageLink>
+            {L("محصولات جدید")}</PageLink>
           {saleProducts(visible(view.shop)).length > 0 && (
             <PageLink to="/shop?sale=1" link={link}>
-              حراج امروز
-            </PageLink>
+              {L("حراج امروز")}</PageLink>
           )}
           {shopCats(view.shop).map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link}>
@@ -670,8 +659,8 @@ function Header(view: View) {
             <div className="zr-wrap zr-head-in">
               <Drawer view={view} />
               <form method="get" action={link("/search")} className="zr-head-search">
-                <input name="q" placeholder="جست‌وجوی محصول" aria-label="جست‌وجوی محصول" defaultValue={view.page === "/search" ? view.visitor.query.q : undefined} />
-                <button type="submit" aria-label="جست‌وجو">
+                <input name="q" placeholder={L("جست‌وجوی محصول")} aria-label={L("جست‌وجوی محصول")} defaultValue={view.page === "/search" ? view.visitor.query.q : undefined} />
+                <button type="submit" aria-label={L("جست‌وجو")}>
                   <Svg name="search" />
                 </button>
               </form>
@@ -682,20 +671,17 @@ function Header(view: View) {
               {cats.length > 0 ? (
                 <details className="zr-browse">
                   <summary>
-                    دسته‌بندی محصولات <Svg name="down" className="zr-ico zr-caret" />
+                    {L("دسته‌بندی محصولات")}{" "}<Svg name="down" className="zr-ico zr-caret" />
                   </summary>
                   <div>
                     <PageLink to="/shop" link={link} className="strong">
-                      محصولات جدید
-                    </PageLink>
+                      {L("محصولات جدید")}</PageLink>
                     {saleProducts(visible(shop)).length > 0 && (
                       <PageLink to="/shop?sale=1" link={link} className="strong">
-                        حراج امروز
-                      </PageLink>
+                        {L("حراج امروز")}</PageLink>
                     )}
                     <PageLink to="/shop?sort=sale" link={link} className="strong">
-                      پیشنهاد ویژه
-                    </PageLink>
+                      {L("پیشنهاد ویژه")}</PageLink>
                     {cats.map((c) => (
                       <PageLink key={c.id} to={`/category/${c.id}`} link={link}>
                         {c.name}
@@ -710,13 +696,12 @@ function Header(view: View) {
               <Nav view={view} className="zr-nav" mega />
               <div className="zr-head-contact">
                 {phone && (
-                  <a href={telHref(phone)} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+                  <a href={telHref(phone)} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                     <Svg name="phone" /> {phone}
                   </a>
                 )}
                 <PageLink to="/contact" link={link}>
-                  <Svg name="pin" /> فروشگاه ما
-                </PageLink>
+                  <Svg name="pin" /> {" "}{L("فروشگاه ما")}</PageLink>
               </div>
             </div>
           </>
@@ -732,16 +717,16 @@ function Newsletter({ view }: { view: View }) {
   return (
     <section className={`zr-news ${home ? "is-home" : ""}`}>
       <div className="zr-wrap">
-        <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", "تیتر خبرنامه")}>
-          <h2 {...ed("site.shop.newsletterTitle", "text", "تیتر خبرنامه")}>{shop.newsletterTitle}</h2>
+        <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", L("تیتر خبرنامه"))}>
+          <h2 {...ed("site.shop.newsletterTitle", "text", L("تیتر خبرنامه"))}>{shop.newsletterTitle}</h2>
         </Opt>
-        <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", "متن خبرنامه")}>
-          <p {...ed("site.shop.newsletterText", "text", "متن خبرنامه")}>{shop.newsletterText}</p>
+        <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", L("متن خبرنامه"))}>
+          <p {...ed("site.shop.newsletterText", "text", L("متن خبرنامه"))}>{shop.newsletterText}</p>
         </Opt>
         <form method="post" action={view.link("/_form")} className="zr-news-form">
           <FormMeta kind="newsletter" back={view.page} />
-          <input name="email" type="email" required placeholder="ایمیل شما" aria-label="ایمیل" dir="ltr" />
-          <button type="submit">عضویت</button>
+          <input name="email" type="email" required placeholder={L("ایمیل شما")} aria-label={L("ایمیل")} dir="ltr" />
+          <button type="submit">{L("عضویت")}</button>
         </form>
       </div>
     </section>
@@ -758,25 +743,22 @@ function Footer(view: View) {
       <div className="zr-wrap zr-foot-cols">
         <div className="zr-foot-brand">
           <Logo view={view} />
-          <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", "زیر نام")}>
-            <small {...ed("basics.jobTitle", "text", "زیر نام")}>{b.jobTitle}</small>
+          <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", L("زیر نام"))}>
+            <small {...ed("basics.jobTitle", "text", L("زیر نام"))}>{b.jobTitle}</small>
           </Opt>
         </div>
         <div>
-          <h3>درباره‌ی {b.fullName}</h3>
+          <h3>{L("درباره‌ی")}{" "}{b.fullName}</h3>
           {pageOn(ctx.data, "/about") && (
             <PageLink to="/about" link={link}>
-              درباره‌ی ما
-            </PageLink>
+              {L("درباره‌ی ما")}</PageLink>
           )}
           {pageOn(ctx.data, "/blog") && (
             <PageLink to="/blog" link={link}>
-              بلاگ
-            </PageLink>
+              {L("بلاگ")}</PageLink>
           )}
           <PageLink to="/contact" link={link}>
-            تماس با ما
-          </PageLink>
+            {L("تماس با ما")}</PageLink>
           {pages.map((p) => (
             <PageLink key={p.id} to={`/page/${p.slug}`} link={link}>
               {p.title}
@@ -784,62 +766,57 @@ function Footer(view: View) {
           ))}
         </div>
         <div>
-          <h3>خرید</h3>
+          <h3>{L("خرید")}</h3>
           <PageLink to="/shop" link={link}>
-            همه‌ی محصولات
-          </PageLink>
+            {L("همه‌ی محصولات")}</PageLink>
           {saleProducts(visible(shop)).length > 0 && (
             <PageLink to="/shop?sale=1" link={link}>
-              حراج ویژه
-            </PageLink>
+              {L("حراج ویژه")}</PageLink>
           )}
           <PageLink to="/account" link={link}>
-            حساب کاربری و سفارش‌ها
-          </PageLink>
+            {L("حساب کاربری و سفارش‌ها")}</PageLink>
           <PageLink to="/support" link={link}>
-            پشتیبانی
-          </PageLink>
+            {L("پشتیبانی")}</PageLink>
           {(shop.faq ?? []).length > 0 && (
             <PageLink to="/faq" link={link}>
-              سؤالات متداول
-            </PageLink>
+              {L("سؤالات متداول")}</PageLink>
           )}
         </div>
         <div className="zr-foot-store">
-          <h3>اطلاعات فروشگاه</h3>
+          <h3>{L("اطلاعات فروشگاه")}</h3>
           {b.phone && (
             <a href={telHref(b.phone)} className="zr-foot-phone">
               <Svg name="headset" />
               <span>
-                <small>سؤالی دارید؟</small>
-                <b dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+                <small>{L("سؤالی دارید؟")}</small>
+                <b dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                   {b.phone}
                 </b>
               </span>
             </a>
           )}
-          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+          <Opt value={site?.address || b.location} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
             <p>
-              <b>نشانی: </b>
-              <span {...ed("site.address", "text", "نشانی")}>{site?.address || b.location}</span>
+              <b>{L("نشانی:")}{" "}</b>
+              <span {...ed("site.address", "text", L("نشانی"))}>{site?.address || b.location}</span>
             </p>
           </Opt>
-          <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", "ایمیل")}>
+          <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", L("ایمیل"))}>
             <p>
-              <b>ایمیل: </b>
-              <span dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+              <b>{L("ایمیل:")}{" "}</b>
+              <span dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
                 {b.email}
               </span>
             </p>
           </Opt>
         </div>
         <div>
-          <h3>ما را دنبال کنید</h3>
+          <h3>{L("ما را دنبال کنید")}</h3>
           <Socials ctx={ctx} editing={editing} className="zr-socials" />
         </div>
       </div>
       <div className="zr-wrap zr-foot-bottom">
-        <small>© همه‌ی حقوق برای {b.fullName} محفوظ است.</small>
+        <small>{L("© همه‌ی حقوق برای")}{" "}{b.fullName} {" "}{L("محفوظ است.")}</small>
       </div>
     </footer>
   );
@@ -849,24 +826,20 @@ function Footer(view: View) {
 function PhoneBar(view: View) {
   const { link, visitor } = view;
   return (
-    <nav className="zr-phonebar" aria-label="میان‌برها">
+    <nav className="zr-phonebar" aria-label={L("میان‌برها")}>
       <PageLink to="/" link={link} current={view.page === "/"}>
         <Svg name="home" />
-        خانه
-      </PageLink>
+        {L("خانه")}</PageLink>
       <PageLink to="/search" link={link} current={view.page === "/search"}>
         <Svg name="search" />
-        جست‌وجو
-      </PageLink>
+        {L("جست‌وجو")}</PageLink>
       <PageLink to="/wishlist" link={link} current={view.page === "/wishlist"}>
         <Svg name="heart" />
         <i>{fa(visitor.wishlist.length)}</i>
-        علاقه‌مندی
-      </PageLink>
+        {L("علاقه‌مندی")}</PageLink>
       <PageLink to="/account" link={link} current={view.page === "/account"}>
         <Svg name="user" />
-        حساب
-      </PageLink>
+        {L("حساب")}</PageLink>
     </nav>
   );
 }
@@ -880,65 +853,62 @@ function LoginPopup({ view }: { view: View }) {
   return (
     <>
       <input type="checkbox" id="zr-login" className="zr-pop-in" aria-hidden="true" tabIndex={-1} />
-      <div className="zr-pop" role="dialog" aria-label="ورود یا ثبت‌نام">
-        <label htmlFor="zr-login" className="zr-pop-shade" aria-label="بستن" />
+      <div className="zr-pop" role="dialog" aria-label={L("ورود یا ثبت‌نام")}>
+        <label htmlFor="zr-login" className="zr-pop-shade" aria-label={L("بستن")} />
         <div className="zr-pop-box">
-          <label htmlFor="zr-login" className="zr-pop-x" aria-label="بستن">
+          <label htmlFor="zr-login" className="zr-pop-x" aria-label={L("بستن")}>
             <Svg name="close" />
           </label>
           <input type="radio" name="zr-lt" id="zr-lt-1" className="zr-lt" defaultChecked />
           <input type="radio" name="zr-lt" id="zr-lt-2" className="zr-lt" />
           <div className="zr-lt-tabs">
-            <label htmlFor="zr-lt-1">ورود</label>
-            <label htmlFor="zr-lt-2">ثبت‌نام</label>
+            <label htmlFor="zr-lt-1">{L("ورود")}</label>
+            <label htmlFor="zr-lt-2">{L("ثبت‌نام")}</label>
           </div>
           <form method="post" action={link("/_account")} className="zr-pop-form">
             <input type="hidden" name="op" value="login" />
             <label>
               <span>
-                شماره‌ی موبایل <i>*</i>
+                {L("شماره‌ی موبایل")}{" "}<i>*</i>
               </span>
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               <span>
-                رمز عبور <i>*</i>
+                {L("رمز عبور")}{" "}<i>*</i>
               </span>
               <input name="password" type="password" required autoComplete="current-password" />
             </label>
             <button type="submit" className="zr-btn wide">
-              ورود
-            </button>
+              {L("ورود")}</button>
             <small>
-              رمز را فراموش کرده‌اید؟{" "}
+              {L("رمز را فراموش کرده‌اید؟")}{" "}
               <PageLink to="/contact" link={link}>
-                با ما تماس بگیرید
-              </PageLink>
+                {L("با ما تماس بگیرید")}</PageLink>
             </small>
           </form>
           <form method="post" action={link("/_account")} className="zr-pop-form">
             <input type="hidden" name="op" value="register" />
             <label>
               <span>
-                نام و نام خانوادگی <i>*</i>
+                {L("نام و نام خانوادگی")}{" "}<i>*</i>
               </span>
               <input name="name" required maxLength={80} autoComplete="name" />
             </label>
             <label>
               <span>
-                شماره‌ی موبایل <i>*</i>
+                {L("شماره‌ی موبایل")}{" "}<i>*</i>
               </span>
               <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} />
             </label>
             <label>
               <span>
-                رمز عبور (دست‌کم ۶ نویسه) <i>*</i>
+                {L("رمز عبور (دست‌کم ۶ نویسه)")}{" "}<i>*</i>
               </span>
               <input name="password" type="password" required minLength={6} autoComplete="new-password" />
             </label>
             <button type="submit" className="zr-btn wide">
-              ساخت حساب
-            </button>
+              {L("ساخت حساب")}</button>
           </form>
         </div>
       </div>
@@ -955,12 +925,12 @@ function MiniCart({ view }: { view: View }) {
   return (
     <>
       <input type="checkbox" id="zr-mc" className="zr-pop-in zr-mc-in" defaultChecked aria-hidden="true" tabIndex={-1} />
-      <div className="zr-mc" role="dialog" aria-label="سبد خرید">
-        <label htmlFor="zr-mc" className="zr-pop-shade" aria-label="بستن" />
+      <div className="zr-mc" role="dialog" aria-label={L("سبد خرید")}>
+        <label htmlFor="zr-mc" className="zr-pop-shade" aria-label={L("بستن")} />
         <aside className="zr-mc-box">
           <header>
-            <h2>سبد خرید شما ({fa(cart.count)})</h2>
-            <label htmlFor="zr-mc">بستن</label>
+            <h2>{L("سبد خرید شما (")}{fa(cart.count)})</h2>
+            <label htmlFor="zr-mc">{L("بستن")}</label>
           </header>
           <div className="zr-mc-lines">
             {cart.lines.map((l) => (
@@ -974,11 +944,11 @@ function MiniCart({ view }: { view: View }) {
                   </PageLink>
                   {l.size && <small>{l.size}</small>}
                   <div className="zr-stepper">
-                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                       −
                     </Act>
                     <span>{fa(l.qty)}</span>
-                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                    <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                       +
                     </Act>
                   </div>
@@ -986,7 +956,7 @@ function MiniCart({ view }: { view: View }) {
                     {fa(l.qty)} × {money(view, l.unit)}
                   </small>
                 </div>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="zr-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="zr-remove" label={L("حذف از سبد")}>
                   <Svg name="close" />
                 </Act>
               </div>
@@ -994,15 +964,13 @@ function MiniCart({ view }: { view: View }) {
           </div>
           <footer>
             <p>
-              <span>جمع کالاها:</span>
+              <span>{L("جمع کالاها:")}</span>
               <b>{money(view, cart.subtotal)}</b>
             </p>
             <PageLink to="/cart" link={link} className="zr-btn ghost wide">
-              دیدن سبد خرید
-            </PageLink>
+              {L("دیدن سبد خرید")}</PageLink>
             <PageLink to="/checkout" link={link} className="zr-btn wide">
-              ادامه و پرداخت
-            </PageLink>
+              {L("ادامه و پرداخت")}</PageLink>
           </footer>
         </aside>
       </div>
@@ -1013,22 +981,22 @@ function MiniCart({ view }: { view: View }) {
 /* ───────────── Home ───────────── */
 
 /** One of the picture banners: a small line, a heading, a line of text and a framed button over the picture. */
-function PicBanner({ view, b, k, to, className, button = "خرید کنید" }: { view: View; b: NonNullable<Shop["banners"]>[number]; k: number; to: string; className?: string; button?: string }) {
+function PicBanner({ view, b, k, to, className, button = L("خرید کنید") }: { view: View; b: NonNullable<Shop["banners"]>[number]; k: number; to: string; className?: string; button?: string }) {
   const at = item("site.shop.banners", b.id);
   return (
     <div className={`zr-pb ${className ?? ""}`} style={{ "--i": k } as CSSProperties}>
-      <span className="zr-pb-pic" {...ed(`${at}.image`, "image", "عکس بنر")}>
+      <span className="zr-pb-pic" {...ed(`${at}.image`, "image", L("عکس بنر"))}>
         {safeUrl(b.image) && <img src={safeUrl(b.image)} alt="" loading={k > 1 ? "lazy" : undefined} />}
       </span>
       <div className="zr-pb-text">
-        <Opt value={b.kicker} editing={view.editing} edit={ed(`${at}.kicker`, "text", "خط کوچک")}>
-          <small {...ed(`${at}.kicker`, "text", "خط کوچک")}>{b.kicker}</small>
+        <Opt value={b.kicker} editing={view.editing} edit={ed(`${at}.kicker`, "text", L("خط کوچک"))}>
+          <small {...ed(`${at}.kicker`, "text", L("خط کوچک"))}>{b.kicker}</small>
         </Opt>
-        <Opt value={b.title} editing={view.editing} edit={ed(`${at}.title`, "text", "تیتر بنر")}>
-          <h2 {...ed(`${at}.title`, "text", "تیتر بنر")}>{b.title}</h2>
+        <Opt value={b.title} editing={view.editing} edit={ed(`${at}.title`, "text", L("تیتر بنر"))}>
+          <h2 {...ed(`${at}.title`, "text", L("تیتر بنر"))}>{b.title}</h2>
         </Opt>
-        <Opt value={b.text} editing={view.editing} edit={ed(`${at}.text`, "text", "متن بنر")}>
-          <p {...ed(`${at}.text`, "text", "متن بنر")}>{b.text}</p>
+        <Opt value={b.text} editing={view.editing} edit={ed(`${at}.text`, "text", L("متن بنر"))}>
+          <p {...ed(`${at}.text`, "text", L("متن بنر"))}>{b.text}</p>
         </Opt>
         <BannerLink view={view} b={b} to={to} className="zr-btn small ghost">
           {button}
@@ -1083,7 +1051,7 @@ function Home(view: View) {
 
       {on("collections") && cats.length > 0 && (
         <section className="zr-wrap zr-sec">
-          <Head view={view} title={shop.showcaseTitle} titlePath="site.shop.showcaseTitle" fallback="دسته‌های ما" />
+          <Head view={view} title={shop.showcaseTitle} titlePath="site.shop.showcaseTitle" fallback={L("دسته‌های ما")} />
           <div className="zr-cats">
             {cats.slice(0, 6).map((c) => {
               const img = safeUrl(c.image) ?? pic(products.find((p) => p.categoryId === c.id)!);
@@ -1100,7 +1068,7 @@ function Home(view: View) {
 
       {on("new") && fresh.length > 0 && (
         <section className="zr-wrap zr-sec zr-sec-tight">
-          <Head view={view} title={shop.newTitle} titlePath="site.shop.newTitle" text={shop.newText} textPath="site.shop.newText" fallback="کالکشن جدید" />
+          <Head view={view} title={shop.newTitle} titlePath="site.shop.newTitle" text={shop.newText} textPath="site.shop.newText" fallback={L("کالکشن جدید")} />
           <div className="zr-slide-row">
             {fresh.map((p, k) => (
               <ProductCard key={p.id} view={view} p={p} i={k} />
@@ -1112,10 +1080,10 @@ function Home(view: View) {
       {on("sale") && sale.length > 0 && (
         <section className="zr-wrap zr-sec zr-sec-tight">
           <div className="zr-sale-head">
-            <h2 {...ed("site.shop.discountTitle", "text", "تیتر حراج")}>{shop.discountTitle?.trim() || "حراج ویژه"}</h2>
+            <h2 {...ed("site.shop.discountTitle", "text", L("تیتر حراج"))}>{shop.discountTitle?.trim() || L("حراج ویژه")}</h2>
             <SaleClock p={sale[0]!} />
             <PageLink to="/shop?sale=1" link={link} className="zr-more">
-              همه‌ی حراجی‌ها <Svg name="left" />
+              {L("همه‌ی حراجی‌ها")}{" "}<Svg name="left" />
             </PageLink>
           </div>
           <div className="zr-slide-row">
@@ -1130,31 +1098,30 @@ function Home(view: View) {
         <section className="zr-wrap">
           <div className="zr-store">
             <Svg name="store" />
-            <span {...ed("site.shop.bestTitle", "text", "متن نوار")}>{shop.bestTitle || "فروشگاه ما را از نزدیک ببینید"}</span>
+            <span {...ed("site.shop.bestTitle", "text", L("متن نوار"))}>{shop.bestTitle || L("فروشگاه ما را از نزدیک ببینید")}</span>
             <PageLink to="/contact" link={link} className="zr-btn tiny ghost">
-              مسیریابی
-            </PageLink>
+              {L("مسیریابی")}</PageLink>
           </div>
         </section>
       )}
 
       {on("edit") && edits.length > 0 && (
         <section className="zr-wrap zr-sec">
-          <Head view={view} title={shop.heroTitle} titlePath="site.shop.heroTitle" fallback="ساخته‌شده با دقت، برای همیشه" />
+          <Head view={view} title={shop.heroTitle} titlePath="site.shop.heroTitle" fallback={L("ساخته‌شده با دقت، برای همیشه")} />
           <div className="zr-edits">
             {edits.map((b, k) => {
               const at = item("site.shop.banners", b.id);
               return (
                 <article key={b.id} className="zr-edit">
-                  <span className="zr-edit-pic" {...ed(`${at}.image`, "image", "عکس")}>
+                  <span className="zr-edit-pic" {...ed(`${at}.image`, "image", L("عکس"))}>
                     {safeUrl(b.image) && <img src={safeUrl(b.image)} alt="" loading="lazy" />}
                   </span>
-                  <h3 {...ed(`${at}.title`, "text", "تیتر")}>{b.title}</h3>
-                  <Opt value={b.text} editing={editing} edit={ed(`${at}.text`, "text", "متن")}>
-                    <p {...ed(`${at}.text`, "text", "متن")}>{b.text}</p>
+                  <h3 {...ed(`${at}.title`, "text", L("تیتر"))}>{b.title}</h3>
+                  <Opt value={b.text} editing={editing} edit={ed(`${at}.text`, "text", L("متن"))}>
+                    <p {...ed(`${at}.text`, "text", L("متن"))}>{b.text}</p>
                   </Opt>
                   <BannerLink view={view} b={b} to={catPath(k + 3)} className="zr-under">
-                    {b.kicker || "دیدن کالکشن"}
+                    {b.kicker || L("دیدن کالکشن")}
                   </BannerLink>
                 </article>
               );
@@ -1165,34 +1132,32 @@ function Home(view: View) {
 
       {on("craft") && (
         <section className="zr-wrap zr-sec zr-craft">
-          <Pic src={shop.lookImage} path="site.shop.lookImage" label="عکس اول" className="zr-craft-1" />
-          <Pic src={shop.trendImage} path="site.shop.trendImage" label="عکس دوم" className="zr-craft-2" />
+          <Pic src={shop.lookImage} path="site.shop.lookImage" label={L("عکس اول")} className="zr-craft-1" />
+          <Pic src={shop.trendImage} path="site.shop.trendImage" label={L("عکس دوم")} className="zr-craft-2" />
           <div className="zr-craft-card">
-            <Opt value={shop.lookTitle} editing={editing} edit={ed("site.shop.lookTitle", "text", "تیتر")}>
-              <h2 {...ed("site.shop.lookTitle", "text", "تیتر")}>{shop.lookTitle}</h2>
+            <Opt value={shop.lookTitle} editing={editing} edit={ed("site.shop.lookTitle", "text", L("تیتر"))}>
+              <h2 {...ed("site.shop.lookTitle", "text", L("تیتر"))}>{shop.lookTitle}</h2>
             </Opt>
-            <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "multiline", "متن")}>
-              <p {...ed("site.shop.lookText", "multiline", "متن")}>{shop.lookText}</p>
+            <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "multiline", L("متن"))}>
+              <p {...ed("site.shop.lookText", "multiline", L("متن"))}>{shop.lookText}</p>
             </Opt>
             <PageLink to="/shop" link={link} className="zr-btn tiny">
-              دیدن محصولات
-            </PageLink>
+              {L("دیدن محصولات")}</PageLink>
           </div>
         </section>
       )}
 
       {on("why") && (shop.promoTitle || shop.promoText || editing) && (
         <section className="zr-wrap zr-sec zr-why">
-          <Opt value={shop.promoTitle} editing={editing} edit={ed("site.shop.promoTitle", "text", "تیتر")}>
-            <h2 {...ed("site.shop.promoTitle", "text", "تیتر")}>{shop.promoTitle}</h2>
+          <Opt value={shop.promoTitle} editing={editing} edit={ed("site.shop.promoTitle", "text", L("تیتر"))}>
+            <h2 {...ed("site.shop.promoTitle", "text", L("تیتر"))}>{shop.promoTitle}</h2>
           </Opt>
-          <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "multiline", "متن")}>
-            <p {...ed("site.shop.promoText", "multiline", "متن")}>{shop.promoText}</p>
+          <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "multiline", L("متن"))}>
+            <p {...ed("site.shop.promoText", "multiline", L("متن"))}>{shop.promoText}</p>
           </Opt>
           {pageOn(data, "/about") && (
             <PageLink to="/about" link={link} className="zr-under">
-              داستان ما را بخوانید
-            </PageLink>
+              {L("داستان ما را بخوانید")}</PageLink>
           )}
         </section>
       )}
@@ -1200,20 +1165,19 @@ function Home(view: View) {
       {on("since") && (
         <section className="zr-since">
           <div className="zr-wrap zr-since-in">
-            <Pic src={site?.accentImage} path="site.accentImage" label="عکس" className="zr-since-pic" />
+            <Pic src={site?.accentImage} path="site.accentImage" label={L("عکس")} className="zr-since-pic" />
             <div className="zr-since-text">
-              <Opt value={site?.styleTitle} editing={editing} edit={ed("site.styleTitle", "multiline", "تیتر")}>
-                <h2 {...ed("site.styleTitle", "multiline", "تیتر")}>{site?.styleTitle}</h2>
+              <Opt value={site?.styleTitle} editing={editing} edit={ed("site.styleTitle", "multiline", L("تیتر"))}>
+                <h2 {...ed("site.styleTitle", "multiline", L("تیتر"))}>{site?.styleTitle}</h2>
               </Opt>
-              <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", "متن")}>
-                <p {...ed("site.styleText", "multiline", "متن")}>{site?.styleText}</p>
+              <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", L("متن"))}>
+                <p {...ed("site.styleText", "multiline", L("متن"))}>{site?.styleText}</p>
               </Opt>
-              <Opt value={site?.signatureImage} editing={editing} edit={ed("site.signatureImage", "image", "امضا")}>
-                <img src={safeUrl(site?.signatureImage)} alt="" className="zr-sign" {...ed("site.signatureImage", "image", "امضا")} />
+              <Opt value={site?.signatureImage} editing={editing} edit={ed("site.signatureImage", "image", L("امضا"))}>
+                <img src={safeUrl(site?.signatureImage)} alt="" className="zr-sign" {...ed("site.signatureImage", "image", L("امضا"))} />
               </Opt>
               <PageLink to="/shop" link={link} className="zr-btn small ghost">
-                دیدن کالکشن‌ها
-              </PageLink>
+                {L("دیدن کالکشن‌ها")}</PageLink>
             </div>
           </div>
         </section>
@@ -1242,7 +1206,7 @@ function Home(view: View) {
       {on("instagram") && (insta.length > 0 || editing) && (
         <section className="zr-wrap zr-sec zr-insta">
           <div className="zr-head-c">
-            <h2>ما را در اینستاگرام دنبال کنید</h2>
+            <h2>{L("ما را در اینستاگرام دنبال کنید")}</h2>
             {igHandle && (
               <a href={igHref} {...outside(igHref)} dir="ltr">
                 {igHandle}
@@ -1252,15 +1216,14 @@ function Home(view: View) {
           <div className="zr-insta-row">
             {insta.map((g) => (
               <ZoomOpen key={g.id} id={g.id} className="zr-insta-pic">
-                <span {...ed(`${item("site.gallery", g.id)}.image`, "image", "عکس اینستاگرام")}>
+                <span {...ed(`${item("site.gallery", g.id)}.image`, "image", L("عکس اینستاگرام"))}>
                   <img src={safeUrl(g.image)} alt={g.title} loading="lazy" />
                 </span>
               </ZoomOpen>
             ))}
             {editing && insta.length < 6 && (
-              <span className="zr-add" {...ed("site.gallery", "newimage", "افزودن عکس اینستاگرام")}>
-                + افزودن عکس
-              </span>
+              <span className="zr-add" {...ed("site.gallery", "newimage", L("افزودن عکس اینستاگرام"))}>
+                {L("+ افزودن عکس")}</span>
             )}
           </div>
         </section>
@@ -1273,35 +1236,34 @@ function Home(view: View) {
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
-  const text = d ? `${fa(d)} روز${h ? ` و ${fa(h)} ساعت` : ""}` : h ? `${fa(h)} ساعت${m ? ` و ${fa(m)} دقیقه` : ""}` : `${fa(Math.max(1, m))} دقیقه`;
+  const text = d ? Lf("{0} روز{1}", fa(d), h ? Lf(" و {0} ساعت", fa(h)) : "") : h ? Lf("{0} ساعت{1}", fa(h), m ? Lf(" و {0} دقیقه", fa(m)) : "") : Lf("{0} دقیقه", fa(Math.max(1, m)));
   return (
     <span className="zr-clock">
-      <Svg name="clock" /> {text} تا پایان حراج
-    </span>
+      <Svg name="clock" /> {text} {" "}{L("تا پایان حراج")}</span>
   );
 }
 
 /* ───────────── All products / a category ───────────── */
 
 const PER_PAGE = 12;
-const WEIGHTS: [string, string, number, number][] = [
-  ["1", "تا ۲ گرم", 0, 2],
-  ["2", "۲ تا ۵ گرم", 2, 5],
-  ["3", "۵ تا ۱۰ گرم", 5, 10],
-  ["4", "بیشتر از ۱۰ گرم", 10, Infinity],
+const WEIGHTS = (): [string, string, number, number][] => [
+  ["1", L("تا ۲ گرم"), 0, 2],
+  ["2", L("۲ تا ۵ گرم"), 2, 5],
+  ["3", L("۵ تا ۱۰ گرم"), 5, 10],
+  ["4", L("بیشتر از ۱۰ گرم"), 10, Infinity],
 ];
-const VIEWS: [string, string, string][] = [
-  ["list", "list", "نمایش فهرستی"],
-  ["2", "grid2", "دو ستونه"],
-  ["3", "grid3", "سه ستونه"],
-  ["4", "grid4", "چهار ستونه"],
+const VIEWS = (): [string, string, string][] => [
+  ["list", "list", L("نمایش فهرستی")],
+  ["2", "grid2", L("دو ستونه")],
+  ["3", "grid3", L("سه ستونه")],
+  ["4", "grid4", L("چهار ستونه")],
 ];
 const sizesOf = (p: Product) => (p.options ?? []).find((o) => /سایز|اندازه|طول/.test(o.name))?.values.map((v) => v.label) ?? p.sizes ?? [];
 
 /** The shop's own filters on top of the shared ones: karat, weight and size. */
 function goldFilter(list: Product[], q: Record<string, string>) {
   const karats = ["18", "21", "24"].filter((k) => q[`k${k}`]);
-  const w = WEIGHTS.find(([k]) => k === q.w);
+  const w = WEIGHTS().find(([k]) => k === q.w);
   return list.filter(
     (p) =>
       (!karats.length || (p.gold && karats.includes(String(p.gold.karat)))) &&
@@ -1339,28 +1301,26 @@ function Listing(view: View & { categoryId?: string }) {
   const base = filterProducts(all, shop.categories ?? [], q, categoryId);
   const list = goldFilter(base.list, q);
   const { cats, cat } = base;
-  const title = cat?.name ?? (q.sale ? "حراج ویژه" : "فروشگاه");
+  const title = cat?.name ?? (q.sale ? L("حراج ویژه") : L("فروشگاه"));
   const here = categoryId ? `/category/${categoryId}` : "/shop";
-  const mode = VIEWS.some(([k]) => k === q.view) ? q.view! : "3";
+  const mode = VIEWS().some(([k]) => k === q.view) ? q.view! : "3";
   const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
   const at = Math.min(pages, Math.max(1, Number(q.p) || 1));
   const shown = list.slice((at - 1) * PER_PAGE, at * PER_PAGE);
   const from = list.length ? (at - 1) * PER_PAGE + 1 : 0;
   return (
     <>
-      <Banner view={view} title={title} items={cat ? [{ label: "فروشگاه", to: "/shop" }, { label: cat.name }] : [{ label: title }]} />
+      <Banner view={view} title={title} items={cat ? [{ label: L("فروشگاه"), to: "/shop" }, { label: cat.name }] : [{ label: title }]} />
       <section className="zr-wrap zr-plp">
         <div className="zr-plp-main">
           <div className="zr-plp-bar">
             <label htmlFor="zr-ftog" className="zr-ftog-btn">
-              <Svg name="list" /> فیلترها
-            </label>
+              <Svg name="list" /> {" "}{L("فیلترها")}</label>
             <small>
-              {fa(from)}–{fa(from ? from + shown.length - 1 : 0)} از {fa(list.length)} محصول
-            </small>
+              {fa(from)}–{fa(from ? from + shown.length - 1 : 0)} {" "}{L("از")}{" "}{fa(list.length)} {" "}{L("محصول")}</small>
             <SortMenu view={view} here={here} />
             <div className="zr-views">
-              {VIEWS.map(([k, icon, label]) => (
+              {VIEWS().map(([k, icon, label]) => (
                 <a key={k} href={`${link(here)}${qsOf(q, { view: k === "3" ? undefined : k, p: undefined })}`} aria-current={mode === k || undefined} title={label} aria-label={label}>
                   <Svg name={icon} />
                 </a>
@@ -1374,24 +1334,24 @@ function Listing(view: View & { categoryId?: string }) {
               ))}
             </div>
           ) : (
-            <p className="zr-notice">{base.active || list.length !== base.list.length ? "محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید." : "هنوز محصولی اضافه نشده است."}</p>
+            <p className="zr-notice">{base.active || list.length !== base.list.length ? L("محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید.") : L("هنوز محصولی اضافه نشده است.")}</p>
           )}
           {pages > 1 && (
-            <nav className="zr-pager" aria-label="صفحه‌ها">
+            <nav className="zr-pager" aria-label={L("صفحه‌ها")}>
               {Array.from({ length: pages }, (_, k) => k + 1).map((n) => (
                 <a key={n} href={`${link(here)}${qsOf(q, { p: n === 1 ? undefined : String(n) })}`} aria-current={n === at || undefined}>
                   {fa(n)}
                 </a>
               ))}
               {at < pages && (
-                <a href={`${link(here)}${qsOf(q, { p: String(at + 1) })}`} aria-label="صفحه‌ی بعد">
+                <a href={`${link(here)}${qsOf(q, { p: String(at + 1) })}`} aria-label={L("صفحه‌ی بعد")}>
                   <Svg name="left" />
                 </a>
               )}
             </nav>
           )}
         </div>
-        <input type="checkbox" id="zr-ftog" className="zr-ftog" aria-label="نمایش فیلترها" />
+        <input type="checkbox" id="zr-ftog" className="zr-ftog" aria-label={L("نمایش فیلترها")} />
         <Sidebar view={view} here={here} cats={cats} cat={cat} />
       </section>
     </>
@@ -1416,14 +1376,14 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
   const all = visible(shop);
   const inCat = cat ? all.filter((p) => p.categoryId === cat.id) : all;
   const karats = [18, 21, 24].map((k) => [k, inCat.filter((p) => p.gold?.karat === k).length] as const).filter(([, n]) => n);
-  const weights = WEIGHTS.map((w) => [w, inCat.filter((p) => p.gold && p.gold.weight >= w[2] && p.gold.weight < w[3]).length] as const).filter(([, n]) => n);
+  const weights = WEIGHTS().map((w) => [w, inCat.filter((p) => p.gold && p.gold.weight >= w[2] && p.gold.weight < w[3]).length] as const).filter(([, n]) => n);
   const sizes = [...new Set(inCat.flatMap(sizesOf))];
   return (
     <aside className="zr-side">
-      <SideBox title="دسته‌ها">
+      <SideBox title={L("دسته‌ها")}>
         <nav className="zr-side-cats">
           <PageLink to="/shop" link={link} current={!cat}>
-            همه‌ی محصولات <small>{fa(all.length)}</small>
+            {L("همه‌ی محصولات")}{" "}<small>{fa(all.length)}</small>
           </PageLink>
           {cats.map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link} current={cat?.id === c.id}>
@@ -1436,21 +1396,21 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
       <form method="get" action={link(here)} className="zr-facets">
         <Keep query={q} skip={["k18", "k21", "k24", "w", "size", "sale", "stock", "p"]} />
         {karats.length > 0 && (
-          <SideBox title="عیار">
+          <SideBox title={L("عیار")}>
             {karats.map(([k, n]) => (
               <label key={k} className="zr-check">
                 <input type="checkbox" name={`k${k}`} value="1" defaultChecked={Boolean(q[`k${k}`])} />
-                <span>{fa(k)} عیار</span>
+                <span>{fa(k)} {" "}{L("عیار")}</span>
                 <small>{fa(n)}</small>
               </label>
             ))}
           </SideBox>
         )}
         {weights.length > 0 && (
-          <SideBox title="وزن">
+          <SideBox title={L("وزن")}>
             <label className="zr-check">
               <input type="radio" name="w" value="" defaultChecked={!q.w} />
-              <span>همه</span>
+              <span>{L("همه")}</span>
             </label>
             {weights.map(([w, n]) => (
               <label key={w[0]} className="zr-check">
@@ -1462,7 +1422,7 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
           </SideBox>
         )}
         {sizes.length > 0 && (
-          <SideBox title="سایز">
+          <SideBox title={L("سایز")}>
             <div className="zr-sizes">
               {sizes.map((s) => (
                 <label key={s}>
@@ -1473,23 +1433,21 @@ function Sidebar({ view, here, cats, cat }: { view: View; here: string; cats: Sh
             </div>
           </SideBox>
         )}
-        <SideBox title="فقط">
+        <SideBox title={L("فقط")}>
           <label className="zr-check">
             <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(q.sale)} />
-            <span>تخفیف‌دارها</span>
+            <span>{L("تخفیف‌دارها")}</span>
           </label>
           <label className="zr-check">
             <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(q.stock)} />
-            <span>کالاهای موجود</span>
+            <span>{L("کالاهای موجود")}</span>
           </label>
         </SideBox>
         <div className="zr-facets-foot">
           <button type="submit" className="zr-btn small">
-            اعمال فیلترها
-          </button>
+            {L("اعمال فیلترها")}</button>
           <a href={link(here)} className="zr-under">
-            حذف فیلترها
-          </a>
+            {L("حذف فیلترها")}</a>
         </div>
       </form>
     </aside>
@@ -1503,7 +1461,7 @@ function SortMenu({ view, here }: { view: View; here: string }) {
   return (
     <details className="zr-sort">
       <summary>
-        مرتب‌سازی: <b>{now[1]}</b>
+        {L("مرتب‌سازی:")}{" "}<b>{now[1]}</b>
         <Svg name="down" className="zr-ico zr-caret" />
       </summary>
       <div className="zr-sort-list">
@@ -1526,7 +1484,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
   const prices = visible(view.shop).map(unitPrice);
   if (!prices.length) return null;
   return (
-    <SideBox title="قیمت">
+    <SideBox title={L("قیمت")}>
       <PriceFilterBox link={view.link} here={here} query={view.visitor.query} prices={prices} buttonClass="zr-btn tiny" />
     </SideBox>
   );
@@ -1538,7 +1496,7 @@ function PriceFilter({ view, here }: { view: View; here: string }) {
 function deliveryWindow() {
   const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString();
   const f = (iso: string) => faDate(iso, { day: "numeric", month: "long" });
-  return `${f(day(3))} تا ${f(day(7))}`;
+  return Lf("{0} تا {1}", f(day(3)), f(day(7)));
 }
 
 function PriceBreakup({ view, p }: { view: View; p: Product }) {
@@ -1546,20 +1504,20 @@ function PriceBreakup({ view, p }: { view: View; p: Product }) {
   if (!p.gold || !rate?.rate)
     return (
       <p className="zr-muted">
-        قیمت این محصول ثابت است: <b>{money(view, unitPrice(p))}</b>
+        {L("قیمت این محصول ثابت است:")}{" "}<b>{money(view, unitPrice(p))}</b>
       </p>
     );
   const g = p.gold;
   const sale = g.saleWage !== undefined && g.saleWage < g.wage && onSale(p);
   const q = goldQuote(g, rate, sale ? g.saleWage : g.wage);
   const rows: [string, string][] = [
-    [`نرخ هر گرم طلای ${fa(g.karat)} عیار`, money(view, q.rate)],
-    ["وزن", `${faDec(g.weight)} گرم`],
-    ["ارزش طلا", money(view, q.gold)],
-    [`اجرت ساخت (${faDec(sale ? g.saleWage! : g.wage)}٪${sale ? `، به‌جای ${faDec(g.wage)}٪` : ""})`, money(view, q.wage)],
-    [`سود فروشنده (${faDec(rate.profit)}٪)`, money(view, q.profit)],
-    [`مالیات بر ارزش افزوده (${faDec(rate.tax)}٪ اجرت و سود)`, money(view, q.tax)],
-    ...(q.stone ? ([["سنگ و متعلقات", money(view, q.stone)]] as [string, string][]) : []),
+    [Lf("نرخ هر گرم طلای {0} عیار", fa(g.karat)), money(view, q.rate)],
+    [L("وزن"), Lf("{0} گرم", faDec(g.weight))],
+    [L("ارزش طلا"), money(view, q.gold)],
+    [Lf("اجرت ساخت ({0}٪{1})", faDec(sale ? g.saleWage! : g.wage), sale ? Lf("، به‌جای {0}٪", faDec(g.wage)) : ""), money(view, q.wage)],
+    [Lf("سود فروشنده ({0}٪)", faDec(rate.profit)), money(view, q.profit)],
+    [Lf("مالیات بر ارزش افزوده ({0}٪ اجرت و سود)", faDec(rate.tax)), money(view, q.tax)],
+    ...(q.stone ? ([[L("سنگ و متعلقات"), money(view, q.stone)]] as [string, string][]) : []),
   ];
   return (
     <div className="zr-breakup">
@@ -1572,14 +1530,13 @@ function PriceBreakup({ view, p }: { view: View; p: Product }) {
             </tr>
           ))}
           <tr className="total">
-            <th>قیمت نهایی</th>
+            <th>{L("قیمت نهایی")}</th>
             <td>{money(view, q.total)}</td>
           </tr>
         </tbody>
       </table>
       <p className="zr-muted">
-        قیمت با نرخ طلای {rate.updatedAt ? faDate(rate.updatedAt, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "امروز"} حساب شده و با تغییر نرخ روز به‌روز می‌شود.
-      </p>
+        {L("قیمت با نرخ طلای")}{" "}{rate.updatedAt ? faDate(rate.updatedAt, { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : L("امروز")} {" "}{L("حساب شده و با تغییر نرخ روز به‌روز می‌شود.")}</p>
     </div>
   );
 }
@@ -1601,22 +1558,22 @@ function ProductPage(view: View & { id: string }) {
   const perks = (shop.perks ?? []).slice(0, 4);
   const hasReturns = (shop.pages ?? []).find((x) => !x.hidden && /return|shipping|send|ersal/.test(x.slug));
   const tabs = [
-    { id: "desc", label: "توضیحات" },
-    { id: "specs", label: "مشخصات" },
-    { id: "price", label: "ریز قیمت" },
-    { id: "reviews", label: `نظرها${rating?.count ? ` (${fa(rating.count)})` : ""}` },
+    { id: "desc", label: L("توضیحات") },
+    { id: "specs", label: L("مشخصات") },
+    { id: "price", label: L("ریز قیمت") },
+    { id: "reviews", label: Lf("نظرها{0}", rating?.count ? ` (${fa(rating.count)})` : "") },
   ];
   return (
     <>
-      <Trail view={view} items={[{ label: "فروشگاه", to: "/shop" }, ...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : []), { label: p.name }]}>
+      <Trail view={view} items={[{ label: L("فروشگاه"), to: "/shop" }, ...(cat ? [{ label: cat.name, to: `/category/${cat.id}` }] : []), { label: p.name }]}>
         <span className="zr-prevnext">
           {prev && (
-            <PageLink to={productPath(prev)} link={link} label={`قبلی: ${prev.name}`}>
+            <PageLink to={productPath(prev)} link={link} label={Lf("قبلی: {0}", prev.name)}>
               <Svg name="right" />
             </PageLink>
           )}
           {next && (
-            <PageLink to={productPath(next)} link={link} label={`بعدی: ${next.name}`}>
+            <PageLink to={productPath(next)} link={link} label={Lf("بعدی: {0}", next.name)}>
               <Svg name="left" />
             </PageLink>
           )}
@@ -1624,7 +1581,7 @@ function ProductPage(view: View & { id: string }) {
       </Trail>
       <section className="zr-wrap zr-product" data-product={p.id}>
         <div className={`zr-gallery zr-n${Math.min(imgs.length, 6)}`}>
-          {imgs.length > 1 && imgs.slice(0, 6).map((_, i) => <input key={i} type="radio" name="zr-g" id={`zr-g-${i}`} className="zr-g" defaultChecked={i === 0} aria-label={`عکس ${fa(i + 1)}`} />)}
+          {imgs.length > 1 && imgs.slice(0, 6).map((_, i) => <input key={i} type="radio" name="zr-g" id={`zr-g-${i}`} className="zr-g" defaultChecked={i === 0} aria-label={Lf("عکس {0}", fa(i + 1))} />)}
           <div className="zr-thumbs">
             {imgs.length > 1 &&
               imgs.slice(0, 6).map((src, i) => (
@@ -1653,36 +1610,35 @@ function ProductPage(view: View & { id: string }) {
           <h1>{p.name}</h1>
           {rating?.count ? (
             <a href="#zr-tab-reviews" className="zr-rating">
-              <Stars value={rating.avg} /> <small>({fa(rating.count)} نظر)</small>
+              <Stars value={rating.avg} /> <small>({fa(rating.count)} {" "}{L("نظر)")}</small>
             </a>
           ) : null}
           <div className="zr-info-price">
             <Price view={view} p={p} />
-            {onSale(p) && !soldOut && <span className="zr-save">{fa(percentOff(p))}٪ تخفیف</span>}
+            {onSale(p) && !soldOut && <span className="zr-save">{fa(percentOff(p))}{L("٪ تخفیف")}</span>}
           </div>
           <SaleClock p={p} />
           {p.description && <p className="zr-desc">{p.description.split("\n")[0]}</p>}
           <p className="zr-avail">
-            وضعیت: {soldOut ? <b className="out">ناموجود</b> : <b className="in">{p.stock !== undefined && p.stock <= 3 ? `فقط ${fa(p.stock)} عدد موجود است` : "موجود"}</b>}
+            {L("وضعیت:")}{" "}{soldOut ? <b className="out">{L("ناموجود")}</b> : <b className="in">{p.stock !== undefined && p.stock <= 3 ? Lf("فقط {0} عدد موجود است", fa(p.stock)) : L("موجود")}</b>}
           </p>
           {p.gold && (
             <div className="zr-goldbox">
-              <h3>مشخصات طلا</h3>
+              <h3>{L("مشخصات طلا")}</h3>
               <dl>
-                <dt>وزن</dt>
-                <dd>{faDec(p.gold.weight)} گرم</dd>
-                <dt>عیار</dt>
+                <dt>{L("وزن")}</dt>
+                <dd>{faDec(p.gold.weight)} {" "}{L("گرم")}</dd>
+                <dt>{L("عیار")}</dt>
                 <dd>{fa(p.gold.karat)}</dd>
-                <dt>اجرت ساخت</dt>
-                <dd>{faDec(p.gold.wage)}٪</dd>
+                <dt>{L("اجرت ساخت")}</dt>
+                <dd>{faDec(p.gold.wage)}{L("٪")}</dd>
               </dl>
               <a href="#zr-tab-price" className="zr-under">
-                ریز قیمت
-              </a>
+                {L("ریز قیمت")}</a>
             </div>
           )}
           {soldOut ? (
-            <p className="zr-notice">این محصول فعلاً ناموجود است.</p>
+            <p className="zr-notice">{L("این محصول فعلاً ناموجود است.")}</p>
           ) : (
             <form method="post" action={link("/_cart")} className="zr-buy">
               <input type="hidden" name="op" value="add" />
@@ -1690,21 +1646,19 @@ function ProductPage(view: View & { id: string }) {
               <OptionPicker p={p} />
               <div className="zr-buy-row">
                 <label className="zr-qty">
-                  <span className="sr-only">تعداد</span>
+                  <span className="sr-only">{L("تعداد")}</span>
                   <input type="number" name="qty" min={1} max={p.stock ?? 20} defaultValue={1} />
                 </label>
                 <button type="submit" name="back" value={view.page} className="zr-btn">
-                  افزودن به سبد خرید
-                </button>
+                  {L("افزودن به سبد خرید")}</button>
               </div>
               <button type="submit" name="back" value="/checkout" className="zr-btn grey wide">
-                خرید فوری
-              </button>
+                {L("خرید فوری")}</button>
             </form>
           )}
           <div className="zr-links">
-            <Act view={view} op="wish" id={p.id} className="zr-linkbtn" label="علاقه‌مندی">
-              <Svg name="heart" /> {wished ? "در فهرست علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
+            <Act view={view} op="wish" id={p.id} className="zr-linkbtn" label={L("علاقه‌مندی")}>
+              <Svg name="heart" /> {wished ? L("در فهرست علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}
             </Act>
             {hasReturns && (
               <PageLink to={`/page/${hasReturns.slug}`} link={link} className="zr-linkbtn">
@@ -1712,11 +1666,10 @@ function ProductPage(view: View & { id: string }) {
               </PageLink>
             )}
             <PageLink to="/contact" link={link} className="zr-linkbtn">
-              <Svg name="question" /> سؤال درباره‌ی این محصول
-            </PageLink>
+              <Svg name="question" /> {" "}{L("سؤال درباره‌ی این محصول")}</PageLink>
           </div>
           <p className="zr-eta">
-            <Svg name="truck" /> زمان تقریبی تحویل: <b>{deliveryWindow()}</b>
+            <Svg name="truck" /> {" "}{L("زمان تقریبی تحویل:")}{" "}<b>{deliveryWindow()}</b>
           </p>
           {perks.length > 0 && (
             <ul className="zr-perks">
@@ -1731,7 +1684,7 @@ function ProductPage(view: View & { id: string }) {
           <p className="zr-meta">
             {cat && (
               <>
-                دسته:{" "}
+                {L("دسته:")}{" "}
                 <PageLink to={`/category/${cat.id}`} link={link}>
                   {cat.name}
                 </PageLink>
@@ -1763,7 +1716,7 @@ function ProductPage(view: View & { id: string }) {
           </div>
           <div className="zr-tab-panel">
             <SpecsTable p={p} className="zr-specs" />
-            {!(p.specs ?? []).length && !p.gold && <p className="zr-muted">مشخصاتی برای این محصول ثبت نشده است.</p>}
+            {!(p.specs ?? []).length && !p.gold && <p className="zr-muted">{L("مشخصاتی برای این محصول ثبت نشده است.")}</p>}
           </div>
           <div className="zr-tab-panel">
             <PriceBreakup view={view} p={p} />
@@ -1775,7 +1728,7 @@ function ProductPage(view: View & { id: string }) {
       </section>
       {related.length + more.length > 0 && (
         <section className="zr-wrap zr-sec">
-          <Head view={view} title="محصولات مرتبط" />
+          <Head view={view} title={L("محصولات مرتبط")} />
           <div className="zr-slide-row">
             {[...related, ...more].map((x, i) => (
               <ProductCard key={x.id} view={view} p={x} i={i} />
@@ -1795,11 +1748,10 @@ function ShareRow({ view, p }: { view: View; p: Product }) {
   if (!has("telegram") && !has("whatsapp")) return null;
   return (
     <p className="zr-meta zr-share">
-      اشتراک‌گذاری:
-      <a href={`https://t.me/share/url?url=&text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label="تلگرام">
+      {L("اشتراک‌گذاری:")}<a href={`https://t.me/share/url?url=&text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label={L("تلگرام")}>
         <Icon name="telegram" className="zr-ico" />
       </a>
-      <a href={`https://wa.me/?text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label="واتس‌اپ">
+      <a href={`https://wa.me/?text=${encodeURIComponent(p.name)}`} target="_blank" rel="noopener noreferrer" aria-label={L("واتس‌اپ")}>
         <Icon name="whatsapp" className="zr-ico" />
       </a>
     </p>
@@ -1817,41 +1769,41 @@ function About(view: View) {
   const quotes = (site?.testimonials ?? []).filter((t) => !t.hidden && t.text.trim());
   return (
     <>
-      <Trail view={view} items={[{ label: "درباره‌ی ما" }]} />
+      <Trail view={view} items={[{ label: L("درباره‌ی ما") }]} />
       <section className="zr-wrap zr-about-top">
-        <Opt value={site?.aboutTitle} editing={editing} edit={ed("site.aboutTitle", "text", "تیتر صفحه")}>
-          <h1 {...ed("site.aboutTitle", "text", "تیتر صفحه")}>{site?.aboutTitle}</h1>
+        <Opt value={site?.aboutTitle} editing={editing} edit={ed("site.aboutTitle", "text", L("تیتر صفحه"))}>
+          <h1 {...ed("site.aboutTitle", "text", L("تیتر صفحه"))}>{site?.aboutTitle}</h1>
         </Opt>
-        <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", "خط زیر تیتر")}>
-          <p {...ed("site.shop.heroKicker", "text", "خط زیر تیتر")}>{shop.heroKicker}</p>
+        <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("خط زیر تیتر"))}>
+          <p {...ed("site.shop.heroKicker", "text", L("خط زیر تیتر"))}>{shop.heroKicker}</p>
         </Opt>
       </section>
       <section className="zr-about-pics">
-        <Pic src={site?.heroImage} path="site.heroImage" label="عکس اول" />
-        <Pic src={site?.aboutImage} path="site.aboutImage" label="عکس دوم" />
+        <Pic src={site?.heroImage} path="site.heroImage" label={L("عکس اول")} />
+        <Pic src={site?.aboutImage} path="site.aboutImage" label={L("عکس دوم")} />
       </section>
       <section className="zr-wrap zr-sec zr-story">
         <h2>
-          <span {...ed("site.shop.showcaseText", "text", "تیتر")}>{shop.showcaseText || "داستان ما"}</span>
+          <span {...ed("site.shop.showcaseText", "text", L("تیتر"))}>{shop.showcaseText || L("داستان ما")}</span>
           <i aria-hidden="true" />
         </h2>
         <div>
-          <Opt value={shop.discoverTitle} editing={editing} edit={ed("site.shop.discoverTitle", "multiline", "جمله‌ی اول")}>
-            <p className="zr-story-lead" {...ed("site.shop.discoverTitle", "multiline", "جمله‌ی اول")}>
+          <Opt value={shop.discoverTitle} editing={editing} edit={ed("site.shop.discoverTitle", "multiline", L("جمله‌ی اول"))}>
+            <p className="zr-story-lead" {...ed("site.shop.discoverTitle", "multiline", L("جمله‌ی اول"))}>
               {shop.discoverTitle}
             </p>
           </Opt>
-          <div className="zr-text" {...ed("site.aboutText", "multiline", "متن داستان")}>
+          <div className="zr-text" {...ed("site.aboutText", "multiline", L("متن داستان"))}>
             <Para text={site?.aboutText} />
           </div>
-          <Opt value={site?.signatureImage} editing={editing} edit={ed("site.signatureImage", "image", "امضا")}>
-            <img src={safeUrl(site?.signatureImage)} alt="" className="zr-sign" {...ed("site.signatureImage", "image", "امضا")} />
+          <Opt value={site?.signatureImage} editing={editing} edit={ed("site.signatureImage", "image", L("امضا"))}>
+            <img src={safeUrl(site?.signatureImage)} alt="" className="zr-sign" {...ed("site.signatureImage", "image", L("امضا"))} />
           </Opt>
         </div>
       </section>
       {stats.length > 0 && (
         <section className="zr-mission">
-          <Pic src={shop.discoverImage} path="site.shop.discoverImage" label="عکس" className="zr-mission-pic" />
+          <Pic src={shop.discoverImage} path="site.shop.discoverImage" label={L("عکس")} className="zr-mission-pic" />
           <div className="zr-mission-text">
             {stats.slice(0, 3).map((s) => (
               <div key={s.id}>
@@ -1864,7 +1816,7 @@ function About(view: View) {
       )}
       {perks.length > 0 && (
         <section className="zr-wrap zr-sec">
-          <Head view={view} title={shop.promoTitle} titlePath="site.shop.promoTitle" fallback="چرا ما را انتخاب می‌کنند" />
+          <Head view={view} title={shop.promoTitle} titlePath="site.shop.promoTitle" fallback={L("چرا ما را انتخاب می‌کنند")} />
           <div className="zr-values">
             {perks.map((x, i) => (
               <div key={x.id}>
@@ -1878,7 +1830,7 @@ function About(view: View) {
       )}
       {team.length > 0 && (
         <section className="zr-wrap zr-sec zr-sec-line">
-          <Head view={view} title={shop.bestText} titlePath="site.shop.bestText" fallback="تیم ما" />
+          <Head view={view} title={shop.bestText} titlePath="site.shop.bestText" fallback={L("تیم ما")} />
           <div className="zr-team">
             {team.map((m) => (
               <figure key={m.id}>
@@ -1902,31 +1854,31 @@ function Quotes({ view, quotes }: { view: View; quotes: NonNullable<NonNullable<
   const n = Math.min(quotes.length, 5);
   return (
     <section className={`zr-quotes zr-q${n}`}>
-      {n > 1 && quotes.slice(0, n).map((t, k) => <input key={t.id} type="radio" name="zr-q" id={`zr-q-${k}`} className="zr-q-in" defaultChecked={k === 0} aria-label={`نظر ${fa(k + 1)}`} />)}
+      {n > 1 && quotes.slice(0, n).map((t, k) => <input key={t.id} type="radio" name="zr-q" id={`zr-q-${k}`} className="zr-q-in" defaultChecked={k === 0} aria-label={Lf("نظر {0}", fa(k + 1))} />)}
       <div className="zr-wrap zr-q-list">
         {quotes.slice(0, n).map((t, k) => {
           const at = item("site.testimonials", t.id);
           return (
             <figure key={t.id} className="zr-q-item">
               <div>
-                <small>{view.ctx.data.basics.fullName}، انتخاب ما</small>
-                <span className="zr-stars" aria-label={`${fa(t.rating ?? 5)} ستاره`}>
+                <small>{view.ctx.data.basics.fullName}{L("، انتخاب ما")}</small>
+                <span className="zr-stars" aria-label={Lf("{0} ستاره", fa(t.rating ?? 5))}>
                   {"★".repeat(t.rating ?? 5)}
                 </span>
-                <blockquote {...ed(`${at}.text`, "multiline", "متن نظر")}>{t.text}</blockquote>
-                <figcaption {...ed(`${at}.name`, "text", "نام")}>— {t.name}</figcaption>
+                <blockquote {...ed(`${at}.text`, "multiline", L("متن نظر"))}>{t.text}</blockquote>
+                <figcaption {...ed(`${at}.name`, "text", L("نام"))}>— {t.name}</figcaption>
                 {n > 1 && (
                   <span className="zr-q-arrows">
-                    <label htmlFor={`zr-q-${(k + n - 1) % n}`} aria-label="قبلی">
+                    <label htmlFor={`zr-q-${(k + n - 1) % n}`} aria-label={L("قبلی")}>
                       <Svg name="right" />
                     </label>
-                    <label htmlFor={`zr-q-${(k + 1) % n}`} aria-label="بعدی">
+                    <label htmlFor={`zr-q-${(k + 1) % n}`} aria-label={L("بعدی")}>
                       <Svg name="left" />
                     </label>
                   </span>
                 )}
               </div>
-              <span className="zr-q-pic" {...ed(`${at}.image`, "image", "عکس")}>
+              <span className="zr-q-pic" {...ed(`${at}.image`, "image", L("عکس"))}>
                 {safeUrl(t.image) && <img src={safeUrl(t.image)} alt="" loading="lazy" />}
               </span>
             </figure>
@@ -1944,12 +1896,12 @@ function BlogSide({ view }: { view: View }) {
   return (
     <aside className="zr-side zr-blog-side">
       <form method="get" action={link("/search")} className="zr-side-search">
-        <input name="q" placeholder="جست‌وجو..." aria-label="جست‌وجو" />
-        <button type="submit" aria-label="جست‌وجو">
+        <input name="q" placeholder={L("جست‌وجو...")} aria-label={L("جست‌وجو")} />
+        <button type="submit" aria-label={L("جست‌وجو")}>
           <Svg name="search" />
         </button>
       </form>
-      <SideBox title="تازه‌ترین مطالب">
+      <SideBox title={L("تازه‌ترین مطالب")}>
         {posts.slice(0, 3).map((p) => (
           <PageLink key={p.id} to={`/blog/${p.id}`} link={link} className="zr-mini">
             <span>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
@@ -1961,7 +1913,7 @@ function BlogSide({ view }: { view: View }) {
         ))}
       </SideBox>
       {cats.length > 0 && (
-        <SideBox title="برچسب‌ها">
+        <SideBox title={L("برچسب‌ها")}>
           <div className="zr-tags">
             {cats.map((c) => (
               <span key={c}>{c}</span>
@@ -1978,9 +1930,9 @@ function Blog(view: View) {
   const posts = livePosts(shop);
   return (
     <>
-      <Trail view={view} items={[{ label: "بلاگ" }]} />
+      <Trail view={view} items={[{ label: L("بلاگ") }]} />
       <section className="zr-wrap">
-        <h1 className="zr-page-title">بلاگ</h1>
+        <h1 className="zr-page-title">{L("بلاگ")}</h1>
       </section>
       <section className="zr-wrap zr-blog">
         <div className="zr-posts">
@@ -1998,17 +1950,16 @@ function Blog(view: View) {
                 </small>
                 <h2>
                   <PageLink to={`/blog/${p.id}`} link={link}>
-                    <span {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</span>
+                    <span {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</span>
                   </PageLink>
                 </h2>
                 <p>{p.excerpt || p.text.slice(0, 200)}</p>
                 <PageLink to={`/blog/${p.id}`} link={link} className="zr-btn tiny ghost">
-                  ادامه‌ی مطلب
-                </PageLink>
+                  {L("ادامه‌ی مطلب")}</PageLink>
               </article>
             );
           })}
-          {!posts.length && <p className="zr-notice">هنوز مطلبی نوشته نشده است.</p>}
+          {!posts.length && <p className="zr-notice">{L("هنوز مطلبی نوشته نشده است.")}</p>}
         </div>
         <BlogSide view={view} />
       </section>
@@ -2028,23 +1979,23 @@ function Post(view: View & { id: string }) {
   const related = posts.filter((x) => x.id !== p.id).slice(0, 2);
   return (
     <>
-      <Trail view={view} items={[{ label: "بلاگ", to: "/blog" }, { label: p.title }]} />
+      <Trail view={view} items={[{ label: L("بلاگ"), to: "/blog" }, { label: p.title }]} />
       <section className="zr-wrap zr-blog">
         <article className="zr-article">
           {p.category && <span className="zr-badge dark">{p.category}</span>}
-          <h1 {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</h1>
+          <h1 {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</h1>
           <small className="zr-post-meta">
             {p.author && `${p.author} · `}
             {p.date && faDate(p.date)}
           </small>
-          {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" className="zr-article-pic" {...ed(`${at}.image`, "image", "عکس")} />}
-          <div className="zr-text" {...ed(`${at}.text`, "multiline", "متن")}>
+          {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" className="zr-article-pic" {...ed(`${at}.image`, "image", L("عکس"))} />}
+          <div className="zr-text" {...ed(`${at}.text`, "multiline", L("متن"))}>
             <Para text={p.text} />
           </div>
           <nav className="zr-post-nav">
             {prev ? (
               <PageLink to={`/blog/${prev.id}`} link={link}>
-                <small>مطلب قبلی</small>
+                <small>{L("مطلب قبلی")}</small>
                 <b>{prev.title}</b>
               </PageLink>
             ) : (
@@ -2052,14 +2003,14 @@ function Post(view: View & { id: string }) {
             )}
             {next && (
               <PageLink to={`/blog/${next.id}`} link={link}>
-                <small>مطلب بعدی</small>
+                <small>{L("مطلب بعدی")}</small>
                 <b>{next.title}</b>
               </PageLink>
             )}
           </nav>
           {related.length > 0 && (
             <div className="zr-related">
-              <h2>شاید این‌ها را هم دوست داشته باشید</h2>
+              <h2>{L("شاید این‌ها را هم دوست داشته باشید")}</h2>
               <div>
                 {related.map((r) => (
                   <PageLink key={r.id} to={`/blog/${r.id}`} link={link} className="zr-rel">
@@ -2087,19 +2038,19 @@ function Contact(view: View) {
   const map = safeUrl(site?.mapUrl);
   const embed = mapEmbed(map);
   const rows: { icon: string; label: string; value?: string; path: string; href?: string }[] = [
-    { icon: "phone", label: "تلفن", value: b.phone, path: "basics.phone", href: b.phone ? telHref(b.phone) : undefined },
-    { icon: "clock", label: "ساعت کاری", value: site?.contactNote, path: "site.contactNote" },
-    { icon: "pin", label: "نشانی", value: site?.address || b.location, path: "site.address" },
+    { icon: "phone", label: L("تلفن"), value: b.phone, path: "basics.phone", href: b.phone ? telHref(b.phone) : undefined },
+    { icon: "clock", label: L("ساعت کاری"), value: site?.contactNote, path: "site.contactNote" },
+    { icon: "pin", label: L("نشانی"), value: site?.address || b.location, path: "site.address" },
   ];
   return (
     <>
-      <Trail view={view} items={[{ label: "تماس با ما" }]} />
+      <Trail view={view} items={[{ label: L("تماس با ما") }]} />
       <section className="zr-wrap zr-about-top">
-        <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر")}>
-          <h1 {...ed("site.contactTitle", "text", "تیتر")}>{site?.contactTitle}</h1>
+        <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر"))}>
+          <h1 {...ed("site.contactTitle", "text", L("تیتر"))}>{site?.contactTitle}</h1>
         </Opt>
-        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن")}>
-          <p {...ed("site.contactText", "multiline", "متن")}>{site?.contactText}</p>
+        <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن"))}>
+          <p {...ed("site.contactText", "multiline", L("متن"))}>{site?.contactText}</p>
         </Opt>
       </section>
       <section className="zr-wrap zr-contact">
@@ -2125,28 +2076,25 @@ function Contact(view: View) {
         </div>
         <form method="post" action={view.link("/_form")} className="zr-message">
           <FormMeta kind="contact" back={view.page} />
-          <h2>برای ما پیام بگذارید</h2>
-          <input name="name" placeholder="نام شما" aria-label="نام شما" />
-          <input name="phone" placeholder="شماره‌ی تماس" aria-label="شماره‌ی تماس" dir="ltr" inputMode="tel" />
-          <textarea name="body" required rows={5} placeholder="پیام شما" aria-label="پیام شما" />
+          <h2>{L("برای ما پیام بگذارید")}</h2>
+          <input name="name" placeholder={L("نام شما")} aria-label={L("نام شما")} />
+          <input name="phone" placeholder={L("شماره‌ی تماس")} aria-label={L("شماره‌ی تماس")} dir="ltr" inputMode="tel" />
+          <textarea name="body" required rows={5} placeholder={L("پیام شما")} aria-label={L("پیام شما")} />
           <button type="submit" className="zr-btn">
-            ارسال پیام
-          </button>
+            {L("ارسال پیام")}</button>
         </form>
       </section>
       <section className="zr-wrap zr-sec zr-sec-tight">
         {embed ? (
-          <div className="zr-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-            <iframe src={embed} title="نقشه‌ی محل فروشگاه" loading="lazy" referrerPolicy="no-referrer" />
+          <div className="zr-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+            <iframe src={embed} title={L("نقشه‌ی محل فروشگاه")} loading="lazy" referrerPolicy="no-referrer" />
             <a href={map} {...outside(map)} className="zr-btn small">
-              مسیریابی
-            </a>
+              {L("مسیریابی")}</a>
           </div>
         ) : (
-          <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", "لینک نقشه")}>
-            <a href={map ?? "#"} {...outside(map)} className="zr-map-link" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان یا بلد)")}>
-              <Svg name="pin" /> مسیریابی روی نقشه
-            </a>
+          <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", L("لینک نقشه"))}>
+            <a href={map ?? "#"} {...outside(map)} className="zr-map-link" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان یا بلد)"))}>
+              <Svg name="pin" /> {" "}{L("مسیریابی روی نقشه")}</a>
           </Opt>
         )}
       </section>
@@ -2161,10 +2109,10 @@ function Cart(view: View) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <>
-      <Trail view={view} items={[{ label: "سبد خرید" }]} />
-      <h1 className="zr-wrap zr-page-title">سبد خرید</h1>
+      <Trail view={view} items={[{ label: L("سبد خرید") }]} />
+      <h1 className="zr-wrap zr-page-title">{L("سبد خرید")}</h1>
       {cart.lines.length === 0 ? (
-        <Empty view={view} text="سبد خرید شما خالی است." />
+        <Empty view={view} text={L("سبد خرید شما خالی است.")} />
       ) : (
         <section className="zr-wrap zr-cart">
           <div className="zr-lines">
@@ -2182,42 +2130,41 @@ function Cart(view: View) {
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="zr-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     −
                   </Act>
                   <span>{fa(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     +
                   </Act>
                 </div>
                 <b className="zr-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="zr-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="zr-remove" label={L("حذف از سبد")}>
                   <Svg name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="zr-sum">
-            <h2>جمع سبد خرید</h2>
+            <h2>{L("جمع سبد خرید")}</h2>
             <dl>
-              <dt>جمع کالاها</dt>
+              <dt>{L("جمع کالاها")}</dt>
               <dd>{money(view, cart.subtotal)}</dd>
               {cart.discount > 0 && (
                 <>
-                  <dt>کد تخفیف</dt>
+                  <dt>{L("کد تخفیف")}</dt>
                   <dd className="zr-off">− {money(view, cart.discount)}</dd>
                 </>
               )}
-              <dt>هزینه‌ی ارسال</dt>
-              <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-              <dt className="total">مبلغ قابل پرداخت</dt>
+              <dt>{L("هزینه‌ی ارسال")}</dt>
+              <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+              <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
               <dd className="total">{money(view, cart.total)}</dd>
             </dl>
-            {shop.freeShippingFrom && cart.shipping > 0 ? <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small> : null}
+            {shop.freeShippingFrom && cart.shipping > 0 ? <small>{L("برای خریدهای بالای")}{" "}{money(view, shop.freeShippingFrom)} {" "}{L("ارسال رایگان است.")}</small> : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="zr-btn wide">
-              ادامه و ثبت سفارش
-            </PageLink>
+              {L("ادامه و ثبت سفارش")}</PageLink>
           </aside>
         </section>
       )}
@@ -2229,10 +2176,10 @@ function Wishlist(view: View) {
   const items = visible(view.shop).filter((p) => view.visitor.wishlist.includes(p.id));
   return (
     <>
-      <Trail view={view} items={[{ label: "علاقه‌مندی‌ها" }]} />
-      <h1 className="zr-wrap zr-page-title">علاقه‌مندی‌ها</h1>
+      <Trail view={view} items={[{ label: L("علاقه‌مندی‌ها") }]} />
+      <h1 className="zr-wrap zr-page-title">{L("علاقه‌مندی‌ها")}</h1>
       {items.length === 0 ? (
-        <Empty view={view} text="فهرست علاقه‌مندی‌های شما خالی است." />
+        <Empty view={view} text={L("فهرست علاقه‌مندی‌های شما خالی است.")} />
       ) : (
         <section className="zr-wrap zr-sec zr-sec-tight">
           <div className="zr-grid zr-cols-4">
@@ -2251,18 +2198,18 @@ function Search(view: View) {
   const { list: found, active } = filterProducts(visible(view.shop), view.shop.categories ?? [], view.visitor.query);
   return (
     <>
-      <Trail view={view} items={[{ label: "جست‌وجو" }]} />
+      <Trail view={view} items={[{ label: L("جست‌وجو") }]} />
       <section className="zr-wrap zr-search">
         <form method="get" action={view.link("/search")} className="zr-search-box">
-          <input name="q" defaultValue={q} placeholder="انگشتر، گردنبند، دستبند..." aria-label="جست‌وجو" />
-          <button type="submit" aria-label="جست‌وجو">
+          <input name="q" defaultValue={q} placeholder={L("انگشتر، گردنبند، دستبند...")} aria-label={L("جست‌وجو")} />
+          <button type="submit" aria-label={L("جست‌وجو")}>
             <Svg name="search" />
           </button>
         </form>
         {active &&
           (found.length ? (
             <>
-              <p className="zr-muted">{fa(found.length)} محصول پیدا شد.</p>
+              <p className="zr-muted">{fa(found.length)} {" "}{L("محصول پیدا شد.")}</p>
               <div className="zr-grid zr-cols-4">
                 {found.map((p, k) => (
                   <ProductCard key={p.id} view={view} p={p} i={k} />
@@ -2270,7 +2217,7 @@ function Search(view: View) {
               </div>
             </>
           ) : (
-            <p className="zr-notice">{q ? <>محصولی با «{q}» پیدا نشد.</> : "محصولی با این فیلترها وجود ندارد."}</p>
+            <p className="zr-notice">{q ? <>{L("محصولی با «")}{q}{L("» پیدا نشد.")}</> : L("محصولی با این فیلترها وجود ندارد.")}</p>
           ))}
       </section>
     </>
@@ -2286,49 +2233,42 @@ function Checkout(view: View) {
   if (cart.lines.length === 0)
     return (
       <>
-        <Trail view={view} items={[{ label: "ثبت سفارش" }]} />
-        <Empty view={view} text="سبد خرید شما خالی است؛ اول چند محصول اضافه کنید." />
+        <Trail view={view} items={[{ label: L("ثبت سفارش") }]} />
+        <Empty view={view} text={L("سبد خرید شما خالی است؛ اول چند محصول اضافه کنید.")} />
       </>
     );
   return (
     <>
-      <Trail view={view} items={[{ label: "سبد خرید", to: "/cart" }, { label: "ثبت سفارش" }]} />
-      <h1 className="zr-wrap zr-page-title">ثبت سفارش</h1>
+      <Trail view={view} items={[{ label: L("سبد خرید"), to: "/cart" }, { label: L("ثبت سفارش") }]} />
+      <h1 className="zr-wrap zr-page-title">{L("ثبت سفارش")}</h1>
       <section className="zr-wrap zr-cart">
         <form method="post" action={link("/_order")} className="zr-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="zr-error">{error}</p>}
           <label>
-            نام و نام خانوادگی *
-            <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
+            {L("نام و نام خانوادگی *")}<input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
+            {L("شماره‌ی موبایل *")}<input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
-            <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
+            {L("شهر")}<input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
-            <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
+            {L("کد پستی")}<input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
-            <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
+            {L("نشانی کامل *")}<textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
-            <textarea name="note" maxLength={400} rows={2} />
+            {L("توضیحات سفارش")}<textarea name="note" maxLength={400} rows={2} />
           </label>
           <input name="website" tabIndex={-1} autoComplete="off" className="zr-trap" aria-hidden="true" />
           <button type="submit" className="zr-btn full">
-            ثبت سفارش
-          </button>
+            {L("ثبت سفارش")}</button>
         </form>
         <aside className="zr-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="zr-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
@@ -2343,18 +2283,18 @@ function Checkout(view: View) {
           <dl>
             {cart.discount > 0 && (
               <>
-                <dt>کد تخفیف «{cart.coupon}»</dt>
+                <dt>{L("کد تخفیف «")}{cart.coupon}»</dt>
                 <dd className="zr-off">− {money(view, cart.discount)}</dd>
               </>
             )}
-            <dt>هزینه‌ی ارسال</dt>
-            <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-            <dt className="total">مبلغ قابل پرداخت</dt>
+            <dt>{L("هزینه‌ی ارسال")}</dt>
+            <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+            <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
             <dd className="total">{money(view, cart.total)}</dd>
           </dl>
-          {shop.goldRate?.rate ? <small>قیمت طلاها با نرخ روز حساب شده و هنگام تأیید سفارش با شما هماهنگ می‌شود.</small> : null}
+          {shop.goldRate?.rate ? <small>{L("قیمت طلاها با نرخ روز حساب شده و هنگام تأیید سفارش با شما هماهنگ می‌شود.")}</small> : null}
           {shop.paymentNote && (
-            <p className="zr-pay" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>
+            <p className="zr-pay" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>
               {shop.paymentNote}
             </p>
           )}
@@ -2367,7 +2307,7 @@ function Checkout(view: View) {
 function Account(view: View) {
   return (
     <>
-      <Trail view={view} items={[{ label: view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام" }]} />
+      <Trail view={view} items={[{ label: view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام") }]} />
       <section className="zr-wrap zr-sec zr-sec-tight">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
       </section>
@@ -2383,17 +2323,16 @@ function Thanks(view: View) {
       <span className="zr-done" aria-hidden="true">
         ✓
       </span>
-      <h1>ممنون از خرید شما!</h1>
+      <h1>{L("ممنون از خرید شما!")}</h1>
       {code && (
         <p>
-          کد پیگیری سفارش: <b dir="ltr">{code}</b>
+          {L("کد پیگیری سفارش:")}{" "}<b dir="ltr">{code}</b>
         </p>
       )}
-      {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+      {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
       {shop.paymentNote && <p className="zr-pay">{shop.paymentNote}</p>}
       <PageLink to="/shop" link={view.link} className="zr-btn">
-        بازگشت به فروشگاه
-      </PageLink>
+        {L("بازگشت به فروشگاه")}</PageLink>
     </section>
   );
 }
@@ -2401,6 +2340,7 @@ function Thanks(view: View) {
 /* ───────────── Example content ───────────── */
 
 export function zarinSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return zarinSampleEn();
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`zr-${n}`);
   const png = (n: string) => sampleImage(`zr-${n}`, "png");

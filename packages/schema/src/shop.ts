@@ -210,8 +210,8 @@ export type GoldPiece = NonNullable<Product["gold"]>;
 /** The price of a gold piece, part by part, the way local gold shops write it on the bill. */
 export type GoldQuote = { gold: number; wage: number; profit: number; tax: number; stone: number; total: number; rate: number };
 
-/** Prices are rounded to whole thousands of the shop currency. */
-const thousands = (n: number) => Math.round(n / 1000) * 1000;
+/** Prices are rounded to whole thousands of the shop currency (small amounts, such as dollars, to whole units). */
+const thousands = (n: number) => (n >= 100_000 ? Math.round(n / 1000) * 1000 : Math.round(n));
 
 /**
  * The bill of a gold piece: gold (weight × the rate of its karat), the maker's wage (a percent of the
