@@ -1,4 +1,4 @@
-// The English sample of the boutique template: "Kosha", a women's clothing store in New York.
+// The English sample of the boutique template: "Marlowe", a women's clothing store in New York.
 // Prices are written in currency (50,000 = $1) and turned into dollars by toDollars().
 import type { Product, ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";
@@ -35,7 +35,7 @@ export function boutiqueSampleEn(): ResumeData {
     ...base,
     basics: {
       ...base.basics,
-      fullName: "Kosha", jobTitle: "Women's clothing store", email: "hello@example.com", phone: "+1 (212) 555-0186", location: "58 Spring Street, New York, NY",
+      fullName: "Marlowe", jobTitle: "Women's clothing store", email: "hello@example.com", phone: "+1 (212) 555-0186", location: "58 Spring Street, New York, NY",
       summary: "Everyday and evening wear for women, well made and fairly priced, with fast shipping nationwide.",
       links: [{ id: "bl1", type: "instagram", url: "https://instagram.com/example" }, { id: "bl3", type: "whatsapp", url: "https://wa.me/example" }],
     },

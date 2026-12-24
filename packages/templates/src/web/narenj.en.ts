@@ -1,4 +1,4 @@
-// English for the guesthouse template ("Narenj"). Plain wording, same meaning.
+// English for the guesthouse template ("Orange Grove"). Plain wording, same meaning.
 export const NARENJ_EN: Record<string, string> = {
   "۰۱۲۳۴۵۶۷۸۹": "0123456789", "بیشتر": "More", "خانه": "Home", "اتاق‌ها": "Rooms", "پیشنهادها": "Offers", "درباره‌ی ما": "About us", "بلاگ": "Blog", "تماس": "Contact",
   "لوگو (خالی: نام اقامتگاه)": "Logo (empty: the guesthouse name)", "نام اقامتگاه": "Guesthouse name", "منو": "Menu", "رزروهای من": "My bookings", "ورود یا ثبت‌نام": "Log in or sign up",

@@ -1,4 +1,4 @@
-// The English sample of the bakery template: "Shirin", a bakery in Seattle.
+// The English sample of the bakery template: "Honeycrumb", a bakery in Seattle.
 // Prices are written in currency (50,000 = $1) and turned into dollars by toDollars().
 import type { Product, ResumeData } from "@rb/schema";
 import { cakeDefaults } from "@rb/schema";
@@ -51,8 +51,8 @@ export function shirinSampleEn(): ResumeData {
     ...base,
     basics: {
       ...base.basics,
-      fullName: "Shirin", jobTitle: "Bakery", avatarUrl: png("logo-temp"), email: "hello@example.com", phone: "+1 (206) 555-0129", location: "200 Pine Street, Seattle, WA",
-      summary: "Shirin bakery: fresh donuts, cakes and pastries every day, with delivery across Seattle.",
+      fullName: "Honeycrumb", jobTitle: "Bakery", avatarUrl: "", email: "hello@example.com", phone: "+1 (206) 555-0129", location: "200 Pine Street, Seattle, WA",
+      summary: "Honeycrumb bakery: fresh donuts, cakes and pastries every day, with delivery across Seattle.",
       links: [{ id: "sl1", type: "instagram", url: "https://instagram.com/example" }, { id: "sl3", type: "whatsapp", url: "https://wa.me/example" }],
     },
     site: {
@@ -62,9 +62,9 @@ export function shirinSampleEn(): ResumeData {
       contactTitle: "Contact us",
       contactText: "For party orders, big cakes or any question, leave a message or give us a call.",
       mapUrl: "https://www.openstreetmap.org/?mlat=47.6110&mlon=-122.3370#map=16/47.6110/-122.3370",
-      signatureImage: png("logo-temp-dark"), heroImage: img("about"), aboutImage: img("class"),
-      aboutTitle: "About Shirin bakery",
-      aboutText: "We started Shirin with a small oven in our home kitchen; today we bake hundreds of fresh donuts, cakes and pastries every day.\n\nWe still make everything by hand without preservatives, and we build every custom cake with the same care as for our own family's party.",
+      signatureImage: "", heroImage: img("about"), aboutImage: img("class"),
+      aboutTitle: "About Honeycrumb bakery",
+      aboutText: "We started Honeycrumb with a small oven in our home kitchen; today we bake hundreds of fresh donuts, cakes and pastries every day.\n\nWe still make everything by hand without preservatives, and we build every custom cake with the same care as for our own family's party.",
       gallery: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `sg${n}`, title: ["Party dessert table", "Birthday cupcakes", "Party treats", "Cakes of the month", "Colorful cupcakes", "Strawberry cupcakes"][n - 1]!, image: img(`g${n}`) })),
       testimonials: [
         { id: "st1", name: "Natalie Reed", text: "My daughter's birthday cake came out exactly like the design we asked for, and it tasted amazing. Thank you!", image: img("p16"), rating: 5 },
@@ -86,7 +86,7 @@ export function shirinSampleEn(): ResumeData {
         lookTitle: "Custom cakes for special days",
         lookText: "Choose the design, weight and text on the cake and tell us the delivery day; we'll call you to confirm. Order custom cakes at least one day ahead.",
         lookImage: img("p6"),
-        promoTitle: "Why Shirin?",
+        promoTitle: "Why Honeycrumb?",
         discoverTitle: "We started with a small oven at home, believing good pastries should be fresh and preservative-free.",
         discoverImage: img("chef"),
         newsletterTitle: "Hear about fresh treats first",
@@ -102,7 +102,7 @@ export function shirinSampleEn(): ResumeData {
           { id: "sk4", title: "Safe packaging", text: "Special boxes that keep your cake intact." },
         ],
         coupons: [
-          { id: "sq1", code: "SHIRIN10", percent: 10, maxDiscount: $(8), active: true },
+          { id: "sq1", code: "HONEY10", percent: 10, maxDiscount: $(8), active: true },
           { id: "sq2", code: "DONUT6", amount: $(4), minTotal: $(25), categoryIds: ["c1"], active: true },
         ],
         schedule: { ...cakeDefaults(), closed: [] },
@@ -117,10 +117,10 @@ export function shirinSampleEn(): ResumeData {
           { id: "sp2", slug: "terms", title: "Terms & conditions", text: "Because our products are fresh, an order can't be cancelled once it's ready." },
         ],
         posts: [
-          { id: "sw1", title: "The secret to light, fluffy donuts", image: img("post1"), date: ago(4), author: "Shirin's chef", category: "Recipes", excerpt: "Why do our donuts stay light and never greasy?", text: post("Why do our donuts stay light and never greasy?") },
-          { id: "sw2", title: "Homemade panna cotta in 15 minutes", image: img("post2"), date: ago(12), author: "Shirin's chef", category: "Recipes", text: post("Panna cotta is one of the simplest Italian desserts.") },
-          { id: "sw3", title: "Choosing the right birthday cake", image: img("post3"), date: ago(20), author: "The Shirin team", category: "Guides", text: post("What cake weight should you order for how many guests?") },
-          { id: "sw4", title: "How to spot good chocolate", image: img("post4"), date: ago(33), author: "The Shirin team", category: "Guides", text: post("Cocoa percentage is only one sign of good chocolate.") },
+          { id: "sw1", title: "The secret to light, fluffy donuts", image: img("post1"), date: ago(4), author: "Honeycrumb's chef", category: "Recipes", excerpt: "Why do our donuts stay light and never greasy?", text: post("Why do our donuts stay light and never greasy?") },
+          { id: "sw2", title: "Homemade panna cotta in 15 minutes", image: img("post2"), date: ago(12), author: "Honeycrumb's chef", category: "Recipes", text: post("Panna cotta is one of the simplest Italian desserts.") },
+          { id: "sw3", title: "Choosing the right birthday cake", image: img("post3"), date: ago(20), author: "The Honeycrumb team", category: "Guides", text: post("What cake weight should you order for how many guests?") },
+          { id: "sw4", title: "How to spot good chocolate", image: img("post4"), date: ago(33), author: "The Honeycrumb team", category: "Guides", text: post("Cocoa percentage is only one sign of good chocolate.") },
         ],
         shippingFee: $(6),
         freeShippingFrom: $(60),

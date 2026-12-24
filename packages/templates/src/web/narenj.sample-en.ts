@@ -1,4 +1,4 @@
-// The English sample of the guesthouse template: "Narenj", a boutique guesthouse in Santa Fe.
+// The English sample of the guesthouse template: "Orange Grove", a boutique guesthouse in Santa Fe.
 // Prices are written in currency (50,000 = $1) and turned into dollars by toDollars().
 import type { Product, ResumeData } from "@rb/schema";
 import { stayDefaults } from "@rb/schema";
@@ -31,8 +31,8 @@ export function narenjSampleEn(): ResumeData {
     ...base,
     basics: {
       ...base.basics,
-      fullName: "Narenj", avatarUrl: sampleImage("nr-logo-temp", "png"), jobTitle: "Boutique guesthouse", email: "hello@example.com", phone: "+1 (505) 555-0172", location: "Santa Fe",
-      summary: "Welcome to Narenj, where calm comes first. Cozy rooms, easy booking and warm hosting in the heart of Santa Fe.",
+      fullName: "Orange Grove", avatarUrl: "", jobTitle: "Boutique guesthouse", email: "hello@example.com", phone: "+1 (505) 555-0172", location: "Santa Fe",
+      summary: "Welcome to Orange Grove, where calm comes first. Cozy rooms, easy booking and warm hosting in the heart of Santa Fe.",
       links: [{ id: "nl1", type: "instagram", url: "https://instagram.com/example" }, { id: "nl3", type: "whatsapp", url: "https://wa.me/example" }],
     },
     experience: [], education: [], projects: [], certificates: [],
@@ -44,10 +44,10 @@ export function narenjSampleEn(): ResumeData {
       contactText: "For group bookings, special occasions or any question, leave a message or call us.",
       mapUrl: "https://www.openstreetmap.org/?mlat=35.6870&mlon=-105.9378#map=16/35.6870/-105.9378",
       aboutTitle: "About us",
-      aboutText: "Narenj is an old house on an old street, lovingly restored so our guests feel at home.\n\nEvery room has its own story, and we serve our local breakfast in the courtyard by the fountain.",
+      aboutText: "Orange Grove is an old house on an old street, lovingly restored so our guests feel at home.\n\nEvery room has its own story, and we serve our local breakfast in the courtyard by the fountain.",
       aboutImage: img("about-room"), heroImage: img("about-hero"), accentImage: img("map"),
       styleTitle: "Since 2015",
-      styleText: "Narenj started with an old house and a dream: a place where travelers see the town up close, smell the orange blossoms and are welcomed like friends.\n\nToday we have ten rooms and suites, each with its own style, and we still do the hosting ourselves.",
+      styleText: "Orange Grove started with an old house and a dream: a place where travelers see the town up close, smell the orange blossoms and are welcomed like friends.\n\nToday we have ten rooms and suites, each with its own style, and we still do the hosting ourselves.",
       gallery: [
         { id: "ng1", title: "Walk the old town", image: img("post1"), description: "The plaza, the old churches and the historic lanes, all within walking distance." },
         { id: "ng2", title: "Good food", image: img("menu"), description: "We're happy to recommend the best restaurants and cafés nearby." },
@@ -96,10 +96,10 @@ export function narenjSampleEn(): ResumeData {
           { id: "npg2", slug: "cancellation", title: "Cancellation policy", text: "Free cancellation up to three days before check-in. After that, one night is charged.\nHoliday bookings are non-refundable." },
         ],
         posts: [
-          { id: "nw1", title: "Five great restaurants in the old town", image: img("post1"), date: "2026-10-20", author: "The Narenj team", category: "Food", excerpt: "From classic dishes to cozy cafés: places our guests love.", text: "Santa Fe is a town of good food.\n\nHere are five restaurants and cafés within walking distance of Narenj that our guests keep praising." },
-          { id: "nw2", title: "The best historic stays: from old houses to boutique hotels", image: img("post2"), date: "2026-10-02", author: "The Narenj team", category: "Travel", text: "Staying in an old house is a different experience from a hotel.\n\nHere are a few tips for choosing the best historic stay." },
-          { id: "nw3", title: "Business trip? Feel at home", image: img("room-egizo"), date: "2026-09-15", author: "The Narenj team", category: "Travel", text: "A desk, fast internet and an early breakfast: everything you need for an easy business trip." },
-          { id: "nw4", title: "Spring in Santa Fe: where to go", image: img("about-room"), date: "2026-09-01", author: "The Narenj team", category: "Guides", text: "The gardens, the galleries and the canyon trails are at their best in spring. Read our three-day plan." },
+          { id: "nw1", title: "Five great restaurants in the old town", image: img("post1"), date: "2026-10-20", author: "The Orange Grove team", category: "Food", excerpt: "From classic dishes to cozy cafés: places our guests love.", text: "Santa Fe is a town of good food.\n\nHere are five restaurants and cafés within walking distance of Orange Grove that our guests keep praising." },
+          { id: "nw2", title: "The best historic stays: from old houses to boutique hotels", image: img("post2"), date: "2026-10-02", author: "The Orange Grove team", category: "Travel", text: "Staying in an old house is a different experience from a hotel.\n\nHere are a few tips for choosing the best historic stay." },
+          { id: "nw3", title: "Business trip? Feel at home", image: img("room-egizo"), date: "2026-09-15", author: "The Orange Grove team", category: "Travel", text: "A desk, fast internet and an early breakfast: everything you need for an easy business trip." },
+          { id: "nw4", title: "Spring in Santa Fe: where to go", image: img("about-room"), date: "2026-09-01", author: "The Orange Grove team", category: "Guides", text: "The gardens, the galleries and the canyon trails are at their best in spring. Read our three-day plan." },
         ],
         schedule: { ...stayDefaults(), closed: [] },
         paymentNote: "Payment is by bank transfer or on arrival for now; we'll call you to confirm after you book.",

@@ -1,4 +1,4 @@
-// The English sample of the jewelry template: "Zarin", a jewelry store in Los Angeles.
+// The English sample of the jewelry template: "Goldwell", a jewelry store in Los Angeles.
 // Prices come from the gold rate per gram, so every amount here is written straight in US dollars (no toDollars()).
 import type { Product, ResumeData } from "@rb/schema";
 import { withGoldPrice } from "@rb/schema";
@@ -47,8 +47,8 @@ export function zarinSampleEn(): ResumeData {
     ...base,
     basics: {
       ...base.basics,
-      fullName: "Zarin", jobTitle: "Gold & jewelry", avatarUrl: sampleImage("zr-logo-temp", "svg"), email: "hello@example.com", phone: "+1 (213) 555-0147", location: "120 Broadway, Los Angeles, CA",
-      summary: "Zarin jewelry gallery: 18K gold jewelry with an authenticity guarantee, handmade by master jewelers.",
+      fullName: "Goldwell", jobTitle: "Gold & jewelry", avatarUrl: "", email: "hello@example.com", phone: "+1 (213) 555-0147", location: "120 Broadway, Los Angeles, CA",
+      summary: "Goldwell jewelry gallery: 18K gold jewelry with an authenticity guarantee, handmade by master jewelers.",
       links: [{ id: "zl1", type: "instagram", url: "https://instagram.com/example" }, { id: "zl3", type: "whatsapp", url: "https://wa.me/example" }],
     },
     site: {
@@ -58,12 +58,12 @@ export function zarinSampleEn(): ResumeData {
       contactTitle: "Contact us",
       contactText: "For custom orders, ring resizing or any question, leave a message or visit the store; we reply the same day.",
       mapUrl: "https://www.openstreetmap.org/?mlat=34.0505&mlon=-118.2490#map=16/34.0505/-118.2490",
-      styleTitle: "Hello, we're Zarin\nsince 1998",
-      styleText: "Since 1998 we've chosen gold and jewelry with care and made it by hand. Every Zarin piece comes with an invoice, an authenticity guarantee and a buy-back option.",
+      styleTitle: "Hello, we're Goldwell\nsince 1998",
+      styleText: "Since 1998 we've chosen gold and jewelry with care and made it by hand. Every Goldwell piece comes with an invoice, an authenticity guarantee and a buy-back option.",
       accentImage: img("since"), signatureImage: png("signature"), heroImage: img("about-1"), aboutImage: img("about-2"),
-      aboutTitle: "About the Zarin gallery",
-      aboutText: "In our small workshop, we make every piece ourselves, from design to final polish. We buy gold only from trusted sources and test the karat of every piece before we sell it.\n\nToday Zarin has a store and an online shop and ships nationwide, but just like on day one, we prepare every order with the same care.",
-      gallery: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `zi${n}`, title: "Zarin on Instagram", image: img(`ig${n}`) })),
+      aboutTitle: "About the Goldwell gallery",
+      aboutText: "In our small workshop, we make every piece ourselves, from design to final polish. We buy gold only from trusted sources and test the karat of every piece before we sell it.\n\nToday Goldwell has a store and an online shop and ships nationwide, but just like on day one, we prepare every order with the same care.",
+      gallery: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `zi${n}`, title: "Goldwell on Instagram", image: img(`ig${n}`) })),
       testimonials: [
         { id: "zt1", name: "Mary Adams", text: "Great craftsmanship and design; I wear my ring every day and it still shines like the first day.", image: img("about-quote"), rating: 5 },
         { id: "zt2", name: "Sarah Klein", text: "Each piece's price breakdown is clear and the gift box was really elegant. I'll definitely buy again.", image: img("edit-2"), rating: 5 },
@@ -89,13 +89,13 @@ export function zarinSampleEn(): ResumeData {
           { id: "zb6", kicker: "See gifts", title: "Gift ideas", text: "Timeless design for special moments.", image: img("edit-2") },
         ],
         showcaseTitle: "Our categories", showcaseText: "Our story",
-        newTitle: "New collection", newText: "See the newest designs from the Zarin workshop.",
+        newTitle: "New collection", newText: "See the newest designs from the Goldwell workshop.",
         discountTitle: "Making charge sale",
-        bestTitle: "Visit our store", bestText: "The Zarin team",
+        bestTitle: "Visit our store", bestText: "The Goldwell team",
         lookTitle: "Handmade",
         lookText: "Every piece is made by hand in our own workshop; from melting the gold to the final polish, each step is done by experienced jewelers.",
         lookImage: img("craft-1"), trendImage: img("craft-2"),
-        promoTitle: "Why Zarin?",
+        promoTitle: "Why Goldwell?",
         promoText: "Since 1998 we've sold gold with guaranteed karat, fair making charges and a clear price breakdown. Every piece has an invoice and a guarantee card, and we buy it back at the day's rate whenever you like.",
         discoverTitle: "We started with a small workshop downtown, believing gold should be both beautiful and clearly priced.",
         discoverImage: img("about-mission"),
@@ -103,7 +103,7 @@ export function zarinSampleEn(): ResumeData {
         newsletterText: "Hear first about new collections, sales and gold rate changes.",
         stats: [
           { id: "zs1", value: "", label: "Our mission", text: "Quality gold jewelry with clear, fair prices, so buying gold is simple and safe for everyone." },
-          { id: "zs2", value: "", label: "Our vision", text: "That every Zarin piece lasts for years and is passed down the generations." },
+          { id: "zs2", value: "", label: "Our vision", text: "That every Goldwell piece lasts for years and is passed down the generations." },
         ],
         perks: [
           { id: "zk1", title: "Insured shipping", text: "Free insured shipping on orders over $2,000." },
@@ -113,13 +113,13 @@ export function zarinSampleEn(): ResumeData {
         ],
         trustLogos: [1, 2, 3, 4, 5, 6].map((n) => ({ id: `zr${n}`, image: png(`brand-${n}`), title: "Partner brand" })),
         coupons: [
-          { id: "zq1", code: "ZARIN10", percent: 10, maxDiscount: 150, active: true },
+          { id: "zq1", code: "GOLD10", percent: 10, maxDiscount: 150, active: true },
           { id: "zq2", code: "GIFT", amount: 40, minTotal: 1500, categoryIds: ["c6"], active: true },
         ],
         faqTitle: "Frequently asked questions",
         faq: [
           { id: "zf1", q: "How are prices calculated?", a: "Each piece's price is its weight × the day's gold rate, plus the making charge, the seller margin and sales tax (on the charge and margin only). The breakdown is on every product page." },
-          { id: "zf2", q: "Do you buy back?", a: "Yes, every Zarin piece is bought back at the day's rate with its invoice." },
+          { id: "zf2", q: "Do you buy back?", a: "Yes, every Goldwell piece is bought back at the day's rate with its invoice." },
           { id: "zf3", q: "How do I choose my ring size?", a: "Pick the size on the product page; if you're not sure, we'll change it free within 7 days of delivery." },
         ],
         pages: [
@@ -127,10 +127,10 @@ export function zarinSampleEn(): ResumeData {
           { id: "zp2", slug: "terms", title: "Terms & conditions", text: "Each order's final price uses the gold rate on the day it's confirmed and is told to you before payment." },
         ],
         posts: [
-          { id: "zw1", title: "A guide to gold gifts", image: img("post1"), date: ago(3), author: "The Zarin team", category: "Gifts", excerpt: "What to buy for a birthday, an anniversary or an engagement? A few simple tips for choosing a gold gift.", text: post("What to buy for a birthday, an anniversary or an engagement?") },
-          { id: "zw2", title: "How many rings to stack?", image: img("post2"), date: ago(10), author: "The Zarin team", category: "Style", text: post("Stacking rings, done right, is this year's most charming trend.") },
-          { id: "zw3", title: "Yellow gold or rose gold?", image: img("post3"), date: ago(18), author: "The Zarin team", category: "Guides", text: post("The difference between yellow, white and rose gold isn't only the color.") },
-          { id: "zw4", title: "Caring for gold jewelry", image: img("post4"), date: ago(30), author: "The Zarin team", category: "Guides", text: post("Gold lasts, but its shine depends on the right care.") },
+          { id: "zw1", title: "A guide to gold gifts", image: img("post1"), date: ago(3), author: "The Goldwell team", category: "Gifts", excerpt: "What to buy for a birthday, an anniversary or an engagement? A few simple tips for choosing a gold gift.", text: post("What to buy for a birthday, an anniversary or an engagement?") },
+          { id: "zw2", title: "How many rings to stack?", image: img("post2"), date: ago(10), author: "The Goldwell team", category: "Style", text: post("Stacking rings, done right, is this year's most charming trend.") },
+          { id: "zw3", title: "Yellow gold or rose gold?", image: img("post3"), date: ago(18), author: "The Goldwell team", category: "Guides", text: post("The difference between yellow, white and rose gold isn't only the color.") },
+          { id: "zw4", title: "Caring for gold jewelry", image: img("post4"), date: ago(30), author: "The Goldwell team", category: "Guides", text: post("Gold lasts, but its shine depends on the right care.") },
         ],
         shippingFee: 15,
         freeShippingFrom: 2000,
