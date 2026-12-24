@@ -26,7 +26,7 @@ export function OptionPicker({ p }: { p: Product }) {
         const swatch = o.values.some((v) => v.color);
         return (
           <fieldset key={o.name + k} className={`sk-opt${swatch ? " swatch" : ""}`}>
-            <legend>{o.name}:</legend>
+            <legend>{L(o.name)}:</legend>
             {o.values.map((v, j) => (
               <label key={v.label} title={v.label}>
                 <input type="radio" name={`opt${k}`} value={v.label} defaultChecked={first[k] ? first[k] === v.label : j === 0} />
