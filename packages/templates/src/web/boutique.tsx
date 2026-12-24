@@ -6,7 +6,12 @@
 // The page works without scripts: cart and wishlist buttons are small forms the server answers
 // (see apps/api/src/routes/shop.ts); in the editor the preview answers them itself.
 
-import { L } from "../i18n";
+import { L, Lf, useTemplateLang, templateLocale } from "../i18n";
+import { BOUTIQUE_EN } from "./boutique.en";
+import { boutiqueSampleEn } from "./boutique.sample-en";
+import { toDollars } from "../usd";
+import { GOLSARA_EN } from "./golsara.en";
+import { JUNO_EN } from "./juno.en";
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, priceCart, unitPrice, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -44,6 +49,7 @@ type BView = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boole
 
 export function BoutiqueShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, { ...GOLSARA_EN, ...JUNO_EN, ...BOUTIQUE_EN });
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = boutiquePages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: BView = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -118,7 +124,7 @@ const MenuLines = () => (
   </svg>
 );
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const fa = (n: number) => new Intl.NumberFormat(templateLocale() === "fa" ? "fa-IR" : "en-US").format(n);
 
 /** Text that keeps sliding sideways; it stops while the pointer is over it. Two copies make the loop seamless. */
 function Marquee({ className, items, edit }: { className: string; items: ReactNode[]; edit?: Record<string, string> }) {
@@ -180,10 +186,10 @@ function ProductCard({ view, p, i = 0 }: { view: BView; p: Product; i?: number }
             {img ? <img src={img} alt={p.name} loading="lazy" /> : <b>{p.name.charAt(0)}</b>}
           </span>
         </PageLink>
-        {(p.badge || soldOut) && <span className="bq-badge">{soldOut ? "ناموجود" : p.badge}</span>}
-        {!soldOut && onSale(p) && <span className="bq-pct">{fa(percentOff(p))}٪</span>}
+        {(p.badge || soldOut) && <span className="bq-badge">{soldOut ? L("ناموجود") : p.badge}</span>}
+        {!soldOut && onSale(p) && <span className="bq-pct">{fa(percentOff(p))}{L("٪")}</span>}
         <div className="bq-card-acts">
-          <Act view={view} op="wish" id={p.id} className={`bq-round${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+          <Act view={view} op="wish" id={p.id} className={`bq-round${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
             <Svg name="heart" />
           </Act>
           {!soldOut &&
@@ -192,7 +198,7 @@ function ProductCard({ view, p, i = 0 }: { view: BView; p: Product; i?: number }
                 <Svg name="bag" />
               </PageLink>
             ) : (
-              <Act view={view} op="add" id={p.id} className="bq-round" label="افزودن به سبد خرید">
+              <Act view={view} op="add" id={p.id} className="bq-round" label={L("افزودن به سبد خرید")}>
                 <Svg name="bag" />
               </Act>
             ))}
@@ -210,11 +216,10 @@ function ProductCard({ view, p, i = 0 }: { view: BView; p: Product; i?: number }
 function SaleClock({ p }: { p: Product }) {
   if (!p.saleEndsAt || !onSale(p)) return null;
   const { d, h, m } = timeLeft(p.saleEndsAt);
-  const text = d ? `${fa(d)} روز${h ? ` و ${fa(h)} ساعت` : ""}` : h ? `${fa(h)} ساعت${m ? ` و ${fa(m)} دقیقه` : ""}` : `${fa(Math.max(1, m))} دقیقه`;
+  const text = d ? Lf("{0} روز{1}", fa(d), h ? Lf(" و {0} ساعت", fa(h)) : "") : h ? Lf("{0} ساعت{1}", fa(h), m ? Lf(" و {0} دقیقه", fa(m)) : "") : Lf("{0} دقیقه", fa(Math.max(1, m)));
   return (
-    <span className="bq-clock" title="زمان باقی‌مانده تا پایان حراج">
-      <Svg name="clock" /> {text} تا پایان حراج
-    </span>
+    <span className="bq-clock" title={L("زمان باقی‌مانده تا پایان حراج")}>
+      <Svg name="clock" /> {text} {" "}{L("تا پایان حراج")}</span>
   );
 }
 
@@ -228,13 +233,13 @@ function SaleRow({ view }: { view: BView }) {
       <div className="bq-wrap">
         <div className="bq-sale-head">
           <div>
-            <span className="bq-sale-kicker">تا {fa(top)}٪ تخفیف</span>
-            <h2 {...ed("site.shop.discountTitle", "text", "عنوان بخش حراج")}>{view.shop.discountTitle?.trim() || "حراج فصل"}</h2>
+            <span className="bq-sale-kicker">{L("تا")}{" "}{fa(top)}{L("٪ تخفیف")}</span>
+            <h2 {...ed("site.shop.discountTitle", "text", L("عنوان بخش حراج"))}>{view.shop.discountTitle?.trim() || L("حراج فصل")}</h2>
           </div>
           <form method="get" action={view.link("/shop")}>
             <input type="hidden" name="sale" value="1" />
             <button type="submit" className="bq-link">
-              همه‌ی حراجی‌ها <Svg name="left" />
+              {L("همه‌ی حراجی‌ها")}{" "}<Svg name="left" />
             </button>
           </form>
         </div>
@@ -254,7 +259,7 @@ function SaleRow({ view }: { view: BView }) {
 function Title({ title, text, path, editKind = "text" }: { title?: string; text?: string; path?: string; editKind?: "text" | "multiline" }) {
   return (
     <div className="bq-title">
-      <h2 {...(path ? ed(path, editKind, "عنوان") : {})}>{title}</h2>
+      <h2 {...(path ? ed(path, editKind, L("عنوان")) : {})}>{title}</h2>
       {text && <p>{text}</p>}
     </div>
   );
@@ -265,10 +270,9 @@ function Banner({ view, title, trail, note }: { view: BView; title: string; trai
   return (
     <section className="bq-banner">
       <div className="bq-wrap">
-        <nav className="bq-trail" aria-label="مسیر صفحه">
+        <nav className="bq-trail" aria-label={L("مسیر صفحه")}>
           <PageLink to="/" link={view.link}>
-            خانه
-          </PageLink>
+            {L("خانه")}</PageLink>
           {(trail ?? [{ label: title }]).map((t, k) => (
             <span key={k}>
               <i>/</i>
@@ -296,8 +300,7 @@ function Empty({ view, text }: { view: BView; text: string }) {
     <div className="bq-wrap bq-empty">
       <p className="bq-notice">{text}</p>
       <PageLink to="/shop" link={view.link} className="bq-btn">
-        بازگشت به فروشگاه
-      </PageLink>
+        {L("بازگشت به فروشگاه")}</PageLink>
     </div>
   );
 }
@@ -310,13 +313,12 @@ function Announcements({ shop, link }: BView) {
   return (
     <Marquee
       className="bq-ann"
-      edit={ed("site.shop.announcements", "lines", "اطلاعیه‌ها (هر خط یکی)")}
+      edit={ed("site.shop.announcements", "lines", L("اطلاعیه‌ها (هر خط یکی)"))}
       items={items.map((a) => (
         <>
           {a}{" "}
           <PageLink to="/shop" link={link}>
-            خرید کنید
-          </PageLink>
+            {L("خرید کنید")}</PageLink>
           <i aria-hidden="true" />
         </>
       ))}
@@ -334,20 +336,19 @@ function Header(view: BView) {
   return (
     <>
       <div className="bq-info bq-wrap">
-        <Opt value={ctx.data.site?.tagline} editing={editing} edit={ed("site.tagline", "text", "شعار فروشگاه")}>
-          <span {...ed("site.tagline", "text", "شعار فروشگاه")}>{ctx.data.site?.tagline}</span>
+        <Opt value={ctx.data.site?.tagline} editing={editing} edit={ed("site.tagline", "text", L("شعار فروشگاه"))}>
+          <span {...ed("site.tagline", "text", L("شعار فروشگاه"))}>{ctx.data.site?.tagline}</span>
         </Opt>
         <PageLink to="/shop" link={link} className="bq-strong">
-          مشاهده‌ی محصولات
-        </PageLink>
+          {L("مشاهده‌ی محصولات")}</PageLink>
         <span className="bq-info-end">
           {b.phone && (
-            <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+            <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
               {b.phone}
             </a>
           )}
           {b.email && (
-            <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+            <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
               {b.email}
             </a>
           )}
@@ -355,16 +356,14 @@ function Header(view: BView) {
       </div>
       <header className="bq-head bq-wrap">
         <PageLink to="/" link={link} className="bq-logo">
-          <span {...ed("basics.fullName", "text", "نام فروشگاه")}>{b.fullName}</span>
+          <span {...ed("basics.fullName", "text", L("نام فروشگاه"))}>{b.fullName}</span>
           <i>.</i>
         </PageLink>
         <nav className="bq-nav">
           <PageLink to="/" link={link} current={view.page === "/"}>
-            خانه
-          </PageLink>
+            {L("خانه")}</PageLink>
           <PageLink to="/shop" link={link} current={view.page === "/shop"}>
-            فروشگاه
-          </PageLink>
+            {L("فروشگاه")}</PageLink>
           {cats.map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link} current={view.page === `/category/${c.id}`}>
               {c.name}
@@ -375,24 +374,24 @@ function Header(view: BView) {
           <PageLink to="/cart" link={link} className="bq-icon">
             <Svg name="bag" />
             {count > 0 && <b>{fa(count)}</b>}
-            <span className="sr-only">سبد خرید</span>
+            <span className="sr-only">{L("سبد خرید")}</span>
           </PageLink>
           <PageLink to="/search" link={link} className="bq-icon">
             <Svg name="search" className="bq-ico bq-thick" />
-            <span className="sr-only">جست‌وجو</span>
+            <span className="sr-only">{L("جست‌وجو")}</span>
           </PageLink>
           <PageLink to="/wishlist" link={link} className="bq-icon">
             <Svg name="heart" />
             {wishes > 0 && <b>{fa(wishes)}</b>}
-            <span className="sr-only">علاقه‌مندی‌ها</span>
+            <span className="sr-only">{L("علاقه‌مندی‌ها")}</span>
           </PageLink>
           <PageLink to="/account" link={link} className="bq-icon">
             <Svg name="user" />
-            <span className="sr-only">{visitor.customer ? `حساب ${visitor.customer.name}` : "ورود / ثبت‌نام"}</span>
+            <span className="sr-only">{visitor.customer ? Lf("حساب {0}", visitor.customer.name) : L("ورود / ثبت‌نام")}</span>
           </PageLink>
           {/* The menu opens without scripts: a details element whose summary turns into the close button. */}
           <details className="bq-menu">
-            <summary className="bq-icon bq-burger" aria-label="منو">
+            <summary className="bq-icon bq-burger" aria-label={L("منو")}>
               <MenuLines />
               <Svg name="close" className="bq-ico bq-x" />
             </summary>
@@ -402,11 +401,9 @@ function Header(view: BView) {
                 <i>.</i>
               </PageLink>
               <PageLink to="/" link={link} current={view.page === "/"}>
-                خانه
-              </PageLink>
+                {L("خانه")}</PageLink>
               <PageLink to="/shop" link={link} current={view.page === "/shop"}>
-                همه‌ی محصولات
-              </PageLink>
+                {L("همه‌ی محصولات")}</PageLink>
               {allCats.map((c) => (
                 <PageLink key={c.id} to={`/category/${c.id}`} link={link} current={view.page === `/category/${c.id}`}>
                   {c.name}
@@ -414,20 +411,16 @@ function Header(view: BView) {
               ))}
               <hr />
               <PageLink to="/cart" link={link} current={view.page === "/cart"}>
-                سبد خرید{count > 0 && ` (${fa(count)})`}
+                {L("سبد خرید")}{count > 0 && ` (${fa(count)})`}
               </PageLink>
               <PageLink to="/wishlist" link={link} current={view.page === "/wishlist"}>
-                علاقه‌مندی‌ها
-              </PageLink>
+                {L("علاقه‌مندی‌ها")}</PageLink>
               <PageLink to="/search" link={link} current={view.page === "/search"}>
-                جست‌وجو
-              </PageLink>
+                {L("جست‌وجو")}</PageLink>
               <PageLink to="/support" link={link} current={view.page.startsWith("/support")}>
-                پشتیبانی
-              </PageLink>
+                {L("پشتیبانی")}</PageLink>
               <PageLink to="/account" link={link} current={view.page === "/account"}>
-                حساب من
-              </PageLink>
+                {L("حساب من")}</PageLink>
             </nav>
           </details>
         </div>
@@ -440,9 +433,9 @@ function Footer({ ctx, link, editing, shop }: BView) {
   const b = ctx.data.basics;
   const site = ctx.data.site;
   const rows: { icon: string; label: string; value?: string; path: string; href?: string }[] = [
-    { icon: "pin", label: "نشانی", value: site?.address || b.location, path: "site.address" },
-    { icon: "mail", label: "ایمیل", value: b.email, path: "basics.email", href: b.email ? `mailto:${b.email}` : undefined },
-    { icon: "phone", label: "تماس", value: b.phone, path: "basics.phone", href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined },
+    { icon: "pin", label: L("نشانی"), value: site?.address || b.location, path: "site.address" },
+    { icon: "mail", label: L("ایمیل"), value: b.email, path: "basics.email", href: b.email ? `mailto:${b.email}` : undefined },
+    { icon: "phone", label: L("تماس"), value: b.phone, path: "basics.phone", href: b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : undefined },
   ];
   return (
     <footer className="bq-foot" id="bq-contact">
@@ -451,8 +444,8 @@ function Footer({ ctx, link, editing, shop }: BView) {
           {b.fullName}
           <i>.</i>
         </PageLink>
-        <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", "معرفی کوتاه فروشگاه")}>
-          <p className="bq-foot-text" {...ed("basics.summary", "multiline", "معرفی کوتاه فروشگاه")}>
+        <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", L("معرفی کوتاه فروشگاه"))}>
+          <p className="bq-foot-text" {...ed("basics.summary", "multiline", L("معرفی کوتاه فروشگاه"))}>
             {b.summary}
           </p>
         </Opt>
@@ -479,21 +472,17 @@ function Footer({ ctx, link, editing, shop }: BView) {
         </div>
         <nav className="bq-foot-nav">
           <PageLink to="/" link={link}>
-            خانه
-          </PageLink>
+            {L("خانه")}</PageLink>
           <PageLink to="/shop" link={link}>
-            فروشگاه
-          </PageLink>
+            {L("فروشگاه")}</PageLink>
           <PageLink to="/cart" link={link}>
-            سبد خرید
-          </PageLink>
+            {L("سبد خرید")}</PageLink>
           <PageLink to="/wishlist" link={link}>
-            علاقه‌مندی‌ها
-          </PageLink>
+            {L("علاقه‌مندی‌ها")}</PageLink>
           <InfoLinks shop={shop} link={link} />
         </nav>
         <Socials ctx={ctx} editing={editing} className="bq-foot-socials" />
-        <small className="bq-copy">© همه‌ی حقوق برای {b.fullName} محفوظ است.</small>
+        <small className="bq-copy">{L("© همه‌ی حقوق برای")}{" "}{b.fullName} {" "}{L("محفوظ است.")}</small>
       </div>
     </footer>
   );
@@ -502,7 +491,7 @@ function Footer({ ctx, link, editing, shop }: BView) {
 function Floating() {
   return (
     <div className="bq-float">
-      <a href="#" className="bq-top" aria-label="بالای صفحه">
+      <a href="#" className="bq-top" aria-label={L("بالای صفحه")}>
         <Svg name="chevron" />
       </a>
     </div>
@@ -519,34 +508,33 @@ function Hero({ shop, link, editing }: BView) {
   const n = slides.length;
   return (
     <section className={`bq-hero bq-n${n}`}>
-      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="bq-hero" id={`bq-hero-${k}`} className="bq-dot" aria-label={`اسلاید ${fa(k + 1)}`} />)}
+      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="bq-hero" id={`bq-hero-${k}`} className="bq-dot" aria-label={Lf("اسلاید {0}", fa(k + 1))} />)}
       {/* Checked until an arrow is used: the slides then turn by themselves (paused under the pointer). */}
-      {n > 1 && <input type="radio" name="bq-hero" className="bq-dot bq-auto" defaultChecked aria-label="نمایش خودکار اسلایدها" />}
+      {n > 1 && <input type="radio" name="bq-hero" className="bq-dot bq-auto" defaultChecked aria-label={L("نمایش خودکار اسلایدها")} />}
       <div className="bq-slides">
         {slides.map((s, k) => {
           const img = safeUrl(s.image);
           const H = k === 0 ? "h1" : "h2";
           return (
             <div key={s.id} className="bq-slide">
-              <span className="bq-slide-pic" {...ed(at(s.id, "image"), "image", "عکس اسلاید")}>
+              <span className="bq-slide-pic" {...ed(at(s.id, "image"), "image", L("عکس اسلاید"))}>
                 {img && <img src={img} alt="" loading={k ? "lazy" : undefined} />}
               </span>
               <div className="bq-slide-text">
-                <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", "تیتر اسلاید")}>
-                  <H {...ed(at(s.id, "title"), "text", "تیتر اسلاید")}>{s.title}</H>
+                <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>
+                  <H {...ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>{s.title}</H>
                 </Opt>
-                <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "multiline", "متن اسلاید")}>
-                  <p {...ed(at(s.id, "text"), "multiline", "متن اسلاید")}>{s.text}</p>
+                <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "multiline", L("متن اسلاید"))}>
+                  <p {...ed(at(s.id, "text"), "multiline", L("متن اسلاید"))}>{s.text}</p>
                 </Opt>
                 <PageLink to="/shop" link={link} className="bq-btn">
-                  مشاهده‌ی مجموعه
-                </PageLink>
+                  {L("مشاهده‌ی مجموعه")}</PageLink>
                 {n > 1 && (
                   <div className="bq-arrows">
-                    <label htmlFor={`bq-hero-${(k + n - 1) % n}`} title="اسلاید قبلی">
+                    <label htmlFor={`bq-hero-${(k + n - 1) % n}`} title={L("اسلاید قبلی")}>
                       <Svg name="right" />
                     </label>
-                    <label htmlFor={`bq-hero-${(k + 1) % n}`} title="اسلاید بعدی">
+                    <label htmlFor={`bq-hero-${(k + 1) % n}`} title={L("اسلاید بعدی")}>
                       <Svg name="left" />
                     </label>
                   </div>
@@ -573,11 +561,11 @@ function Look({ view, fallback }: { view: BView; fallback: Product }) {
     <section className="bq-look">
       <div className="bq-look-in">
         <div className="bq-look-text">
-          <Opt value={shop.lookTitle} editing={editing} edit={ed("site.shop.lookTitle", "text", "عنوان بخش")}>
-            <h2 {...ed("site.shop.lookTitle", "text", "عنوان بخش")}>{shop.lookTitle}</h2>
+          <Opt value={shop.lookTitle} editing={editing} edit={ed("site.shop.lookTitle", "text", L("عنوان بخش"))}>
+            <h2 {...ed("site.shop.lookTitle", "text", L("عنوان بخش"))}>{shop.lookTitle}</h2>
           </Opt>
-          <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "text", "متن زیر عنوان")}>
-            <p {...ed("site.shop.lookText", "text", "متن زیر عنوان")}>{shop.lookText}</p>
+          <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "text", L("متن زیر عنوان"))}>
+            <p {...ed("site.shop.lookText", "text", L("متن زیر عنوان"))}>{shop.lookText}</p>
           </Opt>
           <div className="bq-look-cards">
             {cards.map((p, k) => (
@@ -591,7 +579,7 @@ function Look({ view, fallback }: { view: BView; fallback: Product }) {
         </div>
         <div className="bq-look-pic">
           <span className="bq-look-frame">
-            <span className="bq-look-img" {...ed("site.shop.lookImage", "image", "عکس بزرگ")}>
+            <span className="bq-look-img" {...ed("site.shop.lookImage", "image", L("عکس بزرگ"))}>
               {safeUrl(shop.lookImage) && <img src={safeUrl(shop.lookImage)} alt="" loading="lazy" />}
             </span>
             {many &&
@@ -629,41 +617,39 @@ function Home(view: BView) {
       {on("categories") && cats.length > 0 && (
         <section className="bq-wrap bq-cats">
           <div className="bq-new">
-            <span className="bq-cover" {...ed("site.shop.newImage", "image", "عکس کارت تازه‌ها")}>
+            <span className="bq-cover" {...ed("site.shop.newImage", "image", L("عکس کارت تازه‌ها"))}>
               {safeUrl(shop.newImage) && <img src={safeUrl(shop.newImage)} alt="" loading="lazy" />}
             </span>
             <div className="bq-new-text">
-              <Opt value={shop.newTitle} editing={editing} edit={ed("site.shop.newTitle", "text", "عنوان کارت")}>
-                <h2 {...ed("site.shop.newTitle", "text", "عنوان کارت")}>{shop.newTitle}</h2>
+              <Opt value={shop.newTitle} editing={editing} edit={ed("site.shop.newTitle", "text", L("عنوان کارت"))}>
+                <h2 {...ed("site.shop.newTitle", "text", L("عنوان کارت"))}>{shop.newTitle}</h2>
               </Opt>
-              <Opt value={shop.newText} editing={editing} edit={ed("site.shop.newText", "multiline", "متن کارت")}>
-                <p {...ed("site.shop.newText", "multiline", "متن کارت")}>{shop.newText}</p>
+              <Opt value={shop.newText} editing={editing} edit={ed("site.shop.newText", "multiline", L("متن کارت"))}>
+                <p {...ed("site.shop.newText", "multiline", L("متن کارت"))}>{shop.newText}</p>
               </Opt>
               <ul className="bq-dots">
                 {cats.map((c) => (
                   <li key={c.id}>
                     <PageLink to={`/category/${c.id}`} link={link}>
-                      <span {...ed(`${item("site.shop.categories", c.id)}.name`, "text", "نام دسته")}>{c.name}</span>
+                      <span {...ed(`${item("site.shop.categories", c.id)}.name`, "text", L("نام دسته"))}>{c.name}</span>
                       <sup>{fa(c.count)}</sup>
                     </PageLink>
                   </li>
                 ))}
               </ul>
               <PageLink to="/shop" link={link} className="bq-btn">
-                مشاهده‌ی همه‌ی مجموعه‌ها
-              </PageLink>
+                {L("مشاهده‌ی همه‌ی مجموعه‌ها")}</PageLink>
             </div>
           </div>
           <div className="bq-cats-side">
             <div className="bq-promo">
               <small>
-                <Svg name="bolt" className="bq-ico bq-bolt" /> پیشنهاد ویژه
-              </small>
-              <Opt value={shop.promoTitle} editing={editing} edit={ed("site.shop.promoTitle", "text", "متن پیشنهاد ویژه")}>
-                <h3 {...ed("site.shop.promoTitle", "text", "متن پیشنهاد ویژه")}>{shop.promoTitle}</h3>
+                <Svg name="bolt" className="bq-ico bq-bolt" /> {" "}{L("پیشنهاد ویژه")}</small>
+              <Opt value={shop.promoTitle} editing={editing} edit={ed("site.shop.promoTitle", "text", L("متن پیشنهاد ویژه"))}>
+                <h3 {...ed("site.shop.promoTitle", "text", L("متن پیشنهاد ویژه"))}>{shop.promoTitle}</h3>
               </Opt>
-              <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "text", "توضیح پیشنهاد")}>
-                <p {...ed("site.shop.promoText", "text", "توضیح پیشنهاد")}>{shop.promoText}</p>
+              <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "text", L("توضیح پیشنهاد"))}>
+                <p {...ed("site.shop.promoText", "text", L("توضیح پیشنهاد"))}>{shop.promoText}</p>
               </Opt>
               <PageLink to="/shop" link={link} className="bq-promo-logo">
                 <b>{data.basics.fullName}</b>
@@ -675,22 +661,22 @@ function Home(view: BView) {
             </div>
             {picCat && (
               <PageLink to={`/category/${picCat.id}`} link={link} className="bq-picard">
-                <span className="bq-cover" {...ed(`${item("site.shop.categories", picCat.id)}.image`, "image", "عکس دسته")}>
+                <span className="bq-cover" {...ed(`${item("site.shop.categories", picCat.id)}.image`, "image", L("عکس دسته"))}>
                   {safeUrl(picCat.image) && <img src={safeUrl(picCat.image)} alt="" loading="lazy" />}
                 </span>
                 <span className="bq-picard-text">
                   <h3>{picCat.name}</h3>
-                  <small>(+{fa(picCat.count)} محصول متنوع)</small>
+                  <small>{Lf("(+{0} محصول متنوع)", fa(picCat.count))}</small>
                 </span>
               </PageLink>
             )}
             <div className="bq-discover">
-              <span className="bq-discover-pic" {...ed("site.shop.discoverImage", "image", "عکس کارت")}>
+              <span className="bq-discover-pic" {...ed("site.shop.discoverImage", "image", L("عکس کارت"))}>
                 {safeUrl(shop.discoverImage) && <img src={safeUrl(shop.discoverImage)} alt="" loading="lazy" />}
               </span>
               <div className="bq-discover-text">
-                <Opt value={shop.discoverTitle} editing={editing} edit={ed("site.shop.discoverTitle", "text", "عنوان کارت")}>
-                  <h3 {...ed("site.shop.discoverTitle", "text", "عنوان کارت")}>{shop.discoverTitle}</h3>
+                <Opt value={shop.discoverTitle} editing={editing} edit={ed("site.shop.discoverTitle", "text", L("عنوان کارت"))}>
+                  <h3 {...ed("site.shop.discoverTitle", "text", L("عنوان کارت"))}>{shop.discoverTitle}</h3>
                 </Opt>
                 <ul className="bq-dots two">
                   {(discover.length ? discover : products.slice(0, 6)).map((p) => (
@@ -709,7 +695,7 @@ function Home(view: BView) {
 
       {on("products") && products.length > 0 && (
         <section className="bq-wrap bq-sec">
-          <Title title="لباس‌های روزمره" text="تکه‌هایی که هر روز می‌پوشید؛ راحت، شیک و با قیمت منصفانه." />
+          <Title title={L("لباس‌های روزمره")} text={L("تکه‌هایی که هر روز می‌پوشید؛ راحت، شیک و با قیمت منصفانه.")} />
           <div className="bq-grid">
             {products.slice(0, 8).map((p, k) => (
               <ProductCard key={p.id} view={view} p={p} i={k} />
@@ -723,7 +709,7 @@ function Home(view: BView) {
       {on("band") && (shop.bandItems ?? []).some((t) => t.trim()) && (
         <Marquee
           className="bq-band"
-          edit={ed("site.shop.bandItems", "lines", "متن‌های نوار متحرک (هر خط یکی)")}
+          edit={ed("site.shop.bandItems", "lines", L("متن‌های نوار متحرک (هر خط یکی)"))}
           items={(shop.bandItems ?? [])
             .filter((t) => t.trim())
             .map((t) => (
@@ -742,7 +728,7 @@ function Home(view: BView) {
           {cats.slice(0, 3).map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link}>
               <b>{c.name}</b>
-              <small>({new Intl.NumberFormat("fa-IR").format(c.count)} محصول)</small>
+              <small>{Lf("({0} محصول)", fa(c.count))}</small>
             </PageLink>
           ))}
         </section>
@@ -750,9 +736,9 @@ function Home(view: BView) {
 
       {on("trends") && trendPics.length > 0 && (
         <section className="bq-wrap bq-sec">
-          <Title title="جدیدترین‌ها" text="تازه‌ترین انتخاب‌های این فصل را از دست ندهید." />
+          <Title title={L("جدیدترین‌ها")} text={L("تازه‌ترین انتخاب‌های این فصل را از دست ندهید.")} />
           <div className="bq-trends">
-            <span className="bq-trends-pic" {...ed("site.shop.trendImage", "image", "عکس جدیدترین‌ها")}>
+            <span className="bq-trends-pic" {...ed("site.shop.trendImage", "image", L("عکس جدیدترین‌ها"))}>
               {safeUrl(shop.trendImage) && <img src={safeUrl(shop.trendImage)} alt="" loading="lazy" />}
             </span>
             <div className="bq-trends-list">
@@ -768,13 +754,11 @@ function Home(view: BView) {
                     <Price view={view} p={p} />
                   </div>
                   <PageLink to={productPath(p)} link={view.link} className="bq-under">
-                    انتخاب گزینه‌ها
-                  </PageLink>
+                    {L("انتخاب گزینه‌ها")}</PageLink>
                 </div>
               ))}
               <PageLink to="/shop" link={link} className="bq-bar">
-                همه‌ی جدیدترین‌ها را ببینید
-              </PageLink>
+                {L("همه‌ی جدیدترین‌ها را ببینید")}</PageLink>
             </div>
           </div>
         </section>
@@ -782,7 +766,7 @@ function Home(view: BView) {
 
       {on("testimonials") && testimonials.length > 0 && (
         <section className="bq-wrap bq-sec">
-          <Title title="مشتری‌ها چه می‌گویند" text="نظر چند نفر از کسانی که از ما خرید کرده‌اند." />
+          <Title title={L("مشتری‌ها چه می‌گویند")} text={L("نظر چند نفر از کسانی که از ما خرید کرده‌اند.")} />
           <div className="bq-quotes">
             {testimonials.slice(0, 2).map((t, k) => {
               const at = item("site.testimonials", t.id);
@@ -790,16 +774,16 @@ function Home(view: BView) {
               return (
                 <div key={t.id} className="bq-quote">
                   <div className="bq-quote-box">
-                    <span className="bq-stars" aria-label="۵ ستاره">
+                    <span className="bq-stars" aria-label={L("۵ ستاره")}>
                       {[1, 2, 3, 4, 5].map((s) => (
                         <Svg key={s} name="star" className="bq-star" />
                       ))}
                     </span>
-                    <Opt value={t.role} editing={editing} edit={ed(`${at}.role`, "text", "عنوان نظر")}>
-                      <h3 {...ed(`${at}.role`, "text", "عنوان نظر")}>«{t.role}»</h3>
+                    <Opt value={t.role} editing={editing} edit={ed(`${at}.role`, "text", L("عنوان نظر"))}>
+                      <h3 {...ed(`${at}.role`, "text", L("عنوان نظر"))}>«{t.role}»</h3>
                     </Opt>
-                    <p {...ed(`${at}.text`, "multiline", "متن نظر")}>{t.text}</p>
-                    <b {...ed(`${at}.name`, "text", "نام مشتری")}>– {t.name}</b>
+                    <p {...ed(`${at}.text`, "multiline", L("متن نظر"))}>{t.text}</p>
+                    <b {...ed(`${at}.name`, "text", L("نام مشتری"))}>– {t.name}</b>
                   </div>
                   {prod && (
                     <PageLink to={productPath(prod)} link={link} className="bq-mini">
@@ -826,9 +810,9 @@ function Home(view: BView) {
                 <span className="bq-perk-ico">
                   <Svg name={PERK_ICONS[k % 4]!} />
                 </span>
-                <h3 {...ed(`${at}.title`, "text", "عنوان")}>{x.title}</h3>
-                <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", "توضیح")}>
-                  <p {...ed(`${at}.text`, "text", "توضیح")}>{x.text}</p>
+                <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{x.title}</h3>
+                <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", L("توضیح"))}>
+                  <p {...ed(`${at}.text`, "text", L("توضیح"))}>{x.text}</p>
                 </Opt>
               </div>
             );
@@ -844,17 +828,16 @@ function Home(view: BView) {
 function Listing(view: BView & { categoryId?: string }) {
   const { shop, link, categoryId, visitor } = view;
   const { list, cats, cat, active } = filterProducts(visible(shop), shop.categories ?? [], visitor.query, categoryId);
-  const title = cat?.name ?? "فروشگاه";
+  const title = cat?.name ?? L("فروشگاه");
   const here = categoryId ? `/category/${categoryId}` : "/shop";
   return (
     <>
-      <Banner view={view} title={title} trail={cat ? [{ label: "فروشگاه", to: "/shop" }, { label: cat.name }] : undefined} note={`${fa(list.length)} محصول`} />
+      <Banner view={view} title={title} trail={cat ? [{ label: L("فروشگاه"), to: "/shop" }, { label: cat.name }] : undefined} note={Lf("{0} محصول", fa(list.length))} />
       <section className="bq-wrap bq-plp">
         <div className="bq-plp-bar">
-        <nav className="bq-chips" aria-label="دسته‌ها">
+        <nav className="bq-chips" aria-label={L("دسته‌ها")}>
           <PageLink to="/shop" link={link} current={!cat}>
-            همه
-          </PageLink>
+            {L("همه")}</PageLink>
           {cats.map((c) => (
             <PageLink key={c.id} to={`/category/${c.id}`} link={link} current={cat?.id === c.id}>
               {c.name}
@@ -870,7 +853,7 @@ function Listing(view: BView & { categoryId?: string }) {
             ))}
           </div>
         ) : (
-          <p className="bq-notice">{active ? "محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید." : "هنوز محصولی اضافه نشده است."}</p>
+          <p className="bq-notice">{active ? L("محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید.") : L("هنوز محصولی اضافه نشده است.")}</p>
         )}
       </section>
     </>
@@ -883,9 +866,9 @@ function Filters({ view, here, cats, fixedCategory, active, count }: { view: BVi
     <details className="bq-filter" open={active || undefined}>
       <summary>
         <span>
-          <Svg name="filter" /> فیلتر و مرتب‌سازی{active && <i className="bq-filter-on" aria-label="فیلتر فعال است" />}
+          <Svg name="filter" /> {" "}{L("فیلتر و مرتب‌سازی")}{active && <i className="bq-filter-on" aria-label={L("فیلتر فعال است")} />}
         </span>
-        <small>{fa(count)} محصول</small>
+        <small>{fa(count)} {" "}{L("محصول")}</small>
       </summary>
       <FilterForm link={view.link} here={here} query={view.visitor.query} cats={cats} fixedCategory={fixedCategory} className="bq-filter-form" submitClass="bq-btn" resetClass="bq-link" />
     </details>
@@ -923,19 +906,17 @@ function ProductPage(view: BView & { id: string }) {
         <div className="bq-info-col">
           <nav className="bq-trail dark">
             <PageLink to="/" link={link}>
-              خانه
-            </PageLink>
+              {L("خانه")}</PageLink>
             <i>/</i>
             <PageLink to={cat ? `/category/${cat.id}` : "/shop"} link={link}>
-              {cat?.name ?? "فروشگاه"}
+              {cat?.name ?? L("فروشگاه")}
             </PageLink>
           </nav>
           <h1>{p.name}</h1>
           <Price view={view} p={p} />
           {onSale(p) && p.stock !== 0 && (
             <span className="bq-save">
-              <b>{fa(percentOff(p))}٪ تخفیف</b> · {money(view, p.price - unitPrice(p))} صرفه‌جویی
-            </span>
+              <b>{fa(percentOff(p))}{L("٪ تخفیف")}</b> · {money(view, p.price - unitPrice(p))} {" "}{L("صرفه‌جویی")}</span>
           )}
           <SaleClock p={p} />
           {p.description && (
@@ -944,7 +925,7 @@ function ProductPage(view: BView & { id: string }) {
             </p>
           )}
           {soldOut ? (
-            <p className="bq-notice">این محصول فعلاً ناموجود است.</p>
+            <p className="bq-notice">{L("این محصول فعلاً ناموجود است.")}</p>
           ) : (
             <form method="post" action={link("/_cart")} className="bq-buy">
               <input type="hidden" name="op" value="add" />
@@ -953,25 +934,22 @@ function ProductPage(view: BView & { id: string }) {
               <OptionPicker p={p} />
               <div className="bq-buy-row">
                 <label className="bq-qty">
-                  <span className="sr-only">تعداد</span>
+                  <span className="sr-only">{L("تعداد")}</span>
                   <input type="number" name="qty" min={1} max={p.stock ?? 20} defaultValue={1} />
                 </label>
                 <button type="submit" className="bq-btn">
-                  افزودن به سبد خرید
-                </button>
+                  {L("افزودن به سبد خرید")}</button>
               </div>
             </form>
           )}
-          <Act view={view} op="wish" id={p.id} className="bq-under" label="علاقه‌مندی">
-            <Svg name="heart" /> {wished ? "در فهرست علاقه‌مندی‌های شماست" : "افزودن به علاقه‌مندی‌ها"}
+          <Act view={view} op="wish" id={p.id} className="bq-under" label={L("علاقه‌مندی")}>
+            <Svg name="heart" /> {wished ? L("در فهرست علاقه‌مندی‌های شماست") : L("افزودن به علاقه‌مندی‌ها")}
           </Act>
           <ul className="bq-assure">
             <li>
-              <Svg name="truck" /> ارسال به سراسر کشور
-            </li>
+              <Svg name="truck" /> {" "}{L("ارسال به سراسر کشور")}</li>
             <li>
-              <Svg name="shield" /> ضمانت اصل بودن کالا
-            </li>
+              <Svg name="shield" /> {" "}{L("ضمانت اصل بودن کالا")}</li>
           </ul>
         </div>
       </section>
@@ -981,7 +959,7 @@ function ProductPage(view: BView & { id: string }) {
       </section>
       {related.length > 0 && (
         <section className="bq-wrap bq-sec">
-          <Title title="محصولات مشابه" />
+          <Title title={L("محصولات مشابه")} />
           <div className="bq-grid">
             {related.map((x, k) => (
               <ProductCard key={x.id} view={view} p={x} i={k} />
@@ -1000,9 +978,9 @@ function Cart(view: BView) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <>
-      <Banner view={view} title="سبد خرید" />
+      <Banner view={view} title={L("سبد خرید")} />
       {cart.lines.length === 0 ? (
-        <Empty view={view} text="سبد خرید شما خالی است." />
+        <Empty view={view} text={L("سبد خرید شما خالی است.")} />
       ) : (
         <section className="bq-wrap bq-cart">
           <div className="bq-lines">
@@ -1015,48 +993,47 @@ function Cart(view: BView) {
                   <PageLink to={productPath(l.product)} link={link}>
                     <b>{l.product.name}</b>
                   </PageLink>
-                  {l.size && <small>سایز: {l.size}</small>}
+                  {l.size && <small>{L("سایز:")}{" "}{l.size}</small>}
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="bq-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     −
                   </Act>
-                  <span>{new Intl.NumberFormat("fa-IR").format(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <span>{fa(l.qty)}</span>
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     +
                   </Act>
                 </div>
                 <b className="bq-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="bq-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="bq-remove" label={L("حذف از سبد")}>
                   <Svg name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="bq-sum">
-            <h2>جمع سبد خرید</h2>
+            <h2>{L("جمع سبد خرید")}</h2>
             <dl>
-              <dt>جمع کالاها</dt>
+              <dt>{L("جمع کالاها")}</dt>
               <dd>{money(view, cart.subtotal)}</dd>
               {cart.discount > 0 && (
                 <>
-                  <dt>کد تخفیف</dt>
+                  <dt>{L("کد تخفیف")}</dt>
                   <dd className="bq-off">− {money(view, cart.discount)}</dd>
                 </>
               )}
-              <dt>هزینه‌ی ارسال</dt>
-              <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-              <dt className="total">مبلغ قابل پرداخت</dt>
+              <dt>{L("هزینه‌ی ارسال")}</dt>
+              <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+              <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
               <dd className="total">{money(view, cart.total)}</dd>
             </dl>
             {shop.freeShippingFrom && cart.shipping > 0 ? (
-              <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small>
+              <small>{L("برای خریدهای بالای")}{" "}{money(view, shop.freeShippingFrom)} {" "}{L("ارسال رایگان است.")}</small>
             ) : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="bq-btn wide">
-              ادامه و ثبت سفارش
-            </PageLink>
+              {L("ادامه و ثبت سفارش")}</PageLink>
           </aside>
         </section>
       )}
@@ -1068,15 +1045,15 @@ function Wishlist(view: BView) {
   const items = visible(view.shop).filter((p) => view.visitor.wishlist.includes(p.id));
   return (
     <>
-      <Banner view={view} title="علاقه‌مندی‌ها" />
+      <Banner view={view} title={L("علاقه‌مندی‌ها")} />
       {items.length === 0 ? (
         <>
-          <h2 className="bq-wrap bq-big">فهرست علاقه‌مندی‌ها</h2>
-          <Empty view={view} text="فهرست علاقه‌مندی‌های شما خالی است." />
+          <h2 className="bq-wrap bq-big">{L("فهرست علاقه‌مندی‌ها")}</h2>
+          <Empty view={view} text={L("فهرست علاقه‌مندی‌های شما خالی است.")} />
         </>
       ) : (
         <section className="bq-wrap bq-sec">
-          <h2 className="bq-big">فهرست علاقه‌مندی‌ها</h2>
+          <h2 className="bq-big">{L("فهرست علاقه‌مندی‌ها")}</h2>
           <div className="bq-grid">
             {items.map((p, k) => (
               <ProductCard key={p.id} view={view} p={p} i={k} />
@@ -1095,8 +1072,8 @@ function Search(view: BView) {
   return (
     <section className="bq-wrap bq-search">
       <form method="get" action={view.link("/search")} className="bq-search-box">
-        <input name="q" defaultValue={q} placeholder="چه چیزی می‌خواهید؟" aria-label="جست‌وجو" />
-        <button type="submit" aria-label="جست‌وجو">
+        <input name="q" defaultValue={q} placeholder={L("چه چیزی می‌خواهید؟")} aria-label={L("جست‌وجو")} />
+        <button type="submit" aria-label={L("جست‌وجو")}>
           <Svg name="search" />
         </button>
       </form>
@@ -1109,7 +1086,7 @@ function Search(view: BView) {
             ))}
           </div>
         ) : (
-          <p className="bq-notice">{q ? <>محصولی با «{q}» پیدا نشد.</> : "محصولی با این فیلترها وجود ندارد."}</p>
+          <p className="bq-notice">{q ? <>{L("محصولی با «")}{q}{L("» پیدا نشد.")}</> : L("محصولی با این فیلترها وجود ندارد.")}</p>
         ))}
     </section>
   );
@@ -1126,55 +1103,48 @@ function Checkout(view: BView) {
   if (cart.lines.length === 0)
     return (
       <>
-        <Banner view={view} title="ثبت سفارش" />
-        <Empty view={view} text="سبد خرید شما خالی است؛ اول چند محصول اضافه کنید." />
+        <Banner view={view} title={L("ثبت سفارش")} />
+        <Empty view={view} text={L("سبد خرید شما خالی است؛ اول چند محصول اضافه کنید.")} />
       </>
     );
   return (
     <>
-      <Banner view={view} title="ثبت سفارش" trail={[{ label: "سبد خرید", to: "/cart" }, { label: "ثبت سفارش" }]} />
+      <Banner view={view} title={L("ثبت سفارش")} trail={[{ label: L("سبد خرید"), to: "/cart" }, { label: L("ثبت سفارش") }]} />
       <section className="bq-wrap bq-cart">
         <form method="post" action={link("/_order")} className="bq-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="bq-error">{error}</p>}
           <label>
-            نام و نام خانوادگی *
-            <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
+            {L("نام و نام خانوادگی *")}<input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
+            {L("شماره‌ی موبایل *")}<input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
-            <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
+            {L("شهر")}<input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
-            <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
+            {L("کد پستی")}<input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
-            <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
+            {L("نشانی کامل *")}<textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
-            <textarea name="note" maxLength={400} rows={2} />
+            {L("توضیحات سفارش")}<textarea name="note" maxLength={400} rows={2} />
           </label>
           {/* Left empty by people; filled only by spam robots. */}
           <input name="website" tabIndex={-1} autoComplete="off" className="bq-trap" aria-hidden="true" />
           <button type="submit" className="bq-btn full">
-            ثبت سفارش
-          </button>
+            {L("ثبت سفارش")}</button>
         </form>
         <aside className="bq-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="bq-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
                 <span>
                   {l.product.name}
-                  {l.size && ` (${l.size})`} × {new Intl.NumberFormat("fa-IR").format(l.qty)}
+                  {l.size && ` (${l.size})`} × {fa(l.qty)}
                 </span>
                 <b>{money(view, l.total)}</b>
               </li>
@@ -1183,16 +1153,16 @@ function Checkout(view: BView) {
           <dl>
             {cart.discount > 0 && (
               <>
-                <dt>کد تخفیف «{cart.coupon}»</dt>
+                <dt>{L("کد تخفیف «")}{cart.coupon}{L("»")}</dt>
                 <dd className="bq-off">− {money(view, cart.discount)}</dd>
               </>
             )}
-            <dt>هزینه‌ی ارسال</dt>
-            <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-            <dt className="total">مبلغ قابل پرداخت</dt>
+            <dt>{L("هزینه‌ی ارسال")}</dt>
+            <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+            <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
             <dd className="total">{money(view, cart.total)}</dd>
           </dl>
-          {shop.paymentNote && <p className="bq-pay" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>{shop.paymentNote}</p>}
+          {shop.paymentNote && <p className="bq-pay" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>{shop.paymentNote}</p>}
         </aside>
       </section>
     </>
@@ -1202,7 +1172,7 @@ function Checkout(view: BView) {
 function Account(view: BView) {
   return (
     <>
-      <Banner view={view} title={view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام"} />
+      <Banner view={view} title={view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام")} />
       <section className="bq-wrap bq-sec">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
       </section>
@@ -1215,22 +1185,21 @@ function Thanks(view: BView) {
   const shop = view.shop;
   return (
     <>
-      <Banner view={view} title="سفارش ثبت شد" />
+      <Banner view={view} title={L("سفارش ثبت شد")} />
       <section className="bq-wrap bq-thanks">
         <span className="bq-check" aria-hidden="true">
           ✓
         </span>
-        <h2>ممنون از خرید شما!</h2>
+        <h2>{L("ممنون از خرید شما!")}</h2>
         {code && (
           <p>
-            کد پیگیری سفارش: <b dir="ltr">{code}</b>
+            {L("کد پیگیری سفارش:")}{" "}<b dir="ltr">{code}</b>
           </p>
         )}
-        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
         {shop.paymentNote && <p className="bq-pay">{shop.paymentNote}</p>}
         <PageLink to="/shop" link={view.link} className="bq-btn">
-          بازگشت به فروشگاه
-        </PageLink>
+          {L("بازگشت به فروشگاه")}</PageLink>
       </section>
     </>
   );
@@ -1239,6 +1208,7 @@ function Thanks(view: BView) {
 /* ───────────── Example content ───────────── */
 
 export function boutiqueSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(boutiqueSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`shop-${n}`);
   const cats = [

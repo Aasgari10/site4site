@@ -10,6 +10,10 @@
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
+import { L, Lf, useTemplateLang, templateLocale } from "../i18n";
+import { CROPIT_EN } from "./cropit.en";
+import { cropitSampleEn } from "./cropit.sample-en";
+import { toDollars } from "../usd";
 import { formatYearMonth, safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
@@ -52,6 +56,7 @@ const PHOTO_TOP = ["/"];
 
 export function CropitSite(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, CROPIT_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = cropitPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), page, visitor: props.visitor ?? emptyVisitor() };
@@ -64,7 +69,7 @@ export function CropitSite(props: TemplateProps) {
     : kind === "blog" ? (id ? <Post {...view} id={id} /> : <Blog {...view} />)
     : page === "/account" ? (
       <section className="cr-wrap cr-account">
-        <h1>{view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام"}</h1>
+        <h1>{view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام")}</h1>
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} bookings="only" />
       </section>
     )
@@ -80,10 +85,11 @@ export function CropitSite(props: TemplateProps) {
 
 /* ───────────── Small pieces ───────────── */
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const isFa = () => templateLocale() === "fa";
+const fa = (n: number) => new Intl.NumberFormat(isFa() ? "fa-IR" : "en-US").format(n);
 const day = (iso?: string) => {
   const d = iso ? new Date(iso) : undefined;
-  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "long" }).format(d) : undefined;
+  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat(isFa() ? "fa-IR" : "en-US", { dateStyle: "long" }).format(d) : undefined;
 };
 
 /** The three short dashes of the design, under titles and before small headings. */
@@ -161,12 +167,12 @@ function radioRules(id: string, n: number, show: (k: number) => string) {
 function menuItems(view: View) {
   const data = view.ctx.data;
   return [
-    { to: "/", label: "خانه" },
-    { to: "/services", label: "خدمات ما" },
-    ...(pageOn(data, "/about") ? [{ to: "/about", label: "درباره‌ی ما" }] : []),
-    { to: "/gallery", label: "گالری" },
-    ...(hasBlog(data) ? [{ to: "/blog", label: "بلاگ" }] : []),
-    { to: "/contact", label: "تماس" },
+    { to: "/", label: L("خانه") },
+    { to: "/services", label: L("خدمات ما") },
+    ...(pageOn(data, "/about") ? [{ to: "/about", label: L("درباره‌ی ما") }] : []),
+    { to: "/gallery", label: L("گالری") },
+    ...(hasBlog(data) ? [{ to: "/blog", label: L("بلاگ") }] : []),
+    { to: "/contact", label: L("تماس") },
   ];
 }
 const isCurrent = (view: View, to: string) => (to === "/" ? view.page === "/" : view.page.startsWith(to));
@@ -180,9 +186,9 @@ function Logo({ view, light }: { view: View; light?: boolean }) {
   return (
     <PageLink to="/" link={view.link} className="cr-logo">
       {src ? (
-        <img src={src} alt={b.fullName} {...ed(light ? "site.signatureImage" : "basics.avatarUrl", "image", light ? "لوگوی روشن (روی عکس)" : "لوگو")} />
+        <img src={src} alt={b.fullName} {...ed(light ? "site.signatureImage" : "basics.avatarUrl", "image", light ? L("لوگوی روشن (روی عکس)") : L("لوگو"))} />
       ) : (
-        <b {...ed("basics.fullName", "text", "نام")}>{b.fullName}</b>
+        <b {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</b>
       )}
     </PageLink>
   );
@@ -206,23 +212,23 @@ function Header(view: View) {
         <div className="cr-tools">
           {hasBlog(ctx.data) && (
             <details className="cr-search">
-              <summary aria-label="جستجو">
+              <summary aria-label={L("جستجو")}>
                 <Svg name="search" />
               </summary>
               <form method="get" action={link("/blog")}>
-                <input name="q" placeholder="جستجو در مطالب…" aria-label="جستجو در مطالب" />
-                <button type="submit" aria-label="جستجو">
+                <input name="q" placeholder={L("جستجو در مطالب…")} aria-label={L("جستجو در مطالب")} />
+                <button type="submit" aria-label={L("جستجو")}>
                   <Svg name="search" />
                 </button>
               </form>
             </details>
           )}
-          <PageLink to="/account" link={link} className="cr-user" label={view.visitor.customer ? "حساب کاربری" : "ورود / ثبت‌نام"}>
+          <PageLink to="/account" link={link} className="cr-user" label={view.visitor.customer ? L("حساب کاربری") : L("ورود / ثبت‌نام")}>
             <Svg name="user" />
           </PageLink>
           {/* Side menu: the pages on a phone; on a wide screen the contacts and the socials. */}
           <details className="cr-side">
-            <summary aria-label="منو">
+            <summary aria-label={L("منو")}>
               <Svg name="menu" />
             </summary>
             <div className="cr-side-panel">
@@ -230,8 +236,8 @@ function Header(view: View) {
               <Logo view={view} />
               <nav className="cr-side-nav">{nav}</nav>
               <div className="cr-side-info">
-                <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-                  <p {...ed("site.address", "text", "نشانی")}>{site?.address}</p>
+                <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+                  <p {...ed("site.address", "text", L("نشانی"))}>{site?.address}</p>
                 </Opt>
                 {b.phone && (
                   <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
@@ -264,20 +270,19 @@ function Footer(view: View) {
       <div className="cr-wrap cr-foot-cols">
         <div>
           <h4>
-            <Dash /> راه‌های تماس
-          </h4>
+            <Dash /> {" "}{L("راه‌های تماس")}</h4>
           <dl className="cr-foot-info">
-            <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+            <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
               <div>
-                <dt>نشانی:</dt>
-                <dd {...ed("site.address", "text", "نشانی")}>{site?.address}</dd>
+                <dt>{L("نشانی:")}</dt>
+                <dd {...ed("site.address", "text", L("نشانی"))}>{site?.address}</dd>
               </div>
             </Opt>
             {b.phone && (
               <div>
-                <dt>تلفن:</dt>
+                <dt>{L("تلفن:")}</dt>
                 <dd>
-                  <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+                  <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                     {b.phone}
                   </a>
                 </dd>
@@ -285,9 +290,9 @@ function Footer(view: View) {
             )}
             {b.email && (
               <div>
-                <dt>ایمیل:</dt>
+                <dt>{L("ایمیل:")}</dt>
                 <dd>
-                  <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+                  <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
                     {b.email}
                   </a>
                 </dd>
@@ -297,8 +302,7 @@ function Footer(view: View) {
         </div>
         <div>
           <h4>
-            <Dash /> گالری
-          </h4>
+            <Dash /> {" "}{L("گالری")}</h4>
           <div className="cr-foot-gal">
             {thumbs.map((g) => (
               <ZoomOpen key={g.id} id={g.id} className="cr-foot-thumb">
@@ -309,8 +313,7 @@ function Footer(view: View) {
         </div>
         <div>
           <h4>
-            <Dash /> لینک‌ها
-          </h4>
+            <Dash /> {" "}{L("لینک‌ها")}</h4>
           <nav className="cr-foot-links">
             {menuItems(view).map((m) => (
               <PageLink key={m.to} to={m.to} link={link}>
@@ -328,16 +331,15 @@ function Footer(view: View) {
           {blockOn(ctx.data, "newsletter") && (
             <>
               <h4>
-                <Dash /> در تماس بمانید
-              </h4>
+                <Dash /> {" "}{L("در تماس بمانید")}</h4>
               <form method="post" action={link("/_form")} className="cr-news">
                 <FormMeta kind="newsletter" back={view.page} />
-                <input name="email" type="email" required placeholder="ایمیل خود را بنویسید" aria-label="ایمیل" dir="auto" />
-                <button type="submit">عضویت</button>
+                <input name="email" type="email" required placeholder={L("ایمیل خود را بنویسید")} aria-label={L("ایمیل")} dir="auto" />
+                <button type="submit">{L("عضویت")}</button>
               </form>
             </>
           )}
-          <h5>ما را دنبال کنید:</h5>
+          <h5>{L("ما را دنبال کنید:")}</h5>
           <Socials ctx={ctx} editing={editing} className="cr-foot-socials" />
         </div>
       </div>
@@ -365,18 +367,18 @@ function PhotoTop({ view, slides }: { view: View; slides: Slide[] }) {
   return (
     <section className={`cr-hero${n > 1 ? " is-slider" : ""}`}>
       {n > 1 && <style dangerouslySetInnerHTML={{ __html: rules }} />}
-      {n > 1 && slides.map((_, k) => <input key={k} type="radio" name={id} id={`${id}-${k}`} defaultChecked={k === 0} className="cr-radio" aria-label={`اسلاید ${fa(k + 1)}`} />)}
+      {n > 1 && slides.map((_, k) => <input key={k} type="radio" name={id} id={`${id}-${k}`} defaultChecked={k === 0} className="cr-radio" aria-label={Lf("اسلاید {0}", fa(k + 1))} />)}
       <div className="cr-slides">
         {slides.map((s) => {
           const url = safeUrl(s.image);
           return (
             <div key={s.id} className="cr-slide">
-              <span className="cr-slide-pic" {...ed(s.imagePath, "image", "عکس")}>
+              <span className="cr-slide-pic" {...ed(s.imagePath, "image", L("عکس"))}>
                 {url && <img src={url} alt="" />}
               </span>
               <div className="cr-wrap cr-slide-text">
-                {s.title && <h1 {...ed(s.titlePath, "text", "تیتر")}>{s.title}</h1>}
-                {s.text && s.textPath && <p {...ed(s.textPath, "text", "متن زیر تیتر")}>{s.text}</p>}
+                {s.title && <h1 {...ed(s.titlePath, "text", L("تیتر"))}>{s.title}</h1>}
+                {s.text && s.textPath && <p {...ed(s.textPath, "text", L("متن زیر تیتر"))}>{s.text}</p>}
                 {s.button && (
                   <PageLink to={s.to ?? "/about"} link={view.link} className="cr-btn">
                     {s.button}
@@ -391,10 +393,10 @@ function PhotoTop({ view, slides }: { view: View; slides: Slide[] }) {
         <div className="cr-slide-nav">
           {slides.map((_, k) => (
             <span key={k} className={`cr-nav-${k}`}>
-              <label htmlFor={`${id}-${(k - 1 + n) % n}`} className="cr-arrow prev" aria-label="قبلی">
+              <label htmlFor={`${id}-${(k - 1 + n) % n}`} className="cr-arrow prev" aria-label={L("قبلی")}>
                 <Svg name="prev" />
               </label>
-              <label htmlFor={`${id}-${(k + 1) % n}`} className="cr-arrow next" aria-label="بعدی">
+              <label htmlFor={`${id}-${(k + 1) % n}`} className="cr-arrow next" aria-label={L("بعدی")}>
                 <Svg name="next" />
               </label>
             </span>
@@ -414,12 +416,10 @@ function Instagram({ view }: { view: View }) {
     <section className="cr-insta">
       <div className="cr-insta-bar">
         <h2>
-          <Dash /> اینستاگرام من
-        </h2>
+          <Dash /> {" "}{L("اینستاگرام من")}</h2>
         {href && (
           <a href={href} {...outside(href)} className="cr-follow">
-            <Svg name="insta" /> دنبال کنید
-          </a>
+            <Svg name="insta" /> {" "}{L("دنبال کنید")}</a>
         )}
       </div>
       {/* A strip that moves slowly sideways and stops under the pointer; the photos are there twice so it loops without a jump. */}
@@ -428,15 +428,14 @@ function Instagram({ view }: { view: View }) {
           {[0, 1].map((round) =>
             pics.map((g) => (
               <ZoomOpen key={`${round}-${g.id}`} id={g.id} className="cr-insta-pic">
-                <img src={safeUrl(g.image)} alt={round ? "" : g.title} loading="lazy" {...(round ? {} : ed(`${item("site.gallery", g.id)}.image`, "image", "عکس"))} />
+                <img src={safeUrl(g.image)} alt={round ? "" : g.title} loading="lazy" {...(round ? {} : ed(`${item("site.gallery", g.id)}.image`, "image", L("عکس")))} />
               </ZoomOpen>
             )),
           )}
         </div>
         {view.editing && (
-          <span className="cr-insta-add" {...ed("site.gallery", "newimage", "افزودن عکس")}>
-            + عکس اینستاگرام
-          </span>
+          <span className="cr-insta-add" {...ed("site.gallery", "newimage", L("افزودن عکس"))}>
+            {L("+ عکس اینستاگرام")}</span>
         )}
       </div>
     </section>
@@ -455,14 +454,13 @@ function Cv({ view }: { view: View }) {
       {jobs.length > 0 && (
         <div>
           <h2 className="cr-h2">
-            <Dash /> سوابق کاری
-          </h2>
+            <Dash /> {" "}{L("سوابق کاری")}</h2>
           <ul className="cr-jobs">
             {jobs.map((j) => {
               const at = item("experience", j.id);
               return (
                 <li key={j.id}>
-                  <b>{formatYearMonth(j.period.start, data.locale, ctx.theme.display.dateFormat)}</b> – <em {...ed(`${at}.position`, "text", "عنوان")}>{j.position}</em>
+                  <b>{formatYearMonth(j.period.start, data.locale, ctx.theme.display.dateFormat)}</b> – <em {...ed(`${at}.position`, "text", L("عنوان"))}>{j.position}</em>
                 </li>
               );
             })}
@@ -472,16 +470,15 @@ function Cv({ view }: { view: View }) {
       {skills.length > 0 && (
         <div>
           <h2 className="cr-h2">
-            <Dash /> مهارت‌های من
-          </h2>
+            <Dash /> {" "}{L("مهارت‌های من")}</h2>
           <ul className="cr-bars">
             {skills.map((s) => {
               const pct = (s.level ?? 4) * 20 - (s.level === 5 ? 5 : 0);
               return (
                 <li key={s.id}>
                   <span style={{ "--w": `${pct}%` } as CSSProperties}>
-                    <b {...ed(`${item("skills", s.id)}.name`, "text", "مهارت")}>{s.name}</b>
-                    <small>{fa(pct)}٪</small>
+                    <b {...ed(`${item("skills", s.id)}.name`, "text", L("مهارت"))}>{s.name}</b>
+                    <small>{fa(pct)}{L("٪")}</small>
                   </span>
                 </li>
               );
@@ -501,19 +498,18 @@ function WorkBand({ view, title, inner }: { view: View; title: string; inner?: b
   const url = safeUrl(inner ? (view.ctx.data.site?.heroImage ?? shop.newImage) : shop.newImage);
   return (
     <section className={`cr-work${inner ? " end" : ""}`}>
-      <span className="cr-work-pic" {...ed(path, "image", "عکس پشت نوار")}>
+      <span className="cr-work-pic" {...ed(path, "image", L("عکس پشت نوار"))}>
         {url && <img src={url} alt="" loading="lazy" />}
       </span>
       <div className="cr-wrap cr-work-text">
-        <small>آماده‌اید شروع کنیم؟</small>
+        <small>{L("آماده‌اید شروع کنیم؟")}</small>
         <h2>{title}</h2>
         <Dash />
-        <Opt value={shop.newText} editing={editing} edit={ed("site.shop.newText", "text", "متن")}>
-          <p {...ed("site.shop.newText", "text", "متن")}>{shop.newText}</p>
+        <Opt value={shop.newText} editing={editing} edit={ed("site.shop.newText", "text", L("متن"))}>
+          <p {...ed("site.shop.newText", "text", L("متن"))}>{shop.newText}</p>
         </Opt>
         <PageLink to="/contact" link={link} className="cr-btn light">
-          رزرو جلسه
-        </PageLink>
+          {L("رزرو جلسه")}</PageLink>
       </div>
     </section>
   );
@@ -527,10 +523,10 @@ function Quotes({ view }: { view: View }) {
   const rules = radioRules(id, n, (k) => `#${id}-${k}:checked ~ .cr-quotes-view .cr-quote:nth-child(${k + 1}) { display: grid; } #${id}-${k}:checked ~ .cr-quote-nav .cr-qnav-${k} { display: contents; } #${id}-${k}:checked ~ .cr-dots label:nth-child(${k + 1}) { background: currentColor; }`);
   return (
     <section className="cr-sec cr-wrap cr-quotes">
-      <Title>نظر مشتری‌ها</Title>
+      <Title>{L("نظر مشتری‌ها")}</Title>
       <style dangerouslySetInnerHTML={{ __html: rules }} />
       {quotes.map((_, k) => (
-        <input key={k} type="radio" name={id} id={`${id}-${k}`} defaultChecked={k === 0} className="cr-radio" aria-label={`نظر ${fa(k + 1)}`} />
+        <input key={k} type="radio" name={id} id={`${id}-${k}`} defaultChecked={k === 0} className="cr-radio" aria-label={Lf("نظر {0}", fa(k + 1))} />
       ))}
       <div className="cr-quotes-view">
         {quotes.map((t) => {
@@ -538,17 +534,17 @@ function Quotes({ view }: { view: View }) {
           const face = safeUrl(t.image);
           return (
             <figure key={t.id} className="cr-quote">
-              <span className="cr-face" {...ed(`${at}.image`, "image", "عکس")}>
+              <span className="cr-face" {...ed(`${at}.image`, "image", L("عکس"))}>
                 {face && <img src={face} alt={t.name} loading="lazy" />}
               </span>
-              <blockquote {...ed(`${at}.text`, "multiline", "متن نظر")}>
+              <blockquote {...ed(`${at}.text`, "multiline", L("متن نظر"))}>
                 <Svg name="quote" className="cr-ico cr-q1" />
                 {t.text}
                 <Svg name="quote" className="cr-ico cr-q2" />
               </blockquote>
               <figcaption>
-                <b {...ed(`${at}.name`, "text", "نام")}>{t.name}</b>
-                {t.role && <small {...ed(`${at}.role`, "text", "سمت")}>{t.role}</small>}
+                <b {...ed(`${at}.name`, "text", L("نام"))}>{t.name}</b>
+                {t.role && <small {...ed(`${at}.role`, "text", L("سمت"))}>{t.role}</small>}
               </figcaption>
             </figure>
           );
@@ -559,10 +555,10 @@ function Quotes({ view }: { view: View }) {
           <div className="cr-quote-nav">
             {quotes.map((_, k) => (
               <span key={k} className={`cr-qnav-${k}`}>
-                <label htmlFor={`${id}-${(k - 1 + n) % n}`} className="cr-qarrow prev" aria-label="قبلی">
+                <label htmlFor={`${id}-${(k - 1 + n) % n}`} className="cr-qarrow prev" aria-label={L("قبلی")}>
                   <Svg name="prev" />
                 </label>
-                <label htmlFor={`${id}-${(k + 1) % n}`} className="cr-qarrow next" aria-label="بعدی">
+                <label htmlFor={`${id}-${(k + 1) % n}`} className="cr-qarrow next" aria-label={L("بعدی")}>
                   <Svg name="next" />
                 </label>
               </span>
@@ -570,7 +566,7 @@ function Quotes({ view }: { view: View }) {
           </div>
           <div className="cr-dots">
             {quotes.map((_, k) => (
-              <label key={k} htmlFor={`${id}-${k}`} aria-label={`نظر ${fa(k + 1)}`} />
+              <label key={k} htmlFor={`${id}-${k}`} aria-label={Lf("نظر {0}", fa(k + 1))} />
             ))}
           </div>
         </>
@@ -585,7 +581,7 @@ function Logos({ view }: { view: View }) {
   return (
     <section className="cr-wrap cr-logos">
       {logos.map((c) => (
-        <span key={c.id} className="cr-logo-item" title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", "لوگو")}>
+        <span key={c.id} className="cr-logo-item" title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", L("لوگو"))}>
           <img src={safeUrl(c.image)} alt={c.name} loading="lazy" />
         </span>
       ))}
@@ -599,7 +595,7 @@ function ServicesGrid({ view }: { view: View }) {
   if (!items.length) return null;
   return (
     <section className="cr-sec cr-wrap">
-      <Title>خدمات ما</Title>
+      <Title>{L("خدمات ما")}</Title>
       <div className="cr-services">
         {items.map((x, k) => {
           const at = item("site.shop.perks", x.id);
@@ -607,14 +603,14 @@ function ServicesGrid({ view }: { view: View }) {
           return (
             <article key={x.id} className="cr-service">
               {icon ? (
-                <img src={icon} alt="" className="cr-service-ico" {...ed(`${at}.image`, "image", "آیکون")} />
+                <img src={icon} alt="" className="cr-service-ico" {...ed(`${at}.image`, "image", L("آیکون"))} />
               ) : (
                 <svg viewBox="0 0 24 24" className="cr-service-ico" aria-hidden="true">
                   <path d={SERVICE_ICONS[k % SERVICE_ICONS.length]} />
                 </svg>
               )}
-              <h3 {...ed(`${at}.title`, "text", "عنوان")}>{x.title}</h3>
-              {x.text && <p {...ed(`${at}.text`, "text", "متن")}>{x.text}</p>}
+              <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{x.title}</h3>
+              {x.text && <p {...ed(`${at}.text`, "text", L("متن"))}>{x.text}</p>}
             </article>
           );
         })}
@@ -639,7 +635,7 @@ function Home(view: View) {
           view={view}
           slides={slides.map((s) => {
             const at = item("site.shop.slides", s.id);
-            return { id: s.id, image: s.image, title: s.title, text: s.text, imagePath: `${at}.image`, titlePath: `${at}.title`, textPath: `${at}.text`, button: "بیشتر بدانید" };
+            return { id: s.id, image: s.image, title: s.title, text: s.text, imagePath: `${at}.image`, titlePath: `${at}.title`, textPath: `${at}.text`, button: L("بیشتر بدانید") };
           })}
         />
       )}
@@ -647,21 +643,20 @@ function Home(view: View) {
       {on("me") && (
         <section className="cr-grey">
           <div className="cr-wrap cr-me">
-            <Pic src={site?.aboutImage} path="site.aboutImage" label="عکس عکاس" className="cr-me-pic" />
+            <Pic src={site?.aboutImage} path="site.aboutImage" label={L("عکس عکاس")} className="cr-me-pic" />
             <div className="cr-me-text">
-              <Opt value={site?.aboutCaption} editing={editing} edit={ed("site.aboutCaption", "text", "خط بالای نام")}>
-                <small {...ed("site.aboutCaption", "text", "خط بالای نام")}>{site?.aboutCaption}</small>
+              <Opt value={site?.aboutCaption} editing={editing} edit={ed("site.aboutCaption", "text", L("خط بالای نام"))}>
+                <small {...ed("site.aboutCaption", "text", L("خط بالای نام"))}>{site?.aboutCaption}</small>
               </Opt>
-              <h2 {...ed("basics.fullName", "text", "نام")}>{data.basics.fullName}</h2>
+              <h2 {...ed("basics.fullName", "text", L("نام"))}>{data.basics.fullName}</h2>
               <Dash />
-              <Opt value={data.basics.summary} editing={editing} edit={ed("basics.summary", "multiline", "معرفی")}>
-                <div className="cr-body" {...ed("basics.summary", "multiline", "معرفی")}>
+              <Opt value={data.basics.summary} editing={editing} edit={ed("basics.summary", "multiline", L("معرفی"))}>
+                <div className="cr-body" {...ed("basics.summary", "multiline", L("معرفی"))}>
                   <Para text={data.basics.summary} />
                 </div>
               </Opt>
               <PageLink to={pageOn(data, "/about") ? "/about" : "/services"} link={link} className="cr-btn">
-                همه چیز درباره‌ی من
-              </PageLink>
+                {L("همه چیز درباره‌ی من")}</PageLink>
             </div>
           </div>
         </section>
@@ -671,7 +666,7 @@ function Home(view: View) {
         <section className="cr-wrap cr-cats">
           {cats.map((c) => (
             <PageLink key={c.id} to="/gallery" link={link} className="cr-cat">
-              <span className="cr-cat-pic" {...ed(`${item("site.shop.categories", c.id)}.image`, "image", "عکس دسته")}>
+              <span className="cr-cat-pic" {...ed(`${item("site.shop.categories", c.id)}.image`, "image", L("عکس دسته"))}>
                 <img src={safeUrl(c.image)} alt="" loading="lazy" />
               </span>
               <b>{c.name}</b>
@@ -682,7 +677,7 @@ function Home(view: View) {
 
       {on("instagram") && <Instagram view={view} />}
       {on("cv") && <Cv view={view} />}
-      {on("work") && <WorkBand view={view} title="با من کار کنید" />}
+      {on("work") && <WorkBand view={view} title={L("با من کار کنید")} />}
       {on("quotes") && <Quotes view={view} />}
       {on("logos") && <Logos view={view} />}
     </>
@@ -698,19 +693,19 @@ function Services(view: View) {
   const bg = safeUrl(shop.lookImage);
   return (
     <>
-      <PhotoTop view={view} slides={[{ id: "sv", image: shop.trendImage, title: shop.bestTitle, imagePath: "site.shop.trendImage", titlePath: "site.shop.bestTitle", button: "رزرو جلسه", to: "/contact" }]} />
+      <PhotoTop view={view} slides={[{ id: "sv", image: shop.trendImage, title: shop.bestTitle, imagePath: "site.shop.trendImage", titlePath: "site.shop.bestTitle", button: L("رزرو جلسه"), to: "/contact" }]} />
       {cats.length > 0 && (
         <section className="cr-sec cr-wrap">
-          <Title>تخصص‌های ما</Title>
+          <Title>{L("تخصص‌های ما")}</Title>
           <div className="cr-specs">
             {cats.map((c) => {
               const at = item("site.shop.categories", c.id);
               return (
                 <article key={c.id} className="cr-spec">
-                  <Pic src={c.image} path={`${at}.image`} label="عکس" className="cr-spec-pic" />
+                  <Pic src={c.image} path={`${at}.image`} label={L("عکس")} className="cr-spec-pic" />
                   <h3>{c.name}</h3>
                   {c.text && (
-                    <div className="cr-spec-text" {...ed(`${at}.text`, "multiline", "متن")}>
+                    <div className="cr-spec-text" {...ed(`${at}.text`, "multiline", L("متن"))}>
                       <Para text={c.text} />
                     </div>
                   )}
@@ -723,7 +718,7 @@ function Services(view: View) {
       <ServicesGrid view={view} />
       {plans.length > 0 && (
         <section className="cr-plans-block">
-          <span className="cr-plans-bg" {...ed("site.shop.lookImage", "image", "عکس پشت قیمت‌ها")}>
+          <span className="cr-plans-bg" {...ed("site.shop.lookImage", "image", L("عکس پشت قیمت‌ها"))}>
             {bg && <img src={bg} alt="" loading="lazy" />}
           </span>
           <div className="cr-wrap cr-plans">
@@ -733,9 +728,9 @@ function Services(view: View) {
           </div>
         </section>
       )}
-      {editing && plans.length === 0 && <p className="cr-wrap cr-hint">پکیج‌های عکاسی (قیمت‌ها) را در پنل مدیریت، بخش «پکیج‌ها» اضافه کنید.</p>}
+      {editing && plans.length === 0 && <p className="cr-wrap cr-hint">{L("پکیج‌های عکاسی (قیمت‌ها) را در پنل مدیریت، بخش «پکیج‌ها» اضافه کنید.")}</p>}
       <Quotes view={view} />
-      <WorkBand view={view} title="با ما کار کنید" inner />
+      <WorkBand view={view} title={L("با ما کار کنید")} inner />
     </>
   );
 }
@@ -747,8 +742,8 @@ function Plan({ view, p, k }: { view: View; p: Product; k: number }) {
       <div className="cr-plan-head">
         <h3>{p.name}</h3>
         {/* The number big, the unit small under it (a full price in the shop currency is long). */}
-        <b>{fa(Math.round((p.salePrice ?? p.price) / 1000))}</b>
-        <small>هزار تومان</small>
+        <b>{isFa() ? fa(Math.round((p.salePrice ?? p.price) / 1000)) : `$${fa(p.salePrice ?? p.price)}`}</b>
+        {isFa() && <small>هزار تومان</small>}
       </div>
       <ul>
         {lines.map((x, i) => (
@@ -756,8 +751,7 @@ function Plan({ view, p, k }: { view: View; p: Product; k: number }) {
         ))}
       </ul>
       <PageLink to={`/contact`} link={(path) => `${view.link(path)}?plan=${encodeURIComponent(p.id)}#cr-form`} className="cr-btn">
-        سفارش این پکیج
-      </PageLink>
+        {L("سفارش این پکیج")}</PageLink>
     </article>
   );
 }
@@ -768,19 +762,19 @@ function About(view: View) {
   const { ctx, shop, editing, link } = view;
   const site = ctx.data.site;
   const tabs = [
-    { key: "a", label: "ماموریت", title: site?.aboutTitle, text: site?.aboutText, path: "site.aboutTitle", textPath: "site.aboutText" },
-    { key: "b", label: "اصول", title: site?.styleTitle, text: site?.styleText, path: "site.styleTitle", textPath: "site.styleText" },
-    { key: "c", label: "فلسفه", title: shop.promoTitle, text: shop.promoText, path: "site.shop.promoTitle", textPath: "site.shop.promoText" },
+    { key: "a", label: L("ماموریت"), title: site?.aboutTitle, text: site?.aboutText, path: "site.aboutTitle", textPath: "site.aboutText" },
+    { key: "b", label: L("اصول"), title: site?.styleTitle, text: site?.styleText, path: "site.styleTitle", textPath: "site.styleText" },
+    { key: "c", label: L("فلسفه"), title: shop.promoTitle, text: shop.promoText, path: "site.shop.promoTitle", textPath: "site.shop.promoText" },
   ].filter((t) => t.title || t.text || editing);
   // The first tile is the team's title; six faces fill the rest (two beside it, four under it).
   const team = (shop.banners ?? []).filter((x) => !x.hidden && safeUrl(x.image)).slice(0, 7);
   const [lead, ...members] = team;
   return (
     <>
-      <PhotoTop view={view} slides={[{ id: "ab", image: shop.discoverImage, title: shop.discoverTitle, imagePath: "site.shop.discoverImage", titlePath: "site.shop.discoverTitle", button: "دیدن گالری", to: "/gallery" }]} />
+      <PhotoTop view={view} slides={[{ id: "ab", image: shop.discoverImage, title: shop.discoverTitle, imagePath: "site.shop.discoverImage", titlePath: "site.shop.discoverTitle", button: L("دیدن گالری"), to: "/gallery" }]} />
       <section className="cr-grey">
         <div className="cr-wrap cr-me cr-tabs">
-          <Pic src={site?.accentImage} path="site.accentImage" label="عکس کنار متن" className="cr-me-pic" />
+          <Pic src={site?.accentImage} path="site.accentImage" label={L("عکس کنار متن")} className="cr-me-pic" />
           <div className="cr-me-text">
             {tabs.map((t, k) => (
               <input key={t.key} type="radio" name="cr-tab" id={`cr-tab-${t.key}`} defaultChecked={k === 0} className="cr-radio" />
@@ -794,14 +788,13 @@ function About(view: View) {
             </div>
             {tabs.map((t) => (
               <div key={t.key} className={`cr-tab tab-${t.key}`}>
-                <h2 {...ed(t.path, "text", "تیتر")}>{t.title}</h2>
+                <h2 {...ed(t.path, "text", L("تیتر"))}>{t.title}</h2>
                 <Dash />
-                <div className="cr-body" {...ed(t.textPath, "multiline", "متن")}>
+                <div className="cr-body" {...ed(t.textPath, "multiline", L("متن"))}>
                   <Para text={t.text} />
                 </div>
                 <PageLink to="/gallery" link={link} className="cr-btn">
-                  همه چیز درباره‌ی ما
-                </PageLink>
+                  {L("همه چیز درباره‌ی ما")}</PageLink>
               </div>
             ))}
           </div>
@@ -811,11 +804,11 @@ function About(view: View) {
       {lead && (
         <section className="cr-team">
           <figure className="cr-team-lead">
-            <Pic src={lead.image} path={`${item("site.shop.banners", lead.id)}.image`} label="عکس" className="cr-team-pic" />
+            <Pic src={lead.image} path={`${item("site.shop.banners", lead.id)}.image`} label={L("عکس")} className="cr-team-pic" />
             <figcaption>
-              <h2 {...ed(`${item("site.shop.banners", lead.id)}.title`, "text", "تیتر")}>{lead.title}</h2>
+              <h2 {...ed(`${item("site.shop.banners", lead.id)}.title`, "text", L("تیتر"))}>{lead.title}</h2>
               {lead.text && (
-                <p {...ed(`${item("site.shop.banners", lead.id)}.text`, "text", "متن (خط‌ها را با · جدا کنید)")}>
+                <p {...ed(`${item("site.shop.banners", lead.id)}.text`, "text", L("متن (خط‌ها را با · جدا کنید)"))}>
                   {lead.text.split("·").map((x, k) => (
                     <span key={k}>{x.trim()}</span>
                   ))}
@@ -827,10 +820,10 @@ function About(view: View) {
             const at = item("site.shop.banners", m.id);
             return (
               <figure key={m.id} className="cr-member">
-                <Pic src={m.image} path={`${at}.image`} label="عکس عضو تیم" className="cr-team-pic" />
+                <Pic src={m.image} path={`${at}.image`} label={L("عکس عضو تیم")} className="cr-team-pic" />
                 <figcaption>
-                  <b {...ed(`${at}.title`, "text", "نام")}>{m.title}</b>
-                  {m.kicker && <small {...ed(`${at}.kicker`, "text", "سمت")}>{m.kicker}</small>}
+                  <b {...ed(`${at}.title`, "text", L("نام"))}>{m.title}</b>
+                  {m.kicker && <small {...ed(`${at}.kicker`, "text", L("سمت"))}>{m.kicker}</small>}
                 </figcaption>
               </figure>
             );
@@ -840,7 +833,7 @@ function About(view: View) {
       <Cv view={view} />
       <Instagram view={view} />
       <Quotes view={view} />
-      <WorkBand view={view} title="با ما کار کنید" inner />
+      <WorkBand view={view} title={L("با ما کار کنید")} inner />
     </>
   );
 }
@@ -857,7 +850,7 @@ function Gallery(view: View) {
   return (
     <>
       <section className="cr-wrap cr-page-head">
-        <h1>گالری</h1>
+        <h1>{L("گالری")}</h1>
         <Dash />
       </section>
       <section className="cr-gallery">
@@ -866,7 +859,7 @@ function Gallery(view: View) {
           <input key={n} type="radio" name="cr-filter" id={`cr-f-${k}`} defaultChecked={k === 0} className="cr-radio" />
         ))}
         <div className="cr-filters">
-          {["همه", ...names].map((n, k) => (
+          {[L("همه"), ...names].map((n, k) => (
             <label key={n} htmlFor={`cr-f-${k}`}>
               {n}
             </label>
@@ -876,18 +869,18 @@ function Gallery(view: View) {
           {photos.map((g) => (
             <ZoomOpen key={g.id} id={g.id} className="cr-gal">
               <span data-cat={names.indexOf(g.description!.trim()) + 1} className="cr-gal-in">
-                <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", "عکس")} />
+                <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${item("site.gallery", g.id)}.image`, "image", L("عکس"))} />
                 <b>{g.title}</b>
               </span>
             </ZoomOpen>
           ))}
           {view.editing && (
-            <span className="cr-gal cr-add" {...ed("site.gallery", "newimage", "افزودن عکس")}>
+            <span className="cr-gal cr-add" {...ed("site.gallery", "newimage", L("افزودن عکس"))}>
               +
             </span>
           )}
         </div>
-        {view.editing && <p className="cr-wrap cr-hint">دسته‌ی هر عکس را در «توضیح» آن بنویسید (مثلاً «پرتره»)؛ عکس بدون دسته در ردیف اینستاگرام می‌آید.</p>}
+        {view.editing && <p className="cr-wrap cr-hint">{L("دسته‌ی هر عکس را در «توضیح» آن بنویسید (مثلاً «پرتره»)؛ عکس بدون دسته در ردیف اینستاگرام می‌آید.")}</p>}
       </section>
     </>
   );
@@ -900,7 +893,7 @@ const excerptOf = (p: PostT) => p.excerpt?.trim() || (p.text.length > 260 ? `${p
 const PER_PAGE = 6;
 
 function Meta({ p }: { p: PostT }) {
-  return <small className="cr-meta">{[p.author && `نویسنده: ${p.author}`, p.category, day(p.date)].filter(Boolean).join(" · ")}</small>;
+  return <small className="cr-meta">{[p.author && Lf("نویسنده: {0}", p.author), p.category, day(p.date)].filter(Boolean).join(" · ")}</small>;
 }
 
 function Blog(view: View) {
@@ -925,16 +918,15 @@ function Blog(view: View) {
   return (
     <>
       <section className="cr-wrap cr-page-head">
-        <h1>بلاگ</h1>
+        <h1>{L("بلاگ")}</h1>
         <Dash />
-        {q && <p className="cr-muted">نتیجه‌ی جستجوی «{q}»</p>}
+        {q && <p className="cr-muted">{L("نتیجه‌ی جستجوی «")}{q}»</p>}
       </section>
       <section className="cr-wrap cr-blog">
         {cats.length > 0 && (
           <nav className="cr-filters">
             <a href={href()} aria-current={!cat ? "page" : undefined}>
-              همه‌ی مطالب
-            </a>
+              {L("همه‌ی مطالب")}</a>
             {cats.map((c) => (
               <a key={c} href={href(c)} aria-current={cat === c ? "page" : undefined}>
                 {c}
@@ -943,7 +935,7 @@ function Blog(view: View) {
           </nav>
         )}
         {shown.length === 0 ? (
-          <p className="cr-muted cr-empty">مطلبی پیدا نشد.</p>
+          <p className="cr-muted cr-empty">{L("مطلبی پیدا نشد.")}</p>
         ) : (
           <div className="cr-posts">
             {shown.map((p) => {
@@ -959,8 +951,7 @@ function Blog(view: View) {
                   <Meta p={p} />
                   <p>{excerptOf(p)}</p>
                   <PageLink to={`/blog/${p.id}`} link={link} className="cr-btn line">
-                    ادامه‌ی مطلب
-                  </PageLink>
+                    {L("ادامه‌ی مطلب")}</PageLink>
                 </article>
               );
             })}
@@ -987,8 +978,7 @@ function Post(view: View & { id: string }) {
     <>
       <section className="cr-wrap cr-page-head left">
         <h1>
-          <Dash /> مطلب بلاگ
-        </h1>
+          <Dash /> {" "}{L("مطلب بلاگ")}</h1>
       </section>
       <article className="cr-wrap cr-article">
         {img && <img className="cr-article-pic" src={img} alt={p.title} />}
@@ -999,32 +989,26 @@ function Post(view: View & { id: string }) {
         </div>
         <section className="cr-comment">
           <h3>
-            <Dash /> نظر بگذارید
-          </h3>
-          <p className="cr-muted">نظرتان پس از بررسی به دست ما می‌رسد.</p>
+            <Dash /> {" "}{L("نظر بگذارید")}</h3>
+          <p className="cr-muted">{L("نظرتان پس از بررسی به دست ما می‌رسد.")}</p>
           <form method="post" action={view.link("/_form")} className="cr-form">
             <FormMeta kind="contact" back={view.page} />
-            <input type="hidden" name="subject" value={`نظر برای مطلب «${p.title}»`} />
+            <input type="hidden" name="subject" value={Lf("نظر برای مطلب «{0}»", p.title)} />
             <label>
-              نام
-              <input name="name" required />
+              {L("نام")}<input name="name" required />
             </label>
             <label>
-              ایمیل
-              <input name="email" type="email" dir="auto" />
+              {L("ایمیل")}<input name="email" type="email" dir="auto" />
             </label>
             <label className="full">
-              نظر شما
-              <textarea name="body" rows={5} required />
+              {L("نظر شما")}<textarea name="body" rows={5} required />
             </label>
             <button type="submit" className="cr-btn">
-              ارسال
-            </button>
+              {L("ارسال")}</button>
           </form>
         </section>
         <PageLink to="/blog" link={view.link} className="cr-btn line">
-          بازگشت به بلاگ
-        </PageLink>
+          {L("بازگشت به بلاگ")}</PageLink>
       </article>
     </>
   );
@@ -1044,25 +1028,24 @@ function Contact(view: View) {
   return (
     <>
       <section className="cr-wrap cr-page-head">
-        <h1>تماس</h1>
+        <h1>{L("تماس")}</h1>
         <Dash />
       </section>
-      <div className="cr-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-        {embed ? <iframe src={embed} title="نقشه‌ی استودیو" loading="lazy" referrerPolicy="no-referrer" /> : <span>برای نمایش نقشه، لینک مکان استودیو را بگذارید.</span>}
+      <div className="cr-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+        {embed ? <iframe src={embed} title={L("نقشه‌ی استودیو")} loading="lazy" referrerPolicy="no-referrer" /> : <span>{L("برای نمایش نقشه، لینک مکان استودیو را بگذارید.")}</span>}
       </div>
       <section className="cr-sec cr-wrap cr-contact">
         <div className="cr-contact-info">
           <h3>
-            <Dash /> راه‌های تماس
-          </h3>
+            <Dash /> {" "}{L("راه‌های تماس")}</h3>
           <dl className="cr-foot-info">
             <div>
-              <dt>نشانی:</dt>
-              <dd {...ed("site.address", "text", "نشانی")}>{site?.address}</dd>
+              <dt>{L("نشانی:")}</dt>
+              <dd {...ed("site.address", "text", L("نشانی"))}>{site?.address}</dd>
             </div>
             {b.phone && (
               <div>
-                <dt>تلفن:</dt>
+                <dt>{L("تلفن:")}</dt>
                 <dd>
                   <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
                     {b.phone}
@@ -1072,7 +1055,7 @@ function Contact(view: View) {
             )}
             {b.email && (
               <div>
-                <dt>ایمیل:</dt>
+                <dt>{L("ایمیل:")}</dt>
                 <dd>
                   <a href={`mailto:${b.email}`} dir="ltr">
                     {b.email}
@@ -1082,14 +1065,13 @@ function Contact(view: View) {
             )}
           </dl>
           <h3>
-            <Dash /> ما را دنبال کنید
-          </h3>
+            <Dash /> {" "}{L("ما را دنبال کنید")}</h3>
           <Socials ctx={ctx} editing={editing} className="cr-contact-socials" />
         </div>
         <div className="cr-contact-form" id="cr-form">
-          <h2>{plan ? `رزرو «${plan.name}»` : "خوشحال می‌شویم از شما بشنویم"}</h2>
-          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن")}>
-            <div className="cr-body" {...ed("site.contactText", "multiline", "متن")}>
+          <h2>{plan ? Lf("رزرو «{0}»", plan.name) : L("خوشحال می‌شویم از شما بشنویم")}</h2>
+          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن"))}>
+            <div className="cr-body" {...ed("site.contactText", "multiline", L("متن"))}>
               <Para text={site?.contactText} />
             </div>
           </Opt>
@@ -1097,9 +1079,9 @@ function Contact(view: View) {
             <FormMeta kind={plan ? "booking" : "contact"} back="/contact" />
             {plans.length > 0 && (
               <label className="full">
-                پکیج عکاسی {plan ? "" : "(اختیاری)"}
+                {L("پکیج عکاسی")}{" "}{plan ? "" : L("(اختیاری)")}
                 <select name="service" defaultValue={plan?.name ?? ""}>
-                  <option value="">— بدون پکیج، فقط پیام —</option>
+                  <option value="">{L("— بدون پکیج، فقط پیام —")}</option>
                   {plans.map((x) => (
                     <option key={x.id} value={x.name}>
                       {x.name} – {formatToman(x.salePrice ?? x.price, ctx.data.locale)}
@@ -1109,30 +1091,25 @@ function Contact(view: View) {
               </label>
             )}
             <label>
-              نام *
-              <input name="name" required autoComplete="name" />
+              {L("نام *")}<input name="name" required autoComplete="name" />
             </label>
             <label>
-              ایمیل
-              <input name="email" type="email" dir="auto" autoComplete="email" />
+              {L("ایمیل")}<input name="email" type="email" dir="auto" autoComplete="email" />
             </label>
             <label>
-              تلفن {plan ? "*" : ""}
+              {L("تلفن")}{" "}{plan ? "*" : ""}
               <input name="phone" inputMode="tel" dir="ltr" autoComplete="tel" required={Boolean(plan)} />
             </label>
             {plan && (
               <label>
-                تاریخ پیشنهادی
-                <input type="date" name="date" dir="ltr" />
+                {L("تاریخ پیشنهادی")}<input type="date" name="date" dir="ltr" />
               </label>
             )}
             <label className="full">
-              پیام
-              <textarea name="body" rows={5} required={!plan} />
+              {L("پیام")}<textarea name="body" rows={5} required={!plan} />
             </label>
             <button type="submit" className="cr-btn">
-              ارسال
-            </button>
+              {L("ارسال")}</button>
           </form>
         </div>
       </section>
@@ -1143,6 +1120,7 @@ function Contact(view: View) {
 /* ───────────── Example content (in RTL) ───────────── */
 
 export function cropitSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(cropitSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`cr-${n}`);
   const png = (n: string) => sampleImage(`cr-${n}`, "png");

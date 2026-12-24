@@ -34,6 +34,10 @@ import {
   type Visitor,
 } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
+import { L, Lf, useTemplateLang, templateLocale } from "../i18n";
+import { NARENJ_EN } from "./narenj.en";
+import { narenjSampleEn } from "./narenj.sample-en";
+import { toDollars } from "../usd";
 import { safeUrl } from "../format";
 import { sampleImage, sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
@@ -79,6 +83,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function NarenjSite(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, NARENJ_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = narenjPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), page, visitor: props.visitor ?? emptyVisitor() };
@@ -107,13 +112,14 @@ export function NarenjSite(props: TemplateProps) {
 
 /* ───────────── Small pieces ───────────── */
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR", { useGrouping: false }).format(n);
+const isFa = () => templateLocale() === "fa";
+const fa = (n: number) => new Intl.NumberFormat(isFa() ? "fa-IR" : "en-US", { useGrouping: false }).format(n);
 const toman = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
-const faDate = (day: string) => new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+const faDate = (day: string) => new Date(`${day.slice(0, 10)}T12:00:00Z`).toLocaleDateString(isFa() ? "fa-IR-u-ca-persian" : "en-US", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
 const shortDay = (day: string) => faDay(day, { weekday: "long", day: "numeric", month: "long" });
-const faTime = (t: string) => t.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
-const faDigits = (v: string) => v.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
-const telHref = (v: string) => `tel:${v.replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[^\d+]/g, "")}`;
+const faTime = (t: string) => t.replace(/\d/g, (d) => L("۰۱۲۳۴۵۶۷۸۹")[Number(d)]!);
+const faDigits = (v: string) => v.replace(/\d/g, (d) => L("۰۱۲۳۴۵۶۷۸۹")[Number(d)]!);
+const telHref = (v: string) => `tel:${v.replace(/[۰-۹]/g, (d) => String(L("۰۱۲۳۴۵۶۷۸۹").indexOf(d))).replace(/[^\d+]/g, "")}`;
 const Para = ({ text }: { text?: string }) => (
   <>
     {(text ?? "")
@@ -203,7 +209,7 @@ function amenityIcon(label: string): string {
 const AMENITY_ICONS = ["bed", "wifi", "safe", "bath", "gym", "drink"];
 const FEATURE_ICONS = ["star", "moon", "pin", "calx", "card", "tag"];
 /** "More +" under a tile's title. */
-const More = ({ label = "بیشتر" }: { label?: string }) => (
+const More = ({ label = L("بیشتر") }: { label?: string }) => (
   <span className="nr-more">
     {label} <Svg name="plus" className="nr-plus" />
   </span>
@@ -214,12 +220,12 @@ const More = ({ label = "بیشتر" }: { label?: string }) => (
 function menu(view: View) {
   const d = view.ctx.data;
   return [
-    { to: "/", label: "خانه" },
-    { to: "/rooms", label: "اتاق‌ها" },
-    { to: "/offers", label: "پیشنهادها" },
-    { to: "/about", label: "درباره‌ی ما" },
-    { to: "/blog", label: "بلاگ" },
-    { to: "/contact", label: "تماس" },
+    { to: "/", label: L("خانه") },
+    { to: "/rooms", label: L("اتاق‌ها") },
+    { to: "/offers", label: L("پیشنهادها") },
+    { to: "/about", label: L("درباره‌ی ما") },
+    { to: "/blog", label: L("بلاگ") },
+    { to: "/contact", label: L("تماس") },
   ].filter((m) => m.to === "/" || m.to === "/rooms" || m.to === "/contact" || pageOn(d, m.to));
 }
 const isHere = (view: View, to: string) => (to === "/" ? view.page === "/" : view.page === to || view.page.startsWith(`${to}/`) || (to === "/rooms" && view.page.startsWith("/room/")));
@@ -229,9 +235,9 @@ function Logo({ view }: { view: View }) {
   return (
     <PageLink to="/" link={view.link} className="nr-logo">
       {safeUrl(b.avatarUrl) ? (
-        <img src={safeUrl(b.avatarUrl)} alt={b.fullName} {...ed("basics.avatarUrl", "image", "لوگو (خالی: نام اقامتگاه)")} />
+        <img src={safeUrl(b.avatarUrl)} alt={b.fullName} {...ed("basics.avatarUrl", "image", L("لوگو (خالی: نام اقامتگاه)"))} />
       ) : (
-        <b {...ed("basics.fullName", "text", "نام اقامتگاه")}>{b.fullName}</b>
+        <b {...ed("basics.fullName", "text", L("نام اقامتگاه"))}>{b.fullName}</b>
       )}
     </PageLink>
   );
@@ -244,7 +250,7 @@ function Header(view: View) {
     <header className="nr-head">
       <div className="nr-head-in">
         <Logo view={view} />
-        <nav className="nr-nav" aria-label="منو">
+        <nav className="nr-nav" aria-label={L("منو")}>
           {items.map((m) => (
             <PageLink key={m.to} to={m.to} link={link} current={isHere(view, m.to)}>
               {m.label}
@@ -253,11 +259,11 @@ function Header(view: View) {
         </nav>
         <PageLink to="/account" link={link} className="nr-user" current={view.page === "/account"}>
           <Svg name="user" />
-          <span className="sr-only">{visitor.customer ? "رزروهای من" : "ورود یا ثبت‌نام"}</span>
+          <span className="sr-only">{visitor.customer ? L("رزروهای من") : L("ورود یا ثبت‌نام")}</span>
         </PageLink>
         {/* The phone menu opens without scripts: a details element. */}
         <details className="nr-menu">
-          <summary aria-label="منو">
+          <summary aria-label={L("منو")}>
             <i />
             <i />
             <i />
@@ -269,11 +275,10 @@ function Header(view: View) {
               </PageLink>
             ))}
             <PageLink to="/account" link={link} current={view.page === "/account"}>
-              {visitor.customer ? "رزروهای من" : "ورود یا ثبت‌نام"}
+              {visitor.customer ? L("رزروهای من") : L("ورود یا ثبت‌نام")}
             </PageLink>
             <PageLink to="/track" link={link} current={view.page === "/track"}>
-              پیگیری رزرو
-            </PageLink>
+              {L("پیگیری رزرو")}</PageLink>
           </nav>
         </details>
       </div>
@@ -299,9 +304,9 @@ function Footer(view: View) {
     <footer className="nr-foot">
       <div className="nr-foot-in">
         <div className="nr-foot-col nr-foot-about">
-          <h3>درباره‌ی ما</h3>
-          <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", "معرفی کوتاه")}>
-            <p {...ed("basics.summary", "multiline", "معرفی کوتاه")}>{b.summary}</p>
+          <h3>{L("درباره‌ی ما")}</h3>
+          <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", L("معرفی کوتاه"))}>
+            <p {...ed("basics.summary", "multiline", L("معرفی کوتاه"))}>{b.summary}</p>
           </Opt>
           {(shop.trustLogos ?? []).some((t) => safeUrl(t.image)) && (
             <div className="nr-trust">
@@ -312,42 +317,42 @@ function Footer(view: View) {
           )}
         </div>
         <div className="nr-foot-col">
-          <h3>تماس</h3>
-          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-            <p {...ed("site.address", "text", "نشانی")}>نشانی: {site?.address}</p>
+          <h3>{L("تماس")}</h3>
+          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+            <p {...ed("site.address", "text", L("نشانی"))}>{L("نشانی:")}{" "}{site?.address}</p>
           </Opt>
           {b.phone && (
             <p>
-              تلفن:{" "}
-              <a href={telHref(b.phone)} {...ed("basics.phone", "text", "تلفن")}>
+              {L("تلفن:")}{" "}
+              <a href={telHref(b.phone)} {...ed("basics.phone", "text", L("تلفن"))}>
                 <bdi dir="ltr">{faDigits(b.phone)}</bdi>
               </a>
             </p>
           )}
           {b.email && (
             <p>
-              ایمیل:{" "}
-              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", "ایمیل")}>
+              {L("ایمیل:")}{" "}
+              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", L("ایمیل"))}>
                 <bdi dir="ltr">{b.email}</bdi>
               </a>
             </p>
           )}
-          <a href={map ?? "#"} {...outside(map)} className="nr-more nr-foot-map" {...ed("site.mapUrl", "url", "لینک نقشه")}>
-            نمایش روی نقشه <Svg name="plus" className="nr-plus" />
+          <a href={map ?? "#"} {...outside(map)} className="nr-more nr-foot-map" {...ed("site.mapUrl", "url", L("لینک نقشه"))}>
+            {L("نمایش روی نقشه")}{" "}<Svg name="plus" className="nr-plus" />
           </a>
         </div>
         <div className="nr-foot-col">
-          <h3>روش‌های پرداخت</h3>
-          <Opt value={shop.paymentNote} editing={editing} edit={ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>
-            <p {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>{shop.paymentNote}</p>
+          <h3>{L("روش‌های پرداخت")}</h3>
+          <Opt value={shop.paymentNote} editing={editing} edit={ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>
+            <p {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>{shop.paymentNote}</p>
           </Opt>
         </div>
         <div className="nr-foot-col">
-          <h3>همراه ما باشید</h3>
-          <p>در شبکه‌های اجتماعی دنبالمان کنید و از پیشنهادهای تازه باخبر شوید.</p>
+          <h3>{L("همراه ما باشید")}</h3>
+          <p>{L("در شبکه‌های اجتماعی دنبالمان کنید و از پیشنهادهای تازه باخبر شوید.")}</p>
           <div className="nr-social">
             {socials.map((l) => (
-              <a key={l.id} href={safeUrl(l.url)} {...outside(safeUrl(l.url))} aria-label={l.type} {...ed(`${item("basics.links", l.id)}.url`, "url", "لینک")}>
+              <a key={l.id} href={safeUrl(l.url)} {...outside(safeUrl(l.url))} aria-label={l.type} {...ed(`${item("basics.links", l.id)}.url`, "url", L("لینک"))}>
                 <svg viewBox="0 0 48 48" className="nr-ico" aria-hidden="true">
                   <path d={SOCIAL[l.type]} />
                 </svg>
@@ -356,15 +361,13 @@ function Footer(view: View) {
           </div>
           <p className="nr-foot-links">
             <PageLink to="/track" link={link}>
-              پیگیری رزرو
-            </PageLink>
+              {L("پیگیری رزرو")}</PageLink>
             <PageLink to="/account" link={link}>
-              رزروهای من
-            </PageLink>
+              {L("رزروهای من")}</PageLink>
           </p>
         </div>
       </div>
-      <p className="nr-copy">© همه‌ی حقوق برای {b.fullName} محفوظ است.</p>
+      <p className="nr-copy">{L("© همه‌ی حقوق برای")}{" "}{b.fullName} {" "}{L("محفوظ است.")}</p>
     </footer>
   );
 }
@@ -374,7 +377,7 @@ function PageTop({ view, title, image, path }: { view: View; title: string; imag
   const pic = safeUrl(image);
   if (pic || (view.editing && path))
     return (
-      <section className="nr-band" {...(path ? ed(path, "image", "عکس بالای صفحه") : {})}>
+      <section className="nr-band" {...(path ? ed(path, "image", L("عکس بالای صفحه")) : {})}>
         {pic && <img src={pic} alt="" />}
         <h1>{title}</h1>
       </section>
@@ -404,9 +407,9 @@ function Home(view: View) {
     const go = pageOn(ctx.data, to) || to === "/contact" ? to : "/rooms";
     return (
       <div className={`nr-tile ${cls}`}>
-        {t && safeUrl(t.image) && <img src={safeUrl(t.image)} alt="" loading="lazy" {...ed(`${at}.image`, "image", "عکس")} />}
+        {t && safeUrl(t.image) && <img src={safeUrl(t.image)} alt="" loading="lazy" {...ed(`${at}.image`, "image", L("عکس"))} />}
         <PageLink to={go} link={link} className="nr-tile-box">
-          {t ? <h2 {...ed(`${at}.title`, "text", "عنوان")}>{t.title}</h2> : <h2>کاشی تازه</h2>}
+          {t ? <h2 {...ed(`${at}.title`, "text", L("عنوان"))}>{t.title}</h2> : <h2>{L("کاشی تازه")}</h2>}
           <More />
         </PageLink>
       </div>
@@ -428,11 +431,11 @@ function Home(view: View) {
         {on("tiles") && tile(1, "nr-wide")}
         {on("about") && (
           <div className="nr-cream nr-about-box">
-            <Opt value={site?.aboutTitle} editing={editing} edit={ed("site.aboutTitle", "text", "تیتر درباره")}>
-              <h2 {...ed("site.aboutTitle", "text", "تیتر درباره")}>{site?.aboutTitle}</h2>
+            <Opt value={site?.aboutTitle} editing={editing} edit={ed("site.aboutTitle", "text", L("تیتر درباره"))}>
+              <h2 {...ed("site.aboutTitle", "text", L("تیتر درباره"))}>{site?.aboutTitle}</h2>
             </Opt>
-            <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "متن درباره")}>
-              <div className="nr-about-text" {...ed("site.aboutText", "multiline", "متن درباره")}>
+            <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("متن درباره"))}>
+              <div className="nr-about-text" {...ed("site.aboutText", "multiline", L("متن درباره"))}>
                 <Para text={site?.aboutText?.split(/\n\s*\n/)[0]} />
               </div>
             </Opt>
@@ -444,21 +447,21 @@ function Home(view: View) {
           </div>
         )}
         {on("amenities") && perks.length > 0 && (
-          <div className="nr-amen" {...ed("site.shop.lookImage", "image", "عکس نوار امکانات")}>
+          <div className="nr-amen" {...ed("site.shop.lookImage", "image", L("عکس نوار امکانات"))}>
             {safeUrl(shop.lookImage) && <img src={safeUrl(shop.lookImage)} alt="" loading="lazy" />}
             <ul className="nr-amen-box">
               {perks.map((p, k) => (
                 <li key={p.id}>
                   <Svg name={AMENITY_ICONS[k % AMENITY_ICONS.length]!} className="nr-big-ico" />
-                  <span {...ed(`${item("site.shop.perks", p.id)}.title`, "text", "امکان")}>{p.title}</span>
+                  <span {...ed(`${item("site.shop.perks", p.id)}.title`, "text", L("امکان"))}>{p.title}</span>
                 </li>
               ))}
             </ul>
           </div>
         )}
         {on("map") && (
-          <a href={map ?? "#"} {...outside(map)} className="nr-map-tile" {...ed("site.accentImage", "image", "تصویر نقشه")}>
-            {safeUrl(site?.accentImage) && <img src={safeUrl(site?.accentImage)} alt="نقشه" loading="lazy" />}
+          <a href={map ?? "#"} {...outside(map)} className="nr-map-tile" {...ed("site.accentImage", "image", L("تصویر نقشه"))}>
+            {safeUrl(site?.accentImage) && <img src={safeUrl(site?.accentImage)} alt={L("نقشه")} loading="lazy" />}
           </a>
         )}
         {on("tiles") && tile(2, "nr-wide")}
@@ -466,9 +469,9 @@ function Home(view: View) {
         {on("review") && review && (
           <div className="nr-cream nr-review">
             <Svg name="quote" className="nr-quote" />
-            <h2 {...ed(`${item("site.testimonials", review.id)}.role`, "text", "عنوان کوتاه نظر")}>«{review.role || "یک انتخاب عالی"}»</h2>
-            <p {...ed(`${item("site.testimonials", review.id)}.text`, "multiline", "متن نظر")}>{review.text}</p>
-            <cite {...ed(`${item("site.testimonials", review.id)}.name`, "text", "نام")}>{review.name}</cite>
+            <h2 {...ed(`${item("site.testimonials", review.id)}.role`, "text", L("عنوان کوتاه نظر"))}>«{review.role || L("یک انتخاب عالی")}»</h2>
+            <p {...ed(`${item("site.testimonials", review.id)}.text`, "multiline", L("متن نظر"))}>{review.text}</p>
+            <cite {...ed(`${item("site.testimonials", review.id)}.name`, "text", L("نام"))}>{review.name}</cite>
           </div>
         )}
       </div>
@@ -490,7 +493,7 @@ function DaySelect({ name, value, ahead }: { name: string; value?: string; ahead
     <select name={name} defaultValue={value && days.includes(value) ? value : days[1] ?? today} required>
       {days.map((d, k) => (
         <option key={d} value={d}>
-          {k === 0 ? "امروز، " : k === 1 ? "فردا، " : ""}
+          {k === 0 ? L("امروز، ") : k === 1 ? L("فردا، ") : ""}
           {shortDay(d)}
           {faDay(d, { year: "numeric" }) !== year ? ` ${faDay(d, { year: "numeric" })}` : ""}
         </option>
@@ -506,32 +509,29 @@ function SearchForm({ view, title }: { view: View; title?: string }) {
     <form method="get" action={view.link("/rooms")} className="nr-form">
       {title && <h3>{title}</h3>}
       <label>
-        <span>تاریخ ورود</span>
+        <span>{L("تاریخ ورود")}</span>
         <DaySelect name="in" value={q.in} ahead={scheduleOf(view.shop).ahead} />
       </label>
       <label>
-        <span>تعداد شب</span>
+        <span>{L("تعداد شب")}</span>
         <select name="n" defaultValue={q.n ?? "1"}>
           {Array.from({ length: 14 }, (_, k) => k + 1).map((n) => (
             <option key={n} value={n}>
-              {fa(n)} شب
-            </option>
+              {fa(n)} {" "}{L("شب")}</option>
           ))}
         </select>
       </label>
       <label>
-        <span>مهمان‌ها</span>
+        <span>{L("مهمان‌ها")}</span>
         <select name="guests" defaultValue={q.guests ?? "2"}>
           {Array.from({ length: 8 }, (_, k) => k + 1).map((n) => (
             <option key={n} value={n}>
-              {fa(n)} نفر
-            </option>
+              {fa(n)} {" "}{L("نفر")}</option>
           ))}
         </select>
       </label>
       <button type="submit" className="nr-btn">
-        بررسی اتاق خالی
-      </button>
+        {L("بررسی اتاق خالی")}</button>
     </form>
   );
 }
@@ -551,23 +551,23 @@ function Hero({ view }: { view: View }) {
           const at = item("site.shop.slides", s.id);
           return (
             <div key={s.id} className={`nr-slide nr-slide-${k}`}>
-              <span className="nr-slide-pic" {...ed(`${at}.image`, "image", "عکس اسلاید")}>
+              <span className="nr-slide-pic" {...ed(`${at}.image`, "image", L("عکس اسلاید"))}>
                 {safeUrl(s.image) && <img src={safeUrl(s.image)} alt="" />}
               </span>
               <div className="nr-slide-text">
-                <Opt value={s.title} editing={editing} edit={ed(`${at}.title`, "text", "تیتر")}>
-                  {k === 0 ? <h1 {...ed(`${at}.title`, "text", "تیتر")}>{s.title}</h1> : <h2 {...ed(`${at}.title`, "text", "تیتر")}>{s.title}</h2>}
+                <Opt value={s.title} editing={editing} edit={ed(`${at}.title`, "text", L("تیتر"))}>
+                  {k === 0 ? <h1 {...ed(`${at}.title`, "text", L("تیتر"))}>{s.title}</h1> : <h2 {...ed(`${at}.title`, "text", L("تیتر"))}>{s.title}</h2>}
                 </Opt>
-                <Opt value={s.text} editing={editing} edit={ed(`${at}.text`, "multiline", "متن")}>
-                  <p {...ed(`${at}.text`, "multiline", "متن")}>{s.text}</p>
+                <Opt value={s.text} editing={editing} edit={ed(`${at}.text`, "multiline", L("متن"))}>
+                  <p {...ed(`${at}.text`, "multiline", L("متن"))}>{s.text}</p>
                 </Opt>
               </div>
               {n > 1 && (
                 <span className="nr-arrows">
-                  <label htmlFor={`nr-s${(k + n - 1) % n}`} aria-label="اسلاید قبلی">
+                  <label htmlFor={`nr-s${(k + n - 1) % n}`} aria-label={L("اسلاید قبلی")}>
                     <Svg name="prev" />
                   </label>
-                  <label htmlFor={`nr-s${(k + 1) % n}`} aria-label="اسلاید بعدی">
+                  <label htmlFor={`nr-s${(k + 1) % n}`} aria-label={L("اسلاید بعدی")}>
                     <Svg name="next" />
                   </label>
                 </span>
@@ -578,10 +578,10 @@ function Hero({ view }: { view: View }) {
       </div>
       {n > 1 && (
         <span className="nr-arrows nr-arrows-auto">
-          <label htmlFor={`nr-s${n - 1}`} aria-label="اسلاید قبلی">
+          <label htmlFor={`nr-s${n - 1}`} aria-label={L("اسلاید قبلی")}>
             <Svg name="prev" />
           </label>
-          <label htmlFor="nr-s1" aria-label="اسلاید بعدی">
+          <label htmlFor="nr-s1" aria-label={L("اسلاید بعدی")}>
             <Svg name="next" />
           </label>
         </span>
@@ -612,18 +612,17 @@ function Newsletter({ view }: { view: View }) {
   const { shop, editing } = view;
   return (
     <section className="nr-frame">
-      <div className="nr-news" {...ed("site.shop.newImage", "image", "عکس پشت خبرنامه")}>
+      <div className="nr-news" {...ed("site.shop.newImage", "image", L("عکس پشت خبرنامه"))}>
         {safeUrl(shop.newImage) && <img src={safeUrl(shop.newImage)} alt="" loading="lazy" />}
         <form method="post" action={view.link("/_form")} className="nr-news-box">
           <FormMeta kind="newsletter" back={view.page} />
           <Svg name="envelope" className="nr-news-ico" />
-          <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", "تیتر خبرنامه")}>
-            <h2 {...ed("site.shop.newsletterTitle", "text", "تیتر خبرنامه")}>{shop.newsletterTitle}</h2>
+          <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", L("تیتر خبرنامه"))}>
+            <h2 {...ed("site.shop.newsletterTitle", "text", L("تیتر خبرنامه"))}>{shop.newsletterTitle}</h2>
           </Opt>
-          <input type="email" name="email" required placeholder="ایمیل شما" aria-label="ایمیل" dir="ltr" />
+          <input type="email" name="email" required placeholder={L("ایمیل شما")} aria-label={L("ایمیل")} dir="ltr" />
           <button type="submit" className="nr-btn">
-            عضویت
-          </button>
+            {L("عضویت")}</button>
         </form>
       </div>
     </section>
@@ -645,7 +644,7 @@ function RoomFacts({ room }: { room: Product }) {
     <div className="nr-facts">
       <small>
         {area && <>{area} / </>}
-        {room.maxGuests ? `تا ${fa(room.maxGuests)} نفر` : null}
+        {room.maxGuests ? Lf("تا {0} نفر", fa(room.maxGuests)) : null}
       </small>
       <span className="nr-facts-icons">
         {(room.amenities ?? []).slice(0, 5).map((a) => (
@@ -667,12 +666,12 @@ function Rooms(view: View) {
   const keep = { in: checkIn, n: checkIn ? nights : undefined, guests: guests || undefined };
   return (
     <>
-      <PageTop view={view} title="اتاق‌ها" />
+      <PageTop view={view} title={L("اتاق‌ها")} />
       <section className="nr-wrap nr-side-layout">
         <div className="nr-room-list">
           {checkIn && (
             <p className="nr-note">
-              از {shortDay(checkIn)} برای {fa(nights)} شب{guests ? `، ${fa(guests)} نفر` : ""}:
+              {L("از")}{" "}{shortDay(checkIn)} {" "}{L("برای")}{" "}{fa(nights)} {" "}{L("شب")}{guests ? Lf("، {0} نفر", fa(guests)) : ""}:
             </p>
           )}
           {rooms.map((r) => {
@@ -684,7 +683,7 @@ function Rooms(view: View) {
                 <PageLink to={`/room/${r.id}${qs(keep)}`} link={link} className="nr-room-pic">
                   {pic && <img src={pic} alt={r.name} loading="lazy" />}
                   <span className="nr-from">
-                    از <b>{toman(view, unitPrice(r))}</b>
+                    {L("از")}{" "}<b>{toman(view, unitPrice(r))}</b>
                   </span>
                 </PageLink>
                 <div className="nr-room-body">
@@ -695,9 +694,9 @@ function Rooms(view: View) {
                       </PageLink>
                     </h2>
                     <p>{(r.description ?? "").split("\n")[0]}</p>
-                    {checkIn && <p className={free && fits ? "nr-ok" : "nr-no"}>{!fits ? "برای این تعداد مهمان کوچک است" : free ? "در این تاریخ‌ها خالی است" : "در این تاریخ‌ها پر است"}</p>}
+                    {checkIn && <p className={free && fits ? "nr-ok" : "nr-no"}>{!fits ? L("برای این تعداد مهمان کوچک است") : free ? L("در این تاریخ‌ها خالی است") : L("در این تاریخ‌ها پر است")}</p>}
                     <PageLink to={`/room/${r.id}${qs(keep)}`} link={link}>
-                      <More label="جزئیات و رزرو" />
+                      <More label={L("جزئیات و رزرو")} />
                     </PageLink>
                   </div>
                   <RoomFacts room={r} />
@@ -705,12 +704,12 @@ function Rooms(view: View) {
               </article>
             );
           })}
-          {!rooms.length && <p className="nr-note">هنوز اتاقی اضافه نشده است.</p>}
-          {editing && <p className="nr-note">اتاق‌ها، قیمت‌ها و امکاناتشان را در «⚙️ مدیریت ← اتاق‌ها و خدمات اضافه» تعیین کنید.</p>}
+          {!rooms.length && <p className="nr-note">{L("هنوز اتاقی اضافه نشده است.")}</p>}
+          {editing && <p className="nr-note">{L("اتاق‌ها، قیمت‌ها و امکاناتشان را در «⚙️ مدیریت ← اتاق‌ها و خدمات اضافه» تعیین کنید.")}</p>}
         </div>
         <aside className="nr-aside">
           <div className="nr-cream nr-aside-box">
-            <SearchForm view={view} title="بررسی اتاق خالی" />
+            <SearchForm view={view} title={L("بررسی اتاق خالی")} />
           </div>
           <SpecialOffer view={view} />
         </aside>
@@ -727,9 +726,9 @@ function SpecialOffer({ view, not }: { view: View; not?: string }) {
   return (
     <PageLink to={`/room/${room.id}`} link={view.link} className="nr-offer-card">
       {pic && <img src={pic} alt="" loading="lazy" />}
-      <b>پیشنهاد ویژه</b>
+      <b>{L("پیشنهاد ویژه")}</b>
       <span>
-        <small>از</small>
+        <small>{L("از")}</small>
         {toman(view, unitPrice(room))}
       </span>
     </PageLink>
@@ -748,12 +747,12 @@ function quoteOf(shop: Shop, room: Product, checkIn: string, nights: number, gue
   const weekend = days.filter(isWeekendNight).length;
   const weekendPrice = room.weekendPrice ? Math.round(room.weekendPrice * sale) : base;
   const lines: Quote["lines"] = [];
-  if (nights - weekend > 0) lines.push({ label: `${fa(nights - weekend)} شب × ${formatToman(base)}`, amount: (nights - weekend) * base });
-  if (weekend > 0) lines.push({ label: `${fa(weekend)} شب آخر هفته × ${formatToman(weekendPrice)}`, amount: weekend * weekendPrice });
+  if (nights - weekend > 0) lines.push({ label: Lf("{0} شب × {1}", fa(nights - weekend), formatToman(base, templateLocale())), amount: (nights - weekend) * base });
+  if (weekend > 0) lines.push({ label: Lf("{0} شب آخر هفته × {1}", fa(weekend), formatToman(weekendPrice, templateLocale())), amount: weekend * weekendPrice });
   const extras: string[] = [];
   for (const x of (shop.extras ?? []).filter((x) => !x.hidden && extraIds.includes(x.id))) {
     const times = x.per === "night" ? nights : x.per === "guest" ? guests : 1;
-    lines.push({ label: x.title + (times > 1 ? ` (${fa(times)} ${x.per === "night" ? "شب" : "نفر"})` : ""), amount: x.price * times });
+    lines.push({ label: x.title + (times > 1 ? ` (${fa(times)} ${x.per === "night" ? L("شب") : L("نفر")})` : ""), amount: x.price * times });
     extras.push(x.title);
   }
   const subtotal = lines.reduce((s, l) => s + l.amount, 0);
@@ -761,8 +760,8 @@ function quoteOf(shop: Shop, room: Product, checkIn: string, nights: number, gue
   let couponError: string | undefined;
   const c = findCoupon(shop, code);
   if (code?.trim()) {
-    if (!c) couponError = "کد تخفیف معتبر نیست.";
-    else if (!couponCovers(c, room)) couponError = "این کد برای این اتاق نیست.";
+    if (!c) couponError = L("کد تخفیف معتبر نیست.");
+    else if (!couponCovers(c, room)) couponError = L("این کد برای این اتاق نیست.");
     else {
       couponError = couponProblem(c, subtotal) ?? undefined;
       if (!couponError) discount = Math.min(subtotal, c.percent ? Math.min(Math.round((subtotal * c.percent) / 100), c.maxDiscount ?? Infinity) : (c.amount ?? 0));
@@ -791,7 +790,7 @@ function Room(view: View & { id: string }) {
   const map = mapEmbed(safeUrl(ctx.data.site?.mapUrl));
   const at = item("site.shop.products", room.id);
   const summary = quote
-    ? [`${fa(nights)} شب از ${shortDay(checkIn!)}`, `${fa(guests)} نفر`, ...quote.extras, quote.coupon ? `کد ${quote.coupon}` : "", `جمع ${formatToman(quote.total)}`].filter(Boolean).join(" · ")
+    ? [Lf("{0} شب از {1}", fa(nights), shortDay(checkIn!)), Lf("{0} نفر", fa(guests)), ...quote.extras, quote.coupon ? Lf("کد {0}", quote.coupon) : "", Lf("جمع {0}", formatToman(quote.total, templateLocale()))].filter(Boolean).join(" · ")
     : "";
   return (
     <>
@@ -805,13 +804,13 @@ function Room(view: View & { id: string }) {
       </section>
       <section className="nr-wrap nr-side-layout nr-room-page">
         <div className="nr-room-main">
-          <h1 {...ed(`${at}.name`, "text", "نام اتاق")}>{room.name}</h1>
+          <h1 {...ed(`${at}.name`, "text", L("نام اتاق"))}>{room.name}</h1>
           <div className="nr-text">
             <Para text={room.description} />
           </div>
           {(room.amenities ?? []).length > 0 && (
             <div className="nr-part">
-              <h2>امکانات</h2>
+              <h2>{L("امکانات")}</h2>
               <ul className="nr-amen-list">
                 {(room.amenities ?? []).map((a) => (
                   <li key={a}>
@@ -824,12 +823,12 @@ function Room(view: View & { id: string }) {
           )}
           {(room.specs ?? []).length > 0 && (
             <div className="nr-part">
-              <h2>مشخصات</h2>
+              <h2>{L("مشخصات")}</h2>
               <dl className="nr-specs">
                 {room.maxGuests && (
                   <div>
-                    <dt>ظرفیت</dt>
-                    <dd>تا {fa(room.maxGuests)} نفر</dd>
+                    <dt>{L("ظرفیت")}</dt>
+                    <dd>{L("تا")}{" "}{fa(room.maxGuests)} {" "}{L("نفر")}</dd>
                   </div>
                 )}
                 {(room.specs ?? []).filter((x) => x.label.trim()).map((x, k) => (
@@ -842,9 +841,9 @@ function Room(view: View & { id: string }) {
             </div>
           )}
           <div className="nr-part">
-            <h2>قوانین اقامت</h2>
+            <h2>{L("قوانین اقامت")}</h2>
             <ul className="nr-rules">
-              <li>ساعت ورود از {faTime(s.start)} و ساعت خروج تا {faTime(s.checkOut ?? "12:00")}</li>
+              <li>{L("ساعت ورود از")}{" "}{faTime(s.start)} {" "}{L("و ساعت خروج تا")}{" "}{faTime(s.checkOut ?? "12:00")}</li>
               {rules && <Para text={rules.text} />}
             </ul>
           </div>
@@ -857,26 +856,26 @@ function Room(view: View & { id: string }) {
             </div>
           )}
           <div className="nr-part" id="nr-cal">
-            <h2>شب‌های خالی</h2>
+            <h2>{L("شب‌های خالی")}</h2>
             <StayCalendar view={view} room={room} schedule={s} taken={taken} units={units} />
           </div>
           <div className="nr-part">
-            <h2>قیمت‌ها</h2>
+            <h2>{L("قیمت‌ها")}</h2>
             <table className="nr-prices">
               <tbody>
                 <tr>
-                  <td>شب‌های عادی</td>
-                  <td>{toman(view, unitPrice(room))} برای هر شب</td>
+                  <td>{L("شب‌های عادی")}</td>
+                  <td>{toman(view, unitPrice(room))} {" "}{L("برای هر شب")}</td>
                 </tr>
                 <tr>
-                  <td>شب‌های چهارشنبه و پنجشنبه</td>
-                  <td>{toman(view, room.weekendPrice ? Math.round(room.weekendPrice * (unitPrice(room) / room.price)) : unitPrice(room))} برای هر شب</td>
+                  <td>{L("شب‌های چهارشنبه و پنجشنبه")}</td>
+                  <td>{toman(view, room.weekendPrice ? Math.round(room.weekendPrice * (unitPrice(room) / room.price)) : unitPrice(room))} {" "}{L("برای هر شب")}</td>
                 </tr>
                 {extras.map((x) => (
                   <tr key={x.id}>
                     <td>{x.title}</td>
                     <td>
-                      {toman(view, x.price)} {x.per === "night" ? "برای هر شب" : x.per === "guest" ? "برای هر نفر" : "برای کل اقامت"}
+                      {toman(view, x.price)} {x.per === "night" ? L("برای هر شب") : x.per === "guest" ? L("برای هر نفر") : L("برای کل اقامت")}
                     </td>
                   </tr>
                 ))}
@@ -885,92 +884,89 @@ function Room(view: View & { id: string }) {
           </div>
           {map && (
             <div className="nr-part">
-              <h2>موقعیت</h2>
+              <h2>{L("موقعیت")}</h2>
               <div className="nr-map-frame">
-                <iframe src={map} title="نقشه" loading="lazy" referrerPolicy="no-referrer" />
+                <iframe src={map} title={L("نقشه")} loading="lazy" referrerPolicy="no-referrer" />
               </div>
             </div>
           )}
         </div>
         <aside className="nr-aside" id="nr-book">
           <div className="nr-cream nr-aside-box nr-reserve">
-            <h3>رزرو شما</h3>
+            <h3>{L("رزرو شما")}</h3>
             {room.price > 0 && (
               <p className="nr-reserve-price">
-                {unitPrice(room) < room.price && <s>{toman(view, room.price)}</s>} {toman(view, unitPrice(room))} <small>هر شب</small>
+                {unitPrice(room) < room.price && <s>{toman(view, room.price)}</s>} {toman(view, unitPrice(room))} <small>{L("هر شب")}</small>
               </p>
             )}
             <form method="get" action={`${link(`/room/${room.id}`)}#nr-book`} className="nr-form">
               <label>
-                <span>تاریخ ورود</span>
+                <span>{L("تاریخ ورود")}</span>
                 <DaySelect name="in" value={checkIn} ahead={s.ahead} />
               </label>
               <label>
-                <span>تعداد شب</span>
+                <span>{L("تعداد شب")}</span>
                 <select name="n" defaultValue={String(nights)}>
                   {Array.from({ length: 14 }, (_, k) => k + 1).map((n) => (
                     <option key={n} value={n}>
-                      {fa(n)} شب
-                    </option>
+                      {fa(n)} {" "}{L("شب")}</option>
                   ))}
                 </select>
               </label>
               <label>
-                <span>مهمان‌ها</span>
+                <span>{L("مهمان‌ها")}</span>
                 <select name="guests" defaultValue={String(guests)}>
                   {Array.from({ length: room.maxGuests ?? 4 }, (_, k) => k + 1).map((n) => (
                     <option key={n} value={n}>
-                      {fa(n)} نفر
-                    </option>
+                      {fa(n)} {" "}{L("نفر")}</option>
                   ))}
                 </select>
               </label>
               {extras.length > 0 && (
                 <fieldset className="nr-extras">
-                  <legend>خدمات اضافه</legend>
+                  <legend>{L("خدمات اضافه")}</legend>
                   {extras.map((x) => (
                     <label key={x.id}>
                       <input type="checkbox" name="x" value={x.id} defaultChecked={extraIds.includes(x.id)} />
                       <span>{x.title}</span>
                       <small>
-                        {formatToman(x.price)}
-                        {x.per === "night" ? " / شب" : x.per === "guest" ? " / نفر" : ""}
+                        {formatToman(x.price, templateLocale())}
+                        {x.per === "night" ? L(" / شب") : x.per === "guest" ? L(" / نفر") : ""}
                       </small>
                     </label>
                   ))}
                 </fieldset>
               )}
               <label>
-                <span>کد تخفیف</span>
-                <input name="c" defaultValue={q.c} dir="ltr" placeholder="اختیاری" />
+                <span>{L("کد تخفیف")}</span>
+                <input name="c" defaultValue={q.c} dir="ltr" placeholder={L("اختیاری")} />
               </label>
               <button type="submit" className="nr-btn">
-                محاسبه‌ی قیمت
-              </button>
+                {L("محاسبه‌ی قیمت")}</button>
             </form>
-            {checkIn && !free && <p className="nr-no">این اتاق از {shortDay(checkIn)} برای {fa(nights)} شب خالی نیست؛ در تقویم شب‌های خالی را ببینید.</p>}
+            {checkIn && !free && <p className="nr-no">{L("این اتاق از")}{" "}{shortDay(checkIn)} {" "}{L("برای")}{" "}{fa(nights)} {" "}{L("شب خالی نیست؛ در تقویم شب‌های خالی را ببینید.")}</p>}
             {quote && (
               <>
                 <div className="nr-quote-box">
                   <p className="nr-quote-dates">
-                    ورود {shortDay(checkIn!)} · خروج {shortDay(addDay(checkIn!, nights))}
+                    {L("ورود")}{" "}{shortDay(checkIn!)} {" "}{L("· خروج")}{" "}{shortDay(addDay(checkIn!, nights))}
                   </p>
                   {quote.lines.map((l, k) => (
                     <p key={k}>
                       <span>{l.label}</span>
-                      <span>{formatToman(l.amount)}</span>
+                      <span>{formatToman(l.amount, templateLocale())}</span>
                     </p>
                   ))}
                   {quote.discount > 0 && (
                     <p className="nr-ok">
-                      <span>تخفیف ({quote.coupon})</span>
-                      <span>−{formatToman(quote.discount)}</span>
+                      <span>{L("تخفیف (")}{quote.coupon})</span>
+                      <span>−{formatToman(quote.discount, templateLocale())}</span>
                     </p>
                   )}
                   {quote.couponError && <p className="nr-no">{quote.couponError}</p>}
                   <p className="nr-total">
-                    <span>جمع</span>
-                    <b>{formatToman(quote.total)}</b>
+                    <span>{L("جمع")}</span>
+                    <b>{formatToman(quote.total, templateLocale())}</b>
                   </p>
                 </div>
                 <form method="post" action={link("/_form")} className="nr-form">
@@ -981,37 +977,35 @@ function Room(view: View & { id: string }) {
                   <input type="hidden" name="guests" value={guests} />
                   <input type="hidden" name="subject" value={summary.slice(0, 160)} />
                   <label>
-                    <span>نام و نام خانوادگی *</span>
+                    <span>{L("نام و نام خانوادگی *")}</span>
                     <input name="name" required autoComplete="name" defaultValue={visitor.customer?.name} />
                   </label>
                   <label>
-                    <span>شماره‌ی موبایل *</span>
+                    <span>{L("شماره‌ی موبایل *")}</span>
                     <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" defaultValue={visitor.customer?.phone} />
                   </label>
                   <label>
-                    <span>توضیحات (اختیاری)</span>
-                    <textarea name="body" rows={2} placeholder="مثلاً ساعت تقریبی رسیدن" />
+                    <span>{L("توضیحات (اختیاری)")}</span>
+                    <textarea name="body" rows={2} placeholder={L("مثلاً ساعت تقریبی رسیدن")} />
                   </label>
                   <button type="submit" className="nr-btn nr-btn-dark">
-                    ثبت رزرو
-                  </button>
+                    {L("ثبت رزرو")}</button>
                   {shop.paymentNote && <small className="nr-muted">{shop.paymentNote}</small>}
                 </form>
               </>
             )}
-            {!checkIn && <p className="nr-muted">روز ورود و خروج را در تقویم انتخاب کنید یا تاریخ ورود و تعداد شب را بنویسید.</p>}
+            {!checkIn && <p className="nr-muted">{L("روز ورود و خروج را در تقویم انتخاب کنید یا تاریخ ورود و تعداد شب را بنویسید.")}</p>}
             <p className="nr-mine">
               <PageLink to="/account" link={link}>
-                {visitor.customer ? "رزروهای من" : "ورود یا ثبت‌نام"}
+                {visitor.customer ? L("رزروهای من") : L("ورود یا ثبت‌نام")}
               </PageLink>
               <span>·</span>
               <PageLink to="/track" link={link}>
-                پیگیری با کد
-              </PageLink>
+                {L("پیگیری با کد")}</PageLink>
             </p>
           </div>
           <SpecialOffer view={view} not={room.id} />
-          {editing && <p className="nr-note">قیمت، تعداد، امکانات و عکس‌های اتاق در «⚙️ مدیریت ← اتاق‌ها و خدمات اضافه» است؛ ساعت ورود و خروج و شب‌های بسته در «ورود، خروج و شب‌های بسته».</p>}
+          {editing && <p className="nr-note">{L("قیمت، تعداد، امکانات و عکس‌های اتاق در «⚙️ مدیریت ← اتاق‌ها و خدمات اضافه» است؛ ساعت ورود و خروج و شب‌های بسته در «ورود، خروج و شب‌های بسته».")}</p>}
         </aside>
       </section>
     </>
@@ -1037,13 +1031,13 @@ function StayCalendar({ view, room, schedule: s, taken, units }: { view: View; r
   const freeNight = (day: string) => nightOpen(s, day) && stayFree(s, taken, day, 1, units) > 0;
   const month = (start: string) => {
     const { days } = monthOf(start);
-    const lead = (new Date(`${days[0]}T12:00:00Z`).getUTCDay() + 1) % 7; // weeks start on Saturday
+    const lead = (new Date(`${days[0]}T12:00:00Z`).getUTCDay() + (isFa() ? 1 : 0)) % 7; // weeks start on Saturday (Sunday in English)
     return (
       <div className="nr-cal-month">
         <b className="nr-cal-title">{faDay(days[0]!, { month: "long", year: "numeric" })}</b>
         <div className="nr-cal-grid">
-          {["ش", "ی", "د", "س", "چ", "پ", "ج"].map((d) => (
-            <i key={d}>{d}</i>
+          {(isFa() ? ["ش", "ی", "د", "س", "چ", "پ", "ج"] : ["S", "M", "T", "W", "T", "F", "S"]).map((d, i) => (
+            <i key={i}>{d}</i>
           ))}
           {Array.from({ length: lead }, (_, k) => (
             <span key={`e${k}`} />
@@ -1062,7 +1056,7 @@ function StayCalendar({ view, room, schedule: s, taken, units }: { view: View; r
               );
             if (isFree)
               return (
-                <a key={day} href={href({ in: day })} className={cls} rel="nofollow" title="روز ورود">
+                <a key={day} href={href({ in: day })} className={cls} rel="nofollow" title={L("روز ورود")}>
                   {fa(d)}
                 </a>
               );
@@ -1080,14 +1074,14 @@ function StayCalendar({ view, room, schedule: s, taken, units }: { view: View; r
     <div className="nr-cal">
       <div className="nr-cal-nav">
         {m > 0 ? (
-          <a href={href({ in: q.in, out: q.out, n: q.n, m: m - 1 })} rel="nofollow" aria-label="ماه قبل">
+          <a href={href({ in: q.in, out: q.out, n: q.n, m: m - 1 })} rel="nofollow" aria-label={L("ماه قبل")}>
             <Svg name="prev" />
           </a>
         ) : (
           <span />
         )}
         {m < 3 ? (
-          <a href={href({ in: q.in, out: q.out, n: q.n, m: m + 1 })} rel="nofollow" aria-label="ماه بعد">
+          <a href={href({ in: q.in, out: q.out, n: q.n, m: m + 1 })} rel="nofollow" aria-label={L("ماه بعد")}>
             <Svg name="next" />
           </a>
         ) : (
@@ -1099,10 +1093,10 @@ function StayCalendar({ view, room, schedule: s, taken, units }: { view: View; r
         {month(second)}
       </div>
       <p className="nr-cal-key">
-        <span className="k-free">خالی</span>
-        <span className="k-full">پر</span>
-        <span className="k-sel">انتخاب شما</span>
-        {picking && <b>حالا روز خروج را انتخاب کنید.</b>}
+        <span className="k-free">{L("خالی")}</span>
+        <span className="k-full">{L("پر")}</span>
+        <span className="k-sel">{L("انتخاب شما")}</span>
+        {picking && <b>{L("حالا روز خروج را انتخاب کنید.")}</b>}
       </p>
     </div>
   );
@@ -1117,38 +1111,37 @@ function Offers(view: View) {
   const strip = roomsOf(shop).flatMap((r) => r.images.slice(0, 1)).map(safeUrl).filter(Boolean).slice(0, 4);
   return (
     <>
-      <PageTop view={view} title="پیشنهادها و تخفیف‌ها" image={shop.discoverImage} path="site.shop.discoverImage" />
+      <PageTop view={view} title={L("پیشنهادها و تخفیف‌ها")} image={shop.discoverImage} path="site.shop.discoverImage" />
       <section className="nr-wrap nr-sec nr-center">
-        <Opt value={shop.promoTitle} editing={editing} edit={ed("site.shop.promoTitle", "text", "تیتر")}>
-          <h2 className="nr-h" {...ed("site.shop.promoTitle", "text", "تیتر")}>
+        <Opt value={shop.promoTitle} editing={editing} edit={ed("site.shop.promoTitle", "text", L("تیتر"))}>
+          <h2 className="nr-h" {...ed("site.shop.promoTitle", "text", L("تیتر"))}>
             {shop.promoTitle}
           </h2>
         </Opt>
-        <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "multiline", "متن")}>
-          <p className="nr-lead" {...ed("site.shop.promoText", "multiline", "متن")}>
+        <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "multiline", L("متن"))}>
+          <p className="nr-lead" {...ed("site.shop.promoText", "multiline", L("متن"))}>
             {shop.promoText}
           </p>
         </Opt>
         <div className="nr-deals">
           {codes.map((c, k) => (
             <article key={c.id} className={`nr-deal${k === 1 ? " nr-deal-mid" : ""}`}>
-              <h3>{k === 0 ? "پیشنهاد زمستانی" : k === 1 ? "تعطیلات" : "مناسبت‌های ویژه"}</h3>
-              <b className="nr-deal-pct">{c.percent ? `${fa(c.percent)}٪` : formatToman(c.amount ?? 0)}</b>
+              <h3>{k === 0 ? L("پیشنهاد زمستانی") : k === 1 ? L("تعطیلات") : L("مناسبت‌های ویژه")}</h3>
+              <b className="nr-deal-pct">{c.percent ? Lf("{0}٪", fa(c.percent)) : formatToman(c.amount ?? 0, templateLocale())}</b>
               <ul>
                 <li>
-                  کد: <bdi dir="ltr">{c.code}</bdi>
+                  {L("کد:")}{" "}<bdi dir="ltr">{c.code}</bdi>
                 </li>
-                {c.minTotal ? <li>برای رزرو از {formatToman(c.minTotal)}</li> : <li>برای همه‌ی رزروها</li>}
-                {c.maxDiscount ? <li>تا {formatToman(c.maxDiscount)} تخفیف</li> : null}
-                {c.endsAt ? <li>تا {faDate(c.endsAt)}</li> : <li>بدون تاریخ پایان</li>}
-                <li>کد را در صفحه‌ی اتاق بنویسید</li>
+                {c.minTotal ? <li>{L("برای رزرو از")}{" "}{formatToman(c.minTotal, templateLocale())}</li> : <li>{L("برای همه‌ی رزروها")}</li>}
+                {c.maxDiscount ? <li>{L("تا")}{" "}{formatToman(c.maxDiscount, templateLocale())} {" "}{L("تخفیف")}</li> : null}
+                {c.endsAt ? <li>{L("تا")}{" "}{faDate(c.endsAt)}</li> : <li>{L("بدون تاریخ پایان")}</li>}
+                <li>{L("کد را در صفحه‌ی اتاق بنویسید")}</li>
               </ul>
               <PageLink to={`/rooms${qs({ c: c.code })}`} link={link} className="nr-btn">
-                رزرو با این کد
-              </PageLink>
+                {L("رزرو با این کد")}</PageLink>
             </article>
           ))}
-          {!codes.length && <p className="nr-note">کد تخفیف فعالی نیست؛ کدها را در «⚙️ مدیریت ← کدهای تخفیف» بسازید.</p>}
+          {!codes.length && <p className="nr-note">{L("کد تخفیف فعالی نیست؛ کدها را در «⚙️ مدیریت ← کدهای تخفیف» بسازید.")}</p>}
         </div>
       </section>
       {strip.length > 0 && (
@@ -1172,20 +1165,20 @@ function About(view: View) {
   const reviews = (site?.testimonials ?? []).filter((t) => !t.hidden);
   return (
     <>
-      <PageTop view={view} title="درباره‌ی ما" image={site?.heroImage} path="site.heroImage" />
+      <PageTop view={view} title={L("درباره‌ی ما")} image={site?.heroImage} path="site.heroImage" />
       <section className="nr-wrap nr-sec nr-center">
-        <Opt value={site?.styleTitle} editing={editing} edit={ed("site.styleTitle", "text", "تیتر")}>
-          <h2 className="nr-h" {...ed("site.styleTitle", "text", "تیتر")}>
+        <Opt value={site?.styleTitle} editing={editing} edit={ed("site.styleTitle", "text", L("تیتر"))}>
+          <h2 className="nr-h" {...ed("site.styleTitle", "text", L("تیتر"))}>
             {site?.styleTitle}
           </h2>
         </Opt>
-        <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", "متن")}>
-          <div className="nr-lead" {...ed("site.styleText", "multiline", "متن")}>
+        <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", L("متن"))}>
+          <div className="nr-lead" {...ed("site.styleText", "multiline", L("متن"))}>
             <Para text={site?.styleText} />
           </div>
         </Opt>
       </section>
-      <section className="nr-wrap nr-about-pic" {...ed("site.aboutImage", "image", "عکس")}>
+      <section className="nr-wrap nr-about-pic" {...ed("site.aboutImage", "image", L("عکس"))}>
         {safeUrl(site?.aboutImage) && <img src={safeUrl(site?.aboutImage)} alt="" loading="lazy" />}
       </section>
       {features.length > 0 && (
@@ -1196,9 +1189,9 @@ function About(view: View) {
               return (
                 <div key={f.id}>
                   <Svg name={FEATURE_ICONS[k % FEATURE_ICONS.length]!} className="nr-feat-ico" />
-                  <h3 {...ed(`${a}.label`, "text", "عنوان")}>{f.label}</h3>
-                  <Opt value={f.text} editing={editing} edit={ed(`${a}.text`, "text", "توضیح")}>
-                    <p {...ed(`${a}.text`, "text", "توضیح")}>{f.text}</p>
+                  <h3 {...ed(`${a}.label`, "text", L("عنوان"))}>{f.label}</h3>
+                  <Opt value={f.text} editing={editing} edit={ed(`${a}.text`, "text", L("توضیح"))}>
+                    <p {...ed(`${a}.text`, "text", L("توضیح"))}>{f.text}</p>
                   </Opt>
                 </div>
               );
@@ -1208,7 +1201,7 @@ function About(view: View) {
       )}
       {near.length > 0 && (
         <section className="nr-wrap nr-sec nr-center">
-          <h2 className="nr-h">جاهای دیدنی اطراف</h2>
+          <h2 className="nr-h">{L("جاهای دیدنی اطراف")}</h2>
           <div className="nr-near">
             {near.map((g) => {
               const a = item("site.gallery", g.id);
@@ -1218,9 +1211,9 @@ function About(view: View) {
                     <img src={safeUrl(g.image)} alt={g.title} loading="lazy" />
                   </ZoomOpen>
                   <div className="nr-near-box">
-                    <h3 {...ed(`${a}.title`, "text", "عنوان")}>{g.title}</h3>
-                    <Opt value={g.description} editing={editing} edit={ed(`${a}.description`, "multiline", "توضیح")}>
-                      <p {...ed(`${a}.description`, "multiline", "توضیح")}>{g.description}</p>
+                    <h3 {...ed(`${a}.title`, "text", L("عنوان"))}>{g.title}</h3>
+                    <Opt value={g.description} editing={editing} edit={ed(`${a}.description`, "multiline", L("توضیح"))}>
+                      <p {...ed(`${a}.description`, "multiline", L("توضیح"))}>{g.description}</p>
                     </Opt>
                   </div>
                 </article>
@@ -1236,9 +1229,9 @@ function About(view: View) {
             const a = item("site.testimonials", r.id);
             return (
               <blockquote key={r.id}>
-                <h2 {...ed(`${a}.role`, "text", "عنوان کوتاه")}>«{r.role || "جای جادویی"}»</h2>
-                <p {...ed(`${a}.text`, "multiline", "متن")}>{r.text}</p>
-                <cite {...ed(`${a}.name`, "text", "نام")}>{r.name}</cite>
+                <h2 {...ed(`${a}.role`, "text", L("عنوان کوتاه"))}>«{r.role || L("جای جادویی")}»</h2>
+                <p {...ed(`${a}.text`, "multiline", L("متن"))}>{r.text}</p>
+                <cite {...ed(`${a}.name`, "text", L("نام"))}>{r.name}</cite>
               </blockquote>
             );
           })}
@@ -1257,7 +1250,7 @@ function BlogSide({ view }: { view: View }) {
   return (
     <aside className="nr-aside nr-blog-side">
       <div className="nr-side-part">
-        <h3>پرخواننده‌ها</h3>
+        <h3>{L("پرخواننده‌ها")}</h3>
         {posts.slice(0, 3).map((p) => (
           <PageLink key={p.id} to={`/blog/${p.id}`} link={link} className="nr-mini">
             <span>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
@@ -1267,12 +1260,12 @@ function BlogSide({ view }: { view: View }) {
         ))}
       </div>
       <div className="nr-side-part">
-        <h3>درباره‌ی ما</h3>
+        <h3>{L("درباره‌ی ما")}</h3>
         <p>{ctx.data.basics.summary}</p>
       </div>
       {cats.length > 0 && (
         <div className="nr-side-part">
-          <h3>دسته‌ها</h3>
+          <h3>{L("دسته‌ها")}</h3>
           {cats.map((c) => (
             <span key={c} className="nr-cat">
               {c}
@@ -1292,7 +1285,7 @@ function Blog(view: View) {
     <>
       <section className="nr-blog-top">
         <span aria-hidden="true">{ctx.data.basics.jobTitle || ctx.data.basics.fullName}</span>
-        <h1>بلاگ</h1>
+        <h1>{L("بلاگ")}</h1>
       </section>
       <section className="nr-wrap nr-side-layout">
         <div className="nr-posts">
@@ -1311,17 +1304,17 @@ function Blog(view: View) {
                 </small>
                 <h2>
                   <PageLink to={`/blog/${p.id}`} link={link}>
-                    <span {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</span>
+                    <span {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</span>
                   </PageLink>
                 </h2>
                 <p>{p.excerpt || p.text.slice(0, 220)}</p>
                 <PageLink to={`/blog/${p.id}`} link={link}>
-                  <More label="ادامه" />
+                  <More label={L("ادامه")} />
                 </PageLink>
               </article>
             );
           })}
-          {!posts.length && <p className="nr-note">هنوز مطلبی نوشته نشده است.</p>}
+          {!posts.length && <p className="nr-note">{L("هنوز مطلبی نوشته نشده است.")}</p>}
         </div>
         <BlogSide view={view} />
       </section>
@@ -1340,22 +1333,22 @@ function Post(view: View & { id: string }) {
     <>
       <section className="nr-blog-top">
         <span aria-hidden="true">{view.ctx.data.basics.fullName}</span>
-        <h1 {...ed(`${at}.title`, "text", "عنوان")}>{p.title}</h1>
+        <h1 {...ed(`${at}.title`, "text", L("عنوان"))}>{p.title}</h1>
       </section>
       <section className="nr-wrap nr-side-layout">
         <article className="nr-article">
-          {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" className="nr-article-pic" {...ed(`${at}.image`, "image", "عکس")} />}
+          {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" className="nr-article-pic" {...ed(`${at}.image`, "image", L("عکس"))} />}
           <small className="nr-post-meta">
             {p.date && faDate(p.date)}
             {p.author && ` · ${p.author}`}
             {p.category && ` · ${p.category}`}
           </small>
-          <div className="nr-text nr-article-text" {...ed(`${at}.text`, "multiline", "متن")}>
+          <div className="nr-text nr-article-text" {...ed(`${at}.text`, "multiline", L("متن"))}>
             <Para text={p.text} />
           </div>
           {related.length > 0 && (
             <div className="nr-related">
-              <h2>مطالب مرتبط</h2>
+              <h2>{L("مطالب مرتبط")}</h2>
               <div>
                 {related.map((r) => (
                   <PageLink key={r.id} to={`/blog/${r.id}`} link={link} className="nr-rel">
@@ -1382,23 +1375,23 @@ function Contact(view: View) {
   const map = mapEmbed(safeUrl(site?.mapUrl));
   return (
     <>
-      <PageTop view={view} title="تماس با ما" image={shop.trendImage} path="site.shop.trendImage" />
+      <PageTop view={view} title={L("تماس با ما")} image={shop.trendImage} path="site.shop.trendImage" />
       <section className="nr-wrap nr-sec nr-contact">
         <div className="nr-contact-info">
-          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر")}>
-            <h2 className="nr-h" {...ed("site.contactTitle", "text", "تیتر")}>
+          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر"))}>
+            <h2 className="nr-h" {...ed("site.contactTitle", "text", L("تیتر"))}>
               {site?.contactTitle}
             </h2>
           </Opt>
-          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن")}>
-            <p className="nr-muted" {...ed("site.contactText", "multiline", "متن")}>
+          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن"))}>
+            <p className="nr-muted" {...ed("site.contactText", "multiline", L("متن"))}>
               {site?.contactText}
             </p>
           </Opt>
           {b.email && (
             <p className="nr-contact-line">
               <Svg name="mail" />
-              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", "ایمیل")}>
+              <a href={`mailto:${b.email}`} {...ed("basics.email", "text", L("ایمیل"))}>
                 <bdi dir="ltr">{b.email}</bdi>
               </a>
             </p>
@@ -1406,48 +1399,47 @@ function Contact(view: View) {
           {b.phone && (
             <p className="nr-contact-line">
               <Svg name="phone" />
-              <a href={telHref(b.phone)} {...ed("basics.phone", "text", "تلفن")}>
+              <a href={telHref(b.phone)} {...ed("basics.phone", "text", L("تلفن"))}>
                 <bdi dir="ltr">{faDigits(b.phone)}</bdi>
               </a>
             </p>
           )}
-          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
             <p className="nr-contact-line">
               <Svg name="pin" />
-              <span {...ed("site.address", "text", "نشانی")}>{site?.address}</span>
+              <span {...ed("site.address", "text", L("نشانی"))}>{site?.address}</span>
             </p>
           </Opt>
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", "ساعت پاسخ‌گویی")}>
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "text", L("ساعت پاسخ‌گویی"))}>
             <p className="nr-contact-line">
               <Svg name="clock" />
-              <span {...ed("site.contactNote", "text", "ساعت پاسخ‌گویی")}>{site?.contactNote}</span>
+              <span {...ed("site.contactNote", "text", L("ساعت پاسخ‌گویی"))}>{site?.contactNote}</span>
             </p>
           </Opt>
           {map && (
             <div className="nr-map-frame">
-              <iframe src={map} title="نقشه" loading="lazy" referrerPolicy="no-referrer" />
+              <iframe src={map} title={L("نقشه")} loading="lazy" referrerPolicy="no-referrer" />
             </div>
           )}
         </div>
         <form method="post" action={view.link("/_form")} className="nr-form nr-contact-form">
           <FormMeta kind="contact" back="/contact" />
-          <h2 className="nr-h">چطور کمکتان کنیم؟</h2>
-          <p className="nr-muted">پیامتان را بنویسید؛ در ساعت کاری همان روز پاسخ می‌دهیم.</p>
+          <h2 className="nr-h">{L("چطور کمکتان کنیم؟")}</h2>
+          <p className="nr-muted">{L("پیامتان را بنویسید؛ در ساعت کاری همان روز پاسخ می‌دهیم.")}</p>
           <label>
-            <span>نام</span>
+            <span>{L("نام")}</span>
             <input name="name" autoComplete="name" />
           </label>
           <label>
-            <span>ایمیل یا موبایل</span>
+            <span>{L("ایمیل یا موبایل")}</span>
             <input name="bcc" dir="auto" />
           </label>
           <label>
-            <span>پیام شما *</span>
+            <span>{L("پیام شما *")}</span>
             <textarea name="body" rows={5} required />
           </label>
           <button type="submit" className="nr-btn">
-            ارسال پیام
-          </button>
+            {L("ارسال پیام")}</button>
         </form>
       </section>
       <Newsletter view={view} />
@@ -1460,7 +1452,7 @@ function Contact(view: View) {
 function Account(view: View) {
   return (
     <>
-      <PageTop view={view} title={view.visitor.customer ? "رزروهای من" : "ورود یا ثبت‌نام"} />
+      <PageTop view={view} title={view.visitor.customer ? L("رزروهای من") : L("ورود یا ثبت‌نام")} />
       <section className="nr-wrap nr-sec nr-visitor">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} bookings="only" />
       </section>
@@ -1471,7 +1463,7 @@ function Account(view: View) {
 function Track(view: View) {
   return (
     <>
-      <PageTop view={view} title="پیگیری رزرو" />
+      <PageTop view={view} title={L("پیگیری رزرو")} />
       <section className="nr-wrap nr-sec nr-visitor">
         <TrackBooking link={view.link} visitor={view.visitor} />
       </section>
@@ -1482,6 +1474,7 @@ function Track(view: View) {
 /* ───────────── Example content (in RTL) ───────────── */
 
 export function narenjSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(narenjSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`nr-${n}`);
   const soon = (days: number) => new Date(Date.now() + days * 86400000).toISOString();

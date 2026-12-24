@@ -7,7 +7,10 @@
 // taken), blog with categories and posts, contact. Every form is saved for the owner's panel; the
 // server checks again that a booked time is still free. No scripts: the slider uses radios.
 
-import { L } from "../i18n";
+import { L, Lf, templateLocale, useTemplateLang } from "../i18n";
+import { THERAPY_EN } from "./therapy.en";
+import { therapySampleEn } from "./therapy.sample-en";
+import { toDollars } from "../usd";
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, freeAt, openDays, slotsOf, todayTehran, addDay, defaultSchedule, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -48,6 +51,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function TherapySite(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, THERAPY_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = therapyPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), page, visitor: props.visitor ?? emptyVisitor() };
@@ -72,11 +76,12 @@ export function TherapySite(props: TemplateProps) {
 
 /* ───────────── Small pieces ───────────── */
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
-const faDate = (day: string, o: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00Z`).toLocaleDateString("fa-IR-u-ca-persian", { timeZone: "UTC", ...o });
+const isFa = () => templateLocale() === "fa";
+const fa = (n: number) => new Intl.NumberFormat(isFa() ? "fa-IR" : "en-US").format(n);
+const faDate = (day: string, o: Intl.DateTimeFormatOptions) => new Date(`${day}T12:00:00Z`).toLocaleDateString(isFa() ? "fa-IR-u-ca-persian" : "en-US", { timeZone: "UTC", ...o });
 /** solar calendar parts of a "yyyy-mm-dd" day. */
 function jalali(day: string): { y: number; m: number; d: number } {
-  const parts = new Intl.DateTimeFormat("en-u-ca-persian-nu-latn", { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(`${day}T12:00:00Z`));
+  const parts = new Intl.DateTimeFormat(isFa() ? "en-u-ca-persian-nu-latn" : "en-US", { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date(`${day}T12:00:00Z`));
   const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
   return { y: get("year"), m: get("month"), d: get("day") };
 }
@@ -85,9 +90,9 @@ function Title({ title, sub, kicker, path, subPath }: { title?: string; sub?: st
   return (
     <div className="th-title th-rise">
       {kicker && <small>{kicker}</small>}
-      <h2 {...(path ? ed(path, "text", "تیتر") : {})}>{title}</h2>
+      <h2 {...(path ? ed(path, "text", L("تیتر")) : {})}>{title}</h2>
       <i aria-hidden="true" />
-      {sub && <p {...(subPath ? ed(subPath, "text", "متن زیر تیتر") : {})}>{sub}</p>}
+      {sub && <p {...(subPath ? ed(subPath, "text", L("متن زیر تیتر")) : {})}>{sub}</p>}
     </div>
   );
 }
@@ -147,11 +152,11 @@ const FEATURE_ICONS = [
 function menuItems(view: View) {
   const data = view.ctx.data;
   return [
-    { to: "/", label: "خانه" },
-    ...(pageOn(data, "/about") ? [{ to: "/about", label: "درباره‌ی من" }] : []),
-    { to: "/booking", label: "نوبت آنلاین" },
-    ...(hasBlog(data) ? [{ to: "/blog", label: "بلاگ" }] : []),
-    { to: "/contact", label: "تماس با من" },
+    { to: "/", label: L("خانه") },
+    ...(pageOn(data, "/about") ? [{ to: "/about", label: L("درباره‌ی من") }] : []),
+    { to: "/booking", label: L("نوبت آنلاین") },
+    ...(hasBlog(data) ? [{ to: "/blog", label: L("بلاگ") }] : []),
+    { to: "/contact", label: L("تماس با من") },
   ];
 }
 const isCurrent = (view: View, to: string) => (to === "/" ? view.page === "/" : view.page.startsWith(to));
@@ -161,12 +166,12 @@ function Logo({ view, stacked }: { view: View; stacked?: boolean }) {
   const icon = safeUrl(view.ctx.data.site?.signatureImage);
   return (
     <PageLink to="/" link={view.link} className={`th-logo${stacked ? " stacked" : ""}`}>
-      <span className="th-logo-icon" {...ed("site.signatureImage", "image", "نشان")}>
+      <span className="th-logo-icon" {...ed("site.signatureImage", "image", L("نشان"))}>
         {icon && <img src={icon} alt="" />}
       </span>
       <span className="th-logo-text">
-        <b {...ed("basics.fullName", "text", "نام")}>{b.fullName}</b>
-        <small {...ed("basics.jobTitle", "text", "زیر نام")}>{b.jobTitle}</small>
+        <b {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</b>
+        <small {...ed("basics.jobTitle", "text", L("زیر نام"))}>{b.jobTitle}</small>
       </span>
     </PageLink>
   );
@@ -187,22 +192,22 @@ function Header(view: View) {
         <div className="th-wrap th-top-in">
           <Logo view={view} />
           <div className="th-top-info">
-            <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
+            <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
               <span className="th-top-item">
                 <Svg name="home" />
-                <span {...ed("site.address", "text", "نشانی")}>{site?.address}</span>
+                <span {...ed("site.address", "text", L("نشانی"))}>{site?.address}</span>
               </span>
             </Opt>
-            <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", "ساعات کاری")}>
+            <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", L("ساعات کاری"))}>
               <span className="th-top-item">
                 <Svg name="clock" />
-                <span className="th-lines" {...ed("site.contactNote", "multiline", "ساعات کاری")}>
+                <span className="th-lines" {...ed("site.contactNote", "multiline", L("ساعات کاری"))}>
                   {site?.contactNote}
                 </span>
               </span>
             </Opt>
             {b.phone && (
-              <a className="th-pill" href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+              <a className="th-pill" href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                 <Svg name="phone" /> {b.phone}
               </a>
             )}
@@ -212,7 +217,7 @@ function Header(view: View) {
       <div className="th-bar">
         <div className="th-wrap th-bar-in">
           <details className="th-burger">
-            <summary aria-label="منو">
+            <summary aria-label={L("منو")}>
               <span />
             </summary>
             <nav className="th-drawer">{nav}</nav>
@@ -221,18 +226,18 @@ function Header(view: View) {
           <div className="th-tools">
           {hasBlog(ctx.data) && (
             <details className="th-search">
-              <summary aria-label="جستجو">
+              <summary aria-label={L("جستجو")}>
                 <Svg name="search" />
               </summary>
               <form method="get" action={link("/blog")}>
-                <input name="q" placeholder="جستجو در مطالب…" aria-label="جستجو در مطالب" />
-                <button type="submit" aria-label="جستجو">
+                <input name="q" placeholder={L("جستجو در مطالب…")} aria-label={L("جستجو در مطالب")} />
+                <button type="submit" aria-label={L("جستجو")}>
                   <Svg name="search" />
                 </button>
               </form>
             </details>
           )}
-            <PageLink to="/account" link={link} className="th-acc" current={view.page === "/account"} label={view.visitor.customer ? "نوبت‌های من" : "ورود و نوبت‌های من"}>
+            <PageLink to="/account" link={link} className="th-acc" current={view.page === "/account"} label={view.visitor.customer ? L("نوبت‌های من") : L("ورود و نوبت‌های من")}>
               <Svg name="user" />
             </PageLink>
           </div>
@@ -251,15 +256,15 @@ function Footer(view: View) {
       <div className="th-wrap th-foot-in">
         <Logo view={view} stacked />
         <div className="th-foot-info">
-          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", "نشانی")}>
-            <p className="th-lines" {...ed("site.address", "text", "نشانی")}>
+          <Opt value={site?.address} editing={editing} edit={ed("site.address", "text", L("نشانی"))}>
+            <p className="th-lines" {...ed("site.address", "text", L("نشانی"))}>
               {site?.address}
             </p>
           </Opt>
           <p>
             {b.phone && (
               <>
-                تلفن:{" "}
+                {L("تلفن:")}{" "}
                 <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
                   {b.phone}
                 </a>
@@ -268,7 +273,7 @@ function Footer(view: View) {
             )}
             {b.email && (
               <>
-                ایمیل:{" "}
+                {L("ایمیل:")}{" "}
                 <a href={`mailto:${b.email}`} dir="ltr">
                   {b.email}
                 </a>
@@ -279,8 +284,7 @@ function Footer(view: View) {
         <Socials ctx={ctx} editing={editing} className="th-foot-socials" />
       </div>
       <div className="th-foot-end">
-        © {fa(new Date().getFullYear())} {b.fullName}. همه‌ی حقوق محفوظ است.
-      </div>
+        © {fa(new Date().getFullYear())} {b.fullName}{L(". همه‌ی حقوق محفوظ است.")}</div>
     </footer>
   );
 }
@@ -290,15 +294,14 @@ function PageTop({ view, title, trail }: { view: View; title: string; trail?: { 
   const url = safeUrl(view.shop.discoverImage);
   return (
     <section className="th-ptop">
-      <span className="th-ptop-pic" {...ed("site.shop.discoverImage", "image", "عکس نوار بالای صفحه‌ها")}>
+      <span className="th-ptop-pic" {...ed("site.shop.discoverImage", "image", L("عکس نوار بالای صفحه‌ها"))}>
         {url && <img src={url} alt="" />}
       </span>
       <div className="th-wrap th-ptop-in">
         <h1>{title}</h1>
         <nav className="th-crumbs">
           <PageLink to="/" link={view.link}>
-            خانه
-          </PageLink>
+            {L("خانه")}</PageLink>
           {(trail ?? [{ label: title }]).map((t, k) => (
             <span key={k}>
               {" / "}
@@ -328,21 +331,20 @@ function Hero({ view }: { view: View }) {
   return (
     <section className="th-hero">
       {n > 1 && <style dangerouslySetInnerHTML={{ __html: rules }} />}
-      {n > 1 && slides.map((_, k) => <input key={k} type="radio" name={id} id={`${id}-${k}`} defaultChecked={k === 0} className="th-radio" aria-label={`اسلاید ${fa(k + 1)}`} />)}
+      {n > 1 && slides.map((_, k) => <input key={k} type="radio" name={id} id={`${id}-${k}`} defaultChecked={k === 0} className="th-radio" aria-label={Lf("اسلاید {0}", fa(k + 1))} />)}
       <div className={`th-slides${n > 1 ? " many" : ""}`}>
         {slides.map((s) => {
           const at = item("site.shop.slides", s.id);
           return (
             <div key={s.id} className="th-slide">
-              <span className="th-slide-pic" {...ed(`${at}.image`, "image", "عکس اسلاید")}>
+              <span className="th-slide-pic" {...ed(`${at}.image`, "image", L("عکس اسلاید"))}>
                 <img src={safeUrl(s.image)} alt="" />
               </span>
               <div className="th-slide-text">
-                {s.text && <p {...ed(`${at}.text`, "text", "خط بالای تیتر")}>{s.text}</p>}
-                {s.title && <h1 {...ed(`${at}.title`, "text", "تیتر")}>{s.title}</h1>}
+                {s.text && <p {...ed(`${at}.text`, "text", L("خط بالای تیتر"))}>{s.text}</p>}
+                {s.title && <h1 {...ed(`${at}.title`, "text", L("تیتر"))}>{s.title}</h1>}
                 <PageLink to="/booking" link={view.link} className="th-btn">
-                  دریافت نوبت
-                </PageLink>
+                  {L("دریافت نوبت")}</PageLink>
               </div>
             </div>
           );
@@ -352,10 +354,10 @@ function Hero({ view }: { view: View }) {
         <div className="th-slide-nav">
           {slides.map((_, k) => (
             <span key={k} className={`th-nav-${k}`}>
-              <label htmlFor={`${id}-${(k - 1 + n) % n}`} className="th-arrow prev" aria-label="قبلی">
+              <label htmlFor={`${id}-${(k - 1 + n) % n}`} className="th-arrow prev" aria-label={L("قبلی")}>
                 <Svg name="prev" />
               </label>
-              <label htmlFor={`${id}-${(k + 1) % n}`} className="th-arrow next" aria-label="بعدی">
+              <label htmlFor={`${id}-${(k + 1) % n}`} className="th-arrow next" aria-label={L("بعدی")}>
                 <Svg name="next" />
               </label>
             </span>
@@ -371,14 +373,14 @@ function Education({ view }: { view: View }) {
   if (!list.length) return null;
   return (
     <section className="th-sec th-wrap">
-      <Title title="تحصیلات من" sub="برای آشنایی بیشتر با سابقه‌ی تحصیلی و دوره‌هایی که گذرانده‌ام" />
+      <Title title={L("تحصیلات من")} sub={L("برای آشنایی بیشتر با سابقه‌ی تحصیلی و دوره‌هایی که گذرانده‌ام")} />
       <table className="th-table th-rise">
         <thead>
           <tr>
             <th>#</th>
-            <th>دانشگاه</th>
-            <th>رشته</th>
-            <th>مقطع</th>
+            <th>{L("دانشگاه")}</th>
+            <th>{L("رشته")}</th>
+            <th>{L("مقطع")}</th>
             <th />
           </tr>
         </thead>
@@ -387,11 +389,11 @@ function Education({ view }: { view: View }) {
             const at = item("education", e.id);
             return (
               <tr key={e.id}>
-                <td>{fa(k + 1).padStart(2, "۰")}</td>
-                <td {...ed(`${at}.institution`, "text", "دانشگاه")}>{e.institution}</td>
-                <td {...ed(`${at}.field`, "text", "رشته")}>{e.field}</td>
-                <td {...ed(`${at}.degree`, "text", "مقطع")}>{e.degree}</td>
-                <td className="th-year">{e.period?.end || e.period?.start ? jalali(`${(e.period.end || e.period.start).slice(0, 7)}-15`).y.toLocaleString("fa-IR", { useGrouping: false }) : ""}</td>
+                <td>{fa(k + 1).padStart(2, L("۰"))}</td>
+                <td {...ed(`${at}.institution`, "text", L("دانشگاه"))}>{e.institution}</td>
+                <td {...ed(`${at}.field`, "text", L("رشته"))}>{e.field}</td>
+                <td {...ed(`${at}.degree`, "text", L("مقطع"))}>{e.degree}</td>
+                <td className="th-year">{e.period?.end || e.period?.start ? jalali(`${(e.period.end || e.period.start).slice(0, 7)}-15`).y.toLocaleString(isFa() ? "fa-IR" : "en-US", { useGrouping: false }) : ""}</td>
               </tr>
             );
           })}
@@ -406,7 +408,7 @@ function Prices({ view }: { view: View }) {
   if (!plans.length) return null;
   return (
     <section className="th-sec th-wrap">
-      <Title kicker="تعرفه‌ی جلسات" title="تعرفه‌ها" />
+      <Title kicker={L("تعرفه‌ی جلسات")} title={L("تعرفه‌ها")} />
       <div className="th-prices">
         {plans.map((p) => {
           const at = item("site.shop.products", p.id);
@@ -414,10 +416,10 @@ function Prices({ view }: { view: View }) {
           return (
             <article key={p.id} className="th-price th-rise" data-product={p.id}>
               {p.badge && <em className="th-ribbon">{p.badge}</em>}
-              <h3 {...ed(`${at}.name`, "text", "نام")}>{p.name}</h3>
+              <h3 {...ed(`${at}.name`, "text", L("نام"))}>{p.name}</h3>
               <b>
-                {fa(Math.round((p.salePrice ?? p.price) / 1000))}
-                <small>هزار تومان</small>
+                {isFa() ? fa(Math.round((p.salePrice ?? p.price) / 1000)) : `$${fa(p.salePrice ?? p.price)}`}
+                {isFa() && <small>هزار تومان</small>}
               </b>
               <ul>
                 {lines.map((x, k) => (
@@ -427,8 +429,7 @@ function Prices({ view }: { view: View }) {
                 ))}
               </ul>
               <a href={`${view.link("/booking")}?plan=${encodeURIComponent(p.id)}`} className="th-btn blue">
-                دریافت نوبت
-              </a>
+                {L("دریافت نوبت")}</a>
             </article>
           );
         })}
@@ -465,7 +466,7 @@ function Home(view: View) {
                     <article key={f.id} className="th-feat th-rise">
                       <span className="th-feat-ico">
                         {icon ? (
-                          <img src={icon} alt="" {...ed(`${at}.image`, "image", "آیکون")} />
+                          <img src={icon} alt="" {...ed(`${at}.image`, "image", L("آیکون"))} />
                         ) : (
                           <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d={FEATURE_ICONS[(s * 2 + k) % 4]} />
@@ -473,15 +474,15 @@ function Home(view: View) {
                         )}
                       </span>
                       <div>
-                        <h3 {...ed(`${at}.title`, "text", "عنوان")}>{f.title}</h3>
-                        {f.text && <p {...ed(`${at}.text`, "text", "متن")}>{f.text}</p>}
+                        <h3 {...ed(`${at}.title`, "text", L("عنوان"))}>{f.title}</h3>
+                        {f.text && <p {...ed(`${at}.text`, "text", L("متن"))}>{f.text}</p>}
                       </div>
                     </article>
                   );
                 })}
               </div>
             ))}
-            <span className="th-book th-rise" {...ed("site.shop.newImage", "image", "عکس کتاب")}>
+            <span className="th-book th-rise" {...ed("site.shop.newImage", "image", L("عکس کتاب"))}>
               {book && <img src={book} alt="" loading="lazy" />}
             </span>
           </div>
@@ -490,25 +491,22 @@ function Home(view: View) {
 
       {on("cta") && (
         <section className="th-cta">
-          <span className="th-cta-pic" {...ed("site.accentImage", "image", "عکس نوار نوبت")}>
+          <span className="th-cta-pic" {...ed("site.accentImage", "image", L("عکس نوار نوبت"))}>
             {cta && <img src={cta} alt="" loading="lazy" />}
           </span>
           <div className="th-cta-text th-rise">
-            <h2 {...ed("site.contactTitle", "text", "تیتر")}>{site?.contactTitle}</h2>
+            <h2 {...ed("site.contactTitle", "text", L("تیتر"))}>{site?.contactTitle}</h2>
             <p>
-              با شماره‌ی{" "}
+              {L("با شماره‌ی")}{" "}
               <a href={`tel:${(data.basics.phone ?? "").replace(/[^\d+]/g, "")}`} dir="ltr">
                 {data.basics.phone}
               </a>{" "}
-              تماس بگیرید یا فرم نوبت آنلاین را پر کنید؛ با شما تماس می‌گیریم.
-            </p>
+              {L("تماس بگیرید یا فرم نوبت آنلاین را پر کنید؛ با شما تماس می‌گیریم.")}</p>
             <div className="th-btns">
               <PageLink to="/contact" link={link} className="th-btn blue">
-                پرسیدن سؤال
-              </PageLink>
+                {L("پرسیدن سؤال")}</PageLink>
               <PageLink to="/booking" link={link} className="th-btn dark">
-                دریافت نوبت
-              </PageLink>
+                {L("دریافت نوبت")}</PageLink>
             </div>
           </div>
         </section>
@@ -519,7 +517,7 @@ function Home(view: View) {
       {on("events") && (events.length > 0 || editing) && (
         <section className="th-sec th-cream">
           <div className="th-wrap">
-            <Title kicker="برای رویداد بعدی آماده باشید" title="رویدادهای پیش رو" />
+            <Title kicker={L("برای رویداد بعدی آماده باشید")} title={L("رویدادهای پیش رو")} />
             <div className="th-events">
               {events.map((e) => {
                 const href = safeUrl(e.link);
@@ -527,12 +525,12 @@ function Home(view: View) {
                   <>
                     <span className="th-ev-pic">
                       {safeUrl(e.image) && <img src={safeUrl(e.image)} alt="" loading="lazy" />}
-                      {e.price !== undefined && <b className="th-ev-price">{e.price ? `${fa(Math.round(e.price / 1000))} هزار` : "رایگان"}</b>}
+                      {e.price !== undefined && <b className="th-ev-price">{e.price ? Lf("{0} هزار", fa(Math.round(e.price / 1000))) : L("رایگان")}</b>}
                     </span>
                     <span className="th-ev-text">
                       <small>
                         <Svg name="cal" /> {faDate(e.start, { day: "numeric", month: "long", year: "numeric" })}
-                        {e.end && e.end !== e.start ? ` تا ${faDate(e.end, { day: "numeric", month: "long", year: "numeric" })}` : ""}
+                        {e.end && e.end !== e.start ? Lf(" تا {0}", faDate(e.end, { day: "numeric", month: "long", year: "numeric" })) : ""}
                       </small>
                       <b>{e.title}</b>
                     </span>
@@ -548,7 +546,7 @@ function Home(view: View) {
                   </article>
                 );
               })}
-              {editing && events.length === 0 && <p className="th-muted">رویدادها را در پنل مدیریت، بخش «رویدادها» اضافه کنید؛ رویدادهای گذشته خودشان پنهان می‌شوند.</p>}
+              {editing && events.length === 0 && <p className="th-muted">{L("رویدادها را در پنل مدیریت، بخش «رویدادها» اضافه کنید؛ رویدادهای گذشته خودشان پنهان می‌شوند.")}</p>}
             </div>
           </div>
         </section>
@@ -558,24 +556,22 @@ function Home(view: View) {
 
       {on("band") && (
         <section className="th-band">
-          <span className="th-band-pic" {...ed("site.shop.lookImage", "image", "عکس پشت نوار")}>
+          <span className="th-band-pic" {...ed("site.shop.lookImage", "image", L("عکس پشت نوار"))}>
             {band && <img src={band} alt="" loading="lazy" />}
           </span>
           <div className="th-wrap th-band-in">
             <div>
-              <h2 {...ed("site.shop.promoTitle", "text", "تیتر")}>{shop.promoTitle}</h2>
-              <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "text", "متن")}>
-                <p {...ed("site.shop.promoText", "text", "متن")}>{shop.promoText}</p>
+              <h2 {...ed("site.shop.promoTitle", "text", L("تیتر"))}>{shop.promoTitle}</h2>
+              <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "text", L("متن"))}>
+                <p {...ed("site.shop.promoText", "text", L("متن"))}>{shop.promoText}</p>
               </Opt>
             </div>
             <div className="th-btns">
               <PageLink to="/contact" link={link} className="th-btn">
-                درخواست کتاب رایگان
-              </PageLink>
+                {L("درخواست کتاب رایگان")}</PageLink>
               {pageOn(data, "/about") && (
                 <PageLink to="/about" link={link} className="th-btn white">
-                  درباره‌ی من
-                </PageLink>
+                  {L("درباره‌ی من")}</PageLink>
               )}
             </div>
           </div>
@@ -594,18 +590,18 @@ function About(view: View) {
   const helps = shop.categories.filter((c) => safeUrl(c.image)).slice(0, 4);
   return (
     <>
-      <PageTop view={view} title="درباره‌ی من" />
+      <PageTop view={view} title={L("درباره‌ی من")} />
       {helps.length > 0 && (
         <section className="th-sec th-wrap">
-          <Title title="چطور می‌توانم کمکتان کنم" sub="هدفم ساختن فضایی امن و آرام است تا با هم به هدف‌هایتان برسیم." />
+          <Title title={L("چطور می‌توانم کمکتان کنم")} sub={L("هدفم ساختن فضایی امن و آرام است تا با هم به هدف‌هایتان برسیم.")} />
           <div className="th-helps">
             {helps.map((c) => {
               const at = item("site.shop.categories", c.id);
               return (
                 <article key={c.id} className="th-help th-rise">
-                  <Pic src={c.image} path={`${at}.image`} label="عکس" className="th-help-pic" />
+                  <Pic src={c.image} path={`${at}.image`} label={L("عکس")} className="th-help-pic" />
                   <h3>{c.name}</h3>
-                  {c.text && <p {...ed(`${at}.text`, "multiline", "متن")}>{c.text}</p>}
+                  {c.text && <p {...ed(`${at}.text`, "multiline", L("متن"))}>{c.text}</p>}
                 </article>
               );
             })}
@@ -615,18 +611,18 @@ function About(view: View) {
       <section className="th-sec th-blue">
         <div className="th-wrap th-me">
           <div className="th-me-pics th-rise">
-            <Pic src={site?.aboutImage} path="site.aboutImage" label="عکس پشت" className="th-me-a" />
-            <Pic src={site?.heroImage} path="site.heroImage" label="عکس جلو" className="th-me-b" />
+            <Pic src={site?.aboutImage} path="site.aboutImage" label={L("عکس پشت")} className="th-me-a" />
+            <Pic src={site?.heroImage} path="site.heroImage" label={L("عکس جلو")} className="th-me-b" />
           </div>
           <div className="th-me-text th-rise">
-            <h2 {...ed("basics.fullName", "text", "نام")}>{data.basics.fullName}</h2>
-            <Opt value={site?.aboutCaption} editing={editing} edit={ed("site.aboutCaption", "text", "عنوان")}>
-              <p className="th-me-role" {...ed("site.aboutCaption", "text", "عنوان")}>
+            <h2 {...ed("basics.fullName", "text", L("نام"))}>{data.basics.fullName}</h2>
+            <Opt value={site?.aboutCaption} editing={editing} edit={ed("site.aboutCaption", "text", L("عنوان"))}>
+              <p className="th-me-role" {...ed("site.aboutCaption", "text", L("عنوان"))}>
                 {site?.aboutCaption}
               </p>
             </Opt>
-            <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "معرفی")}>
-              <div className="th-body" {...ed("site.aboutText", "multiline", "معرفی")}>
+            <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("معرفی"))}>
+              <div className="th-body" {...ed("site.aboutText", "multiline", L("معرفی"))}>
                 <Para text={site?.aboutText} />
               </div>
             </Opt>
@@ -640,7 +636,7 @@ function About(view: View) {
 
 /* ───────────── Online booking ───────────── */
 
-const WEEK = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+const WEEK = () => (isFa() ? ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
 
 /** A month of the solar calendar: its first day and the days, as "yyyy-mm-dd". */
 function monthOf(anyDay: string): { first: string; days: string[] } {
@@ -667,7 +663,7 @@ function Booking(view: View) {
   }
   const m = Math.min(months.length - 1, Math.max(0, Number(visitor.query.m) || 0));
   const { first, days } = monthOf(months[m]!);
-  const lead = (new Date(`${first}T12:00:00Z`).getUTCDay() + 1) % 7; // Saturday first
+  const lead = (new Date(`${first}T12:00:00Z`).getUTCDay() + (isFa() ? 1 : 0)) % 7; // Saturday first (Sunday in English)
   const picked = visitor.query.day && open.has(visitor.query.day) ? visitor.query.day : undefined;
   const times = picked ? slotsOf(s, picked).filter((t) => freeAt(s, taken, picked, t) > 0) : [];
   const plans = plansOf(shop);
@@ -681,12 +677,12 @@ function Booking(view: View) {
   const monthName = faDate(first, { month: "long", year: "numeric" });
   return (
     <>
-      <PageTop view={view} title="نوبت آنلاین" />
+      <PageTop view={view} title={L("نوبت آنلاین")} />
       <section className="th-sec th-wrap th-booking">
         <div className="th-cal th-rise">
           <div className="th-cal-head">
             {m > 0 ? (
-              <a href={href({ m: m - 1 })} className="th-cal-arrow" aria-label="ماه قبل">
+              <a href={href({ m: m - 1 })} className="th-cal-arrow" aria-label={L("ماه قبل")}>
                 <Svg name="prev" />
               </a>
             ) : (
@@ -694,7 +690,7 @@ function Booking(view: View) {
             )}
             <b>{monthName}</b>
             {m < months.length - 1 ? (
-              <a href={href({ m: m + 1 })} className="th-cal-arrow" aria-label="ماه بعد">
+              <a href={href({ m: m + 1 })} className="th-cal-arrow" aria-label={L("ماه بعد")}>
                 <Svg name="next" />
               </a>
             ) : (
@@ -702,7 +698,7 @@ function Booking(view: View) {
             )}
           </div>
           <div className="th-cal-week">
-            {WEEK.map((w) => (
+            {WEEK().map((w) => (
               <span key={w}>{w}</span>
             ))}
           </div>
@@ -716,7 +712,7 @@ function Booking(view: View) {
               return open.has(d) ? (
                 <a key={d} href={`${href({ m, day: d })}#th-times`} className={`${cls} open`} aria-label={faDate(d, { weekday: "long", day: "numeric", month: "long" })}>
                   {n}
-                  <small>نوبت خالی</small>
+                  <small>{L("نوبت خالی")}</small>
                 </a>
               ) : (
                 <span key={d} className={`${cls}${d < today ? " past" : " off"}`}>
@@ -726,17 +722,16 @@ function Booking(view: View) {
             })}
           </div>
           <p className="th-cal-legend">
-            <i className="open" /> روزهای دارای نوبت خالی <i className="off" /> تعطیل یا پر
-          </p>
+            <i className="open" /> {" "}{L("روزهای دارای نوبت خالی")}{" "}<i className="off" /> {" "}{L("تعطیل یا پر")}</p>
         </div>
 
         <div className="th-times th-rise" id="th-times">
           {!picked ? (
             <div className="th-pick-hint">
               <Svg name="cal" className="th-ico big" />
-              <h2>یک روز را انتخاب کنید</h2>
-              <p>روزهایی که نوبت خالی دارند در تقویم پررنگ‌اند. بعد از انتخاب روز، ساعت‌های خالی و فرم نوبت این‌جا نمایش داده می‌شود.</p>
-              {open.size === 0 && <p className="th-warn">در حال حاضر نوبت خالی نداریم؛ لطفاً تماس بگیرید.</p>}
+              <h2>{L("یک روز را انتخاب کنید")}</h2>
+              <p>{L("روزهایی که نوبت خالی دارند در تقویم پررنگ‌اند. بعد از انتخاب روز، ساعت‌های خالی و فرم نوبت این‌جا نمایش داده می‌شود.")}</p>
+              {open.size === 0 && <p className="th-warn">{L("در حال حاضر نوبت خالی نداریم؛ لطفاً تماس بگیرید.")}</p>}
             </div>
           ) : (
             <form method="post" action={link("/_form")} className="th-form">
@@ -744,18 +739,17 @@ function Booking(view: View) {
               <input type="hidden" name="date" value={picked} />
               <h2>{faDate(picked, { weekday: "long", day: "numeric", month: "long" })}</h2>
               <fieldset className="th-slots">
-                <legend>ساعت را انتخاب کنید</legend>
+                <legend>{L("ساعت را انتخاب کنید")}</legend>
                 {times.map((t, k) => (
                   <label key={t}>
                     <input type="radio" name="time" value={t} required defaultChecked={k === 0} />
-                    <span dir="ltr">{fa(Number(t.slice(0, 2))).padStart(2, "۰")}:{fa(Number(t.slice(3))).padStart(2, "۰")}</span>
+                    <span dir="ltr">{fa(Number(t.slice(0, 2))).padStart(2, L("۰"))}:{fa(Number(t.slice(3))).padStart(2, L("۰"))}</span>
                   </label>
                 ))}
               </fieldset>
               {plans.length > 0 && (
                 <label className="th-full">
-                  نوع جلسه
-                  <select name="service" defaultValue={plan?.name ?? plans[0]!.name}>
+                  {L("نوع جلسه")}<select name="service" defaultValue={plan?.name ?? plans[0]!.name}>
                     {plans.map((p) => (
                       <option key={p.id} value={p.name}>
                         {p.name} – {formatToman(p.salePrice ?? p.price, view.ctx.data.locale)}
@@ -765,37 +759,32 @@ function Booking(view: View) {
                 </label>
               )}
               <label>
-                نام و نام خانوادگی *
-                <input name="name" required autoComplete="name" defaultValue={visitor.customer?.name} />
+                {L("نام و نام خانوادگی *")}<input name="name" required autoComplete="name" defaultValue={visitor.customer?.name} />
               </label>
               <label>
-                شماره‌ی موبایل *
-                <input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={visitor.customer?.phone} />
+                {L("شماره‌ی موبایل *")}<input name="phone" required inputMode="tel" dir="ltr" autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={visitor.customer?.phone} />
               </label>
               <label className="th-full">
-                ایمیل (اختیاری)
-                <input name="email" type="email" dir="auto" autoComplete="email" />
+                {L("ایمیل (اختیاری)")}<input name="email" type="email" dir="auto" autoComplete="email" />
               </label>
               <label className="th-full">
-                توضیح کوتاه (اختیاری)
-                <textarea name="body" rows={3} placeholder="اگر لازم است، درباره‌ی دلیل مراجعه بنویسید." />
+                {L("توضیح کوتاه (اختیاری)")}<textarea name="body" rows={3} placeholder={L("اگر لازم است، درباره‌ی دلیل مراجعه بنویسید.")} />
               </label>
               <button type="submit" className="th-btn">
-                ثبت نوبت
-              </button>
-              <p className="th-muted">پس از ثبت، کد پیگیری نمایش داده می‌شود و برای تأیید با شما تماس می‌گیریم.</p>
+                {L("ثبت نوبت")}</button>
+              <p className="th-muted">{L("پس از ثبت، کد پیگیری نمایش داده می‌شود و برای تأیید با شما تماس می‌گیریم.")}</p>
             </form>
           )}
           <p className="th-mine">
             {visitor.customer ? (
-              <PageLink to="/account" link={link}>نوبت‌های من</PageLink>
+              <PageLink to="/account" link={link}>{L("نوبت‌های من")}</PageLink>
             ) : (
-              <PageLink to="/account" link={link}>ورود یا ثبت‌نام</PageLink>
+              <PageLink to="/account" link={link}>{L("ورود یا ثبت‌نام")}</PageLink>
             )}
             <span>·</span>
-            <PageLink to="/track" link={link}>پیگیری نوبت با کد</PageLink>
+            <PageLink to="/track" link={link}>{L("پیگیری نوبت با کد")}</PageLink>
           </p>
-          {editing && <p className="th-muted">روزها و ساعت‌های کاری، طول هر جلسه و تعطیلی‌ها را در پنل مدیریت، بخش «ساعت کاری و ظرفیت» تعیین کنید.</p>}
+          {editing && <p className="th-muted">{L("روزها و ساعت‌های کاری، طول هر جلسه و تعطیلی‌ها را در پنل مدیریت، بخش «ساعت کاری و ظرفیت» تعیین کنید.")}</p>}
         </div>
       </section>
     </>
@@ -807,13 +796,12 @@ function Booking(view: View) {
 function Account(view: View) {
   return (
     <>
-      <PageTop view={view} title={view.visitor.customer ? "نوبت‌های من" : "ورود یا ثبت‌نام"} />
+      <PageTop view={view} title={view.visitor.customer ? L("نوبت‌های من") : L("ورود یا ثبت‌نام")} />
       <section className="th-sec th-wrap th-visitor">
         <AccountPage link={view.link} page={view.page} visitor={view.visitor} bookings="only" />
         {!view.visitor.customer && (
           <p className="th-muted th-center">
-            بدون حساب هم می‌توانید نوبت بگیرید و آن را با <PageLink to="/track" link={view.link}>کد پیگیری</PageLink> دنبال کنید.
-          </p>
+            {L("بدون حساب هم می‌توانید نوبت بگیرید و آن را با")}{" "}<PageLink to="/track" link={view.link}>{L("کد پیگیری")}</PageLink> {" "}{L("دنبال کنید.")}</p>
         )}
       </section>
     </>
@@ -823,7 +811,7 @@ function Account(view: View) {
 function Track(view: View) {
   return (
     <>
-      <PageTop view={view} title="پیگیری نوبت" />
+      <PageTop view={view} title={L("پیگیری نوبت")} />
       <section className="th-sec th-wrap th-visitor">
         <TrackBooking link={view.link} visitor={view.visitor} />
       </section>
@@ -841,36 +829,35 @@ function Contact(view: View) {
   const embed = mapEmbed(map);
   return (
     <>
-      <PageTop view={view} title="تماس با من" />
+      <PageTop view={view} title={L("تماس با من")} />
       <section className="th-sec th-wrap th-infos">
         <article className="th-info th-rise">
           <Svg name="clock" className="th-ico big" />
-          <h3>ساعات کاری</h3>
-          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", "ساعات کاری")}>
-            <p className="th-lines" {...ed("site.contactNote", "multiline", "ساعات کاری")}>
+          <h3>{L("ساعات کاری")}</h3>
+          <Opt value={site?.contactNote} editing={editing} edit={ed("site.contactNote", "multiline", L("ساعات کاری"))}>
+            <p className="th-lines" {...ed("site.contactNote", "multiline", L("ساعات کاری"))}>
               {site?.contactNote}
             </p>
           </Opt>
         </article>
         <article className="th-info th-rise">
           <Svg name="pin" className="th-ico big" />
-          <h3>نشانی</h3>
-          <p className="th-lines" {...ed("site.address", "text", "نشانی")}>
+          <h3>{L("نشانی")}</h3>
+          <p className="th-lines" {...ed("site.address", "text", L("نشانی"))}>
             {site?.address}
           </p>
           {map && (
             <a href={map} {...outside(map)} className="th-link">
-              مسیریابی
-            </a>
+              {L("مسیریابی")}</a>
           )}
         </article>
         <article className="th-info th-rise">
           <Svg name="head" className="th-ico big" />
-          <h3>راه‌های تماس</h3>
+          <h3>{L("راه‌های تماس")}</h3>
           <p>
             {b.phone && (
               <>
-                تلفن:{" "}
+                {L("تلفن:")}{" "}
                 <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr">
                   {b.phone}
                 </a>
@@ -879,7 +866,7 @@ function Contact(view: View) {
             )}
             {b.email && (
               <>
-                ایمیل:{" "}
+                {L("ایمیل:")}{" "}
                 <a href={`mailto:${b.email}`} dir="ltr">
                   {b.email}
                 </a>
@@ -889,39 +876,32 @@ function Contact(view: View) {
         </article>
       </section>
       <section className="th-contact">
-        <div className="th-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-          {embed ? <iframe src={embed} title="نقشه‌ی مطب" loading="lazy" referrerPolicy="no-referrer" /> : <span>برای نمایش نقشه، لینک مکان مطب را بگذارید.</span>}
+        <div className="th-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+          {embed ? <iframe src={embed} title={L("نقشه‌ی مطب")} loading="lazy" referrerPolicy="no-referrer" /> : <span>{L("برای نمایش نقشه، لینک مکان مطب را بگذارید.")}</span>}
         </div>
         <div className="th-contact-form">
-          <h2>سؤالی دارید؟ با من در تماس باشید!</h2>
+          <h2>{L("سؤالی دارید؟ با من در تماس باشید!")}</h2>
           <p className="th-muted">
-            برای نوبت گرفتن از{" "}
+            {L("برای نوبت گرفتن از")}{" "}
             <PageLink to="/booking" link={link}>
-              نوبت آنلاین
-            </PageLink>{" "}
-            استفاده کنید؛ برای پرسش‌ها همین فرم را بفرستید.
-          </p>
+              {L("نوبت آنلاین")}</PageLink>{" "}
+            {L("استفاده کنید؛ برای پرسش‌ها همین فرم را بفرستید.")}</p>
           <form method="post" action={link("/_form")} className="th-form lines">
             <FormMeta kind="contact" back="/contact" />
             <label>
-              نام
-              <input name="name" required autoComplete="name" />
+              {L("نام")}<input name="name" required autoComplete="name" />
             </label>
             <label>
-              تلفن
-              <input name="phone" inputMode="tel" dir="ltr" autoComplete="tel" />
+              {L("تلفن")}<input name="phone" inputMode="tel" dir="ltr" autoComplete="tel" />
             </label>
             <label className="th-full">
-              ایمیل
-              <input name="email" type="email" dir="auto" autoComplete="email" />
+              {L("ایمیل")}<input name="email" type="email" dir="auto" autoComplete="email" />
             </label>
             <label className="th-full">
-              پیام
-              <textarea name="body" rows={3} required />
+              {L("پیام")}<textarea name="body" rows={3} required />
             </label>
             <button type="submit" className="th-btn">
-              ارسال پیام
-            </button>
+              {L("ارسال پیام")}</button>
           </form>
         </div>
       </section>
@@ -950,14 +930,14 @@ function BlogSide({ view, skip }: { view: View; skip?: string }) {
   return (
     <aside className="th-side">
       <form method="get" action={view.link("/blog")} className="th-side-search">
-        <input name="q" placeholder="جستجو…" aria-label="جستجو" defaultValue={view.visitor.query.q} />
-        <button type="submit" aria-label="جستجو">
+        <input name="q" placeholder={L("جستجو…")} aria-label={L("جستجو")} defaultValue={view.visitor.query.q} />
+        <button type="submit" aria-label={L("جستجو")}>
           <Svg name="search" />
         </button>
       </form>
       {cats.length > 0 && (
         <div>
-          <h4>دسته‌ها</h4>
+          <h4>{L("دسته‌ها")}</h4>
           <nav className="th-side-cats">
             {cats.map((c) => (
               <a key={c} href={`${view.link("/blog")}?cat=${encodeURIComponent(c)}`}>
@@ -968,7 +948,7 @@ function BlogSide({ view, skip }: { view: View; skip?: string }) {
         </div>
       )}
       <div>
-        <h4>تازه‌ترین مطالب</h4>
+        <h4>{L("تازه‌ترین مطالب")}</h4>
         {recent.map((p) => (
           <PageLink key={p.id} to={`/blog/${p.id}`} link={view.link} className="th-side-post">
             <span>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
@@ -999,10 +979,10 @@ function Blog(view: View) {
   };
   return (
     <>
-      <PageTop view={view} title={cat || (q ? `جستجوی «${q}»` : "بلاگ")} trail={cat || q ? [{ label: "بلاگ", to: "/blog" }, { label: cat || q }] : undefined} />
+      <PageTop view={view} title={cat || (q ? Lf("جستجوی «{0}»", q) : L("بلاگ"))} trail={cat || q ? [{ label: L("بلاگ"), to: "/blog" }, { label: cat || q }] : undefined} />
       <section className="th-sec th-wrap th-blog">
         <div className="th-posts">
-          {shown.length === 0 && <p className="th-muted">مطلبی پیدا نشد.</p>}
+          {shown.length === 0 && <p className="th-muted">{L("مطلبی پیدا نشد.")}</p>}
           {shown.map((p) => {
             const img = safeUrl(p.image);
             return (
@@ -1016,8 +996,7 @@ function Blog(view: View) {
                 <Meta p={p} />
                 <p>{excerptOf(p)}</p>
                 <PageLink to={`/blog/${p.id}`} link={link} className="th-btn small">
-                  ادامه‌ی مطلب
-                </PageLink>
+                  {L("ادامه‌ی مطلب")}</PageLink>
               </article>
             );
           })}
@@ -1067,30 +1046,26 @@ function Post(view: View & { id: string }) {
             </div>
           </div>
           <section className="th-comment">
-            <h3>نظر بگذارید</h3>
+            <h3>{L("نظر بگذارید")}</h3>
             <form method="post" action={view.link("/_form")} className="th-form lines">
               <FormMeta kind="contact" back={view.page} />
-              <input type="hidden" name="subject" value={`نظر برای مطلب «${p.title}»`} />
+              <input type="hidden" name="subject" value={Lf("نظر برای مطلب «{0}»", p.title)} />
               <label>
-                نام *
-                <input name="name" required />
+                {L("نام *")}<input name="name" required />
               </label>
               <label>
-                ایمیل
-                <input name="email" type="email" dir="auto" />
+                {L("ایمیل")}<input name="email" type="email" dir="auto" />
               </label>
               <label className="th-full">
-                نظر شما *
-                <textarea name="body" rows={4} required />
+                {L("نظر شما *")}<textarea name="body" rows={4} required />
               </label>
               <button type="submit" className="th-btn">
-                ارسال نظر
-              </button>
+                {L("ارسال نظر")}</button>
             </form>
           </section>
           {more.length > 0 && (
             <section className="th-more">
-              <h3>مطالب مرتبط</h3>
+              <h3>{L("مطالب مرتبط")}</h3>
               <div>
                 {more.map((x) => (
                   <PageLink key={x.id} to={`/blog/${x.id}`} link={view.link} className="th-more-item">
@@ -1112,6 +1087,7 @@ function Post(view: View & { id: string }) {
 /* ───────────── Example content (in RTL) ───────────── */
 
 export function therapySample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(therapySampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`cb-${n}`);
   const plan = (id: string, name: string, price: number, badge?: string): Product => ({ id, name, price, images: [], badge, description: "مشاوره‌ی فردی\nزوج‌درمانی و مشاوره‌ی ازدواج\nمشاوره‌ی نوجوان" });

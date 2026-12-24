@@ -45,6 +45,13 @@ Every template is built in the default language (RTL) **and** English; the site'
 - **Screenshots:** scroll the page before a full-page shot (sections fade in on scroll) and wait for lazy images; if every image is broken, the local API has probably stopped (restart `npm run dev:api`).
 - **CI:** the Postgres service comes from `public.ecr.aws/docker/library/postgres` because Docker Hub pulls from GitHub's machines failed for hours.
 
+- **Texts outside a component are fixed at load time.** `L()` in a module-level list (menus, tab titles, filter labels) runs once, before the language is set, so it stays in the default language. Keep the raw text in the list and call `L()` where it is shown, or make the list a function (`const WEIGHTS = () => [...]`).
+- **Every number and date follows the language:** `templateLocale() === "fa" ? "fa-IR" : "en-US"`, and the solar calendar only in the default language (English uses the Gregorian one, weeks from Sunday). Pass `templateLocale()` to `formatToman()`; prices printed as "thousand + currency unit" need a `$` form in English.
+- **Shops share texts:** a template that reuses another one's shop parts merges their dictionaries (`{ ...GOLSARA_EN, ...JUNO_EN, ...X_EN }`), and option names from shared code (such as Size) go in `shared.en.ts`.
+- **English brand names, not transliterations:** a default-language brand gets a real English name in the English sample (Golsara → Petalhouse, Narenj → Orange Grove, Shirin → Honeycrumb, Zarin → Goldwell). If the logo image is the design's placeholder, leave `avatarUrl` empty so the name shows as text.
+- **Gold-priced shops (Zarin):** prices come from the rate per gram, so the English sample is written directly in dollars and skips `toDollars()`.
+- **A quick leak check:** render every page of the English sample to static HTML and list any default-language text left (the `ENGLISH_READY` test in `apps/api/src/render/templates.test.tsx` does this; templates without their own sample use the plain resume sample).
+
 ## Ali's design rules (from his notes on finished templates)
 
 The reason behind each, so they apply to new cases too:

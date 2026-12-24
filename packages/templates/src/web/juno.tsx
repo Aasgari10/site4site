@@ -8,7 +8,10 @@
 // Published pages run without scripts: menus are <details>, the slider and tabs use radios, and
 // the gentle motion is CSS only (switched off for visitors who ask for less motion).
 
-import { L } from "../i18n";
+import { L, Lf, useTemplateLang, templateLocale } from "../i18n";
+import { JUNO_EN } from "./juno.en";
+import { junoSampleEn } from "./juno.sample-en";
+import { toDollars } from "../usd";
 import type { CSSProperties, ReactNode } from "react";
 import { emptyVisitor, formatToman, priceCart, unitPrice, type Product, type ResumeData, type Shop, type Visitor } from "@rb/schema";
 import { WebPage, webCtx, type Ctx } from "./kit";
@@ -61,6 +64,7 @@ type View = { ctx: Ctx; shop: Shop; link: (p: string) => string; editing: boolea
 
 export function JunoShop(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, JUNO_EN);
   const shop: Shop = ctx.data.site?.shop ?? { categories: [], products: [] };
   const page = junoPages(ctx.data).includes(props.page ?? "/") ? (props.page ?? "/") : "/";
   const view: View = { ctx, shop, link: props.link ?? ((p) => p), editing: Boolean(props.editing), visitor: props.visitor ?? emptyVisitor(), page };
@@ -85,7 +89,7 @@ export function JunoShop(props: TemplateProps) {
   else
     body = (
       <>
-        <Band view={view} title={page.startsWith("/support") ? "پشتیبانی" : (shop.pages ?? []).find((p) => `/page/${p.slug}` === page)?.title ?? "صفحه"} />
+        <Band view={view} title={page.startsWith("/support") ? L("پشتیبانی") : (shop.pages ?? []).find((p) => `/page/${p.slug}` === page)?.title ?? L("صفحه")} />
         <div className="jn-wrap jn-inner">
           <InfoPage data={ctx.data} page={page} link={view.link} editing={view.editing} visitor={view.visitor} />
         </div>
@@ -154,26 +158,27 @@ const Dots = () => (
   </svg>
 );
 
-const fa = (n: number) => new Intl.NumberFormat("fa-IR").format(n);
+const isFa = () => templateLocale() === "fa";
+const fa = (n: number) => new Intl.NumberFormat(isFa() ? "fa-IR" : "en-US").format(n);
 const money = (view: View, n: number) => formatToman(n, view.ctx.data.locale);
 const pic = (p: Product) => safeUrl(p.images[0]);
 const productPath = (p: Product) => `/product/${p.id}`;
 const day = (iso?: string) => {
   const d = iso ? new Date(iso) : undefined;
-  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat("fa-IR", { day: "numeric", month: "long", year: "numeric" }).format(d) : "";
+  return d && !Number.isNaN(d.getTime()) ? new Intl.DateTimeFormat(isFa() ? "fa-IR" : "en-US", { day: "numeric", month: "long", year: "numeric" }).format(d) : "";
 };
 /** Reveal-on-scroll class (CSS scroll-driven; nothing happens where that is not supported). */
 const rise = "jn-rise";
 
 /** Small line above section titles: "Juno shop". */
-const shopLine = (view: View) => `فروشگاه ${view.ctx.data.basics.fullName}`;
+const shopLine = (view: View) => Lf("فروشگاه {0}", view.ctx.data.basics.fullName);
 
 function Title({ kicker, title, path, center, light, view }: { kicker?: string; title?: string; path?: string; center?: boolean; light?: boolean; view: View }) {
   return (
     <div className={`jn-title${center ? " jn-center" : ""}${light ? " jn-light" : ""} ${rise}`}>
       {kicker && <small>{kicker}</small>}
-      <Opt value={title} editing={view.editing} edit={ed(path ?? "", "text", "تیتر")}>
-        <h2 {...(path ? ed(path, "text", "تیتر") : {})}>{title}</h2>
+      <Opt value={title} editing={view.editing} edit={ed(path ?? "", "text", L("تیتر"))}>
+        <h2 {...(path ? ed(path, "text", L("تیتر")) : {})}>{title}</h2>
       </Opt>
     </div>
   );
@@ -199,9 +204,9 @@ function ProductCard({ view, p, i = 0 }: { view: View; p: Product; i?: number; m
         <PageLink to={productPath(p)} link={view.link}>
           <span className="jn-img">{img ? <img src={img} alt={p.name} loading="lazy" /> : <b>{p.name.charAt(0)}</b>}</span>
         </PageLink>
-        {soldOut ? <span className="jn-badge dark">ناموجود</span> : onSale(p) ? <span className="jn-badge">{fa(percentOff(p))}٪-</span> : p.badge ? <span className="jn-badge green">{p.badge}</span> : null}
+        {soldOut ? <span className="jn-badge dark">{L("ناموجود")}</span> : onSale(p) ? <span className="jn-badge">{fa(percentOff(p))}{L("٪-")}</span> : p.badge ? <span className="jn-badge green">{p.badge}</span> : null}
         <div className="jn-card-acts">
-          <Act view={view} op="wish" id={p.id} className={`jn-round${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+          <Act view={view} op="wish" id={p.id} className={`jn-round${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
             <Svg name="heart" />
           </Act>
           {!soldOut &&
@@ -210,7 +215,7 @@ function ProductCard({ view, p, i = 0 }: { view: View; p: Product; i?: number; m
                 <Svg name="cart" />
               </PageLink>
             ) : (
-              <Act view={view} op="add" id={p.id} className="jn-round blue" label="افزودن به سبد خرید">
+              <Act view={view} op="add" id={p.id} className="jn-round blue" label={L("افزودن به سبد خرید")}>
                 <Svg name="cart" />
               </Act>
             ))}
@@ -234,19 +239,19 @@ function Band(_: { view: View; title: string }) {
 function menu(view: View) {
   const data = view.ctx.data;
   const pages = [
-    { to: "/about", label: "درباره‌ی ما" },
-    { to: "/services", label: "خدمات ما" },
-    { to: "/team", label: "تیم ما" },
-    ...(answered(view.shop).length ? [{ to: "/faq", label: "سؤالات متداول" }] : []),
+    { to: "/about", label: L("درباره‌ی ما") },
+    { to: "/services", label: L("خدمات ما") },
+    { to: "/team", label: L("تیم ما") },
+    ...(answered(view.shop).length ? [{ to: "/faq", label: L("سؤالات متداول") }] : []),
   ].filter((m) => pageOn(data, m.to));
   return {
     pages,
     items: [
-      { to: "/", label: "خانه" },
-      ...(pages.length ? [{ to: pages[0]!.to, label: "صفحه‌ها", sub: pages }] : []),
-      { to: "/shop", label: "فروشگاه" },
-      ...(hasBlog(data) ? [{ to: "/blog", label: "بلاگ" }] : []),
-      { to: "/contact", label: "تماس با ما" },
+      { to: "/", label: L("خانه") },
+      ...(pages.length ? [{ to: pages[0]!.to, label: L("صفحه‌ها"), sub: pages }] : []),
+      { to: "/shop", label: L("فروشگاه") },
+      ...(hasBlog(data) ? [{ to: "/blog", label: L("بلاگ") }] : []),
+      { to: "/contact", label: L("تماس با ما") },
     ] as { to: string; label: string; sub?: { to: string; label: string }[] }[],
   };
 }
@@ -259,7 +264,7 @@ function Logo({ view }: { view: View }) {
   const logo = safeUrl(b.avatarUrl);
   return (
     <PageLink to="/" link={view.link} className="jn-logo">
-      {logo ? <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", "لوگو")} /> : <b {...ed("basics.fullName", "text", "نام فروشگاه")}>{b.fullName}</b>}
+      {logo ? <img src={logo} alt={b.fullName} {...ed("basics.avatarUrl", "image", L("لوگو"))} /> : <b {...ed("basics.fullName", "text", L("نام فروشگاه"))}>{b.fullName}</b>}
     </PageLink>
   );
 }
@@ -297,7 +302,7 @@ function CartIcon({ view }: { view: View }) {
     <PageLink to="/cart" link={view.link} className="jn-icon jn-cart-ico">
       <Svg name="bag" />
       <i>{fa(count)}</i>
-      <span className="sr-only">سبد خرید</span>
+      <span className="sr-only">{L("سبد خرید")}</span>
     </PageLink>
   );
 }
@@ -307,7 +312,7 @@ function Drawer({ view }: { view: View }) {
   const { items } = menu(view);
   return (
     <details className="jn-drawer">
-      <summary className="jn-icon" aria-label="منو">
+      <summary className="jn-icon" aria-label={L("منو")}>
         <Dots />
       </summary>
       <div className="jn-drawer-panel">
@@ -327,7 +332,7 @@ function Drawer({ view }: { view: View }) {
           ))}
           <PageLink to="/account" link={view.link} current={view.page === "/account"}>
             <span style={{ "--i": items.length + 3 } as CSSProperties}>
-              حساب من <Svg name="arrow" />
+              {L("حساب من")}{" "}<Svg name="arrow" />
             </span>
           </PageLink>
         </nav>
@@ -345,13 +350,12 @@ function Header(view: View) {
         <div className="jn-wrap jn-head-top">
           <PageLink to="/search" link={link} className="jn-icon jn-hide-sm">
             <Svg name="search" />
-            <span className="sr-only">جستجو</span>
+            <span className="sr-only">{L("جستجو")}</span>
           </PageLink>
           <Logo view={view} />
           <div className="jn-head-call">
             <PageLink to="/contact" link={link} className="jn-btn blue">
-              با ما حرف بزنید
-            </PageLink>
+              {L("با ما حرف بزنید")}</PageLink>
           </div>
           <div className="jn-sm-tools">
             <CartIcon view={view} />
@@ -374,7 +378,7 @@ function Header(view: View) {
           <CartIcon view={view} />
           <PageLink to="/search" link={link} className="jn-icon jn-hide-sm">
             <Svg name="search" />
-            <span className="sr-only">جستجو</span>
+            <span className="sr-only">{L("جستجو")}</span>
           </PageLink>
           <Drawer view={view} />
         </div>
@@ -390,23 +394,21 @@ function Newsletter({ view }: { view: View }) {
   return (
     <section className="jn-news">
       <span className="jn-news-word" aria-hidden="true">
-        خبرنامه
-      </span>
+        {L("خبرنامه")}</span>
       <div className="jn-wrap jn-news-in">
-        <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", "عنوان خبرنامه")}>
-          <h2 className="sr-only" {...ed("site.shop.newsletterTitle", "text", "عنوان خبرنامه")}>
+        <Opt value={shop.newsletterTitle} editing={editing} edit={ed("site.shop.newsletterTitle", "text", L("عنوان خبرنامه"))}>
+          <h2 className="sr-only" {...ed("site.shop.newsletterTitle", "text", L("عنوان خبرنامه"))}>
             {shop.newsletterTitle}
           </h2>
         </Opt>
         <form method="post" action={view.link("/_form")} className="jn-news-form">
 <FormMeta kind="newsletter" back={view.page} />
-          <input name="email" type="email" required placeholder="ایمیل خود را وارد کنید" aria-label="ایمیل" dir="ltr" />
+          <input name="email" type="email" required placeholder={L("ایمیل خود را وارد کنید")} aria-label={L("ایمیل")} dir="ltr" />
           <button type="submit">
-            <Svg name="mail" /> عضویت
-          </button>
+            <Svg name="mail" /> {" "}{L("عضویت")}</button>
         </form>
-        <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", "متن زیر خبرنامه")}>
-          <small {...ed("site.shop.newsletterText", "text", "متن زیر خبرنامه")}>{shop.newsletterText}</small>
+        <Opt value={shop.newsletterText} editing={editing} edit={ed("site.shop.newsletterText", "text", L("متن زیر خبرنامه"))}>
+          <small {...ed("site.shop.newsletterText", "text", L("متن زیر خبرنامه"))}>{shop.newsletterText}</small>
         </Opt>
       </div>
     </section>
@@ -425,25 +427,24 @@ function Footer(view: View) {
       <Newsletter view={view} />
       <footer className="jn-foot">
         <div className="jn-wrap">
-          <Opt value={site?.bandText} editing={editing} edit={ed("site.bandText", "text", "تیتر پایین صفحه")}>
-            <h2 className={rise} {...ed("site.bandText", "text", "تیتر پایین صفحه")}>
+          <Opt value={site?.bandText} editing={editing} edit={ed("site.bandText", "text", L("تیتر پایین صفحه"))}>
+            <h2 className={rise} {...ed("site.bandText", "text", L("تیتر پایین صفحه"))}>
               {site?.bandText}
             </h2>
           </Opt>
           {/* Four columns of the same height; each has a heading on one line and about five rows. */}
           <div className="jn-foot-cols">
             <div className="jn-foot-brand">
-              <h4>درباره‌ی {b.fullName}</h4>
-              <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", "معرفی کوتاه فروشگاه")}>
-                <p {...ed("basics.summary", "multiline", "معرفی کوتاه فروشگاه")}>{b.summary}</p>
+              <h4>{L("درباره‌ی")}{" "}{b.fullName}</h4>
+              <Opt value={b.summary} editing={editing} edit={ed("basics.summary", "multiline", L("معرفی کوتاه فروشگاه"))}>
+                <p {...ed("basics.summary", "multiline", L("معرفی کوتاه فروشگاه"))}>{b.summary}</p>
               </Opt>
               <Socials ctx={ctx} editing={editing} className="jn-foot-socials" />
             </div>
             <div>
-              <h4>دسترسی سریع</h4>
+              <h4>{L("دسترسی سریع")}</h4>
               <PageLink to="/shop" link={link}>
-                همه‌ی محصولات
-              </PageLink>
+                {L("همه‌ی محصولات")}</PageLink>
               {cats.slice(0, 3).map((c) => (
                 <PageLink key={c.id} to={`/category/${c.id}`} link={link}>
                   {c.name}
@@ -451,25 +452,20 @@ function Footer(view: View) {
               ))}
               {hasBlog(ctx.data) && (
                 <PageLink to="/blog" link={link}>
-                  بلاگ
-                </PageLink>
+                  {L("بلاگ")}</PageLink>
               )}
             </div>
             <div>
-              <h4>خدمات مشتریان</h4>
+              <h4>{L("خدمات مشتریان")}</h4>
               <PageLink to="/account" link={link}>
-                حساب من و پیگیری سفارش
-              </PageLink>
+                {L("حساب من و پیگیری سفارش")}</PageLink>
               <PageLink to="/wishlist" link={link}>
-                علاقه‌مندی‌ها
-              </PageLink>
+                {L("علاقه‌مندی‌ها")}</PageLink>
               <PageLink to="/support" link={link}>
-                پشتیبانی و تیکت
-              </PageLink>
+                {L("پشتیبانی و تیکت")}</PageLink>
               {answered(shop).length > 0 && (
                 <PageLink to="/faq" link={link}>
-                  سؤالات متداول
-                </PageLink>
+                  {L("سؤالات متداول")}</PageLink>
               )}
               {pages.map((p) => (
                 <PageLink key={p.id} to={`/page/${p.slug}`} link={link}>
@@ -478,46 +474,45 @@ function Footer(view: View) {
               ))}
             </div>
             <div className="jn-foot-contact">
-              <h4>راه‌های ارتباط</h4>
-              <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", "نشانی")}>
+              <h4>{L("راه‌های ارتباط")}</h4>
+              <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", L("نشانی"))}>
                 <span>
                   <Svg name="pin" />
-                  <span {...ed("site.address", "multiline", "نشانی")}>{site?.address}</span>
+                  <span {...ed("site.address", "multiline", L("نشانی"))}>{site?.address}</span>
                 </span>
               </Opt>
-              <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", "تلفن")}>
+              <Opt value={b.phone} editing={editing} edit={ed("basics.phone", "text", L("تلفن"))}>
                 <a href={b.phone ? `tel:${b.phone.replace(/[^\d+]/g, "")}` : "#"}>
                   <Svg name="phone" />
-                  <bdi dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+                  <bdi dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
                     {b.phone}
                   </bdi>
                 </a>
               </Opt>
-              <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", "ایمیل")}>
+              <Opt value={b.email} editing={editing} edit={ed("basics.email", "text", L("ایمیل"))}>
                 <a href={b.email ? `mailto:${b.email}` : "#"}>
                   <Svg name="mail" />
-                  <bdi dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+                  <bdi dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
                     {b.email}
                   </bdi>
                 </a>
               </Opt>
-              <Opt value={b.location} editing={editing} edit={ed("basics.location", "text", "ساعت کاری")}>
+              <Opt value={b.location} editing={editing} edit={ed("basics.location", "text", L("ساعت کاری"))}>
                 <span>
                   <Svg name="clock" />
-                  <span {...ed("basics.location", "text", "ساعت کاری")}>{b.location}</span>
+                  <span {...ed("basics.location", "text", L("ساعت کاری"))}>{b.location}</span>
                 </span>
               </Opt>
             </div>
           </div>
           <div className="jn-foot-end">
             <span>
-              {b.fullName} © {fa(new Date().getFullYear())}. همه‌ی حقوق محفوظ است.
-            </span>
+              {b.fullName} © {fa(new Date().getFullYear())}{L(". همه‌ی حقوق محفوظ است.")}</span>
             {(shop.trustLogos ?? []).some((x) => safeUrl(x.image)) && (
               <span className="jn-trust">
                 {shop.trustLogos!.filter((x) => safeUrl(x.image)).map((x) => {
                   const href = safeUrl(x.link);
-                  const img = <img src={safeUrl(x.image)} alt={x.title ?? ""} loading="lazy" {...ed(`${item("site.shop.trustLogos", x.id)}.image`, "image", "آرم")} />;
+                  const img = <img src={safeUrl(x.image)} alt={x.title ?? ""} loading="lazy" {...ed(`${item("site.shop.trustLogos", x.id)}.image`, "image", L("آرم"))} />;
                   return href ? (
                     <a key={x.id} href={href} {...outside(href)}>
                       {img}
@@ -528,7 +523,7 @@ function Footer(view: View) {
                 })}
               </span>
             )}
-            <a href="#" className="jn-top" aria-label="بالای صفحه">
+            <a href="#" className="jn-top" aria-label={L("بالای صفحه")}>
               <Svg name="up" />
             </a>
           </div>
@@ -550,40 +545,39 @@ function Hero({ view }: { view: View }) {
   const bear = safeUrl(shop.trendImage);
   return (
     <section className={`jn-hero jn-n${n}`}>
-      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="jn-hero" id={`jn-hero-${k}`} className="jn-dot" aria-label={`اسلاید ${fa(k + 1)}`} />)}
+      {n > 1 && slides.map((s, k) => <input key={s.id} type="radio" name="jn-hero" id={`jn-hero-${k}`} className="jn-dot" aria-label={Lf("اسلاید {0}", fa(k + 1))} />)}
       {/* Checked until a dot is used: the slides then turn by themselves (paused under the pointer). */}
-      {n > 1 && <input type="radio" name="jn-hero" className="jn-dot jn-auto" defaultChecked aria-label="نمایش خودکار اسلایدها" />}
+      {n > 1 && <input type="radio" name="jn-hero" className="jn-dot jn-auto" defaultChecked aria-label={L("نمایش خودکار اسلایدها")} />}
       <div className="jn-slides">
         {slides.map((s, k) => {
           const img = safeUrl(s.image);
           const H = k === 0 ? "h1" : "h2";
           return (
             <div key={s.id} className={`jn-slide ${k % 2 ? "jn-blob" : "jn-bubble"}`}>
-              <span className="jn-slide-pic" {...ed(at(s.id, "image"), "image", "عکس اسلاید")}>
+              <span className="jn-slide-pic" {...ed(at(s.id, "image"), "image", L("عکس اسلاید"))}>
                 {img && <img src={img} alt="" loading={k ? "lazy" : undefined} />}
               </span>
               <div className="jn-say">
-                <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", "تیتر اسلاید")}>
-                  <H {...ed(at(s.id, "title"), "text", "تیتر اسلاید")}>{s.title}</H>
+                <Opt value={s.title} editing={editing} edit={ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>
+                  <H {...ed(at(s.id, "title"), "text", L("تیتر اسلاید"))}>{s.title}</H>
                 </Opt>
-                <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "text", "متن اسلاید")}>
-                  <p {...ed(at(s.id, "text"), "text", "متن اسلاید")}>{s.text}</p>
+                <Opt value={s.text} editing={editing} edit={ed(at(s.id, "text"), "text", L("متن اسلاید"))}>
+                  <p {...ed(at(s.id, "text"), "text", L("متن اسلاید"))}>{s.text}</p>
                 </Opt>
                 <PageLink to="/shop" link={link} className="jn-btn blue">
-                  دیدن محصولات
-                </PageLink>
+                  {L("دیدن محصولات")}</PageLink>
               </div>
             </div>
           );
         })}
       </div>
-      <span className="jn-bear" {...ed("site.shop.trendImage", "image", "عکس شخصیت کارتونی")}>
+      <span className="jn-bear" {...ed("site.shop.trendImage", "image", L("عکس شخصیت کارتونی"))}>
         {bear && <img src={bear} alt="" />}
       </span>
       {n > 1 && (
         <div className="jn-dots">
           {slides.map((s, k) => (
-            <label key={s.id} htmlFor={`jn-hero-${k}`} title={`اسلاید ${fa(k + 1)}`} />
+            <label key={s.id} htmlFor={`jn-hero-${k}`} title={Lf("اسلاید {0}", fa(k + 1))} />
           ))}
         </div>
       )}
@@ -592,26 +586,25 @@ function Hero({ view }: { view: View }) {
 }
 
 /** "What we do": the playful picture beside a heading, a paragraph and a green button. */
-function WhatWeDo({ view, kicker = "کاری که می‌کنیم", to = "/shop" }: { view: View; kicker?: string; to?: string }) {
+function WhatWeDo({ view, kicker = L("کاری که می‌کنیم"), to = "/shop" }: { view: View; kicker?: string; to?: string }) {
   const { ctx, editing, link } = view;
   const site = ctx.data.site;
   return (
     <section className="jn-wrap jn-what">
       <div className={`jn-what-pic ${rise}`}>
         <span className="jn-blob-bg" aria-hidden="true" />
-        <Pic src={site?.aboutImage} path="site.aboutImage" label="عکس معرفی" className="jn-float" />
+        <Pic src={site?.aboutImage} path="site.aboutImage" label={L("عکس معرفی")} className="jn-float" />
       </div>
       <div className={`jn-what-text ${rise}`}>
         <small className="jn-kicker">{kicker}</small>
-        <Opt value={site?.aboutTitle} editing={editing} edit={ed("site.aboutTitle", "text", "تیتر معرفی")}>
-          <h2 {...ed("site.aboutTitle", "text", "تیتر معرفی")}>{site?.aboutTitle}</h2>
+        <Opt value={site?.aboutTitle} editing={editing} edit={ed("site.aboutTitle", "text", L("تیتر معرفی"))}>
+          <h2 {...ed("site.aboutTitle", "text", L("تیتر معرفی"))}>{site?.aboutTitle}</h2>
         </Opt>
-        <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", "متن معرفی")}>
-          <p {...ed("site.aboutText", "multiline", "متن معرفی")}>{site?.aboutText}</p>
+        <Opt value={site?.aboutText} editing={editing} edit={ed("site.aboutText", "multiline", L("متن معرفی"))}>
+          <p {...ed("site.aboutText", "multiline", L("متن معرفی"))}>{site?.aboutText}</p>
         </Opt>
         <PageLink to={to} link={link} className="jn-btn green">
-          بیشتر ببینید
-        </PageLink>
+          {L("بیشتر ببینید")}</PageLink>
       </div>
     </section>
   );
@@ -623,19 +616,18 @@ function PhotoBand({ view }: { view: View }) {
   const img = safeUrl(shop.lookImage);
   return (
     <section className="jn-photo">
-      <span className="jn-photo-pic" {...ed("site.shop.lookImage", "image", "عکس نوار")}>
+      <span className="jn-photo-pic" {...ed("site.shop.lookImage", "image", L("عکس نوار"))}>
         {img && <img src={img} alt="" loading="lazy" />}
       </span>
       <div className={`jn-photo-text ${rise}`}>
-        <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "text", "خط کوچک نوار")}>
-          <small {...ed("site.shop.lookText", "text", "خط کوچک نوار")}>{shop.lookText}</small>
+        <Opt value={shop.lookText} editing={editing} edit={ed("site.shop.lookText", "text", L("خط کوچک نوار"))}>
+          <small {...ed("site.shop.lookText", "text", L("خط کوچک نوار"))}>{shop.lookText}</small>
         </Opt>
-        <Opt value={shop.lookTitle} editing={editing} edit={ed("site.shop.lookTitle", "text", "تیتر نوار")}>
-          <h2 {...ed("site.shop.lookTitle", "text", "تیتر نوار")}>{shop.lookTitle}</h2>
+        <Opt value={shop.lookTitle} editing={editing} edit={ed("site.shop.lookTitle", "text", L("تیتر نوار"))}>
+          <h2 {...ed("site.shop.lookTitle", "text", L("تیتر نوار"))}>{shop.lookTitle}</h2>
         </Opt>
         <PageLink to={pageOn(view.ctx.data, "/about") ? "/about" : "/shop"} link={link} className="jn-btn blue">
-          درباره‌ی ما
-        </PageLink>
+          {L("درباره‌ی ما")}</PageLink>
       </div>
     </section>
   );
@@ -650,13 +642,13 @@ function Clients({ view }: { view: View }) {
     <section className="jn-wrap jn-clients">
       <div className={`jn-clients-head ${rise}`}>
         <div>
-          <small className="jn-kicker">مشتری‌های ما</small>
-          <Opt value={site?.styleTitle} editing={editing} edit={ed("site.styleTitle", "text", "تیتر مشتری‌ها")}>
-            <h2 {...ed("site.styleTitle", "text", "تیتر مشتری‌ها")}>{site?.styleTitle}</h2>
+          <small className="jn-kicker">{L("مشتری‌های ما")}</small>
+          <Opt value={site?.styleTitle} editing={editing} edit={ed("site.styleTitle", "text", L("تیتر مشتری‌ها"))}>
+            <h2 {...ed("site.styleTitle", "text", L("تیتر مشتری‌ها"))}>{site?.styleTitle}</h2>
           </Opt>
         </div>
-        <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", "متن مشتری‌ها")}>
-          <div className="jn-clients-text" {...ed("site.styleText", "multiline", "متن مشتری‌ها (برای پاراگراف تازه یک خط خالی بگذارید)")}>
+        <Opt value={site?.styleText} editing={editing} edit={ed("site.styleText", "multiline", L("متن مشتری‌ها"))}>
+          <div className="jn-clients-text" {...ed("site.styleText", "multiline", L("متن مشتری‌ها (برای پاراگراف تازه یک خط خالی بگذارید)"))}>
             {(site?.styleText ?? "")
               .split(/\n\s*\n/)
               .filter((x) => x.trim())
@@ -668,12 +660,12 @@ function Clients({ view }: { view: View }) {
       </div>
       <div className={`jn-logos ${rise}`}>
         {clients.map((c) => (
-          <span key={c.id} title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", `آرم ${c.name}`)}>
+          <span key={c.id} title={c.name} {...ed(`${item("site.clients", c.id)}.image`, "image", Lf("آرم {0}", c.name))}>
             <img src={safeUrl(c.image)} alt={c.name} loading="lazy" />
           </span>
         ))}
         {editing && (
-          <span className="jn-logo-add" {...ed("site.clients", "newimage", "افزودن آرم")}>
+          <span className="jn-logo-add" {...ed("site.clients", "newimage", L("افزودن آرم"))}>
             +
           </span>
         )}
@@ -692,17 +684,17 @@ function Quotes({ view }: { view: View }) {
     <section className="jn-quotes">
       <div className="jn-quotes-text">
         {list.length > 1 && list.map((t, k) => <input key={t.id} type="radio" name="jn-quote" id={`jn-quote-${k}`} className="jn-dot" defaultChecked={k === 0} aria-label={t.name} />)}
-        <small className="jn-kicker light">نظرات</small>
-        <h2>آن‌ها چه می‌گویند</h2>
+        <small className="jn-kicker light">{L("نظرات")}</small>
+        <h2>{L("آن‌ها چه می‌گویند")}</h2>
         <Svg name="quote" className="jn-ico jn-quote-mark" />
         <div className="jn-quote-stack">
           {list.map((t) => {
             const at = item("site.testimonials", t.id);
             return (
               <figure key={t.id} className="jn-quote">
-                <blockquote {...ed(`${at}.text`, "multiline", "متن نظر")}>{t.text}</blockquote>
+                <blockquote {...ed(`${at}.text`, "multiline", L("متن نظر"))}>{t.text}</blockquote>
                 <span className="jn-face">{safeUrl(t.image) ? <img src={safeUrl(t.image)} alt="" loading="lazy" /> : t.name.charAt(0)}</span>
-                <figcaption {...ed(`${at}.name`, "text", "نام")}>{t.name}</figcaption>
+                <figcaption {...ed(`${at}.name`, "text", L("نام"))}>{t.name}</figcaption>
               </figure>
             );
           })}
@@ -715,7 +707,7 @@ function Quotes({ view }: { view: View }) {
           </div>
         )}
       </div>
-      <span className="jn-quotes-pic" {...ed("site.accentImage", "image", "عکس کنار نظرات")}>
+      <span className="jn-quotes-pic" {...ed("site.accentImage", "image", L("عکس کنار نظرات"))}>
         {photo && <img src={photo} alt="" loading="lazy" />}
         <i className="jn-play" aria-hidden="true">
           <Svg name="play" />
@@ -732,7 +724,7 @@ function LatestNews({ view }: { view: View }) {
   return (
     <section className="jn-sec jn-grey">
       <div className="jn-wrap">
-      <Title view={view} kicker="بلاگ ما" title="آخرین اخبار" center />
+      <Title view={view} kicker={L("بلاگ ما")} title={L("آخرین اخبار")} center />
       <div className="jn-tiles">
         {posts.map((p, k) => (
           <PageLink key={p.id} to={`/blog/${p.id}`} link={view.link} className={`jn-tile ${rise}`}>
@@ -814,21 +806,20 @@ function TeamGrid({ view, limit }: { view: View; limit?: number }) {
         return (
           <figure key={g.id} className={`jn-member ${rise}`} style={{ "--i": k % 4 } as CSSProperties}>
             <ZoomOpen id={g.id} className="jn-member-pic">
-              <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${at}.image`, "image", "عکس")} />
+              <img src={safeUrl(g.image)} alt={g.title} loading="lazy" {...ed(`${at}.image`, "image", L("عکس"))} />
             </ZoomOpen>
             <figcaption>
-              <b {...ed(`${at}.title`, "text", "نام")}>{g.title}</b>
-              <Opt value={g.description} editing={view.editing} edit={ed(`${at}.description`, "text", "سمت")}>
-                <small {...ed(`${at}.description`, "text", "سمت")}>{g.description}</small>
+              <b {...ed(`${at}.title`, "text", L("نام"))}>{g.title}</b>
+              <Opt value={g.description} editing={view.editing} edit={ed(`${at}.description`, "text", L("سمت"))}>
+                <small {...ed(`${at}.description`, "text", L("سمت"))}>{g.description}</small>
               </Opt>
             </figcaption>
           </figure>
         );
       })}
       {view.editing && (
-        <span className="jn-member jn-member-add" {...ed("site.gallery", "newimage", "افزودن عضو تیم")}>
-          + افزودن عضو
-        </span>
+        <span className="jn-member jn-member-add" {...ed("site.gallery", "newimage", L("افزودن عضو تیم"))}>
+          {L("+ افزودن عضو")}</span>
       )}
     </div>
   );
@@ -840,14 +831,14 @@ function Care({ view }: { view: View }) {
   return (
     <section className="jn-wrap jn-care">
       <div className={`jn-care-a ${rise}`}>
-        <Pic src={shop.newImage} path="site.shop.newImage" label="عکس اول" className="jn-care-pic" />
+        <Pic src={shop.newImage} path="site.shop.newImage" label={L("عکس اول")} className="jn-care-pic" />
         <span className="jn-spin" aria-hidden="true">
           <svg viewBox="0 0 120 120">
             <defs>
               <path id="jn-ring" d="M60 60m-46 0a46 46 0 1 1 92 0a46 46 0 1 1-92 0" />
             </defs>
             <text>
-              <textPath href="#jn-ring">درباره‌ی ما • درباره‌ی ما • درباره‌ی ما •</textPath>
+              <textPath href="#jn-ring">{L("درباره‌ی ما • درباره‌ی ما • درباره‌ی ما •")}</textPath>
             </text>
           </svg>
           <i>
@@ -858,14 +849,14 @@ function Care({ view }: { view: View }) {
         </span>
       </div>
       <div className={`jn-care-b ${rise}`}>
-        <small className="jn-kicker">رویکرد خلاقانه</small>
-        <Opt value={shop.promoTitle} editing={editing} edit={ed("site.shop.promoTitle", "text", "تیتر")}>
-          <h2 {...ed("site.shop.promoTitle", "text", "تیتر")}>{shop.promoTitle}</h2>
+        <small className="jn-kicker">{L("رویکرد خلاقانه")}</small>
+        <Opt value={shop.promoTitle} editing={editing} edit={ed("site.shop.promoTitle", "text", L("تیتر"))}>
+          <h2 {...ed("site.shop.promoTitle", "text", L("تیتر"))}>{shop.promoTitle}</h2>
         </Opt>
-        <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "text", "متن")}>
-          <p {...ed("site.shop.promoText", "text", "متن")}>{shop.promoText}</p>
+        <Opt value={shop.promoText} editing={editing} edit={ed("site.shop.promoText", "text", L("متن"))}>
+          <p {...ed("site.shop.promoText", "text", L("متن"))}>{shop.promoText}</p>
         </Opt>
-        <Pic src={shop.discoverImage} path="site.shop.discoverImage" label="عکس دوم" className="jn-care-pic2" />
+        <Pic src={shop.discoverImage} path="site.shop.discoverImage" label={L("عکس دوم")} className="jn-care-pic2" />
       </div>
     </section>
   );
@@ -889,7 +880,7 @@ function QuoteRow({ view }: { view: View }) {
         </div>
         <div className="jn-qrow-text">
           {list.map((t) => (
-            <blockquote key={t.id} {...ed(`${item("site.testimonials", t.id)}.text`, "multiline", "متن نظر")}>
+            <blockquote key={t.id} {...ed(`${item("site.testimonials", t.id)}.text`, "multiline", L("متن نظر"))}>
               {t.text}
             </blockquote>
           ))}
@@ -902,13 +893,13 @@ function QuoteRow({ view }: { view: View }) {
 function About(view: View) {
   return (
     <>
-      <Band view={view} title="درباره‌ی ما" />
+      <Band view={view} title={L("درباره‌ی ما")} />
       <section className="jn-what-wrap">
-        <WhatWeDo view={view} kicker="کاری که می‌کنیم" to="/shop" />
+        <WhatWeDo view={view} kicker={L("کاری که می‌کنیم")} to="/shop" />
       </section>
       <section className="jn-sec jn-grey">
         <div className="jn-wrap">
-          <Title view={view} kicker={shopLine(view)} title="تیم ما" center />
+          <Title view={view} kicker={shopLine(view)} title={L("تیم ما")} center />
           <TeamGrid view={view} limit={4} />
         </div>
       </section>
@@ -925,19 +916,19 @@ function Services(view: View) {
   const band = (shop.bandItems ?? []).filter((x) => x.trim());
   return (
     <>
-      <Band view={view} title="خدمات ما" />
+      <Band view={view} title={L("خدمات ما")} />
       {perks.length > 0 && (
         <section className="jn-wrap jn-services">
           {perks.map((x, k) => {
             const at = item("site.shop.perks", x.id);
             return (
               <div key={x.id} className={`jn-service ${rise}`} style={{ "--i": k } as CSSProperties}>
-                <span className="jn-service-ico" {...ed(`${at}.image`, "image", "آیکون")}>
+                <span className="jn-service-ico" {...ed(`${at}.image`, "image", L("آیکون"))}>
                   {safeUrl(x.image) && <img src={safeUrl(x.image)} alt="" loading="lazy" />}
                 </span>
-                <b {...ed(`${at}.title`, "text", "عنوان")}>{x.title}</b>
-                <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", "توضیح")}>
-                  <small {...ed(`${at}.text`, "text", "توضیح")}>{x.text}</small>
+                <b {...ed(`${at}.title`, "text", L("عنوان"))}>{x.title}</b>
+                <Opt value={x.text} editing={editing} edit={ed(`${at}.text`, "text", L("توضیح"))}>
+                  <small {...ed(`${at}.text`, "text", L("توضیح"))}>{x.text}</small>
                 </Opt>
               </div>
             );
@@ -948,7 +939,7 @@ function Services(view: View) {
       <Quotes view={view} />
       {cats.length > 0 && (
         <section className="jn-sec jn-wrap">
-          <Title view={view} kicker={shopLine(view)} title="دسته‌های ما" center />
+          <Title view={view} kicker={shopLine(view)} title={L("دسته‌های ما")} center />
           <div className="jn-grid three">
             {cats.map((c, k) => (
               <PageLink key={c.id} to={`/category/${c.id}`} link={link} className={`jn-cat ${rise}`}>
@@ -956,7 +947,7 @@ function Services(view: View) {
                   <img src={safeUrl(c.image)} alt="" loading="lazy" />
                 </span>
                 <b>{c.name}</b>
-                <small>{fa(visible(shop).filter((p) => p.categoryId === c.id).length)} محصول</small>
+                <small>{fa(visible(shop).filter((p) => p.categoryId === c.id).length)} {" "}{L("محصول")}</small>
                 <Svg name="arrow" />
               </PageLink>
             ))}
@@ -966,7 +957,7 @@ function Services(view: View) {
       {band.length > 0 && (
         <section className="jn-wrap jn-feats">
           {band.map((x, k) => (
-            <span key={k} {...ed(`site.shop.bandItems[${k}]`, "text", "ویژگی")}>
+            <span key={k} {...ed(`site.shop.bandItems[${k}]`, "text", L("ویژگی"))}>
               <Svg name={BAND_ICONS[k % 4]!} /> {x}
             </span>
           ))}
@@ -981,15 +972,15 @@ function Team(view: View) {
   const site = view.ctx.data.site;
   return (
     <>
-      <Band view={view} title="تیم ما" />
+      <Band view={view} title={L("تیم ما")} />
       <section className="jn-wrap jn-team-top">
         <div className={rise}>
-          <small className="jn-kicker">درباره‌ی ما</small>
-          <Opt value={site?.aboutCaption} editing={view.editing} edit={ed("site.aboutCaption", "text", "تیتر")}>
-            <h2 {...ed("site.aboutCaption", "text", "تیتر")}>{site?.aboutCaption}</h2>
+          <small className="jn-kicker">{L("درباره‌ی ما")}</small>
+          <Opt value={site?.aboutCaption} editing={view.editing} edit={ed("site.aboutCaption", "text", L("تیتر"))}>
+            <h2 {...ed("site.aboutCaption", "text", L("تیتر"))}>{site?.aboutCaption}</h2>
           </Opt>
-          <Opt value={site?.contactNote} editing={view.editing} edit={ed("site.contactNote", "multiline", "متن")}>
-            <p {...ed("site.contactNote", "multiline", "متن")}>{site?.contactNote}</p>
+          <Opt value={site?.contactNote} editing={view.editing} edit={ed("site.contactNote", "multiline", L("متن"))}>
+            <p {...ed("site.contactNote", "multiline", L("متن"))}>{site?.contactNote}</p>
           </Opt>
         </div>
         {skills.length > 0 && (
@@ -997,8 +988,8 @@ function Team(view: View) {
             {skills.slice(0, 4).map((s) => (
               <div key={s.id} className="jn-bar" style={{ "--w": `${(s.level ?? 4) * 20}%` } as CSSProperties}>
                 <span>
-                  <b {...ed(`${item("skills", s.id)}.name`, "text", "عنوان")}>{s.name}</b>
-                  <small>{fa((s.level ?? 4) * 20)}٪</small>
+                  <b {...ed(`${item("skills", s.id)}.name`, "text", L("عنوان"))}>{s.name}</b>
+                  <small>{fa((s.level ?? 4) * 20)}{L("٪")}</small>
                 </span>
                 <i />
               </div>
@@ -1008,7 +999,7 @@ function Team(view: View) {
       </section>
       <section className="jn-sec jn-grey">
         <div className="jn-wrap">
-          <Title view={view} kicker="فروشندگان خلاق" title="تیم ما" center />
+          <Title view={view} kicker={L("فروشندگان خلاق")} title={L("تیم ما")} center />
           <TeamGrid view={view} />
         </div>
       </section>
@@ -1029,17 +1020,17 @@ function Contact(view: View) {
   return (
     <>
       <section className="jn-contact">
-        <span className="jn-contact-pic" {...ed("site.heroImage", "image", "عکس صفحه‌ی تماس")}>
+        <span className="jn-contact-pic" {...ed("site.heroImage", "image", L("عکس صفحه‌ی تماس"))}>
           {photo && <img src={photo} alt="" />}
           <i className="jn-ring" aria-hidden="true" />
         </span>
         <div className={`jn-contact-form ${rise}`}>
-          <small className="jn-kicker">تماس با ما</small>
-          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", "تیتر صفحه‌ی تماس")}>
-            <h1 {...ed("site.contactTitle", "text", "تیتر صفحه‌ی تماس")}>{site?.contactTitle}</h1>
+          <small className="jn-kicker">{L("تماس با ما")}</small>
+          <Opt value={site?.contactTitle} editing={editing} edit={ed("site.contactTitle", "text", L("تیتر صفحه‌ی تماس"))}>
+            <h1 {...ed("site.contactTitle", "text", L("تیتر صفحه‌ی تماس"))}>{site?.contactTitle}</h1>
           </Opt>
-          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", "متن صفحه‌ی تماس")}>
-            <p className="jn-muted" {...ed("site.contactText", "multiline", "متن صفحه‌ی تماس")}>
+          <Opt value={site?.contactText} editing={editing} edit={ed("site.contactText", "multiline", L("متن صفحه‌ی تماس"))}>
+            <p className="jn-muted" {...ed("site.contactText", "multiline", L("متن صفحه‌ی تماس"))}>
               {site?.contactText}
             </p>
           </Opt>
@@ -1047,43 +1038,40 @@ function Contact(view: View) {
 <FormMeta kind="contact" back={view.page} />
               <label>
                 <Svg name="user2" />
-                <input name="name" placeholder="نام" aria-label="نام شما" />
+                <input name="name" placeholder={L("نام")} aria-label={L("نام شما")} />
               </label>
               <label>
                 <Svg name="mail" />
-                <input name="email" type="email" placeholder="ایمیل" aria-label="ایمیل شما" dir="auto" />
+                <input name="email" type="email" placeholder={L("ایمیل")} aria-label={L("ایمیل شما")} dir="auto" />
               </label>
               <label>
                 <Svg name="phone" />
-                <input name="phone" placeholder="تلفن" aria-label="تلفن" dir="auto" />
+                <input name="phone" placeholder={L("تلفن")} aria-label={L("تلفن")} dir="auto" />
               </label>
               <label>
                 <Svg name="chat" />
-                <input name="subject" placeholder="موضوع" aria-label="موضوع" />
+                <input name="subject" placeholder={L("موضوع")} aria-label={L("موضوع")} />
               </label>
               <label className="full tall">
                 <Svg name="pen" />
-                <textarea name="body" required rows={4} placeholder="چطور می‌توانیم کمکتان کنیم؟ راحت با ما در میان بگذارید!" aria-label="پیام شما" />
+                <textarea name="body" required rows={4} placeholder={L("چطور می‌توانیم کمکتان کنیم؟ راحت با ما در میان بگذارید!")} aria-label={L("پیام شما")} />
               </label>
               <label className="full jn-agree">
-                <input type="checkbox" required /> با ثبت پیام، قوانین و حریم خصوصی فروشگاه را می‌پذیرم.
-              </label>
+                <input type="checkbox" required /> {" "}{L("با ثبت پیام، قوانین و حریم خصوصی فروشگاه را می‌پذیرم.")}</label>
               <button type="submit" className="jn-btn blue">
-                <Svg name="send" /> ارسال پیام
-              </button>
+                <Svg name="send" /> {" "}{L("ارسال پیام")}</button>
             </form>
         </div>
       </section>
       {embed ? (
-        <section className="jn-map" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)")}>
-          <iframe src={embed} title="نقشه‌ی محل فروشگاه" loading="lazy" referrerPolicy="no-referrer" />
+        <section className="jn-map" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)"))}>
+          <iframe src={embed} title={L("نقشه‌ی محل فروشگاه")} loading="lazy" referrerPolicy="no-referrer" />
         </section>
       ) : (
-        <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", "لینک نقشه")}>
+        <Opt value={map} editing={editing} edit={ed("site.mapUrl", "url", L("لینک نقشه"))}>
           <section className="jn-wrap jn-sec">
-            <a href={map ?? "#"} {...outside(map)} className="jn-btn ghost" {...ed("site.mapUrl", "url", "لینک نقشه (گوگل‌مپ، نشان یا بلد)")}>
-              <Svg name="pin" /> مسیریابی روی نقشه
-            </a>
+            <a href={map ?? "#"} {...outside(map)} className="jn-btn ghost" {...ed("site.mapUrl", "url", L("لینک نقشه (گوگل‌مپ، نشان یا بلد)"))}>
+              <Svg name="pin" /> {" "}{L("مسیریابی روی نقشه")}</a>
           </section>
         </Opt>
       )}
@@ -1098,23 +1086,23 @@ function ContactFoot({ view }: { view: View }) {
   const site = ctx.data.site;
   return (
     <footer className="jn-wrap jn-contact-row">
-      <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", "نشانی")}>
-        <p {...ed("site.address", "multiline", "نشانی")}>{site?.address}</p>
+      <Opt value={site?.address} editing={editing} edit={ed("site.address", "multiline", L("نشانی"))}>
+        <p {...ed("site.address", "multiline", L("نشانی"))}>{site?.address}</p>
       </Opt>
       <div>
         {b.email && (
-          <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", "ایمیل")}>
+          <a href={`mailto:${b.email}`} dir="ltr" {...ed("basics.email", "text", L("ایمیل"))}>
             {b.email}
           </a>
         )}
         {b.phone && (
-          <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", "تلفن")}>
+          <a href={`tel:${b.phone.replace(/[^\d+]/g, "")}`} dir="ltr" {...ed("basics.phone", "text", L("تلفن"))}>
             {b.phone}
           </a>
         )}
       </div>
       <Socials ctx={ctx} editing={editing} className="jn-social-round" />
-      <a href="#" className="jn-top dark" aria-label="بالای صفحه">
+      <a href="#" className="jn-top dark" aria-label={L("بالای صفحه")}>
         <Svg name="up" />
       </a>
     </footer>
@@ -1126,22 +1114,22 @@ function Faq(view: View) {
   const photo = safeUrl(view.ctx.data.site?.signatureImage);
   return (
     <>
-      <Band view={view} title={view.shop.faqTitle?.trim() || "سؤالات متداول"} />
+      <Band view={view} title={view.shop.faqTitle?.trim() || L("سؤالات متداول")} />
       <section className="jn-wrap jn-faq">
         {list.map((x, k) => {
           const at = item("site.shop.faq", x.id);
           return (
             <details key={x.id} className={`jn-qa ${rise}`} open={k === 0}>
               <summary>
-                <span {...ed(`${at}.q`, "text", "سؤال")}>{x.q}</span>
+                <span {...ed(`${at}.q`, "text", L("سؤال"))}>{x.q}</span>
                 <i aria-hidden="true" />
               </summary>
-              <p {...ed(`${at}.a`, "multiline", "پاسخ")}>{x.a}</p>
+              <p {...ed(`${at}.a`, "multiline", L("پاسخ"))}>{x.a}</p>
             </details>
           );
         })}
       </section>
-      <span className="jn-faq-pic" {...ed("site.signatureImage", "image", "عکس صفحه‌ی سؤالات")}>
+      <span className="jn-faq-pic" {...ed("site.signatureImage", "image", L("عکس صفحه‌ی سؤالات"))}>
         {photo && <img src={photo} alt="" loading="lazy" />}
       </span>
     </>
@@ -1160,11 +1148,9 @@ function Listing(view: View & { categoryId?: string }) {
       {/* As in HomeMart: one filter form beside the products; it sends a plain GET form (no script). */}
       <form method="get" action={link(here)} className="jn-filters">
         <h2>
-          <Svg name="filter" /> فیلترها
-        </h2>
+          <Svg name="filter" /> {" "}{L("فیلترها")}</h2>
         <label>
-          مرتب‌سازی
-          <select name="sort" defaultValue={q.sort ?? "new"}>
+          {L("مرتب‌سازی")}<select name="sort" defaultValue={q.sort ?? "new"}>
             {SORTS().map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
@@ -1173,14 +1159,12 @@ function Listing(view: View & { categoryId?: string }) {
           </select>
         </label>
         <label>
-          جستجو
-          <input name="q" defaultValue={q.q} placeholder="نام محصول..." />
+          {L("جستجو")}<input name="q" defaultValue={q.q} placeholder={L("نام محصول...")} />
         </label>
         {!view.categoryId && (
           <label>
-            دسته‌بندی
-            <select name="cat" defaultValue={q.cat ?? ""}>
-              <option value="">همه</option>
+            {L("دسته‌بندی")}<select name="cat" defaultValue={q.cat ?? ""}>
+              <option value="">{L("همه")}</option>
               {cats.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
@@ -1190,27 +1174,23 @@ function Listing(view: View & { categoryId?: string }) {
           </label>
         )}
         <fieldset>
-          <legend>محدوده‌ی قیمت (تومان)</legend>
-          <input name="min" inputMode="numeric" defaultValue={q.min} placeholder="از" aria-label="کمترین قیمت" />
-          <input name="max" inputMode="numeric" defaultValue={q.max} placeholder="تا" aria-label="بیشترین قیمت" />
+          <legend>{L("محدوده‌ی قیمت (تومان)")}</legend>
+          <input name="min" inputMode="numeric" defaultValue={q.min} placeholder={L("از")} aria-label={L("کمترین قیمت")} />
+          <input name="max" inputMode="numeric" defaultValue={q.max} placeholder={L("تا")} aria-label={L("بیشترین قیمت")} />
         </fieldset>
         <label className="jn-check">
-          <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(q.sale)} /> فقط تخفیف‌دارها
-        </label>
+          <input type="checkbox" name="sale" value="1" defaultChecked={Boolean(q.sale)} /> {" "}{L("فقط تخفیف‌دارها")}</label>
         <label className="jn-check">
-          <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(q.stock)} /> فقط کالاهای موجود
-        </label>
+          <input type="checkbox" name="stock" value="1" defaultChecked={Boolean(q.stock)} /> {" "}{L("فقط کالاهای موجود")}</label>
         <button type="submit" className="jn-btn blue">
-          اعمال فیلترها
-        </button>
+          {L("اعمال فیلترها")}</button>
         <PageLink to={here} link={link} className="jn-btn ghost">
-          حذف همه‌ی فیلترها
-        </PageLink>
+          {L("حذف همه‌ی فیلترها")}</PageLink>
       </form>
       <div className="jn-shop-main">
         <div className="jn-shop-head">
-          <b>{cat?.name ?? "همه‌ی محصولات"}</b>
-          <small>{fa(list.length)} محصول</small>
+          <b>{cat?.name ?? L("همه‌ی محصولات")}</b>
+          <small>{fa(list.length)} {" "}{L("محصول")}</small>
         </div>
         {list.length ? (
           <div className="jn-grid three">
@@ -1219,7 +1199,7 @@ function Listing(view: View & { categoryId?: string }) {
             ))}
           </div>
         ) : (
-          <p className="jn-notice">{active ? "محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید." : "هنوز محصولی اضافه نشده است."}</p>
+          <p className="jn-notice">{active ? L("محصولی با این فیلترها وجود ندارد؛ فیلترها را تغییر دهید.") : L("هنوز محصولی اضافه نشده است.")}</p>
         )}
       </div>
     </section>
@@ -1243,14 +1223,14 @@ function ProductPage(view: View & { id: string }) {
   const [lead, ...rest] = (p.description ?? "").split(/\n\s*\n|\n/).filter((x) => x.trim());
   return (
     <>
-      <Band view={view} title="فروشگاه" />
+      <Band view={view} title={L("فروشگاه")} />
       <section className="jn-wrap jn-product" data-product={p.id}>
         <div className="jn-gallery">
           {imgs.length > 1 && (
             <div className="jn-thumbs">
               {imgs.map((src, k) => (
                 <label key={k} className="jn-thumb">
-                  <input type="radio" name="jn-gal" defaultChecked={k === 0} aria-label={`عکس ${fa(k + 1)}`} />
+                  <input type="radio" name="jn-gal" defaultChecked={k === 0} aria-label={Lf("عکس {0}", fa(k + 1))} />
                   <img src={src} alt="" />
                 </label>
               ))}
@@ -1271,7 +1251,7 @@ function ProductPage(view: View & { id: string }) {
             <i className="jn-zoom" aria-hidden="true">
               <Svg name="zoom" />
             </i>
-            {onSale(p) && !soldOut && <span className="jn-badge">{fa(percentOff(p))}٪-</span>}
+            {onSale(p) && !soldOut && <span className="jn-badge">{fa(percentOff(p))}{L("٪-")}</span>}
           </div>
         </div>
         <div className="jn-pinfo">
@@ -1280,7 +1260,7 @@ function ProductPage(view: View & { id: string }) {
           <Price view={view} p={p} />
           {lead && <p className="jn-muted">{lead}</p>}
           {soldOut ? (
-            <p className="jn-notice">این محصول فعلاً ناموجود است.</p>
+            <p className="jn-notice">{L("این محصول فعلاً ناموجود است.")}</p>
           ) : (
             <form method="post" action={link("/_cart")} className="jn-buy">
               <input type="hidden" name="op" value="add" />
@@ -1289,13 +1269,12 @@ function ProductPage(view: View & { id: string }) {
               <OptionPicker p={p} />
               <div className="jn-buy-row">
                 <label className="jn-qty">
-                  <span className="sr-only">تعداد</span>
+                  <span className="sr-only">{L("تعداد")}</span>
                   <input type="number" name="qty" min={1} max={p.stock ?? 50} defaultValue={1} />
                 </label>
                 <button type="submit" className="jn-btn blue">
-                  <Svg name="cart" /> خرید
-                </button>
-                <Act view={view} op="wish" id={p.id} className={`jn-round${wished ? " on" : ""}`} label={wished ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}>
+                  <Svg name="cart" /> {" "}{L("خرید")}</button>
+                <Act view={view} op="wish" id={p.id} className={`jn-round${wished ? " on" : ""}`} label={wished ? L("حذف از علاقه‌مندی‌ها") : L("افزودن به علاقه‌مندی‌ها")}>
                   <Svg name="heart" />
                 </Act>
               </div>
@@ -1304,7 +1283,7 @@ function ProductPage(view: View & { id: string }) {
           <dl className="jn-meta">
             {cat && (
               <>
-                <dt>دسته:</dt>
+                <dt>{L("دسته:")}</dt>
                 <dd>
                   <PageLink to={`/category/${cat.id}`} link={link}>
                     {cat.name}
@@ -1314,11 +1293,11 @@ function ProductPage(view: View & { id: string }) {
             )}
             {p.badge && (
               <>
-                <dt>برچسب:</dt>
+                <dt>{L("برچسب:")}</dt>
                 <dd>{p.badge}</dd>
               </>
             )}
-            <dt>کد کالا:</dt>
+            <dt>{L("کد کالا:")}</dt>
             <dd dir="ltr">{p.id.toUpperCase()}</dd>
           </dl>
         </div>
@@ -1327,8 +1306,8 @@ function ProductPage(view: View & { id: string }) {
         <input type="radio" name="jn-tab" id="jn-tab-1" defaultChecked />
         <input type="radio" name="jn-tab" id="jn-tab-2" />
         <div className="jn-tab-heads">
-          <label htmlFor="jn-tab-1">توضیحات</label>
-          <label htmlFor="jn-tab-2">نظرات ({fa(rating?.count ?? 0)})</label>
+          <label htmlFor="jn-tab-1">{L("توضیحات")}</label>
+          <label htmlFor="jn-tab-2">{L("نظرات (")}{fa(rating?.count ?? 0)})</label>
         </div>
         <div className="jn-tab jn-tab-desc">
           {(rest.length ? rest : lead ? [lead] : []).map((x, k) => (
@@ -1343,7 +1322,7 @@ function ProductPage(view: View & { id: string }) {
       {related.length > 0 && (
         <section className="jn-wrap jn-sec">
           <div className="jn-title">
-            <h2>محصولات مرتبط</h2>
+            <h2>{L("محصولات مرتبط")}</h2>
           </div>
           <div className="jn-grid three">
             {related.map((x, k) => (
@@ -1391,8 +1370,7 @@ function Empty({ view, text, heart }: { view: View; text: string; heart?: boolea
       <Svg name={heart ? "heartBig" : "bag"} className="jn-empty-ico" />
       <p>{text}</p>
       <PageLink to="/shop" link={view.link} className="jn-btn dark">
-        بازگشت به فروشگاه
-      </PageLink>
+        {L("بازگشت به فروشگاه")}</PageLink>
     </div>
   );
 }
@@ -1403,9 +1381,9 @@ function Cart(view: View) {
   const cart = priceCart(shop, visitor.cart, visitor.coupon);
   return (
     <section className="jn-wrap jn-inner">
-      <PageHead view={view} title="سبد خرید" />
+      <PageHead view={view} title={L("سبد خرید")} />
       {cart.lines.length === 0 ? (
-        <Empty view={view} text="سبد خرید شما خالی است." />
+        <Empty view={view} text={L("سبد خرید شما خالی است.")} />
       ) : (
         <div className="jn-cart">
           <div className="jn-box jn-lines">
@@ -1420,48 +1398,47 @@ function Cart(view: View) {
                   </PageLink>
                   {l.size && (
                     <small>
-                      {l.product.optionLabel || "انتخاب"}: {l.size}
+                      {l.product.optionLabel || L("انتخاب")}: {l.size}
                     </small>
                   )}
                   <small>{money(view, l.unit)}</small>
                 </div>
                 <div className="jn-stepper">
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label="یکی کمتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty - 1} label={L("یکی کمتر")}>
                     <Svg name="minus" />
                   </Act>
                   <span>{fa(l.qty)}</span>
-                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label="یکی بیشتر">
+                  <Act view={view} op="set" id={l.id} size={l.size} qty={l.qty + 1} label={L("یکی بیشتر")}>
                     <Svg name="plus" />
                   </Act>
                 </div>
                 <b className="jn-line-total">{money(view, l.total)}</b>
-                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="jn-remove" label="حذف از سبد">
+                <Act view={view} op="remove" id={l.id} size={l.size ?? ""} className="jn-remove" label={L("حذف از سبد")}>
                   <Svg name="trash" />
                 </Act>
               </div>
             ))}
           </div>
           <aside className="jn-box jn-sum">
-            <h2>خلاصه‌ی سفارش</h2>
+            <h2>{L("خلاصه‌ی سفارش")}</h2>
             <dl>
-              <dt>جمع کالاها ({fa(cart.count)})</dt>
+              <dt>{L("جمع کالاها (")}{fa(cart.count)})</dt>
               <dd>{money(view, cart.subtotal)}</dd>
               {cart.discount > 0 && (
                 <>
-                  <dt>کد تخفیف</dt>
+                  <dt>{L("کد تخفیف")}</dt>
                   <dd className="jn-minus">− {money(view, cart.discount)}</dd>
                 </>
               )}
-              <dt>هزینه‌ی ارسال</dt>
-              <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-              <dt className="total">مبلغ قابل پرداخت</dt>
+              <dt>{L("هزینه‌ی ارسال")}</dt>
+              <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+              <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
               <dd className="total">{money(view, cart.total)}</dd>
             </dl>
-            {shop.freeShippingFrom && cart.shipping > 0 ? <small>برای خریدهای بالای {money(view, shop.freeShippingFrom)} ارسال رایگان است.</small> : null}
+            {shop.freeShippingFrom && cart.shipping > 0 ? <small>{L("برای خریدهای بالای")}{" "}{money(view, shop.freeShippingFrom)} {" "}{L("ارسال رایگان است.")}</small> : null}
             {(shop.coupons ?? []).length > 0 && <CouponBox link={link} page={view.page} visitor={visitor} applied={cart.coupon} error={cart.couponError} />}
             <PageLink to="/checkout" link={link} className="jn-btn wide">
-              ادامه‌ی خرید
-            </PageLink>
+              {L("ادامه‌ی خرید")}</PageLink>
           </aside>
         </div>
       )}
@@ -1475,10 +1452,10 @@ function Wishlist(view: View) {
   return (
     <section className="jn-wrap jn-inner">
       {items.length === 0 ? (
-        <Empty view={view} heart text="فهرست علاقه‌مندی‌های شما خالی است." />
+        <Empty view={view} heart text={L("فهرست علاقه‌مندی‌های شما خالی است.")} />
       ) : (
         <>
-          <PageHead view={view} title="علاقه‌مندی‌ها" />
+          <PageHead view={view} title={L("علاقه‌مندی‌ها")} />
           <div className="jn-grid four">
             {items.map((p) => (
               <ProductCard key={p.id} view={view} p={p} mode="shop" />
@@ -1497,10 +1474,10 @@ function Search(view: View) {
   const found = words.length ? visible(view.shop).filter((p) => words.every((w) => `${p.name} ${p.description ?? ""}`.includes(w))) : [];
   return (
     <section className="jn-wrap jn-inner">
-      <PageHead view={view} title="جستجو" />
+      <PageHead view={view} title={L("جستجو")} />
       <form method="get" action={view.link("/search")} className="jn-search jn-search-big">
-        <input name="q" defaultValue={q} placeholder="نام محصول را بنویسید..." aria-label="جستجو" />
-        <button type="submit" aria-label="جستجو">
+        <input name="q" defaultValue={q} placeholder={L("نام محصول را بنویسید...")} aria-label={L("جستجو")} />
+        <button type="submit" aria-label={L("جستجو")}>
           <Svg name="search" />
         </button>
       </form>
@@ -1512,7 +1489,7 @@ function Search(view: View) {
             ))}
           </div>
         ) : (
-          <p className="jn-notice">محصولی با «{q}» پیدا نشد.</p>
+          <p className="jn-notice">{L("محصولی با «")}{q}{L("» پیدا نشد.")}</p>
         ))}
     </section>
   );
@@ -1528,58 +1505,49 @@ function Checkout(view: View) {
   if (cart.lines.length === 0)
     return (
       <section className="jn-wrap jn-inner">
-        <PageHead view={view} title="ثبت سفارش" />
-        <Empty view={view} text="سبد خرید شما خالی است؛ اول چند محصول اضافه کنید." />
+        <PageHead view={view} title={L("ثبت سفارش")} />
+        <Empty view={view} text={L("سبد خرید شما خالی است؛ اول چند محصول اضافه کنید.")} />
       </section>
     );
   return (
     <section className="jn-wrap jn-inner">
-      <PageHead view={view} title="ثبت سفارش" trail={[{ label: "سبد خرید", to: "/cart" }, { label: "ثبت سفارش" }]} />
+      <PageHead view={view} title={L("ثبت سفارش")} trail={[{ label: L("سبد خرید"), to: "/cart" }, { label: L("ثبت سفارش") }]} />
       <div className="jn-cart">
         <form method="post" action={link("/_order")} className="jn-box jn-checkout">
-          <h2>اطلاعات ارسال</h2>
+          <h2>{L("اطلاعات ارسال")}</h2>
           {error && <p className="jn-error">{error}</p>}
           {!me && (
             <p className="full jn-muted">
-              قبلاً خرید کرده‌اید؟{" "}
+              {L("قبلاً خرید کرده‌اید؟")}{" "}
               <PageLink to="/account" link={link}>
-                وارد شوید
-              </PageLink>{" "}
-              تا سفارش در حسابتان ثبت شود.
-            </p>
+                {L("وارد شوید")}</PageLink>{" "}
+              {L("تا سفارش در حسابتان ثبت شود.")}</p>
           )}
           <label>
-            نام و نام خانوادگی *
-            <input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
+            {L("نام و نام خانوادگی *")}<input name="name" required maxLength={80} autoComplete="name" defaultValue={me?.name} />
           </label>
           <label>
-            شماره‌ی موبایل *
-            <input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
+            {L("شماره‌ی موبایل *")}<input name="phone" required inputMode="tel" dir="ltr" maxLength={14} autoComplete="tel" placeholder={L("09xx xxx xxxx")} defaultValue={me?.phone} />
           </label>
           <label>
-            شهر
-            <input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
+            {L("شهر")}<input name="city" maxLength={60} autoComplete="address-level2" defaultValue={addr?.city} />
           </label>
           <label>
-            کد پستی
-            <input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
+            {L("کد پستی")}<input name="postalCode" maxLength={20} inputMode="numeric" dir="ltr" autoComplete="postal-code" defaultValue={addr?.postalCode} />
           </label>
           <label className="full">
-            نشانی کامل *
-            <textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
+            {L("نشانی کامل *")}<textarea name="address" required maxLength={400} rows={3} autoComplete="street-address" defaultValue={addr?.address} />
           </label>
           <label className="full">
-            توضیحات سفارش
-            <textarea name="note" maxLength={400} rows={2} />
+            {L("توضیحات سفارش")}<textarea name="note" maxLength={400} rows={2} />
           </label>
           {/* Left empty by people; filled only by spam robots. */}
           <input name="website" tabIndex={-1} autoComplete="off" className="jn-trap" aria-hidden="true" />
           <button type="submit" className="jn-btn full">
-            ثبت سفارش
-          </button>
+            {L("ثبت سفارش")}</button>
         </form>
         <aside className="jn-box jn-sum">
-          <h2>سفارش شما</h2>
+          <h2>{L("سفارش شما")}</h2>
           <ul className="jn-sum-lines">
             {cart.lines.map((l) => (
               <li key={l.id + (l.size ?? "")}>
@@ -1594,17 +1562,17 @@ function Checkout(view: View) {
           <dl>
             {cart.discount > 0 && (
               <>
-                <dt>کد تخفیف «{cart.coupon}»</dt>
+                <dt>{L("کد تخفیف «")}{cart.coupon}{L("»")}</dt>
                 <dd className="jn-minus">− {money(view, cart.discount)}</dd>
               </>
             )}
-            <dt>هزینه‌ی ارسال</dt>
-            <dd>{cart.shipping ? money(view, cart.shipping) : "رایگان"}</dd>
-            <dt className="total">مبلغ قابل پرداخت</dt>
+            <dt>{L("هزینه‌ی ارسال")}</dt>
+            <dd>{cart.shipping ? money(view, cart.shipping) : L("رایگان")}</dd>
+            <dt className="total">{L("مبلغ قابل پرداخت")}</dt>
             <dd className="total">{money(view, cart.total)}</dd>
           </dl>
           {shop.paymentNote && (
-            <p className="jn-pay" {...ed("site.shop.paymentNote", "multiline", "روش پرداخت")}>
+            <p className="jn-pay" {...ed("site.shop.paymentNote", "multiline", L("روش پرداخت"))}>
               {shop.paymentNote}
             </p>
           )}
@@ -1618,7 +1586,7 @@ function Checkout(view: View) {
 function Account(view: View) {
   return (
     <section className="jn-wrap jn-inner">
-      <PageHead view={view} title={view.visitor.customer ? "حساب کاربری" : "ورود یا ثبت‌نام"} />
+      <PageHead view={view} title={view.visitor.customer ? L("حساب کاربری") : L("ورود یا ثبت‌نام")} />
       <AccountPage link={view.link} page={view.page} visitor={view.visitor} />
     </section>
   );
@@ -1634,17 +1602,16 @@ function Thanks(view: View) {
         <span className="jn-done" aria-hidden="true">
           <Svg name="check" />
         </span>
-        <h1>سفارش شما ثبت شد</h1>
+        <h1>{L("سفارش شما ثبت شد")}</h1>
         {code && (
           <p>
-            کد پیگیری سفارش: <b dir="ltr">{code}</b>
+            {L("کد پیگیری سفارش:")}{" "}<b dir="ltr">{code}</b>
           </p>
         )}
-        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", "پیام بعد از ثبت سفارش")}>{shop.orderNote}</p>}
+        {shop.orderNote && <p {...ed("site.shop.orderNote", "multiline", L("پیام بعد از ثبت سفارش"))}>{shop.orderNote}</p>}
         {shop.paymentNote && <p className="jn-pay">{shop.paymentNote}</p>}
         <PageLink to="/shop" link={view.link} className="jn-btn">
-          بازگشت به فروشگاه
-        </PageLink>
+          {L("بازگشت به فروشگاه")}</PageLink>
       </div>
     </section>
   );
@@ -1662,7 +1629,7 @@ function BlogSide({ view, skip }: { view: View; skip?: string }) {
   return (
     <aside className="jn-blog-side">
       <div className="jn-widget">
-        <h3>آخرین نوشته‌ها</h3>
+        <h3>{L("آخرین نوشته‌ها")}</h3>
         {posts.map((p) => (
           <PageLink key={p.id} to={`/blog/${p.id}`} link={view.link} className="jn-mini-post">
             <span className="jn-mini-pic">{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
@@ -1674,7 +1641,7 @@ function BlogSide({ view, skip }: { view: View; skip?: string }) {
         ))}
       </div>
       <div className="jn-widget">
-        <h3>ما را دنبال کنید</h3>
+        <h3>{L("ما را دنبال کنید")}</h3>
         <Socials ctx={view.ctx} editing={view.editing} className="jn-social-big" />
       </div>
     </aside>
@@ -1686,7 +1653,7 @@ function Blog(view: View) {
   const posts = livePosts(view.shop);
   return (
     <section className="jn-wrap jn-inner">
-      <Trail view={view} items={[{ label: "بلاگ" }]} />
+      <Trail view={view} items={[{ label: L("بلاگ") }]} />
       <div className="jn-blog">
         <div className="jn-posts">
           {posts.map((p) => {
@@ -1694,17 +1661,16 @@ function Blog(view: View) {
             return (
               <article key={p.id} className="jn-post">
                 <PageLink to={`/blog/${p.id}`} link={view.link} className="jn-post-pic">
-                  <span {...ed(`${at}.image`, "image", "عکس نوشته")}>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
+                  <span {...ed(`${at}.image`, "image", L("عکس نوشته"))}>{safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" loading="lazy" />}</span>
                   {p.category && <i className="jn-post-cat">{p.category}</i>}
                 </PageLink>
                 <PageLink to={`/blog/${p.id}`} link={view.link}>
-                  <h2 {...ed(`${at}.title`, "text", "عنوان نوشته")}>{p.title}</h2>
+                  <h2 {...ed(`${at}.title`, "text", L("عنوان نوشته"))}>{p.title}</h2>
                 </PageLink>
                 <PostMeta p={p} />
-                <p {...ed(p.excerpt ? `${at}.excerpt` : `${at}.text`, "multiline", p.excerpt ? "خلاصه‌ی نوشته" : "متن نوشته")}>{excerptOf(p)}</p>
+                <p {...ed(p.excerpt ? `${at}.excerpt` : `${at}.text`, "multiline", p.excerpt ? L("خلاصه‌ی نوشته") : L("متن نوشته"))}>{excerptOf(p)}</p>
                 <PageLink to={`/blog/${p.id}`} link={view.link} className="jn-btn jn-small">
-                  ادامه‌ی مطلب
-                </PageLink>
+                  {L("ادامه‌ی مطلب")}</PageLink>
               </article>
             );
           })}
@@ -1721,16 +1687,16 @@ function Post(view: View & { id: string }) {
   const at = item("site.shop.posts", p.id);
   return (
     <section className="jn-wrap jn-inner">
-      <Trail view={view} items={[{ label: "بلاگ", to: "/blog" }, { label: p.title }]} />
+      <Trail view={view} items={[{ label: L("بلاگ"), to: "/blog" }, { label: p.title }]} />
       <div className="jn-blog">
         <article className="jn-post jn-post-full">
-          <span className="jn-post-pic" {...ed(`${at}.image`, "image", "عکس نوشته")}>
+          <span className="jn-post-pic" {...ed(`${at}.image`, "image", L("عکس نوشته"))}>
             {safeUrl(p.image) && <img src={safeUrl(p.image)} alt="" />}
             {p.category && <i className="jn-post-cat">{p.category}</i>}
           </span>
-          <h1 {...ed(`${at}.title`, "text", "عنوان نوشته")}>{p.title}</h1>
+          <h1 {...ed(`${at}.title`, "text", L("عنوان نوشته"))}>{p.title}</h1>
           <PostMeta p={p} />
-          <div className="jn-post-text" {...ed(`${at}.text`, "multiline", "متن نوشته")}>
+          <div className="jn-post-text" {...ed(`${at}.text`, "multiline", L("متن نوشته"))}>
             {p.text
               .split(/\n\s*\n|\n/)
               .filter((x) => x.trim())
@@ -1739,8 +1705,7 @@ function Post(view: View & { id: string }) {
               ))}
           </div>
           <PageLink to="/blog" link={view.link} className="jn-btn jn-small ghost">
-            <Svg name="right" /> بازگشت به بلاگ
-          </PageLink>
+            <Svg name="right" /> {" "}{L("بازگشت به بلاگ")}</PageLink>
         </article>
         <BlogSide view={view} skip={p.id} />
       </div>
@@ -1768,6 +1733,7 @@ function Pic({ src, path, label, className }: { src?: string; path: string; labe
 /* ───────────── Example content (in RTL) ───────────── */
 
 export function junoSample(locale: ResumeData["locale"]): ResumeData {
+  if (locale === "en") return toDollars(junoSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`jn-${n}`);
   const png = (n: string) => sampleImage(`jn-${n}`, "png");

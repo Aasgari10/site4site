@@ -1,0 +1,22 @@
+// English for the photography studio template ("Crop It"). Plain wording, same meaning.
+export const CROPIT_EN: Record<string, string> = {
+  "حساب کاربری": "Account", "ورود یا ثبت‌نام": "Log in or sign up", "خانه": "Home", "خدمات ما": "Services", "درباره‌ی ما": "About us", "گالری": "Gallery", "بلاگ": "Blog", "تماس": "Contact",
+  "لوگوی روشن (روی عکس)": "Light logo (over photos)", "لوگو": "Logo", "نام": "Name", "جستجو": "Search", "جستجو در مطالب…": "Search the blog…", "جستجو در مطالب": "Search the blog",
+  "ورود / ثبت‌نام": "Log in / Sign up", "منو": "Menu", "راه‌های تماس": "Contact", "نشانی:": "Address:", "تلفن:": "Phone:", "ایمیل:": "Email:", "لینک‌ها": "Links",
+  "در تماس بمانید": "Stay in touch", "ایمیل خود را بنویسید": "Your email", "عضویت": "Subscribe", "ما را دنبال کنید:": "Follow us:", "اسلاید {0}": "Slide {0}", "عکس": "Photo",
+  "تیتر": "Heading", "متن زیر تیتر": "Text under the heading", "قبلی": "Previous", "بعدی": "Next", "اینستاگرام من": "My Instagram", "دنبال کنید": "Follow",
+  "افزودن عکس": "Add a photo", "+ عکس اینستاگرام": "+ Instagram photo", "سوابق کاری": "Experience", "عنوان": "Title", "مهارت‌های من": "My skills", "مهارت": "Skill", "٪": "%",
+  "عکس پشت نوار": "Strip background photo", "آماده‌اید شروع کنیم؟": "Ready to start?", "متن": "Text", "رزرو جلسه": "Book a session", "نظر مشتری‌ها": "Client reviews",
+  "نظر {0}": "Review {0}", "سمت": "Role", "آیکون": "Icon", "بیشتر بدانید": "Learn more", "عکس عکاس": "Photographer's photo", "خط بالای نام": "Line above the name",
+  "معرفی": "About", "همه چیز درباره‌ی من": "All about me", "عکس دسته": "Category photo", "با من کار کنید": "Work with me", "تخصص‌های ما": "What we do",
+  "عکس پشت قیمت‌ها": "Prices background photo", "پکیج‌های عکاسی (قیمت‌ها) را در پنل مدیریت، بخش «پکیج‌ها» اضافه کنید.": "Add photo packages (prices) in the admin panel under Packages.",
+  "با ما کار کنید": "Work with us", "هزار تومان": "", "سفارش این پکیج": "Book this package", "ماموریت": "Mission", "اصول": "Values", "فلسفه": "Philosophy",
+  "دیدن گالری": "See the gallery", "عکس کنار متن": "Photo beside the text", "همه چیز درباره‌ی ما": "All about us", "متن (خط‌ها را با · جدا کنید)": "Text (separate lines with ·)",
+  "عکس عضو تیم": "Team member photo", "دسته‌ی هر عکس را در «توضیح» آن بنویسید (مثلاً «پرتره»)؛ عکس بدون دسته در ردیف اینستاگرام می‌آید.": "Write each photo's category in its description (e.g. \"Portrait\"); photos without one go in the Instagram row.",
+  "نویسنده: {0}": "By {0}", "نتیجه‌ی جستجوی «": "Results for “", "همه‌ی مطالب": "All posts", "مطلبی پیدا نشد.": "No posts found.", "ادامه‌ی مطلب": "Read more",
+  "مطلب بلاگ": "Blog post", "نظر بگذارید": "Leave a comment", "نظرتان پس از بررسی به دست ما می‌رسد.": "Your comment reaches us after review.", "نظر برای مطلب «{0}»": "Comment on “{0}”",
+  "نظر شما": "Your comment", "ارسال": "Send", "بازگشت به بلاگ": "Back to the blog", "لینک نقشه (گوگل‌مپ، نشان، بلد یا اوپن‌استریت‌مپ)": "Map link (Google Maps or OpenStreetMap)",
+  "نقشه‌ی استودیو": "Studio map", "برای نمایش نقشه، لینک مکان استودیو را بگذارید.": "Add the studio's location link to show the map.", "ما را دنبال کنید": "Follow us",
+  "رزرو «{0}»": "Book “{0}”", "خوشحال می‌شویم از شما بشنویم": "We'd love to hear from you", "پکیج عکاسی": "Photo package", "(اختیاری)": "(optional)",
+  "— بدون پکیج، فقط پیام —": "— No package, just a message —", "نام *": "Name *", "تاریخ پیشنهادی": "Preferred date",
+};

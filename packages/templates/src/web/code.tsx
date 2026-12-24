@@ -8,6 +8,8 @@
 import type { CSSProperties } from "react";
 import type { ResumeData } from "@rb/schema";
 import { WebPage, webCtx } from "./kit";
+import { L, Lf, useTemplateLang } from "../i18n";
+import { CODE_EN } from "./code.en";
 import { formatPeriod, safeUrl } from "../format";
 import { sampleResume } from "../sample";
 import type { TemplateProps } from "../types";
@@ -27,6 +29,7 @@ export const codePages = () => ["/"];
 
 export function CodePortfolio(props: TemplateProps) {
   const ctx = webCtx(props);
+  useTemplateLang(ctx.data.locale, CODE_EN);
   const view: View = { ctx, link: props.link ?? ((p) => p), editing: Boolean(props.editing) };
   const { data } = ctx;
   const hasCerts = Boolean(data.site?.gallery.some((g) => safeUrl(g.image)));
@@ -50,12 +53,12 @@ export function CodePortfolio(props: TemplateProps) {
           {shown.includes("education") && <Education {...view} />}
           {shown.includes("certificates") && (
             <section className="cd-sec" id="certificates">
-              <h2 className="cd-h2">مدارک</h2>
+              <h2 className="cd-h2">{L("مدارک")}</h2>
               <Certificates ctx={ctx} editing={view.editing} className="cd-certs" />
             </section>
           )}
           <p className="cd-note">
-            ساخته‌شده با عشق و چای؛ {data.basics.fullName}، {data.basics.location}
+            {L("ساخته‌شده با عشق و چای؛")}{" "}{data.basics.fullName}{L("،")}{" "}{data.basics.location}
           </p>
         </main>
       </div>
@@ -71,16 +74,16 @@ function Side({ ctx, editing, link, sections }: View & { sections: string[] }) {
       <div>
         <h1>
           <PageLink to="/" link={link}>
-            <span {...ed("basics.fullName", "text", "نام")}>{b.fullName}</span>
+            <span {...ed("basics.fullName", "text", L("نام"))}>{b.fullName}</span>
           </PageLink>
         </h1>
-        <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", "عنوان شغلی")}>
-          <h2 className="cd-job" {...ed("basics.jobTitle", "text", "عنوان شغلی")}>
+        <Opt value={b.jobTitle} editing={editing} edit={ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
+          <h2 className="cd-job" {...ed("basics.jobTitle", "text", L("عنوان شغلی"))}>
             {b.jobTitle}
           </h2>
         </Opt>
-        <Opt value={tagline} editing={editing} edit={ed("site.tagline", "multiline", "جمله‌ی معرفی")}>
-          <p className="cd-tag" {...ed("site.tagline", "multiline", "جمله‌ی معرفی")}>
+        <Opt value={tagline} editing={editing} edit={ed("site.tagline", "multiline", L("جمله‌ی معرفی"))}>
+          <p className="cd-tag" {...ed("site.tagline", "multiline", L("جمله‌ی معرفی"))}>
             {tagline}
           </p>
         </Opt>
@@ -88,7 +91,7 @@ function Side({ ctx, editing, link, sections }: View & { sections: string[] }) {
           {sections.map((s, k) => (
             <a key={s} href={`#${s}`} style={{ "--i": k } as CSSProperties}>
               <i />
-              {MENU[s]}
+              {L(MENU[s]!)}
             </a>
           ))}
         </nav>
@@ -102,9 +105,9 @@ function About({ ctx, editing }: View) {
   const text = ctx.data.site?.aboutText?.trim() || ctx.data.basics.summary?.trim() || "";
   return (
     <section className="cd-sec" id="about">
-      <h2 className="cd-h2">درباره</h2>
-      <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
-        <div className="cd-text" {...ed("site.aboutText", "multiline", "متن درباره‌ی من")}>
+      <h2 className="cd-h2">{L("درباره")}</h2>
+      <Opt value={text} editing={editing} edit={ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
+        <div className="cd-text" {...ed("site.aboutText", "multiline", L("متن درباره‌ی من"))}>
           {paragraphs(text).map((p, k) => (
             <p key={k}>{p}</p>
           ))}
@@ -114,7 +117,7 @@ function About({ ctx, editing }: View) {
         {ctx.data.skills
           .filter((s) => s.name.trim())
           .map((s) => (
-            <span key={s.id} className="cd-chip" {...ed(`${item("skills", s.id)}.name`, "text", "مهارت")}>
+            <span key={s.id} className="cd-chip" {...ed(`${item("skills", s.id)}.name`, "text", L("مهارت"))}>
               {s.name}
             </span>
           ))}
@@ -127,28 +130,28 @@ function Experience({ ctx, editing }: View) {
   const fmt = ctx.theme.display.dateFormat;
   return (
     <section className="cd-sec" id="experience">
-      <h2 className="cd-h2">سوابق</h2>
+      <h2 className="cd-h2">{L("سوابق")}</h2>
       <ol className="cd-list">
         {ctx.data.experience.map((x) => {
           const at = item("experience", x.id);
           return (
             <li key={x.id} className="cd-row">
-              <small className="cd-date" {...ed(`${at}.period`, "period", "تاریخ")}>
+              <small className="cd-date" {...ed(`${at}.period`, "period", L("تاریخ"))}>
                 {formatPeriod(x.period, ctx.data.locale, fmt)}
               </small>
               <div>
                 <h3>
-                  <span {...ed(`${at}.position`, "text", "سمت")}>{x.position}</span>
+                  <span {...ed(`${at}.position`, "text", L("سمت"))}>{x.position}</span>
                   <span className="cd-at"> · </span>
-                  <span className="cd-at" {...ed(`${at}.company`, "text", "شرکت")}>
+                  <span className="cd-at" {...ed(`${at}.company`, "text", L("شرکت"))}>
                     {x.company}
                   </span>
                 </h3>
-                <Opt value={x.description} editing={editing} edit={ed(`${at}.description`, "multiline", "توضیحات")}>
-                  <p {...ed(`${at}.description`, "multiline", "توضیحات")}>{x.description}</p>
+                <Opt value={x.description} editing={editing} edit={ed(`${at}.description`, "multiline", L("توضیحات"))}>
+                  <p {...ed(`${at}.description`, "multiline", L("توضیحات"))}>{x.description}</p>
                 </Opt>
-                <Opt value={x.highlights} editing={editing} edit={ed(`${at}.highlights`, "lines", "دستاوردها")}>
-                  <div className="cd-chips" {...ed(`${at}.highlights`, "lines", "دستاوردها")}>
+                <Opt value={x.highlights} editing={editing} edit={ed(`${at}.highlights`, "lines", L("دستاوردها"))}>
+                  <div className="cd-chips" {...ed(`${at}.highlights`, "lines", L("دستاوردها"))}>
                     {x.highlights.map((h, k) => (
                       <span key={k} className="cd-chip">
                         {h}
@@ -169,7 +172,7 @@ function Projects({ ctx, editing }: View) {
   const items = ctx.data.projects.filter((p) => p.title.trim());
   return (
     <section className="cd-sec" id="projects">
-      <h2 className="cd-h2">پروژه‌ها</h2>
+      <h2 className="cd-h2">{L("پروژه‌ها")}</h2>
       <ol className="cd-list">
         {items.map((p) => {
           const at = item("projects", p.id);
@@ -178,19 +181,19 @@ function Projects({ ctx, editing }: View) {
           return (
             <li key={p.id}>
               <a href={href ?? "#"} {...outside(href)} className="cd-row cd-proj">
-                <span className="cd-shot" {...ed(`${at}.images.0`, "image", "تصویر پروژه")}>
+                <span className="cd-shot" {...ed(`${at}.images.0`, "image", L("تصویر پروژه"))}>
                   {img && <img src={img} alt={p.title} loading="lazy" />}
                 </span>
                 <div>
                   <h3>
-                    <span {...ed(`${at}.title`, "text", "عنوان پروژه")}>{p.title}</span>
+                    <span {...ed(`${at}.title`, "text", L("عنوان پروژه"))}>{p.title}</span>
                     <Icon name="arrow" className="p-ico cd-go" />
                   </h3>
-                  <Opt value={p.description} editing={editing} edit={ed(`${at}.description`, "multiline", "توضیح پروژه")}>
-                    <p {...ed(`${at}.description`, "multiline", "توضیح پروژه")}>{p.description}</p>
+                  <Opt value={p.description} editing={editing} edit={ed(`${at}.description`, "multiline", L("توضیح پروژه"))}>
+                    <p {...ed(`${at}.description`, "multiline", L("توضیح پروژه"))}>{p.description}</p>
                   </Opt>
-                  <Opt value={p.technologies} editing={editing} edit={ed(`${at}.technologies`, "tags", "ابزارها")}>
-                    <div className="cd-chips" {...ed(`${at}.technologies`, "tags", "ابزارها")}>
+                  <Opt value={p.technologies} editing={editing} edit={ed(`${at}.technologies`, "tags", L("ابزارها"))}>
+                    <div className="cd-chips" {...ed(`${at}.technologies`, "tags", L("ابزارها"))}>
                       {p.technologies.map((t) => (
                         <span key={t} className="cd-chip">
                           {t}
@@ -212,18 +215,18 @@ function Education({ ctx }: View) {
   const fmt = ctx.theme.display.dateFormat;
   return (
     <section className="cd-sec" id="education">
-      <h2 className="cd-h2">تحصیلات</h2>
+      <h2 className="cd-h2">{L("تحصیلات")}</h2>
       <ol className="cd-list">
         {ctx.data.education.map((x) => {
           const at = item("education", x.id);
           return (
             <li key={x.id} className="cd-row">
-              <small className="cd-date" {...ed(`${at}.period`, "period", "تاریخ")}>
+              <small className="cd-date" {...ed(`${at}.period`, "period", L("تاریخ"))}>
                 {formatPeriod(x.period, ctx.data.locale, fmt)}
               </small>
               <div>
-                <h3 {...ed(`${at}.institution`, "text", "دانشگاه")}>{x.institution}</h3>
-                <p {...ed(`${at}.degree`, "text", "مقطع")}>{[x.degree, x.field].filter(Boolean).join("، ")}</p>
+                <h3 {...ed(`${at}.institution`, "text", L("دانشگاه"))}>{x.institution}</h3>
+                <p {...ed(`${at}.degree`, "text", L("مقطع"))}>{[x.degree, x.field].filter(Boolean).join(L("، "))}</p>
               </div>
             </li>
           );
