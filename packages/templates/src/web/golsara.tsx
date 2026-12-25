@@ -1648,6 +1648,7 @@ ${[1, 2, 3, 4].map((n) => `.gs-look:has(.gs-spot:nth-of-type(${n}) input:not(:ch
 }
 /* Phones, as in the design: the slide picture sits behind centred text, only the bag and menu stay in the header */
 @container (max-width: 820px) {
+  .gs-cart { grid-template-columns: minmax(0, 1fr); }
   .gs-filter-form { grid-template-columns: 1fr 1fr; }
   .gs-sale-row { grid-auto-columns: minmax(200px, 44%); }
 }
