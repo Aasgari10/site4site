@@ -109,6 +109,7 @@ test("short addresses open their template to try; other paths are not short addr
   assert.equal(shortLinkTarget("/gym"), "/resume/new?site=pulad-site");
   assert.equal(shortLinkTarget("/cafe"), "/resume/new?site=kafe-site");
   assert.equal(shortLinkTarget("/petshop"), "/resume/new?site=papo-shop");
+  assert.equal(shortLinkTarget("/flower"), "/resume/new?site=golsara-shop");
   assert.equal(shortLinkTarget("/Escape/"), "/resume/new?site=escape-site");
   assert.equal(shortLinkTarget("/templates"), null);
   assert.equal(shortLinkTarget("/escape/x"), null);
