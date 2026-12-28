@@ -43,11 +43,14 @@ await list.close();
 const wanted = process.argv.slice(2);
 const ids = wanted.length ? all.filter((id) => wanted.includes(id)) : all;
 
+/** Languages to picture: the default one saves `<id>.<kind>.jpg`, English `<id>.<kind>.en.jpg` (SNAP_LANGS=en for English only). */
+const LANGS = (process.env.SNAP_LANGS ?? "fa,en").split(",").map((x) => x.trim()).filter(Boolean);
+
 for (const id of ids) {
-  for (const s of SHOTS) {
+  for (const lang of LANGS) for (const s of SHOTS) {
     const ctx = await browser.newContext({ viewport: { width: s.width, height: s.height }, deviceScaleFactor: s.scale, reducedMotion: "reduce" });
     const page = await ctx.newPage();
-    await page.goto(`${BASE}/__snap?id=${id}&w=${s.width}`, { waitUntil: "load" });
+    await page.goto(`${BASE}/__snap?id=${id}&w=${s.width}&lang=${lang}`, { waitUntil: "load" });
     await page.waitForSelector("#snap");
     // every picture loads now, not only when scrolled to
     await page.evaluate(() => document.querySelectorAll("img").forEach((i) => (i.loading = "eager")));
@@ -67,9 +70,10 @@ for (const id of ids) {
     });
     await page.waitForTimeout(400);
     const height = Math.min(MAX_HEIGHT, await page.$eval("#snap", (e) => Math.ceil(e.getBoundingClientRect().height)));
-    const path = `${OUT}${id}.${s.kind}.jpg`;
+    const name = `${id}.${s.kind}${lang === "en" ? ".en" : ""}.jpg`;
+    const path = `${OUT}${name}`;
     await page.screenshot({ path, type: "jpeg", quality: 66, fullPage: true, clip: { x: 0, y: 0, width: s.width, height } });
-    console.log(`${id}.${s.kind}.jpg  ${height}px tall`);
+    console.log(`${name}  ${height}px tall`);
     await ctx.close();
   }
 }

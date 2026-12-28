@@ -193,25 +193,33 @@ function Lazy({ children, className }: { children: ReactNode; className?: string
 }
 
 /** A template drawn at a device width (1280 for computers, 390 for phones), scaled into its box. */
-const Live = memo(function Live({ t, base }: { t: TemplateDefinition; base: number }) {
-  const data = useMemo(() => t.sample?.("fa") ?? sampleResume("fa"), [t]);
+/** The template with its sample in the page's language (English templates show their English sample). */
+const Live = memo(function Live({ t, base, lang: forced }: { t: TemplateDefinition; base: number; lang?: "fa" | "en" }) {
+  const { lang: pageLang } = useLang();
+  const lang = forced ?? (pageLang === "en" ? "en" : "fa");
+  const data = useMemo(() => t.sample?.(lang) ?? sampleResume(lang), [t, lang]);
   return (
     <Scaled base={base}>
-      <t.component data={data} theme={themeFor(t.id)} />
+      <t.component data={data} theme={themeFor(t.id, lang)} />
     </Scaled>
   );
 });
 
 /** Pictures of each template (desktop and phone), taken by `scripts/snap-templates.mjs`. */
 const SNAPS = import.meta.glob("./snaps/*.jpg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
-const snapOf = (t: TemplateDefinition, base: number) => SNAPS[`./snaps/${t.id}.${base === 390 ? "phone" : "desk"}.jpg`];
+/** The picture in the page's language: English pictures are saved as `<id>.<kind>.en.jpg`; the default-language one otherwise. */
+const snapOf = (t: TemplateDefinition, base: number, lang: string = "fa") => {
+  const kind = base === 390 ? "phone" : "desk";
+  return (lang === "en" && SNAPS[`./snaps/${t.id}.${kind}.en.jpg`]) || SNAPS[`./snaps/${t.id}.${kind}.jpg`];
+};
 
 /**
  * A template as shown in frames and phones: its picture (light, so the page scrolls smoothly), or the live
  * template when it has not been pictured yet.
  */
 function Shot({ t, base }: { t: TemplateDefinition; base: number }) {
-  const src = snapOf(t, base);
+  const { lang } = useLang();
+  const src = snapOf(t, base, lang);
   return src ? <img className="tp-shot" src={src} alt="" loading="lazy" decoding="async" draggable={false} /> : <Live t={t} base={base} />;
 }
 
@@ -221,9 +229,10 @@ export function SnapPage() {
   const t = SITE_TEMPLATES.find((x) => x.id === q.get("id"));
   if (!t) return <pre id="snap-ids">{JSON.stringify(SITE_TEMPLATES.map((x) => x.id))}</pre>;
   const w = Number(q.get("w")) || 1280;
+  const lang = q.get("lang") === "en" ? "en" : "fa";
   return (
-    <div id="snap" style={{ width: w }}>
-      <Live t={t} base={w} />
+    <div id="snap" style={{ width: w }} dir={lang === "en" ? "ltr" : "rtl"}>
+      <Live t={t} base={w} lang={lang} />
     </div>
   );
 }
@@ -470,7 +479,7 @@ function Frame({
   comments: number;
   onComments: () => void;
 }) {
-  const { t, num } = useLang();
+  const { t, num, lang } = useLang();
   return (
     <article className="tp-art">
       {/* the picture itself opens the template, like the main button under it */}
@@ -483,7 +492,7 @@ function Frame({
         onKeyDown={(e) => e.key === "Enter" && onOrder()}
       >
         {isNew && <span className="tp-new">{t("New", "تازه")}</span>}
-        {snapOf(m.t, 1280) ? (
+        {snapOf(m.t, 1280, lang) ? (
           <div className="tp-mat">
             <div className="roll">
               <Shot t={m.t} base={1280} />
