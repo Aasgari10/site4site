@@ -415,7 +415,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         {tab === "products" && stay && <StayRooms shop={shop} setShop={setShop} />}
         {tab === "products" && studio && !stay && !estate && <StudioPackages shop={shop} setShop={setShop} rooms={escape} spaces={rental} />}
         {tab === "products" && estate && <p className="muted shm-tabhint">{P("آگهی‌های سایت: عکس‌ها، قیمت (فروش یا اجاره‌ی ماهانه)، نوع ملک و مشخصات هر ملک (نوع معامله، شهر، نشانی، متراژ، اتاق خواب، سرویس، سال ساخت) را این‌جا وارد کنید. «ویژه» آگهی را در صفحه‌ی اول نشان می‌دهد.")}</p>}
-        {tab === "products" && (!studio || estate) && <Products shop={shop} setShop={setShop} onSample={sample?.site?.shop ? startFromSample : undefined} focus={focusProductId} resumeId={rid} gold={gold} gym={gym} cinema={cinema} />}
+        {tab === "products" && (!studio || estate) && <Products shop={shop} setShop={setShop} onSample={sample?.site?.shop ? startFromSample : undefined} focus={focusProductId} resumeId={rid} gold={gold} gym={gym} cinema={cinema} estate={estate} />}
         {tab === "categories" && <Categories shop={shop} setShop={setShop} sells={sells} services={services || studio} />}
         {tab === "banners" && <Banners shop={shop} setShop={setShop} />}
         {tab === "coupons" && <Coupons shop={shop} setShop={setShop} />}
