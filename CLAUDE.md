@@ -42,3 +42,5 @@ The project sells ready-made business websites. A visitor tries a template (with
 ## Skills
 
 Task routines live in `.claude/skills/`: `add-template`, `customer-site`, `teaser`, `instagram`, `video-polish`, `server`.
+
+- **Keep the skills growing:** at the end of each task, add what was learned (a fix, a note from Ali, a step that saved time) to the matching skill, and ship it with the task. Ali wants the skills to get better every time they are used.

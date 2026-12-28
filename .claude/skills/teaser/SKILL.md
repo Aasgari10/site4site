@@ -148,3 +148,10 @@ Ali found the slips one by one over five versions ("it jumps", "it floats like o
 - **Don't switch between methods frame by frame.** Each method is a few pixels off the others, so switching itself makes jumps. Pick one per stretch.
 - **Masks:** grow the screen mask from the flat-white core to the real edge (dilate, stop at dark pixels), and let white pixels connected to the screen but outside the fitted frame count as screen (TV cut by the picture edge, top of a phone under a nose). Otherwise thin white lines stay at the edges.
 - **Next time, avoid the problem:** in Gemini shots keep screens facing away or blurred, and show the site in our own full-frame scenes. Laying a site on a moving, blurred, covered screen costs days.
+
+## Lessons from the real estate (Ashiyaneh) reel: a short reel without a Gemini film
+
+- 14 s on a song Ali sent before (taken from the earlier reel's audio, beats with librosa): four home photos one per beat as the hook (push-in, a short white flash on each cut), the phone home with a fast scroll, the search (each choice zoomed, a tap ring), the **real** results (the try-out runs the search: select, click, capture the results page), the panel (listings, then a listing being edited), the listing page, the end card «وب‌سایتی زیبا برای …» over a home photo.
+- Phone captures at `deviceScaleFactor = 1080/390` give frames exactly 1080 wide: full-page shots become scroll pans with no scaling.
+- A desktop panel in a 9:16 frame is too small at full width: crop the part that tells the story (photos, title, price, map link; rows with names and prices) and lay it on the template colour as a rounded card with a shadow; keep any push-in small so the card's sides never leave the frame.
+- Don't show a result that contradicts the action (a sale listing after searching "rent"): capture what the site really returns.

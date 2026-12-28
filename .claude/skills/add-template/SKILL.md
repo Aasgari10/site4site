@@ -75,3 +75,14 @@ The reason behind each, so they apply to new cases too:
 - **Inner page tops on a phone:** title and trail on top, decorations (cats, paws) in their own row below, so long titles never run over them.
 - **Newsletter on a phone:** email and button stay side by side inside one pill.
 - After editing a template, if the browser check shows no change, the dev server missed the edit: restart `npm run dev:web` before judging the result.
+
+## Lessons from the real estate template (Ashiyaneh / Hearthstone)
+
+- **Start from the closest template and rename everything:** copy its file, rename the component, pages, sample, dictionaries and CSS prefix (`ak-` → `as-`, also the root class), then replace the sections. Remove the parts the new trade doesn't need (team, timeline, services page) instead of leaving them unused.
+- **Listings are shop products:** the category is the property type, the specs hold deal, city, address, size, rooms, baths and year, `featured` puts a listing on the home page, `amenities` lists features, `mapUrl` places it on a map. The template reads specs by their default-language label *or* its English (`specOf` tries `L(label)` too), so the English sample uses the English labels from the dictionary.
+- **Search with a plain GET form** to `/listings` (deal, type, city, bedrooms) works in the try-out and on the server without script; filter in the page from `visitor.query`.
+- **A panel kind flag** (`estate`) switches labels and fields in the shared product editor (no stock, sales, ratings, sale price or choices; a single price with a hint; features and a map link). Prefer this to the clinic package editor, which has no photos.
+- **Price limits:** real estate prices pass 10 billion toman; the schema and the panel's number reader allow up to a trillion.
+- **Tests to know:** every page of a template is rendered with the plain sample (no listings), and the page must not contain «پیدا نشد», so empty-list messages need other wording. `samples.test.ts` validates the sample against the schema (limits!).
+- **Before committing a copied template,** rewrite its header comment and any comment that names the old template.
+- Each section was checked at 1440 and 390, and screenshots were sent as sections finished; Ali asks "how far along?" often, so answer with a real percentage and what is left.
