@@ -17,6 +17,8 @@ export function ashiyanehSampleEn(): ResumeData {
     { id: "t4", name: "Offices", image: img("h5") },
   ];
   type X = { id: string; name: string; cat: string; pics: string[]; deal: "For sale" | "For rent"; usd: number; city: string; where: string; area: string; beds: string; baths: string; built: string; floor: string; text: string; amen: string[]; featured?: boolean };
+  const spots: Record<string, string> = { p1: "47.6200,-122.3190", p2: "47.6510,-122.3500", p3: "45.5290,-122.6820", p4: "47.6230,-122.3380", p5: "47.2700,-122.4900", p6: "45.5720,-122.7270", p7: "47.6370,-122.3570", p8: "47.2600,-122.4470", p9: "45.5190,-122.6800" };
+  const mapOf = (id: string) => (spots[id] ? `https://www.openstreetmap.org/?mlat=${spots[id]!.split(",")[0]}&mlon=${spots[id]!.split(",")[1]}#map=16/${spots[id]!.replace(",", "/")}` : undefined);
   const listing = (x: X): Product => ({
     id: x.id,
     name: x.name,
@@ -24,6 +26,7 @@ export function ashiyanehSampleEn(): ResumeData {
     price: $(x.usd),
     images: x.pics.map(img),
     featured: x.featured,
+    mapUrl: mapOf(x.id),
     description: x.text,
     amenities: x.amen,
     specs: [

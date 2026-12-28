@@ -83,6 +83,8 @@ export const PANEL_EN: Record<string, string> = {
   "مثلاً آسانسور، پارکینگ، انباری": "e.g. elevator, parking, storage",
   "آگهی ویژه (در صفحه‌ی اول نمایش داده شود)": "Featured listing (shown on the home page)",
   "کپی از این آگهی": "Copy this listing",
+  "لینک نقشه‌ی ملک": "Map link of the home",
+  "لینک جای ملک را از گوگل‌مپ، نشان یا بلد کپی کنید؛ در صفحه‌ی ملک نقشه نشان داده می‌شود. خالی بماند، نقشه‌ای نشان داده نمی‌شود.": "Copy the link of the home's place from Google Maps; its page shows the map. Left empty, no map is shown.",
   "🏠 آگهی‌ها": "🏠 Listings", "📂 نوع ملک‌ها": "📂 Property types", "🏙 شهرها و محله‌ها": "🏙 Cities & areas", "✨ خدمات و «چرا ما»": "✨ Services & “Why us”", "🏠 مدیریت املاک": "🏠 Manage listings",
  "🏛 پروژه‌ها": "🏛 Projects",
  "🛏 اتاق‌ها و خدمات اضافه": "🛏 Rooms & extras",
