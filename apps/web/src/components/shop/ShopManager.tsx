@@ -81,6 +81,7 @@ type Props = {
   pet?: boolean;
   /** An architecture studio: projects, consultations by appointment, services band. */
   arch?: boolean;
+  estate?: boolean;
   /** What the template shows of the manager's content (unused tabs are left out). */
   panel?: { extras?: { perks?: string; stats?: string; brands?: string; trust?: string }; hide?: string[]; faqCategories?: boolean };
   onClose: () => void;
@@ -151,7 +152,7 @@ function panelTourDue(): boolean {
   }
 }
 
-export function ShopManager({ data, sample, onData, template, cinema, resumeId, onRestart, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, panel, onClose }: Props) {
+export function ShopManager({ data, sample, onData, template, cinema, resumeId, onRestart, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, estate, panel, onClose }: Props) {
   // A clinic is managed like a studio (bookings first), plus its working hours and events; an escape
   // room the same, with its rooms and no events.
   const clinic = clinicSite || escape || rental || stay || arch;
@@ -314,18 +315,18 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
               ["calendar", bl[1]],
               ["clients", bl[2]],
               ["studio-reports", bl[3]],
-              ["products", cinema ? P("🎬 فیلم‌ها") : arch ? P("🏛 پروژه‌ها") : stay ? P("🛏 اتاق‌ها و خدمات اضافه") : rental ? P("🎚 استودیوها") : escape ? P("🚪 اتاق‌ها") : clinic ? P("💳 تعرفه‌ی جلسات") : studio ? P("📸 پکیج‌های عکاسی") : menu ? P("☕ منو") : services ? P("💇 خدمات و محصولات") : menuSite ? P("☕ منو و محصولات") : P("📦 محصولات"), <i key="n" className="shm-count">{showNumber(live.length)}</i>],
+              ["products", cinema ? P("🎬 فیلم‌ها") : estate ? P("🏠 آگهی‌ها") : arch ? P("🏛 پروژه‌ها") : stay ? P("🛏 اتاق‌ها و خدمات اضافه") : rental ? P("🎚 استودیوها") : escape ? P("🚪 اتاق‌ها") : clinic ? P("💳 تعرفه‌ی جلسات") : studio ? P("📸 پکیج‌های عکاسی") : menu ? P("☕ منو") : services ? P("💇 خدمات و محصولات") : menuSite ? P("☕ منو و محصولات") : P("📦 محصولات"), <i key="n" className="shm-count">{showNumber(live.length)}</i>],
               ["qr", P("▦ QR کد منو")],
-              ["categories", cinema ? P("🎭 ژانرها") : arch ? P("📂 نوع پروژه‌ها") : stay ? P("🏷 نوع اتاق‌ها") : rental ? P("🎧 خدمات") : clinic ? P("🧩 حوزه‌های درمان") : P("📂 دسته‌ها")],
+              ["categories", cinema ? P("🎭 ژانرها") : estate ? P("📂 نوع ملک‌ها") : arch ? P("📂 نوع پروژه‌ها") : stay ? P("🏷 نوع اتاق‌ها") : rental ? P("🎧 خدمات") : clinic ? P("🧩 حوزه‌های درمان") : P("📂 دسته‌ها")],
               ["orders", P("📋 سفارش‌ها"), badge(counts?.newOrders)],
               ["inbox", P("📥 پیام‌ها و نوبت‌ها"), badge(inboxNew)],
               ["customers", cinema ? P("👥 اعضا") : studio || menu ? P("🔐 حساب‌های کاربری سایت") : P("👥 مشتریان")],
               ["reviews", cinema ? P("💬 نظر تماشاگران") : P("💬 نظرات"), badge(counts?.waitingReviews)],
               ["tickets", P("🎫 تیکت‌ها"), badge(counts?.openTickets)],
               ["coupons", P("🏷 کدهای تخفیف")],
-              ["banners", arch ? P("🖼 خدمات (نوار چهارستونه)") : studio ? P("🖼 اسلایدها و اعضای تیم") : P("🖼 بنرها و اسلایدها")],
+              ["banners", estate ? P("🏙 شهرها و محله‌ها") : arch ? P("🖼 خدمات (نوار چهارستونه)") : studio ? P("🖼 اسلایدها و اعضای تیم") : P("🖼 بنرها و اسلایدها")],
               ["quotes", P("⭐ نظرات صفحه‌ی اول")],
-              ["extras", arch ? P("✨ روند کار و افتخارات") : rental ? P("✨ ویژگی‌ها، آمار و لوگوها") : escape ? P("✨ «مناسب برای» و آمار") : clinic ? P("📚 ویژگی‌های کتاب") : studio ? P("🎯 خدمات و لوگوها") : P("✨ ویژگی‌ها، برندها و آرم‌ها")],
+              ["extras", estate ? P("✨ خدمات و «چرا ما»") : arch ? P("✨ روند کار و افتخارات") : rental ? P("✨ ویژگی‌ها، آمار و لوگوها") : escape ? P("✨ «مناسب برای» و آمار") : clinic ? P("📚 ویژگی‌های کتاب") : studio ? P("🎯 خدمات و لوگوها") : P("✨ ویژگی‌ها، برندها و آرم‌ها")],
               ["pages", P("📄 صفحه‌ها و تماس")],
               ["blog", P("📰 بلاگ"), shop.posts?.length ? <i key="n" className="shm-count">{showNumber(shop.posts.length)}</i> : null],
               ["reports", P("📈 گزارش‌ها")],
@@ -356,7 +357,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
   return (
     <div className="shm" style={accent ? ({ "--primary": accent } as React.CSSProperties) : undefined} dir={panelLang() === "en" ? "ltr" : "rtl"} role="dialog" aria-label={menu || cinema ? P("مدیریت سایت") : P("مدیریت فروشگاه")}>
       <header className="shm-head">
-        <h2>{cinema ? P("🎬 مدیریت سایت") : stay ? P("🏡 مدیریت اقامتگاه") : rental ? P("🎙 مدیریت استودیو") : escape ? P("🔐 مدیریت اتاق فرار") : clinic ? P("🩺 مدیریت مطب") : studio ? P("📸 مدیریت آتلیه") : menu ? P("☕ مدیریت سایت") : gold ? P("💍 مدیریت طلافروشی") : cake ? P("🧁 مدیریت شیرینی‌پزی") : gym ? P("🏋️ مدیریت باشگاه") : P("🛍 مدیریت فروشگاه")}</h2>
+        <h2>{estate ? P("🏠 مدیریت املاک") : cinema ? P("🎬 مدیریت سایت") : stay ? P("🏡 مدیریت اقامتگاه") : rental ? P("🎙 مدیریت استودیو") : escape ? P("🔐 مدیریت اتاق فرار") : clinic ? P("🩺 مدیریت مطب") : studio ? P("📸 مدیریت آتلیه") : menu ? P("☕ مدیریت سایت") : gold ? P("💍 مدیریت طلافروشی") : cake ? P("🧁 مدیریت شیرینی‌پزی") : gym ? P("🏋️ مدیریت باشگاه") : P("🛍 مدیریت فروشگاه")}</h2>
         <div className="shm-head-acts">
           {mode === "sample" && (
             <span className="shm-pop">
@@ -412,8 +413,9 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         {tab === "clients" && <StudioClients resumeId={rid} shop={shop} kind={bookingKind} />}
         {tab === "studio-reports" && <StudioReports resumeId={rid} shop={shop} kind={bookingKind} />}
         {tab === "products" && stay && <StayRooms shop={shop} setShop={setShop} />}
-        {tab === "products" && studio && !stay && <StudioPackages shop={shop} setShop={setShop} rooms={escape} spaces={rental} />}
-        {tab === "products" && !studio && <Products shop={shop} setShop={setShop} onSample={sample?.site?.shop ? startFromSample : undefined} focus={focusProductId} resumeId={rid} gold={gold} gym={gym} cinema={cinema} />}
+        {tab === "products" && studio && !stay && !estate && <StudioPackages shop={shop} setShop={setShop} rooms={escape} spaces={rental} />}
+        {tab === "products" && estate && <p className="muted shm-tabhint">{P("آگهی‌های سایت: عکس‌ها، قیمت (فروش یا اجاره‌ی ماهانه)، نوع ملک و مشخصات هر ملک (نوع معامله، شهر، نشانی، متراژ، اتاق خواب، سرویس، سال ساخت) را این‌جا وارد کنید. «ویژه» آگهی را در صفحه‌ی اول نشان می‌دهد.")}</p>}
+        {tab === "products" && (!studio || estate) && <Products shop={shop} setShop={setShop} onSample={sample?.site?.shop ? startFromSample : undefined} focus={focusProductId} resumeId={rid} gold={gold} gym={gym} cinema={cinema} />}
         {tab === "categories" && <Categories shop={shop} setShop={setShop} sells={sells} services={services || studio} />}
         {tab === "banners" && <Banners shop={shop} setShop={setShop} />}
         {tab === "coupons" && <Coupons shop={shop} setShop={setShop} />}

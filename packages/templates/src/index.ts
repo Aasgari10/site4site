@@ -25,6 +25,7 @@ import { SEPID_BLOCKS, SEPID_OPTIONAL_PAGES, SepidPortfolio, sepidPages, sepidSa
 import { BOUTIQUE_BLOCKS, BoutiqueShop, boutiquePages, boutiqueSample } from "./web/boutique";
 import { GOLSARA_BLOCKS, GOLSARA_OPTIONAL_PAGES, GolsaraShop, golsaraPages, golsaraSample } from "./web/golsara";
 import { ARKA_BLOCKS, ARKA_OPTIONAL_PAGES, ArkaShop, arkaPages, arkaSample } from "./web/arka";
+import { ASHIYANEH_BLOCKS, ASHIYANEH_OPTIONAL_PAGES, AshiyanehSite, ashiyanehPages, ashiyanehSample } from "./web/ashiyaneh";
 import { PAPO_BLOCKS, PAPO_OPTIONAL_PAGES, PapoShop, papoPages, papoSample } from "./web/papo";
 import { PULAD_BLOCKS, PULAD_OPTIONAL_PAGES, PuladShop, puladPages, puladSample } from "./web/pulad";
 import { SHIRIN_BLOCKS, SHIRIN_OPTIONAL_PAGES, ShirinShop, shirinPages, shirinSample } from "./web/shirin";
@@ -126,6 +127,7 @@ export const PORTFOLIO_TEMPLATES: readonly TemplateDefinition[] = [
   { ...web("pulad-site", "پولاد (باشگاه ورزشی)", PuladShop), pages: puladPages, sample: puladSample, blocks: PULAD_BLOCKS, optionalPages: PULAD_OPTIONAL_PAGES, shop: true, bookings: true, gym: true, panel: { extras: { perks: "💪 «چرا ما» (۳ مورد اول) و دو ویژگی کنار عکس گرد (مورد ۴ و ۵)", stats: "🔢 اعداد صفحه‌ی درباره" } } },
   { ...web("papo-shop", "پاپو (پت‌شاپ)", PapoShop), pages: papoPages, sample: papoSample, blocks: PAPO_BLOCKS, optionalPages: PAPO_OPTIONAL_PAGES, shop: true, services: true, bookings: true, pet: true, panel: { extras: { perks: "🐾 نوار قهوه‌ای ویژگی‌ها (۳ مورد)", stats: "📊 درصدهای «چرا ما»" } } },
   { ...web("arka-site", "آرکا (معماری و دکوراسیون)", ArkaShop), pages: arkaPages, sample: arkaSample, blocks: ARKA_BLOCKS, optionalPages: ARKA_OPTIONAL_PAGES, shop: true, bookings: true, arch: true, panel: { extras: { perks: "🧭 روند کار (صفحه‌ی خدمات)", stats: "🏆 افتخارات (سال، عنوان، متن)" } } },
+  { ...web("ashiyaneh-site", "آشیانه (مشاور املاک)", AshiyanehSite), pages: ashiyanehPages, sample: ashiyanehSample, blocks: ASHIYANEH_BLOCKS, optionalPages: ASHIYANEH_OPTIONAL_PAGES, shop: true, bookings: true, estate: true, panel: { extras: { perks: "🏠 خدمات صفحه‌ی اول (خرید، فروش، اجاره)", stats: "✨ «چرا ما» (۳ مورد)" } } },
   minimalPortfolio,
   web("studio-portfolio", "استودیو", StudioPortfolio),
   web("split-portfolio", "دوستونه", SplitPortfolio),

@@ -58,6 +58,8 @@ export const PANEL_EN: Record<string, string> = {
  "🎉 رویدادها و جشن‌ها": "🎉 Events & parties",
  "🖼 عکس بالای صفحه‌ی اول": "🖼 Home page hero image",
  "🎬 فیلم‌ها": "🎬 Films",
+  "آگهی‌های سایت: عکس‌ها، قیمت (فروش یا اجاره‌ی ماهانه)، نوع ملک و مشخصات هر ملک (نوع معامله، شهر، نشانی، متراژ، اتاق خواب، سرویس، سال ساخت) را این‌جا وارد کنید. «ویژه» آگهی را در صفحه‌ی اول نشان می‌دهد.": "Your listings: enter each home's photos, price (sale price or monthly rent), type and details (deal, city, address, size, bedrooms, baths, year built). “Featured” shows a listing on the home page.",
+  "🏠 آگهی‌ها": "🏠 Listings", "📂 نوع ملک‌ها": "📂 Property types", "🏙 شهرها و محله‌ها": "🏙 Cities & areas", "✨ خدمات و «چرا ما»": "✨ Services & “Why us”", "🏠 مدیریت املاک": "🏠 Manage listings",
  "🏛 پروژه‌ها": "🏛 Projects",
  "🛏 اتاق‌ها و خدمات اضافه": "🛏 Rooms & extras",
  "🎚 استودیوها": "🎚 Studios",

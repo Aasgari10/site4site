@@ -76,6 +76,8 @@ export type TemplateDefinition = {
   pet?: boolean;
   /** An architecture studio: projects, consultations, a services band. */
   arch?: boolean;
+  /** A real estate agency: listings (products), visit requests (consult bookings), the panel speaks of listings. */
+  estate?: boolean;
   /**
    * Shop manager pieces this template shows on its pages; a manager tab for content the template has
    * no place for is left out. "extras" lists the sections of that tab, each with the heading it gets.
