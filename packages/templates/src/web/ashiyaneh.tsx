@@ -1322,7 +1322,7 @@ function PropertyPage(view: View & { id: string }) {
   const specs = (p.specs ?? []).filter((s) => s.value.trim());
   const type = cats(shop).find((c) => c.id === p.categoryId)?.name;
   const similar = all.filter((x) => x.id !== p.id && (x.categoryId === p.categoryId || specOf(x, CITY) === specOf(p, CITY))).slice(0, 3);
-  const map = mapEmbed(ctx.data.site?.mapUrl);
+  const map = mapEmbed(p.mapUrl);
   const b = ctx.data.basics;
   return (
     <>
@@ -1860,6 +1860,8 @@ export function ashiyanehSample(locale: ResumeData["locale"]): ResumeData {
     { id: "t4", name: "دفتر کار", image: img("h5") },
   ];
   type L = { id: string; name: string; cat: string; pics: string[]; deal: "فروش" | "اجاره"; price: number; city: string; where: string; area: string; beds: string; baths: string; built: string; floor: string; text: string; amen: string[]; featured?: boolean };
+  const spots: Record<string, string> = { p1: "35.7790,51.3720", p2: "35.7300,51.4160", p3: "35.8030,51.4300", p4: "35.7570,51.4100", p5: "29.6430,52.5100", p6: "32.6380,51.6520", p7: "35.7920,51.4290", p8: "35.8270,50.9690", p9: "32.6600,51.6700" };
+  const mapOf = (id: string) => (spots[id] ? `https://www.openstreetmap.org/?mlat=${spots[id]!.split(",")[0]}&mlon=${spots[id]!.split(",")[1]}#map=16/${spots[id]!.replace(",", "/")}` : undefined);
   const listing = (x: L): Product => ({
     id: x.id,
     name: x.name,
@@ -1867,6 +1869,7 @@ export function ashiyanehSample(locale: ResumeData["locale"]): ResumeData {
     price: x.price,
     images: x.pics.map(img),
     featured: x.featured,
+    mapUrl: mapOf(x.id),
     description: x.text,
     amenities: x.amen,
     specs: [

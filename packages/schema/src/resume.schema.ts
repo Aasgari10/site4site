@@ -235,6 +235,7 @@ function buildResumeSchemas(strict: boolean) {
     // weekend nights (Wednesday and Thursday). Its stock is how many rooms of this kind there are.
     maxGuests: z.number().int().min(1).max(50).optional(),
     amenities: z.array(z.string().max(30)).max(16).optional(),
+    mapUrl: optionalUrl, // a real estate listing: a map link to its place (shown as a map on its page)
     weekendPrice: price.optional(),
     // A piece of gold jewellery (the gold shop template): weight in grams, karat, the maker's wage as a
     // percent of the gold, stones and fittings at a fixed price, and a lower wage while on sale. The

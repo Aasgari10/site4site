@@ -551,6 +551,21 @@ function ProductForm({
       {cinema && <FilmFields p={p} onChange={onChange} />}
       {!cinema && !estate && <OptionsEditor p={p} onChange={onChange} />}
       {estate && (
+        <Field label={P("لینک نقشه‌ی ملک")} hint={P("لینک جای ملک را از گوگل‌مپ، نشان یا بلد کپی کنید؛ در صفحه‌ی ملک نقشه نشان داده می‌شود. خالی بماند، نقشه‌ای نشان داده نمی‌شود.")} wide>
+          <input
+            dir="ltr"
+            key={p.mapUrl ?? ""}
+            defaultValue={p.mapUrl ?? ""}
+            maxLength={500}
+            placeholder="https://maps.google.com/..."
+            onBlur={(e) => {
+              const v = e.target.value.trim();
+              onChange({ mapUrl: /^https?:\/\/\S+$/.test(v) ? v : undefined });
+            }}
+          />
+        </Field>
+      )}
+      {estate && (
         <Field label={P("امکانات (هر خط یکی)")} hint={P("مثلاً آسانسور، پارکینگ، انباری")} wide>
           <textarea
             rows={4}
