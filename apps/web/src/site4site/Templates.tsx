@@ -40,7 +40,7 @@ function mixed<M extends { category: string }>(list: M[]): M[] {
   return out.concat(personal.slice(p));
 }
 
-const FEATURED = ["escape-site", "pardeh-site", "barg-shop", "tanin-site"];
+const FEATURED = ["ashiyaneh-site", "escape-site", "pardeh-site", "barg-shop", "tanin-site"];
 
 type Category = "shop" | "booking" | "media" | "personal";
 const CATEGORIES: { key: Category | "all"; label: string; en: string }[] = [
@@ -80,6 +80,7 @@ const EN_NAME: Record<string, [string, string]> = {
   "pulad-site": ["Pulad", "Gym"],
   "papo-shop": ["Papo", "Pet shop"],
   "arka-site": ["Arka", "Architecture and interiors"],
+  "ashiyaneh-site": ["Hearthstone", "Real estate agency"],
 };
 
 type Meta = {

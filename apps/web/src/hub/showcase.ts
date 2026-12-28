@@ -31,6 +31,7 @@ export const SHOWCASE_COLORS: Record<string, string> = {
   "pulad-site": "#F5094B",
   "papo-shop": "#8B1BE8",
   "arka-site": "#141414",
+  "ashiyaneh-site": "#1f4d40",
   "barg-shop": "#0B7A3B",
   "pardeh-site": "#FF6B4A",
   "grogin-shop": "#634C9F",
