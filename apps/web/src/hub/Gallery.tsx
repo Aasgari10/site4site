@@ -13,8 +13,8 @@ import { showcaseColor } from "./showcase";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
-export function themeFor(templateId: string): Theme {
-  const theme = defaultTheme(templateId, "fa");
+export function themeFor(templateId: string, lang: "fa" | "en" = "fa"): Theme {
+  const theme = defaultTheme(templateId, lang);
   return {
     ...theme,
     colors: { ...theme.colors, primary: showcaseColor(templateId) },

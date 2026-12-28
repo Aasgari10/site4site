@@ -1,6 +1,7 @@
-/* site4site: the night building. Every public page lives in .s4; colours and sizes come from here. */
+/* site4site: the night building. Every public page lives in .s4; colours and sizes come from here.
+   Scoped with :not(.w-page *) so a template element that happens to be called "s4" (a slide label) is left alone. */
 
-.s4 {
+.s4:not(.w-page *) {
   --night: #1a1630;
   --night-hi: #2a2348;
   --panel: #221d38;
@@ -22,10 +23,10 @@
   background: var(--night);
   background-image: radial-gradient(120% 50% at 50% 0%, rgb(242 194 126 / 0.14), transparent 60%), linear-gradient(var(--night-hi), var(--night) 40%);
 }
-.s4 *, .s4 *::before, .s4 *::after { box-sizing: border-box; }
-:where(.s4) a { color: inherit; text-decoration: none; }
-:where(.s4) button { font: inherit; color: inherit; }
-.s4 :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
+.s4:not(.w-page *) *, .s4:not(.w-page *) *::before, .s4:not(.w-page *) *::after { box-sizing: border-box; }
+:where(.s4:not(.w-page *)) a { color: inherit; text-decoration: none; }
+:where(.s4:not(.w-page *)) button { font: inherit; color: inherit; }
+.s4:not(.w-page *) :focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; }
 .s4-icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .s4-logo { font-weight: 300; font-size: 22px; direction: ltr; color: var(--pink); text-shadow: 0 0 8px currentColor; white-space: nowrap; }
 .s4-logo b { font-weight: 300; color: var(--teal); }
