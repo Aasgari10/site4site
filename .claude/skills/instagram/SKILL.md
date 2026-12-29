@@ -55,3 +55,9 @@ Followers are a slow road (~100 now, mostly friends); customers come faster from
 - Most views still come from Ali's own story (38–46%) and comments come from friends; follows stay at 0 until the page gives a reason to follow (series, useful tips, a clear call to follow).
 - Viewers are mostly 18–34; business owners are mostly 25–44.
 - Post 20:00–23:00 local time; a 4 am post starved the first-hour test.
+
+## Reel length and hooks (from Ali's numbers)
+
+- Golsara, 17 s: average watch 20 s (people watched it again). Papo, 45 s: average watch 10 s, skip rate 57 %. Instagram weighs the share of the video watched and rewatches, not the seconds.
+- Make reels 10–15 s, with the strongest picture in the first second (a Gemini film or beautiful photos), each scene in a different format, the end card naming the trade and the main domain.
+- Cover: the devices with the template in the middle (the profile grid crops 9:16 to 3:4, about y 240–1680), a short line naming the trade, the main domain.
