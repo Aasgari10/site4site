@@ -155,3 +155,20 @@ Ali found the slips one by one over five versions ("it jumps", "it floats like o
 - Phone captures at `deviceScaleFactor = 1080/390` give frames exactly 1080 wide: full-page shots become scroll pans with no scaling.
 - A desktop panel in a 9:16 frame is too small at full width: crop the part that tells the story (photos, title, price, map link; rows with names and prices) and lay it on the template colour as a rounded card with a shadow; keep any push-in small so the card's sides never leave the frame.
 - Don't show a result that contradicts the action (a sale listing after searching "rent"): capture what the site really returns.
+
+### Ali's notes on the Ashiyaneh reel (v1 to v6), and what fixed them
+
+| His note | What it really meant | What worked |
+|---|---|---|
+| "Why didn't you use the Gemini clip I gave you?" | His Gemini film is the strongest material; reusing one from an earlier reel is fine | Ask before leaving out a film he made. Use it again, re-timed. |
+| The homes take too long to rise into the screen | Film parts must move at the song's pace | Speed the clip up ×3–4 (blend neighbouring frames), let the screen light up exactly on a beat. |
+| The zoom into the laptop screen is useless | Nothing on the site can be read; a big blurry screen means nothing | No zoom into a tiny screen: cut to a crisp, readable capture instead. |
+| "The start of the first version was beautiful, why did you remove it?" | Don't drop a part he liked when fixing another | Keep what worked between versions; change only what he named. |
+| Replace the zoomed search boxes and the panel form with something beautiful | Form fields and panel details are dull in a reel | Show photo-led parts: listing cards, photo tiles, a big photo that opens out to the price. |
+| The cuts and moves are off the music | Smooth scrolls over 2–3 beats feel detached; cuts fell between beats | Every cut on a beat (no half-beat scene lengths); inside a scene, one quick hop per beat (ease-out, ~0.4 beat) then hold, plus a light zoom pulse. **Check frame counts:** an extra 3 frames after the film shifted everything late; measure where motion starts and compare with the beat frames. |
+| The scenes all look the same | Four phone scrolls in a row read as one long scene | Change the format each scene: phone page, a designed mosaic of cards on the brand colour (cards drop in on beats), a close photo, the desktop page in a browser card, the devices. |
+| The end card should be a laptop and phone with the template | The ending sells the product | Laptop and phone mockups drawn in HTML with fresh captures, rendered as separate layers and brought in one per beat (laptop, phone, slogan, address). |
+| The slogan must mention the trade | "Beautiful homes" didn't say who it is for | Offer 4–5 slogans that name the customer (here «وب‌سایتی حرفه‌ای برای مشاوران املاک»), let him choose. |
+| 10 s or 14 s? | He tried 10 s and kept 14 s with more variety | 10–15 s is normal; more variety beats shorter length. Shortening a song: cut whole beats from the middle and keep its own ending. |
+
+- **Overlays in HTML mockups:** a `::after` dark layer must sit under the devices (`z-index`); the Vazirmatn Arabic subset has no Latin letters, so set a Latin font for the address.
