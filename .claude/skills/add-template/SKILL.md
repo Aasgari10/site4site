@@ -86,3 +86,8 @@ The reason behind each, so they apply to new cases too:
 - **Tests to know:** every page of a template is rendered with the plain sample (no listings), and the page must not contain «پیدا نشد», so empty-list messages need other wording. `samples.test.ts` validates the sample against the schema (limits!).
 - **Before committing a copied template,** rewrite its header comment and any comment that names the old template.
 - Each section was checked at 1440 and 390, and screenshots were sent as sections finished; Ali asks "how far along?" often, so answer with a real percentage and what is left.
+
+## Creative sites (Ali's rule, from the pizza wheel)
+
+- Every new or upgraded site gets **one signature idea** that fits its trade and uses its own material, not only the usual sections (the pizza shop: pizzas on a round table that turns, the page colour changing with each one). Offer the idea with a mockup first and wait for «شروع».
+- One strong idea per site, not effects everywhere. Prices and ordering stay quick to reach, no scroll hijacking, a phone version of the idea, and it must still look right with a customer's own photos.
