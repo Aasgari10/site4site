@@ -24,6 +24,7 @@ import { FormMeta, Icon, Opt, PageLink, Socials, blockOn, ed, item, outside, par
 import { ZoomOpen } from "./zoom";
 import { AccountPage, CouponBox, hasChoices, InfoPage, infoPages, onSale, OptionPicker, percentOff, Reviews, SORTS, SpecsTable, Stars, filterProducts, shopkitCss } from "./shopkit";
 import { mapEmbed } from "./golsara";
+import { PizzaWheel, WHEEL_MAX, wheelCss } from "./patio-wheel";
 
 export const PATIO_BLOCKS = [
   { key: "pizza", label: "منوی پیتزا (پیتزاهای گرد)" },
@@ -727,9 +728,17 @@ function MenuPage(view: View) {
   const products = visible(shop);
   const cats = shop.categories.filter((c) => products.some((p) => p.categoryId === c.id));
   const carte = cats.filter((c) => c.id !== shop.showcaseCategoryId).slice(-3);
+  const pizzas = products.filter((p) => p.categoryId === shop.showcaseCategoryId && p.images.length).slice(0, WHEEL_MAX);
   return (
     <>
-      <Band view={view} title={L("منوی ما")} />
+      {pizzas.length >= 4 ? (
+        <>
+          <h1 className="sr-only">{L("منوی ما")}</h1>
+          <PizzaWheel pizzas={pizzas} rtl={templateLocale() === "fa"} buy={(p) => <SizeButtons view={view} p={p} />} tabs={cats.map((c) => ({ href: `#pt-cat-${c.id}`, label: c.name }))} />
+        </>
+      ) : (
+        <Band view={view} title={L("منوی ما")} />
+      )}
       {cats.map((c) => {
         const list = products.filter((p) => p.categoryId === c.id);
         const cover = safeUrl(c.image) ?? pic(list[0]!);
@@ -1563,10 +1572,14 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
   });
   const dish = (id: string, categoryId: string, name: string, price: number, image: string, description: string, extra: Partial<Product> = {}): Product => ({ id, name, categoryId, price, images: [image], description, ...extra });
   const products: Product[] = [
-    dish("z1", "pz", "مارگاریتا", 0, img("pizza3"), "سس گوجه، پنیر موتزارلای تازه، ریحان، روغن زیتون و کمی نمک دریایی.", size(390000, 480000)),
-    dish("z2", "pz", "بوراتای کلاسیک", 0, img("pizza2"), "سس گوجه، پنیر بوراتا، پارمزان، اسفناج تازه، گوجه‌گیلاسی و روغن ریحان.", size(450000, 560000)),
-    dish("z3", "pz", "کاپریچوزا", 0, img("pizza1"), "سس گوجه، موتزارلا، ژامبون، قارچ، کنگر فرنگی، زیتون سیاه و پونه‌ی کوهی.", size(430000, 530000)),
-    dish("z4", "pz", "سیسیلیانا", 0, img("pizza4"), "سس گوجه، موتزارلا، پپرونی، پیاز قرمز، فلفل تند، پنیر چدار و ریحان تازه.", { ...size(440000, 540000), badge: "تند" }),
+    dish("z1", "pz", "مارگاریتا", 0, sampleImage("pt-w-marg", "webp"), "سس گوجه، موتزارلای تازه، ریحان، روغن زیتون و کمی نمک دریایی.", { ...size(390000, 480000), accent: "#8f1f14" }),
+    dish("z2", "pz", "قارچ و ترافل", 0, sampleImage("pt-w-mush", "webp"), "سس سفید، موتزارلا، چند جور قارچ، آویشن و ورقه‌ی پارمزان.", { ...size(460000, 570000), accent: "#4a3b2a" }),
+    dish("z3", "pz", "سیسیلیانا", 0, sampleImage("pt-w-sici", "webp"), "سس گوجه، موتزارلا، پپرونی، پیاز قرمز، فلفل تند و ریحان تازه.", { ...size(440000, 540000), accent: "#a3200f", badge: "تند" }),
+    dish("z4", "pz", "مرغ باربیکیو", 0, sampleImage("pt-w-bbq", "webp"), "سس باربیکیو، موتزارلا، مرغ گریل‌شده، پیاز قرمز و گشنیز.", { ...size(450000, 560000), accent: "#5c1a14" }),
+    dish("z5", "pz", "بوراتای کلاسیک", 0, sampleImage("pt-w-burr", "webp"), "سس گوجه، پنیر بوراتا، پارمزان، راکت، گوجه‌گیلاسی و روغن ریحان.", { ...size(450000, 560000), accent: "#1f5a35" }),
+    dish("z6", "pz", "سبزیجات", 0, sampleImage("pt-w-veg", "webp"), "سس گوجه، موتزارلا، فلفل رنگی، کدو سبز، پیاز قرمز، زیتون و ذرت.", { ...size(410000, 510000), accent: "#35611f", badge: "گیاهی" }),
+    dish("z7", "pz", "پپرونی و بوراتا", 0, sampleImage("pt-w-four", "webp"), "سس گوجه، موتزارلا، پپرونی، بوراتا، فلفل قرمز و ریحان.", { ...size(480000, 590000), accent: "#7a1208" }),
+    dish("z8", "pz", "کاپریچوزا", 0, sampleImage("pt-w-capr", "webp"), "سس گوجه، موتزارلا، ژامبون، قارچ، کنگر فرنگی، زیتون سیاه و پونه‌ی کوهی.", { ...size(430000, 530000), accent: "#6b3a1e" }),
     dish("p1", "ps", "اسپاگتی ناپولیتانا", 320000, img("pasta2"), "سس گوجه‌ی تازه، سیر، ریحان و پارمزان.\nپاستای تازه‌ی دست‌ساز که هر روز صبح در آشپزخانه‌ی ما آماده می‌شود."),
     dish("p2", "ps", "اسپاگتی پوتانسکا", 340000, img("pasta3"), "زیتون، کاپاری، گوجه و فلفل تند.", { badge: "پیشنهاد سرآشپز" }),
     dish("p3", "ps", "پنه آرابیاتا", 310000, img("pasta4"), "پنه با سس گوجه‌ی تند و سیر."),
@@ -1587,9 +1600,9 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
     ...base,
     basics: {
       ...base.basics,
-      fullName: "PatioTime",
+      fullName: "تنور",
       jobTitle: "رستوران و کافه",
-      avatarUrl: png("logo"),
+      avatarUrl: "",
       email: "booking@example.com",
       phone: "021 0000 0000",
       summary: "",
@@ -1610,7 +1623,7 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
       styleText: "ساده و متعادل. سرآشپز ما طعم‌ها و غذاهای ویژه‌ی ایتالیا و فراتر از آن را با هنری غافلگیرکننده کنار هم می‌گذارد؛ خمیر پیتزا ۴۸ ساعت استراحت می‌کند، سس‌ها هر روز تازه پخته می‌شوند و هیچ بشقابی بدون چشیدن از آشپزخانه بیرون نمی‌رود.\n\n«در همه‌ی دنیا سفر کرده‌ام و طعم‌های محلی را چشیده‌ام. هر آشپز فلسفه و روش خودش را دارد و من از همه‌شان یاد گرفته‌ام.»",
       heroImage: img("about2"),
       accentImage: img("contact"),
-      signatureImage: png("bistro"),
+      signatureImage: "",
       contactText: "رستوران ما در قلب شهر، روبه‌روی پارک ملت است؛ جایی آرام برای یک ناهار کاری، شامی دونفره یا دورهمی با دوستان. پارکینگ عمومی در چند قدمی ورودی است و ایستگاه مترو هم فاصله‌ی زیادی ندارد.\n\nبرای رزرو میز، سفارش مهمانی یا هر پرسشی درباره‌ی منو تماس بگیرید یا سری به ما بزنید؛ خوشحال می‌شویم میزبانتان باشیم.",
       contactNote: "همه‌روزه: ۱۲ تا ۲۳\nساعت خوش: ۱۷ تا ۲۱",
       address: "تهران، خیابان ولیعصر، روبه‌روی پارک ملت، پلاک ۱۲۳",
@@ -1627,11 +1640,11 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
       testimonials: [
         { id: "t1", name: "بتسی وارد", role: "منتقد غذا", image: img("av1"), text: "پیتزای مارگاریتای اینجا بهترینی است که در شهر خورده‌ام؛ خمیر نازک و تُرد، سس تازه و برخورد گرم کارکنان." },
         { id: "t2", name: "ویل مو", role: "باریستا", image: img("av2"), text: "فضای آرام و موسیقی ملایم، قهوه‌ی خوش‌عطر و دسرهای تازه؛ جایی که دوست دارید ساعت‌ها بنشینید." },
-        { id: "t3", name: "آلیس وین", role: "بلاگر", image: img("av3"), text: "غذای خوب پایه‌ی شادی واقعی است. هر بار که به پاتیوتایم می‌آیم، با لبخند بیرون می‌روم." },
+        { id: "t3", name: "آلیس وین", role: "بلاگر", image: img("av3"), text: "غذای خوب پایه‌ی شادی واقعی است. هر بار که به تنور می‌آیم، با لبخند بیرون می‌روم." },
       ],
       shop: {
         heroKicker: "خوش آمدید به",
-        heroTitle: "پاتیوتایم بیسترو",
+        heroTitle: "پیتزا تنور",
         heroText: "پیتزا، برگر، نوشیدنی، قهوه و دسر",
         heroImage: img("hero"),
         newText: "رستوران ایتالیایی",
@@ -2205,4 +2218,5 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
 @media (prefers-reduced-motion: reduce) {
   .pt *, .pt *::before, .pt *::after { animation: none !important; transition: none !important; }
 }
-`;
+`
+  + wheelCss + ``;

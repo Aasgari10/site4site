@@ -17,7 +17,7 @@ const YEAR_MONTH_OR_EMPTY = /^(\d{4}-(0[1-9]|1[0-2]))?$/;
 export const SAMPLE_ASSETS_PATH = "/_assets/samples/";
 /** Bumped when the pictures change, so browsers fetch the new files instead of cached ones. */
 export const SAMPLE_ASSETS_VERSION = 14;
-export const isSampleAsset = (v: string) => /^\/_assets\/samples\/[a-z0-9-]+\.(jpg|png|svg|mp3)(\?v=\d+)?$/.test(v);
+export const isSampleAsset = (v: string) => /^\/_assets\/samples\/[a-z0-9-]+\.(jpg|png|svg|webp|mp3)(\?v=\d+)?$/.test(v);
 
 function buildResumeSchemas(strict: boolean) {
   /* ───────────── Primitives ───────────── */
@@ -235,6 +235,7 @@ function buildResumeSchemas(strict: boolean) {
     // weekend nights (Wednesday and Thursday). Its stock is how many rooms of this kind there are.
     maxGuests: z.number().int().min(1).max(50).optional(),
     amenities: z.array(z.string().max(30)).max(16).optional(),
+    accent: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(), // a restaurant's pizza wheel: the page colour while this pizza is chosen
     mapUrl: optionalUrl, // a real estate listing: a map link to its place (shown as a map on its page)
     weekendPrice: price.optional(),
     // A piece of gold jewellery (the gold shop template): weight in grams, karat, the maker's wage as a

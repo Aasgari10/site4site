@@ -85,6 +85,8 @@ export const PANEL_EN: Record<string, string> = {
   "کپی از این آگهی": "Copy this listing",
   "لینک نقشه‌ی ملک": "Map link of the home",
   "لینک جای ملک را از گوگل‌مپ، نشان یا بلد کپی کنید؛ در صفحه‌ی ملک نقشه نشان داده می‌شود. خالی بماند، نقشه‌ای نشان داده نمی‌شود.": "Copy the link of the home's place from Google Maps; its page shows the map. Left empty, no map is shown.",
+  "رنگ صفحه در چرخ منو": "Page colour on the menu wheel",
+  "وقتی این پیتزا انتخاب شود، صفحه‌ی منو این رنگ می‌شود. عکسِ بریده‌شده (PNG با زمینه‌ی شفاف) روی صفحه‌ی سنگی بهتر می‌نشیند.": "The menu page takes this colour when the pizza is chosen. A cut-out photo (PNG with a transparent background) sits best on the stone.",
   "🏠 آگهی‌ها": "🏠 Listings", "📂 نوع ملک‌ها": "📂 Property types", "🏙 شهرها و محله‌ها": "🏙 Cities & areas", "✨ خدمات و «چرا ما»": "✨ Services & “Why us”", "🏠 مدیریت املاک": "🏠 Manage listings",
  "🏛 پروژه‌ها": "🏛 Projects",
  "🛏 اتاق‌ها و خدمات اضافه": "🛏 Rooms & extras",

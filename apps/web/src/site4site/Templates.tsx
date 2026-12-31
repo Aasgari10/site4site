@@ -62,7 +62,7 @@ const EN_NAME: Record<string, [string, string]> = {
   "sepid-portfolio": ["Sepid", "Personal site and resume"],
   "boutique-shop": ["Boutique", "Clothing shop"],
   "golsara-shop": ["Golsara", "Florist"],
-  "patio-shop": ["Patio Time", "Restaurant"],
+  "patio-shop": ["Ember", "Pizza restaurant"],
   "kafe-site": ["Corto", "Café"],
   "ladiva-site": ["La Diva", "Beauty salon"],
   "cropit-site": ["Crop It", "Photo studio"],

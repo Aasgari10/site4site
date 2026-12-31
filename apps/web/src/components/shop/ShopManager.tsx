@@ -82,6 +82,7 @@ type Props = {
   /** An architecture studio: projects, consultations by appointment, services band. */
   arch?: boolean;
   estate?: boolean;
+  wheel?: boolean;
   /** What the template shows of the manager's content (unused tabs are left out). */
   panel?: { extras?: { perks?: string; stats?: string; brands?: string; trust?: string }; hide?: string[]; faqCategories?: boolean };
   onClose: () => void;
@@ -152,7 +153,7 @@ function panelTourDue(): boolean {
   }
 }
 
-export function ShopManager({ data, sample, onData, template, cinema, resumeId, onRestart, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, estate, panel, onClose }: Props) {
+export function ShopManager({ data, sample, onData, template, cinema, resumeId, onRestart, focusProductId, hasBlog, menu: menuSite, sells: sellsMenu, services, bookings, studio: studioSite, clinic: clinicSite, escape, rental, stay, gold, cake, gym, pet, arch, estate, wheel, panel, onClose }: Props) {
   // A clinic is managed like a studio (bookings first), plus its working hours and events; an escape
   // room the same, with its rooms and no events.
   const clinic = clinicSite || escape || rental || stay || arch;
@@ -415,7 +416,7 @@ export function ShopManager({ data, sample, onData, template, cinema, resumeId, 
         {tab === "products" && stay && <StayRooms shop={shop} setShop={setShop} />}
         {tab === "products" && studio && !stay && !estate && <StudioPackages shop={shop} setShop={setShop} rooms={escape} spaces={rental} />}
         {tab === "products" && estate && <p className="muted shm-tabhint">{P("آگهی‌های سایت: عکس‌ها، قیمت (فروش یا اجاره‌ی ماهانه)، نوع ملک و مشخصات هر ملک (نوع معامله، شهر، نشانی، متراژ، اتاق خواب، سرویس، سال ساخت) را این‌جا وارد کنید. «ویژه» آگهی را در صفحه‌ی اول نشان می‌دهد.")}</p>}
-        {tab === "products" && (!studio || estate) && <Products shop={shop} setShop={setShop} onSample={sample?.site?.shop ? startFromSample : undefined} focus={focusProductId} resumeId={rid} gold={gold} gym={gym} cinema={cinema} estate={estate} />}
+        {tab === "products" && (!studio || estate) && <Products shop={shop} setShop={setShop} onSample={sample?.site?.shop ? startFromSample : undefined} focus={focusProductId} resumeId={rid} gold={gold} gym={gym} cinema={cinema} estate={estate} wheel={wheel} />}
         {tab === "categories" && <Categories shop={shop} setShop={setShop} sells={sells} services={services || studio} />}
         {tab === "banners" && <Banners shop={shop} setShop={setShop} />}
         {tab === "coupons" && <Coupons shop={shop} setShop={setShop} />}
