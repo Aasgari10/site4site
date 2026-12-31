@@ -1,4 +1,4 @@
-// The English sample of the restaurant template: "PatioTime", an Italian bistro in San Diego.
+// The English sample of the restaurant template: "Ember", an Italian bistro in San Diego.
 // Prices are written in currency (50,000 = $1) and turned into dollars by toDollars().
 import type { Product, ResumeData } from "@rb/schema";
 import { sampleImage, sampleResume } from "../sample";
@@ -16,10 +16,14 @@ export function patioSampleEn(): ResumeData {
   });
   const dish = (id: string, categoryId: string, name: string, usd: number, image: string, description: string, extra: Partial<Product> = {}): Product => ({ id, name, categoryId, price: $(usd), images: [image], description, ...extra });
   const products: Product[] = [
-    dish("z1", "pz", "Margherita", 0, img("pizza3"), "Tomato sauce, fresh mozzarella, basil, olive oil and a pinch of sea salt.", size(16, 21)),
-    dish("z2", "pz", "Classic burrata", 0, img("pizza2"), "Tomato sauce, burrata, parmesan, fresh spinach, cherry tomatoes and basil oil.", size(19, 24)),
-    dish("z3", "pz", "Capricciosa", 0, img("pizza1"), "Tomato sauce, mozzarella, ham, mushrooms, artichokes, black olives and oregano.", size(18, 23)),
-    dish("z4", "pz", "Siciliana", 0, img("pizza4"), "Tomato sauce, mozzarella, pepperoni, red onion, chili, cheddar and fresh basil.", { ...size(18, 23), badge: "Spicy" }),
+    dish("z1", "pz", "Margherita", 0, sampleImage("pt-w-marg", "webp"), "Tomato sauce, fresh mozzarella, basil, olive oil and a pinch of sea salt.", { ...size(16, 21), accent: "#8f1f14" }),
+    dish("z2", "pz", "Mushroom truffle", 0, sampleImage("pt-w-mush", "webp"), "White sauce, mozzarella, mixed mushrooms, thyme and shaved parmesan.", { ...size(19, 24), accent: "#4a3b2a" }),
+    dish("z3", "pz", "Siciliana", 0, sampleImage("pt-w-sici", "webp"), "Tomato sauce, mozzarella, pepperoni, red onion, chili and fresh basil.", { ...size(18, 23), accent: "#a3200f", badge: "Spicy" }),
+    dish("z4", "pz", "BBQ chicken", 0, sampleImage("pt-w-bbq", "webp"), "BBQ sauce, mozzarella, grilled chicken, red onion and coriander.", { ...size(18, 23), accent: "#5c1a14" }),
+    dish("z5", "pz", "Classic burrata", 0, sampleImage("pt-w-burr", "webp"), "Tomato sauce, burrata, parmesan, rocket, cherry tomatoes and basil oil.", { ...size(19, 24), accent: "#1f5a35" }),
+    dish("z6", "pz", "Garden veggie", 0, sampleImage("pt-w-veg", "webp"), "Tomato sauce, mozzarella, peppers, courgette, red onion, olives and corn.", { ...size(17, 22), accent: "#35611f", badge: "Vegetarian" }),
+    dish("z7", "pz", "Pepperoni burrata", 0, sampleImage("pt-w-four", "webp"), "Tomato sauce, mozzarella, pepperoni, burrata, red pepper and basil.", { ...size(20, 25), accent: "#7a1208" }),
+    dish("z8", "pz", "Capricciosa", 0, sampleImage("pt-w-capr", "webp"), "Tomato sauce, mozzarella, ham, mushrooms, artichokes, black olives and oregano.", { ...size(18, 23), accent: "#6b3a1e" }),
     dish("p1", "ps", "Spaghetti napoletana", 15, img("pasta2"), "Fresh tomato sauce, garlic, basil and parmesan.\nFresh handmade pasta, made every morning in our kitchen."),
     dish("p2", "ps", "Spaghetti puttanesca", 16, img("pasta3"), "Olives, capers, tomato and chili.", { badge: "Chef's pick" }),
     dish("p3", "ps", "Penne arrabbiata", 14, img("pasta4"), "Penne in a spicy tomato and garlic sauce."),
@@ -40,7 +44,7 @@ export function patioSampleEn(): ResumeData {
     ...base,
     basics: {
       ...base.basics,
-      fullName: "PatioTime", jobTitle: "Restaurant & café", avatarUrl: png("logo"), email: "booking@example.com", phone: "+1 (619) 555-0115", summary: "",
+      fullName: "Ember", jobTitle: "Restaurant & café", avatarUrl: "", email: "booking@example.com", phone: "+1 (619) 555-0115", summary: "",
       links: [{ id: "sl1", type: "instagram", url: "https://instagram.com/example" }, { id: "sl3", type: "whatsapp", url: "https://wa.me/example" }],
     },
     site: {
@@ -52,7 +56,7 @@ export function patioSampleEn(): ResumeData {
       aboutImage: img("photo2"),
       styleTitle: "Our philosophy",
       styleText: "Simple and balanced. Our chef brings together the flavors and signature dishes of Italy and beyond with surprising art; pizza dough rests for 48 hours, sauces are cooked fresh every day, and no plate leaves the kitchen untasted.\n\n“I've traveled the world and tasted local flavors. Every cook has their own philosophy and method, and I've learned from all of them.”",
-      heroImage: img("about2"), accentImage: img("contact"), signatureImage: png("bistro"),
+      heroImage: img("about2"), accentImage: img("contact"), signatureImage: "",
       contactText: "Our restaurant is in the heart of the city, across from Balboa Park: a calm place for a work lunch, a dinner for two or a get-together with friends. Public parking is a few steps from the door.\n\nTo book a table, order for a party or ask anything about the menu, call us or drop by; we'd love to host you.",
       contactNote: "Every day: 12 pm to 11 pm\nHappy hour: 5 pm to 9 pm",
       address: "123 Park Boulevard, San Diego, CA",
@@ -66,10 +70,10 @@ export function patioSampleEn(): ResumeData {
       testimonials: [
         { id: "t1", name: "Betsy Ward", role: "Food critic", image: img("av1"), text: "The best margherita I've had in town: thin, crisp crust, fresh sauce and warm staff." },
         { id: "t2", name: "Will Moe", role: "Barista", image: img("av2"), text: "A calm space, soft music, fragrant coffee and fresh desserts: a place you'd like to sit for hours." },
-        { id: "t3", name: "Alice Wynn", role: "Blogger", image: img("av3"), text: "Good food is the base of real happiness. Every time I come to PatioTime, I leave smiling." },
+        { id: "t3", name: "Alice Wynn", role: "Blogger", image: img("av3"), text: "Good food is the base of real happiness. Every time I come to Ember, I leave smiling." },
       ],
       shop: {
-        heroKicker: "Welcome to", heroTitle: "PatioTime Bistro", heroText: "Pizza, burgers, drinks, coffee and desserts", heroImage: img("hero"),
+        heroKicker: "Welcome to", heroTitle: "Ember Pizza", heroText: "Pizza, burgers, drinks, coffee and desserts", heroImage: img("hero"),
         newText: "Italian restaurant", showcaseText: "Classic recipes",
         promoText: "We're waiting for you in the heart of the city, across from Balboa Park, for lunch, dinner or an afternoon coffee.",
         newTitle: "Pizza menu", bestText: "Fresh from the kitchen", bestTitle: "Fresh pasta", discoverTitle: "Full menu", discountTitle: "À la carte",

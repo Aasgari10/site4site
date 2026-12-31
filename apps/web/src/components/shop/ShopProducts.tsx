@@ -15,7 +15,7 @@ import { GoldFields } from "./GoldPanel";
 import { SessionsEditor } from "./GymPanel";
 import { P, Pf, dateLocale, numLocale, panelLang, pnum } from "./panelLang";
 
-type Props = { shop: Shop; setShop: (s: Partial<Shop>) => void; onSample?: () => void; focus?: string; resumeId?: string; /** A gold shop: products get weight, karat and wage, priced from the day's rate. */ gold?: boolean; /** A gym: classes get their weekly sessions. */ gym?: boolean; /** A films site: films with their own fields instead of price and stock. */ cinema?: boolean; /** A real estate site: listings with deal, city and features instead of stock and sales. */ estate?: boolean };
+type Props = { shop: Shop; setShop: (s: Partial<Shop>) => void; onSample?: () => void; focus?: string; resumeId?: string; /** A gold shop: products get weight, karat and wage, priced from the day's rate. */ gold?: boolean; /** A gym: classes get their weekly sessions. */ gym?: boolean; /** A films site: films with their own fields instead of price and stock. */ cinema?: boolean; /** A real estate site: listings with deal, city and features instead of stock and sales. */ estate?: boolean; /** A pizza wheel: each product has a page colour. */ wheel?: boolean };
 
 type Sort = "new" | "best" | "cheap" | "dear" | "stock" | "rating" | "name";
 type StockFilter = "" | "out" | "low" | "in";
@@ -41,7 +41,7 @@ const roundPrice = (n: number) => Math.max(0, panelLang() === "en" ? Math.round(
 const ESTATE_SPECS = ["نوع معامله", "شهر", "نشانی", "متراژ", "اتاق خواب", "سرویس", "سال ساخت", "طبقه"];
 const specValue = (p: Product, label: string) => p.specs?.find((x) => x.label.trim() === label || x.label.trim() === P(label))?.value;
 
-export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, cinema, estate }: Props) {
+export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, cinema, estate, wheel }: Props) {
   const api = useShopApi();
   const [editing, setEditing] = useState<string | null>(focus ?? null);
   useBackStep(editing !== null, () => setEditing(null)); // Back returns to the list
@@ -110,6 +110,7 @@ export function Products({ shop, setShop, onSample, focus, resumeId, gold, gym, 
           gym={Boolean(gym) && (current.categoryId === shop.showcaseCategoryId || Boolean(current.sessions?.length))}
           cinema={cinema}
           estate={estate}
+          wheel={wheel}
           onChange={(patch) => update(current.id, patch)}
           onCopy={() => {
             const id = newId();
@@ -428,6 +429,7 @@ function ProductForm({
   gym,
   cinema,
   estate,
+  wheel,
   onChange,
   onCopy,
   onRemove,
@@ -443,6 +445,7 @@ function ProductForm({
   cinema?: boolean;
   /** A real estate listing: no stock, sale or choices; features as a list. */
   estate?: boolean;
+  wheel?: boolean;
   onChange: (patch: Partial<Product>) => void;
   onCopy: () => void;
   onRemove: () => void;
@@ -546,6 +549,11 @@ function ProductForm({
           <textarea rows={cinema ? 8 : 4} maxLength={3000} value={p.description ?? ""} onChange={(e) => onChange({ description: e.target.value || undefined })} />
         </Field>
       </div>
+      {wheel && (
+        <Field label={P("رنگ صفحه در چرخ منو")} hint={P("وقتی این پیتزا انتخاب شود، صفحه‌ی منو این رنگ می‌شود. عکسِ بریده‌شده (PNG با زمینه‌ی شفاف) روی صفحه‌ی سنگی بهتر می‌نشیند.")}>
+          <input type="color" value={p.accent ?? "#7d1a10"} onChange={(e) => onChange({ accent: e.target.value })} />
+        </Field>
+      )}
       {gold && <GoldFields p={p} rate={gold} onChange={onChange} />}
       {gym && <SessionsEditor p={p} onChange={onChange} />}
       {cinema && <FilmFields p={p} onChange={onChange} />}
