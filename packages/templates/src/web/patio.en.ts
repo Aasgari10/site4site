@@ -1,5 +1,6 @@
 // English for the restaurant template ("Patio Time"). Plain wording, same meaning; shared shop texts come from the other shop dictionaries.
 export const PATIO_EN: Record<string, string> = {
+  "جزییات": "Details", "بازگشت": "Back", "در این پیتزا": "On this pizza",
   "برای افزودن به سبد، اندازه را بزنید": "Tap a size to add it to your cart",
   "پیتزاهای ما": "Our pizzas", "همه‌ی میز": "Whole table", "کدوم پیتزا": "Which pizza", "امشب؟": "tonight?", "یکی را انتخاب کنید": "Pick one", "{0} از {1}": "{0} of {1}", "قبلی": "Previous", "بعدی": "Next", "بخش‌های منو": "Menu sections",
   "لینک": "Link", "رزرو": "Book a table", "سفارش آنلاین": "Order online", "نام رستوران": "Restaurant name", "جمع:": "Total:", "مشاهده‌ی سبد": "View cart",
