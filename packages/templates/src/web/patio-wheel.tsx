@@ -16,20 +16,20 @@ const round = (n: number) => Math.round(n * 100) / 100;
 
 /** The pizzas' size (part of the table's radius): smaller when there are many, so they never touch. */
 const RING = 0.73;
-const sizeOf = (n: number) => Math.min(0.555, 1.98 * Math.sin(Math.PI / n) * RING);
+const sizeOf = (n: number) => Math.min(0.52, 1.9 * Math.sin(Math.PI / n) * RING);
 
 /** One rule set per state: where the table goes and how far it turns. All lengths are in cqi. */
 function rules(n: number, rtl: boolean) {
   const step = 360 / n;
   const out: string[] = [];
   // desktop: the close table stands at the end side (left in RTL), the text at the start side
-  const desk = { r: 70.3, x: rtl ? 18.1 : 81.9, y: 69.9, target: rtl ? -60 : -120 };
-  const phone = { r: 133, x: 50, y: -40, target: 90 };
+  const desk = { r: 75, x: rtl ? 16.4 : 83.6, y: 73.9, target: rtl ? -60 : -120 };
+  const phone = { r: 142, x: 50, y: -46.6, target: 90 };
   // «details»: the chosen pizza grows and stays in place while the others fade
   const big = 1.18;
   const spot = (target: number) => [Math.cos((target * Math.PI) / 180) * RING, Math.sin((target * Math.PI) / 180) * RING] as const;
   const [dx, dy] = spot(desk.target);
-  const bigDesk = { x: (rtl ? 38.9 : 61.1) - big * desk.r * dx, y: 25 - big * desk.r * dy };
+  const bigDesk = { x: (rtl ? 38.9 : 61.1) - big * desk.r * dx, y: 26 - big * desk.r * dy };
   const bigPhone = { x: 50, y: 48 - 1.06 * phone.r * RING };
   for (let k = 0; k < n; k++) {
     const own = -90 - step / 2 + k * step;
@@ -156,9 +156,9 @@ const digits = (v: number, rtl: boolean) => v.toLocaleString(rtl ? "fa-IR" : "en
 export const wheelCss = /* css */ `
 .pt-wheel { position: relative; overflow: hidden; background-color: #7d1a10; transition: background-color .7s; color: #fff; }
 .pt-wh-radio { position: absolute; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
-.pt-wheel-stage { position: relative; height: 50cqi; overflow: hidden; background: radial-gradient(120% 110% at 30% 45%, transparent 30%, rgb(0 0 0 / .55)); }
+.pt-wheel-stage { position: relative; height: 52cqi; overflow: hidden; background: radial-gradient(120% 110% at 30% 45%, transparent 30%, rgb(0 0 0 / .55)); }
 .pt-wheel-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(45% 70% at 42% 55%, rgb(255 214 150 / .55), transparent 70%); }
-.pt-wheel-table { position: absolute; left: 0; top: 0; width: 140.6cqi; height: 140.6cqi; translate: -20.3cqi -46.3cqi; scale: .341; transition: translate 1.2s cubic-bezier(.65, 0, .25, 1), scale 1.2s cubic-bezier(.65, 0, .25, 1), rotate 1.2s cubic-bezier(.65, 0, .25, 1); }
+.pt-wheel-table { position: absolute; left: 0; top: 0; width: 150cqi; height: 150cqi; translate: -25cqi -49cqi; scale: .341; transition: translate 1.2s cubic-bezier(.65, 0, .25, 1), scale 1.2s cubic-bezier(.65, 0, .25, 1), rotate 1.2s cubic-bezier(.65, 0, .25, 1); }
 .pt-wheel-wood { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 2cqi 6cqi rgb(0 0 0 / .55); animation: pt-wheel-fade .8s ease-out; }
 .pt-wheel-pizza { position: absolute; display: block; aspect-ratio: 1; cursor: pointer; }
 .pt-wheel-dish, .pt-wheel-turn { display: block; position: absolute; inset: 0; border-radius: 50%; }
@@ -175,7 +175,7 @@ export const wheelCss = /* css */ `
 @keyframes pt-wheel-fade { from { opacity: 0; scale: .9; } }
 @keyframes pt-wheel-glow-0 { 30% { opacity: 1; } }
 @keyframes pt-wheel-glow-1 { 30% { opacity: 1; } }
-.pt-wheel-ask { position: absolute; left: 0; right: 0; top: 20.3cqi; margin: 0; text-align: center; font-family: var(--pt-head); font-size: 3.2cqi; line-height: 1.35; color: #ffe2bd; text-shadow: 0 2px 8px rgb(0 0 0 / .6); pointer-events: none; transition: opacity .4s; }
+.pt-wheel-ask { position: absolute; left: 0; right: 0; top: 22cqi; margin: 0; text-align: center; font-family: var(--pt-head); font-size: 3.2cqi; line-height: 1.35; color: #ffe2bd; text-shadow: 0 2px 8px rgb(0 0 0 / .6); pointer-events: none; transition: opacity .4s; }
 .pt-wheel-ask small { display: block; margin-top: .6cqi; font-family: var(--font-body, inherit); font-size: 1.05cqi; opacity: .85; }
 .pt-wheel:not(:has(#pt-wh-0:checked)) .pt-wheel-ask { opacity: 0; }
 .pt-wheel-info { position: absolute; inset-inline-start: 5cqi; top: 8cqi; width: 29cqi; opacity: 0; visibility: hidden; }
@@ -217,7 +217,7 @@ export const wheelCss = /* css */ `
 .pt-wheel-tabs a:hover { background: var(--pt-gold); border-color: var(--pt-gold); color: #1c1006; }
 @container (max-width: 820px) {
   .pt-wheel-stage { height: 208cqi; background: radial-gradient(130% 70% at 50% 30%, transparent 30%, rgb(0 0 0 / .5)); }
-  .pt-wheel-table { width: 266cqi; height: 266cqi; translate: -83cqi -45cqi; scale: .351; }
+  .pt-wheel-table { width: 284cqi; height: 284cqi; translate: -92cqi -54cqi; scale: .351; }
   .pt-wheel:has(#pt-wh-more:checked) .pt-wheel-stage { height: 232cqi; }
   .pt-wheel-more ul { justify-content: center; }
   .pt-wheel-name { display: none; }

@@ -91,3 +91,10 @@ The reason behind each, so they apply to new cases too:
 
 - Every new or upgraded site gets **one signature idea** that fits its trade and uses its own material, not only the usual sections (the pizza shop: pizzas on a round table that turns, the page colour changing with each one). Offer the idea with a mockup first and wait for «شروع».
 - One strong idea per site, not effects everywhere. Prices and ordering stay quick to reach, no scroll hijacking, a phone version of the idea, and it must still look right with a customer's own photos.
+
+## Lessons from the pizza wheel (Tanoor)
+
+- **Show before building, with real material:** a quick HTML mockup with his photos, then change sizes there. Ali judges pizza size against the table, the gap between plates, the stone against the pizza and how much of the neighbours shows. Send stills, not video, when he is waiting.
+- **Ask what a short "go on" means** if it may mean "send the pictures" rather than "build".
+- **Photos:** generate on one plate, straight from above, on a plain dark background (Gemini, one prompt for the whole set); cut the food off the plate (GrabCut) so the template draws its own stone under it and customers' photos sit on it too. Sample images may be webp.
+- **The wheel is CSS only** (radios, `:has`, container units), so published pages need no script: `patio-wheel.tsx`. Turn and zoom with `translate`/`scale`/`rotate`; a phone state needs its own `rotate` in every variant (the details view lost its pizza without it).
