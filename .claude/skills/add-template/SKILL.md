@@ -109,3 +109,4 @@ The reason behind each, so they apply to new cases too:
 - **Phone:** picture, name, chips, prices and buttons fit one screen; hide the sentence the chips already say.
 - **See-through header:** pull it over every page, and give pages that start with text a top padding; check every page.
 - **While the action plays, move the header out of the way** (slide it up in the details state): Ali did not want the spatula crossing it.
+- **Stale local page:** if a screenshot does not change after an edit, start a fresh web server (`cd apps/web && npx vite --port 5180 --force`) before judging.
