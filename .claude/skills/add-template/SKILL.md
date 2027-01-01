@@ -114,3 +114,12 @@ The reason behind each, so they apply to new cases too:
 - **Never scroll the page for the visitor** when they tap an item; Ali found it jarring.
 - **If a dish comes out cartoon-like:** ask for real restaurant footage (not drawing or 3D), muted natural colours, soft daylight, and roasted, slightly wilted toppings sunk into the cheese, few and irregular.
 - **Phone menu:** the invisible "tap outside" layer must lie under the links and span the page. On a `position: relative` summary it became a strip over the link texts, so taps there only closed the menu. Test by tapping both ends of every link. A see-through header turns solid, in the menu's colour, while the menu is open.
+
+## Lessons from the restaurant template's phone redesign
+
+- **Look at the whole phone page in one picture** (full-length screenshot cut into columns). What looks fine screen by screen shows its real fault there: the home page was 11,000 px long because every photo took the full width. Target about half of that.
+- **Phone layout that worked:** similar cards (dishes, team, quotes) in one row that scrolls sideways with the next card peeking in; two photos side by side at 3:4 instead of two tall ones; a 64 px round picture beside a menu section's name instead of a huge circle; price lists on one rounded card with thin lines; the card's button under the price, never over the food; pill buttons 48 px high.
+- **Container queries never match the container itself:** a rule on the template's root (`.pt { … }`) inside `@container` does nothing; put phone variables on `.pt > *`.
+- **Smooth hero on phones:** no `background-blend-mode` on an element whose colour animates (the whole hero is redrawn in every frame); put the pattern on its own transparent layer. Drop large shadows, filters and glows on phones, and give the moving part `will-change`. Measure the raster time with a browser trace before and after (372 ms → 88 ms for one turn); the headless frame rate alone shows nothing.
+- **One step per click on a zoomable hero:** from the whole table a click only brings the pizza near; the next click opens its details.
+- **Pictures don't turn with the scroll**, and the best hero belongs on the home page; inner pages open with a plain title band and sticky links to their sections.
