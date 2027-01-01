@@ -1,5 +1,5 @@
 /** @jsxRuntime automatic @jsxImportSource react */
-// The pizza wheel at the top of the menu page: up to ten pizzas on a round table. It opens close on
+// The pizza wheel at the top of the home page: up to ten pizzas on a round table. It opens close on
 // the first one; choosing another turns the table until that pizza faces the visitor, and the page
 // takes the pizza's colour. Clicking a pizza shows its details: it grows and, when it has a short
 // film (a slice being lifted), the film plays over it. All of it is radio buttons and CSS; the one
@@ -81,7 +81,7 @@ function rules(n: number, rtl: boolean, filmed: boolean[]) {
   return out.join("\n");
 }
 
-export function PizzaWheel({ pizzas, rtl, buy, tabs }: { pizzas: Product[]; rtl: boolean; buy: (p: Product) => ReactNode; tabs: { href: string; label: string }[] }) {
+export function PizzaWheel({ pizzas, rtl, buy }: { pizzas: Product[]; rtl: boolean; buy: (p: Product) => ReactNode }) {
   const n = pizzas.length;
   const step = 360 / n;
   const d = sizeOf(n);
@@ -178,15 +178,6 @@ export function PizzaWheel({ pizzas, rtl, buy, tabs }: { pizzas: Product[]; rtl:
           </div>
         ))}
       </div>
-      {tabs.length > 1 && (
-        <nav className="pt-wheel-tabs" aria-label={L("بخش‌های منو")}>
-          {tabs.map((t) => (
-            <a key={t.href} href={t.href}>
-              {t.label}
-            </a>
-          ))}
-        </nav>
-      )}
     </section>
   );
 }
@@ -203,7 +194,10 @@ const ingredients = (text = "") =>
 const digits = (v: number, rtl: boolean) => v.toLocaleString(rtl ? "fa-IR" : "en-US");
 
 export const wheelCss = /* css */ `
-.pt-wheel { position: relative; padding-top: 97px; overflow: clip; background-color: #7d1a10; background-image: radial-gradient(120% 110% at 30% 45%, transparent 30%, rgb(0 0 0 / .55)), url("${sampleImage("pt-bgtex")}"); background-size: auto, 1200px auto; background-blend-mode: normal, screen; transition: background-color .7s; color: #fff; }
+.pt-wheel { position: relative; padding-top: 97px; overflow: clip; background-color: #7d1a10; transition: background-color .7s; color: #fff; }
+/* The pattern and the shade are a layer of their own over the plain colour: when the colour changes
+   only the colour is drawn again (blending them made phones redraw the whole hero in every frame). */
+.pt-wheel::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 110% at 30% 45%, transparent 30%, rgb(0 0 0 / .55)), url("${sampleImage("pt-w-lines", "webp")}") 0 0 / 1200px auto; will-change: transform; }
 /* the radios stay in sight as the page scrolls: focusing one must not move the page */
 .pt-wh-pair { display: contents; }
 .pt-wh-radio { display: block; position: sticky; top: 50vh; width: 1px; height: 1px; margin: 0 0 -1px; opacity: 0; pointer-events: none; }
@@ -265,15 +259,17 @@ export const wheelCss = /* css */ `
 .pt .pt-header { transition: translate .5s ease, opacity .5s, visibility .5s; }
 .pt:has(.pt-wh-d:checked) .pt-header { translate: 0 -100%; opacity: 0; visibility: hidden; }
 .pt-wheel:has(.pt-wh-radio:focus-visible) .pt-wheel-stage { outline: 3px solid var(--pt-gold); outline-offset: -3px; }
-.pt-wheel-tabs { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 20px 16px; background: var(--pt-bg); }
-.pt-wheel-tabs a { padding: 8px 28px; border: 1px solid var(--pt-line); border-radius: 99px; font-weight: 700; }
-.pt-wheel-tabs a:hover { background: var(--pt-gold); border-color: var(--pt-gold); color: #1c1006; }
 @container (max-width: 820px) {
-  .pt-wheel { padding-top: 71px; background-image: radial-gradient(130% 70% at 50% 30%, transparent 30%, rgb(0 0 0 / .5)), url("${sampleImage("pt-bgtex")}"); background-size: auto, 800px auto; }
+  .pt-wheel { padding-top: 71px; }
+  .pt-wheel::before { background: radial-gradient(130% 70% at 50% 30%, transparent 30%, rgb(0 0 0 / .5)), url("${sampleImage("pt-w-lines", "webp")}") 0 0 / 800px auto; }
+  /* kept as one picture on the graphics chip while it turns, without the costly soft shadows */
+  .pt-wheel-table { will-change: translate, scale, rotate; }
+  .pt-wheel-dish { box-shadow: none; }
+  .pt-wheel-food { filter: none; }
   .pt-wheel-stage { height: 172cqi; }
   .pt-wheel-table { width: 284cqi; height: 284cqi; translate: -92cqi -54cqi; scale: .351; }
   .pt-wheel-name { display: none; }
-  .pt-wheel-glow { background: radial-gradient(70% 40% at 50% 30%, rgb(255 214 150 / .5), transparent 70%); }
+  .pt-wheel-glow { display: none; }
   .pt-wheel-ask { top: 82cqi; font-size: 8cqi; }
   .pt-wheel-ask small { font-size: 3.4cqi; }
   .pt-wheel-info { inset-inline: 4cqi; top: 93cqi; width: auto; text-align: center; }

@@ -461,6 +461,12 @@ function Dish({ view, p, pics = true, sizes }: { view: View; p: Product; pics?: 
   );
 }
 
+/** The pizzas on the turning table: the showcase category's, when there are enough of them with a photo. */
+function wheelPizzas(shop: Shop): Product[] {
+  const list = visible(shop).filter((p) => p.categoryId === shop.showcaseCategoryId && p.images.length);
+  return list.length >= 4 ? list.slice(0, WHEEL_MAX) : [];
+}
+
 function Home(view: View) {
   const { ctx, shop, link, editing } = view;
   const data = ctx.data;
@@ -475,28 +481,50 @@ function Home(view: View) {
   const carte = shop.categories.filter((c) => c.id !== shop.showcaseCategoryId && c.id !== pastaCat?.id && cat(c.id).length).slice(0, 3);
   const photos = (site?.gallery ?? []).filter((g) => safeUrl(g.image) && !g.description).slice(0, 4);
   const hero = safeUrl(shop.heroImage);
+  const wheel = on("pizza") ? wheelPizzas(shop) : [];
+  const texts = (
+    <>
+      <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("خط بالای تیتر"))}>
+        <small className="pt-kicker" {...ed("site.shop.heroKicker", "text", L("خط بالای تیتر"))}>
+          {shop.heroKicker}
+        </small>
+      </Opt>
+      <Opt value={shop.heroTitle} editing={editing} edit={ed("site.shop.heroTitle", "text", L("تیتر اصلی"))}>
+        <h1 {...ed("site.shop.heroTitle", "text", L("تیتر اصلی"))}>{shop.heroTitle}</h1>
+      </Opt>
+      <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", L("متن زیر تیتر"))}>
+        <p {...ed("site.shop.heroText", "text", L("متن زیر تیتر"))}>{shop.heroText}</p>
+      </Opt>
+    </>
+  );
   return (
     <>
+      {/* The pizza table opens the page; with too few pizzas (or the block off) the photo does. */}
+      {wheel.length > 0 ? (
+        <>
+          <PizzaWheel pizzas={wheel} rtl={templateLocale() === "fa"} buy={(p) => <SizeButtons view={view} p={p} />} />
+          {/* Starts a pizza's film; allowed on the published page by its hash (see scripts.ts). */}
+          <script dangerouslySetInnerHTML={{ __html: inlineScript(PIZZA_WHEEL_SCRIPT) }} />
+          <section className="pt-sec pt-wrap pt-welcome pt-center">
+            {texts}
+            <div className="pt-btns pt-center">
+              <PageLink to="/shop" link={link} className="pt-btn">
+                {L("سفارش آنلاین")}</PageLink>
+              <PageLink to="/reservation" link={link} className="pt-btn line">
+                {L("رزرو میز")}</PageLink>
+            </div>
+          </section>
+        </>
+      ) : (
       <section className="pt-hero">
         <span className="pt-hero-pic" {...ed("site.shop.heroImage", "image", L("عکس بالای صفحه"))}>
           {hero && <img src={hero} alt="" />}
         </span>
-        <div className="pt-hero-text">
-          <Opt value={shop.heroKicker} editing={editing} edit={ed("site.shop.heroKicker", "text", L("خط بالای تیتر"))}>
-            <small className="pt-kicker" {...ed("site.shop.heroKicker", "text", L("خط بالای تیتر"))}>
-              {shop.heroKicker}
-            </small>
-          </Opt>
-          <Opt value={shop.heroTitle} editing={editing} edit={ed("site.shop.heroTitle", "text", L("تیتر اصلی"))}>
-            <h1 {...ed("site.shop.heroTitle", "text", L("تیتر اصلی"))}>{shop.heroTitle}</h1>
-          </Opt>
-          <Opt value={shop.heroText} editing={editing} edit={ed("site.shop.heroText", "text", L("متن زیر تیتر"))}>
-            <p {...ed("site.shop.heroText", "text", L("متن زیر تیتر"))}>{shop.heroText}</p>
-          </Opt>
-        </div>
+        <div className="pt-hero-text">{texts}</div>
       </section>
+      )}
 
-      {on("pizza") && pizzas.length > 0 && (
+      {on("pizza") && !wheel.length && pizzas.length > 0 && (
         <section className="pt-sec pt-wrap">
           <Head view={view} kicker={shop.newText} title={shop.newTitle} titlePath="site.shop.newTitle" center sub={shop.showcaseText} subPath="site.shop.showcaseText" />
           <div className="pt-pizzas">
@@ -729,18 +757,19 @@ function MenuPage(view: View) {
   const products = visible(shop);
   const cats = shop.categories.filter((c) => products.some((p) => p.categoryId === c.id));
   const carte = cats.filter((c) => c.id !== shop.showcaseCategoryId).slice(-3);
-  const pizzas = products.filter((p) => p.categoryId === shop.showcaseCategoryId && p.images.length).slice(0, WHEEL_MAX);
   return (
     <>
-      {pizzas.length >= 4 ? (
-        <>
-          <h1 className="sr-only">{L("منوی ما")}</h1>
-          <PizzaWheel pizzas={pizzas} rtl={templateLocale() === "fa"} buy={(p) => <SizeButtons view={view} p={p} />} tabs={cats.map((c) => ({ href: `#pt-cat-${c.id}`, label: c.name }))} />
-          {/* Starts a pizza's film; allowed on the published page by its hash (see scripts.ts). */}
-          <script dangerouslySetInnerHTML={{ __html: inlineScript(PIZZA_WHEEL_SCRIPT) }} />
-        </>
-      ) : (
-        <Band view={view} title={L("منوی ما")} />
+      <Band view={view} title={L("منوی ما")} />
+      {cats.length > 1 && (
+        <nav className="pt-jump" aria-label={L("بخش‌های منو")}>
+          <div className="pt-wrap">
+            {cats.map((c) => (
+              <a key={c.id} href={`#pt-cat-${c.id}`}>
+                {c.name}
+              </a>
+            ))}
+          </div>
+        </nav>
       )}
       {cats.map((c) => {
         const list = products.filter((p) => p.categoryId === c.id);
@@ -773,8 +802,10 @@ function MenuPage(view: View) {
           </section>
         );
       })}
-      <Band view={view} />
-      {carte.length > 0 && <Carte view={view} cats={carte} />}
+      <div className="pt-again">
+        <Band view={view} />
+        {carte.length > 0 && <Carte view={view} cats={carte} />}
+      </div>
     </>
   );
 }
@@ -1826,6 +1857,13 @@ const css = /* css */ `
 .pt-hero-text > :nth-child(4) { animation-delay: .45s; }
 @keyframes pt-up { from { opacity: 0; transform: translateY(30px); } }
 
+/* Under the table: the restaurant's name and the two things a visitor came for */
+.pt-welcome { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.pt-welcome .pt-kicker { justify-self: center; }
+.pt-welcome h1 { font-family: var(--pt-head); font-size: clamp(38px, 5cqi, 72px); font-weight: 500; line-height: 1.15; }
+.pt-welcome p { color: rgb(255 255 255 / .85); font-family: var(--pt-head); font-size: clamp(18px, 1.8cqi, 24px); line-height: 1.6; }
+.pt-welcome .pt-btns { margin-top: 10px; }
+
 /* Pizza menu: when the page opens the round pizzas spin fast for a few seconds and come to rest; a button per size */
 /* Pizzas: one per row, a big round pizza on one side and its text on the other */
 .pt-pizzas { display: grid; gap: 0; }
@@ -1909,19 +1947,19 @@ const css = /* css */ `
 .pt-split-pic { aspect-ratio: 4 / 5; }
 .pt-contact-line { display: flex; align-items: center; gap: 12px; font-size: 14px; }
 .pt-contact-line .pt-ico { width: 17px; height: 17px; }
-.pt-sign img { display: block; height: 54px; width: auto; }
+.pt-sign img { display: block; width: auto; max-width: 100%; height: auto; max-height: 54px; }
 
 /* Menu page */
-.pt-jump { position: sticky; top: 97px; z-index: 20; background: rgb(11 11 11 / .96); border-bottom: 1px solid var(--pt-line); }
+.pt-jump { position: sticky; top: 0; z-index: 20; background: rgb(11 11 11 / .96); border-bottom: 1px solid var(--pt-line); }
 .pt-jump .pt-wrap { display: flex; justify-content: center; gap: 8px; padding-block: 14px; overflow-x: auto; scrollbar-width: none; }
 .pt-jump a { flex: none; padding: 8px 18px; border: 1px solid var(--pt-line); font-size: 13px; transition: background .2s, border-color .2s; }
 .pt-jump a:hover { background: var(--pt-orange); border-color: var(--pt-orange); }
-section[id^="pt-cat-"] { scroll-margin-top: 160px; }
+section[id^="pt-cat-"] { scroll-margin-top: 66px; }
 .pt-menu-cat { padding-block: 70px; }
 .pt-menu-cat .pt-wrap { display: grid; grid-template-columns: minmax(0, 570px) minmax(0, 570px); justify-content: center; align-items: center; gap: clamp(30px, 6cqi, 90px); }
 .pt-menu-cat:nth-of-type(even) .pt-cat-pic { order: 2; }
 .pt-cat-pic { display: block; width: min(100%, 570px); justify-self: center; aspect-ratio: 1; border-radius: 50%; overflow: hidden; box-shadow: 0 30px 50px -30px #000; }
-.pt-cat-pic img { width: 100%; height: 100%; object-fit: cover; animation: pt-spin 2.6s cubic-bezier(.12, .7, .2, 1) both; }
+.pt-cat-pic img { width: 100%; height: 100%; object-fit: cover; }
 .pt-menu-text .pt-carte-head { margin-bottom: 34px; }
 .pt-cat-title { position: relative; padding-bottom: 14px; font-size: 28px; font-weight: 800; }
 .pt-cat-title::after { content: ""; position: absolute; inset-inline-start: 0; bottom: 0; width: 56px; height: 2px; background: var(--pt-orange); }
@@ -2129,14 +2167,6 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
 .pt-search-big { max-width: 640px; margin-bottom: 30px; }
 .pt .sk-account, .pt .sk-form { color: #fff; }
 
-/* The menu's big pizzas roll with the scroll and coast to a stop: the scroll sets the angle, the transition lags behind it. */
-@property --pt-roll { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
-@supports (animation-timeline: view()) {
-  .pt-cat-pic { animation: pt-roll linear both; animation-timeline: view(); }
-  .pt-cat-pic img { animation: none; rotate: var(--pt-roll); transition: rotate 1.8s cubic-bezier(.15, .6, .25, 1); }
-  @keyframes pt-roll { from { --pt-roll: -280deg; } to { --pt-roll: 80deg; } }
-}
-
 /* Reveal on scroll */
 @supports (animation-timeline: view()) {
   .pt-rise { animation: pt-rise linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 5%) entry calc(65% + var(--i, 0) * 5%); }
@@ -2183,33 +2213,19 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
   .pt-mini-panel { inset-inline-end: -10px; width: min(330px, 86vw); }
   .pt-hero-text { padding-top: 70px; }
   .pt-pizza, .pt-pizza:nth-child(even) { grid-template-columns: 1fr; }
-  .pt-menu-cat { padding-block: 44px; }
-  .pt-menu-cat .pt-wrap { grid-template-columns: 1fr; justify-items: center; gap: 34px; }
-  .pt-menu-cat .pt-cat-pic { order: 0 !important; width: 88%; }
-  .pt-menu-text { width: 100%; }
-  .pt-menu-text .pt-carte-head:not(:has(.pt-prices)) { justify-content: center; }
-  .pt-menu-text .pt-carte-head:not(:has(.pt-prices)) .pt-cat-title::after { inset-inline-start: calc(50% - 28px); }
   .pt-foot-mid { order: -1; }
   .pt-hours { width: min(100%, 340px); margin-inline: auto; }
   .pt-hero-text .pt-btns { justify-content: center; }
-  .pt-pasta { grid-template-columns: 1fr; }
   /* As in the design: the two photos first, the text under them. */
   .pt-split3, .pt-split3:not(.pt-flip) { grid-template-columns: 1fr; gap: 30px; }
   .pt-split3 .pt-split-text, .pt-flip.pt-split3 .pt-split-text { order: 2; }
   .pt-pizzas { gap: 64px; }
-  .pt-quotes-row { grid-template-columns: 1fr; gap: 56px; }
-  .pt-team { grid-template-columns: minmax(0, 360px); }
   .pt-pizza { grid-template-columns: 1fr; gap: 26px; }
   .pt-pizza-pic { order: 0; }
   .pt-pizza-text { justify-items: center; text-align: center; }
   .pt-pizza-pic { width: 92%; }
   .pt-contact-top .pt-map { min-height: 340px; }
   .pt-hero-text h1 { font-size: 48px; }
-  .pt-pair { grid-template-columns: 1fr; }
-  .pt-stack > :first-child, .pt-stack > :nth-child(2) { grid-area: auto; margin: 0; aspect-ratio: 4 / 5; box-shadow: none; }
-  .pt-stack { direction: inherit; gap: 14px; }
-  .pt-side { direction: inherit; gap: 14px; }
-  .pt-side .pt-photo { aspect-ratio: 4 / 5; }
   .pt-carte, .pt-menu-list { grid-template-columns: 1fr; }
   .pt-split, .pt-contact, .pt-product, .pt-foot-cols { grid-template-columns: 1fr; gap: 40px; }
   .pt-flip .pt-split-text { order: 0; }
@@ -2217,12 +2233,9 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
   .pt-contact-text { padding: 56px 18px; }
   .pt-contact-pic { min-height: 300px; }
   .pt-form { grid-template-columns: 1fr; }
-  .pt-jump { top: 71px; }
   .pt-jump .pt-wrap { justify-content: flex-start; }
-  .pt-cat-pic { width: 200px; }
   .pt-grid { gap: 30px 14px; }
   .pt-card-name { font-size: 18px; }
-  .pt-card-add { transform: none; height: 40px; font-size: 12px; }
   .pt-toolbar { font-size: 14px; }
   .pt-sort summary { min-width: 0; gap: 10px; }
   .pt-foot-cols { text-align: center; }
@@ -2232,6 +2245,84 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
   .pt-line-pic img { width: 64px; height: 64px; }
   .pt-line-total { grid-column: 2; text-align: start; min-width: 0; }
   .pt-checkout { grid-template-columns: 1fr; }
+
+  /* ── The phone's own look: round corners, side-scrolling rows, no giant pictures ── */
+  /* on the children: a container query never matches the container (.pt) itself */
+  .pt > * { --pt-r: 16px; --sk-radius: 12px; --sk-card-radius: 16px; }
+  .pt-sec { padding-block: 36px; }
+  .pt-head-block { margin-bottom: 22px; gap: 8px; }
+  .pt-head-block h2, .pt-split-text h2, .pt-contact-text h1, .pt-contact-text h2 { font-size: 30px; }
+  .pt-btn { height: 48px; border-radius: 99px; font-size: 14px; }
+  .pt-btns.pt-center .pt-btn { flex: 1 1 130px; max-width: 200px; }
+  .pt-welcome { gap: 8px; }
+  .pt-welcome .pt-btns { width: 100%; margin-top: 12px; gap: 10px; }
+  .pt-contact { gap: 0; }
+  .pt-contact-pic { min-height: 0; aspect-ratio: 4 / 3; }
+  .pt-contact-text { padding-block: 40px; }
+  .pt-band:not(.pt-band-title) { display: none; }
+  .pt-band-title .pt-band-pic { height: 230px; }
+  .pt-band-title h1 { bottom: 34px; font-size: 40px; }
+
+  /* rows that scroll sideways, the next card peeking in */
+  .pt-pasta, .pt-team, .pt-quotes-row { display: grid; grid-auto-flow: column; grid-template-columns: none; justify-content: start; gap: 12px; margin-inline: -18px; padding-inline: 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 18px; scrollbar-width: none; }
+  .pt-pasta::-webkit-scrollbar, .pt-team::-webkit-scrollbar, .pt-quotes-row::-webkit-scrollbar { display: none; }
+  .pt-pasta > *, .pt-team > *, .pt-quotes-row > * { scroll-snap-align: start; animation: none; }
+  .pt-pasta { grid-auto-columns: 72cqi; }
+  .pt-pasta-card { gap: 8px; padding-bottom: 14px; border-radius: var(--pt-r); background: var(--pt-bg2); overflow: hidden; }
+  .pt-pasta-card > :not(.pt-pasta-pic) { margin-inline: 14px; }
+  .pt-pasta-pic { aspect-ratio: 4 / 3; }
+  .pt-team { grid-auto-columns: 62cqi; }
+  .pt-chef { align-content: start; }
+  .pt-chef-pic { border-radius: var(--pt-r); }
+  .pt-quotes { padding-block: 44px; }
+  .pt-quotes-row { grid-auto-columns: 82cqi; margin-inline: 0; }
+  .pt-quote { align-content: start; padding: 26px 18px 20px; border-radius: var(--pt-r); background: rgb(11 11 11 / .6); }
+
+  /* two photos side by side, both whole */
+  .pt-pair, .pt-stack, .pt-side { direction: inherit; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pt-pair > *, .pt-stack > :first-child, .pt-stack > :nth-child(2), .pt-side .pt-photo { grid-area: auto; margin: 0; aspect-ratio: 3 / 4; border-radius: var(--pt-r); box-shadow: none; }
+  .pt-split-text { gap: 14px; }
+  .pt-split-text .pt-btn { justify-self: stretch; }
+  .pt-body { font-size: 15px; line-height: 1.95; }
+
+  /* menu lists: a small round picture beside the section's name */
+  .pt-again { display: none; }
+  .pt-jump .pt-wrap { padding-block: 10px; }
+  .pt-jump a, .pt-cats a { border-radius: 99px; white-space: nowrap; }
+  .pt-menu-cat { padding-block: 26px; }
+  .pt-menu-cat .pt-wrap { grid-template-columns: 64px minmax(0, 1fr); justify-content: stretch; align-items: center; gap: 20px 14px; }
+  .pt-menu-cat .pt-cat-pic { order: 0 !important; width: 64px; box-shadow: none; }
+  .pt-menu-text { display: contents; }
+  .pt-menu-text .pt-carte-head { margin: 0; align-items: center; }
+  .pt-menu-text .pt-prices-head { padding: 0; }
+  .pt-menu-text .pt-prices-head small { bottom: -18px; }
+  .pt-cat-title { padding: 0; font-size: 22px; }
+  .pt-cat-title::after { display: none; }
+  .pt-menu-list { grid-column: 1 / -1; gap: 0; padding: 4px 16px; border-radius: var(--pt-r); background: var(--pt-bg2); box-sizing: border-box; }
+  .pt-menu-list .pt-dish { padding-block: 14px; }
+  .pt-menu-list .pt-dish + .pt-dish { border-top: 1px solid var(--pt-line); }
+  .pt-dish-line b { font-size: 19px; }
+  .pt-prices b, .pt-prices em { min-width: 56px; }
+  .pt-carte { margin-bottom: 30px; gap: 34px; }
+  .pt-carte-side { gap: 34px; }
+  .pt-carte-col { gap: 18px; }
+
+  /* shop: cards with the button under the price, never over the food */
+  .pt-cats { flex-wrap: nowrap; margin-inline: -18px; margin-bottom: 18px; padding-inline: 18px; overflow-x: auto; scrollbar-width: none; }
+  .pt-cats::-webkit-scrollbar { display: none; }
+  .pt-cats a { flex: none; }
+  .pt-toolbar { margin-bottom: 18px; }
+  .pt-grid { gap: 12px; }
+  .pt-card { position: relative; grid-template-rows: auto auto auto 1fr; gap: 6px; padding-bottom: 12px; border-radius: var(--pt-r); background: var(--pt-bg2); overflow: hidden; }
+  .pt-card-pic { display: contents; }
+  .pt-card-pic > a:first-child { width: 100%; }
+  .pt-img img[src*=".png"] { width: 84%; height: 84%; }
+  .pt-card-name { margin-top: 2px; font-size: 19px; }
+  .pt-card .pt-price { flex-wrap: wrap; justify-content: center; gap: 0 8px; }
+  .pt-card-add { position: static; order: 9; align-self: end; width: calc(100% - 24px); height: 40px; margin-top: 4px; border-radius: 99px; font-size: 12.5px; transform: none; }
+  .pt-sale { top: 10px; inset-inline-start: 10px; width: 42px; height: 42px; font-size: 12px; }
+  .pt-foot { padding-top: 48px; }
+  .pt-foot-cols { padding-bottom: 36px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pt *, .pt *::before, .pt *::after { animation: none !important; transition: none !important; }
