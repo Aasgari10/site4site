@@ -112,3 +112,4 @@ The reason behind each, so they apply to new cases too:
 - **Stale local page:** if a screenshot does not change after an edit, start a fresh web server (`cd apps/web && npx vite --port 5180 --force`) before judging.
 - **The video prompt** (change only the toppings): 5 s, top-down, camera locked; walnut table, round dark slate, whole pizza already cut into 8; a steel pie server from the lower right slides under one slice, stays under it, lifts it slightly outward with cheese strings, then holds; other slices and toppings never move; no hands or text.
 - **Never scroll the page for the visitor** when they tap an item; Ali found it jarring.
+- **If a dish comes out cartoon-like:** ask for real restaurant footage (not drawing or 3D), muted natural colours, soft daylight, and roasted, slightly wilted toppings sunk into the cheese, few and irregular.
