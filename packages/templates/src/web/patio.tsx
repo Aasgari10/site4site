@@ -87,6 +87,7 @@ export function PatioShop(props: TemplateProps) {
         {body}
       </main>
       <Footer {...view} />
+      <AddedToast {...view} />
     </WebPage>
   );
 }
@@ -301,6 +302,38 @@ function MiniCart({ view }: { view: View }) {
   );
 }
 
+/** After "add to the bag" (?added=<id>): a card with the dish says so, links to the bag and goes away by itself. */
+function AddedToast(view: View) {
+  const { shop, visitor, link } = view;
+  const p = visitor.query.added ? visible(shop).find((x) => x.id === visitor.query.added) : undefined;
+  if (!p) return null;
+  const { count } = priceCart(shop, visitor.cart);
+  return (
+    // the key starts the card again when the same dish is added once more
+    <div key={`${p.id}-${count}`} className="pt-toast-box">
+      <input type="checkbox" id="pt-toast-x" className="pt-toast-x" aria-label={L("بستن")} />
+      <div className="pt-toast" role="status">
+        <span className="pt-toast-pic">
+          {pic(p) && <img src={pic(p)} alt="" />}
+          <i>
+            <Svg name="check" />
+          </i>
+        </span>
+        <span className="pt-toast-text">
+          <b>{p.name}</b>
+          <small>{L("به سبد خرید اضافه شد")}</small>
+        </span>
+        <PageLink to="/cart" link={link} className="pt-toast-go">
+          {L("سبد خرید")} <em>{fa(count)}</em>
+        </PageLink>
+        <label htmlFor="pt-toast-x" className="pt-toast-close" aria-hidden="true">
+          <Svg name="close" />
+        </label>
+      </div>
+    </div>
+  );
+}
+
 function Header(view: View) {
   const items = menuItems(view);
   const nav = items.map((m) => (
@@ -502,7 +535,7 @@ function Home(view: View) {
       {/* The pizza table opens the page; with too few pizzas (or the block off) the photo does. */}
       {wheel.length > 0 ? (
         <>
-          <PizzaWheel pizzas={wheel} rtl={templateLocale() === "fa"} buy={(p) => <SizeButtons view={view} p={p} />} />
+          <PizzaWheel pizzas={wheel} start={wheel.findIndex((p) => p.id === view.visitor.query.added)} rtl={templateLocale() === "fa"} buy={(p) => <SizeButtons view={view} p={p} />} />
           {/* Starts a pizza's film; allowed on the published page by its hash (see scripts.ts). */}
           <script dangerouslySetInnerHTML={{ __html: inlineScript(PIZZA_WHEEL_SCRIPT) }} />
           <section className="pt-sec pt-wrap pt-welcome pt-center">
@@ -1840,6 +1873,29 @@ const css = /* css */ `
 .pt-mini-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .pt-mini-btns .pt-btn { padding: 0 10px; }
 
+/* "Added to the bag": a card slides up with the dish in a ring that closes, then leaves by itself */
+.pt-toast-x { position: fixed; opacity: 0; pointer-events: none; }
+.pt-toast { position: fixed; z-index: 60; bottom: 26px; inset-inline-start: 26px; display: flex; align-items: center; gap: 16px; box-sizing: border-box; width: min(430px, calc(100vw - 32px)); padding: 14px 16px; overflow: hidden; background: #121212; border: 1px solid rgb(233 161 59 / .35); box-shadow: 0 24px 60px -12px #000; animation: pt-toast-in .55s cubic-bezier(.2, .9, .3, 1.25) both, pt-toast-out .45s 5s ease-in forwards; }
+.pt-toast::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--pt-orange); transform-origin: right; animation: pt-toast-time 5s linear both; }
+.pt-toast-x:checked + .pt-toast { display: none; }
+.pt-toast-pic { position: relative; flex: none; width: 62px; height: 62px; }
+.pt-toast-pic img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; animation: pt-toast-spin .9s cubic-bezier(.2, .8, .2, 1) both; }
+.pt-toast-pic i { position: absolute; bottom: -2px; inset-inline-end: -4px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--pt-orange); box-shadow: 0 0 0 3px #121212; animation: pt-toast-pop .45s .35s cubic-bezier(.3, 1.6, .5, 1) both; }
+.pt-toast-pic i .pt-ico { width: 14px; height: 14px; stroke-width: 3; }
+.pt-toast-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pt-toast-text b { overflow: hidden; font-family: var(--pt-head); font-size: 21px; font-weight: 500; line-height: 1.3; text-overflow: ellipsis; white-space: nowrap; }
+.pt-toast-text small { color: var(--pt-gold); font-size: 12.5px; }
+.pt-toast-go { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px; background: var(--pt-orange); color: #fff; font-size: 12.5px; font-weight: 700; transition: filter .2s; }
+.pt-toast-go:hover { filter: brightness(1.12); }
+.pt-toast-go em { display: grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; box-sizing: border-box; border-radius: 10px; background: rgb(0 0 0 / .28); font-size: 11px; font-style: normal; }
+.pt-toast-close { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-inline: -6px; color: var(--pt-muted); cursor: pointer; }
+.pt-toast-close .pt-ico { width: 15px; height: 15px; }
+@keyframes pt-toast-in { from { opacity: 0; transform: translateY(40px) scale(.96); } }
+@keyframes pt-toast-out { to { opacity: 0; visibility: hidden; transform: translateY(30px); } }
+@keyframes pt-toast-time { to { transform: scaleX(0); } }
+@keyframes pt-toast-spin { from { transform: rotate(-160deg) scale(.5); } }
+@keyframes pt-toast-pop { from { transform: scale(0); } }
+
 /* Hero */
 .pt-hero { position: relative; display: grid; align-items: center; min-height: clamp(560px, 52cqi, 820px); overflow: hidden; isolation: isolate; }
 .pt-hero-pic { position: absolute; inset: 0; z-index: -1; }
@@ -2307,6 +2363,11 @@ section[id^="pt-cat-"] { scroll-margin-top: 66px; }
   .pt-carte { margin-bottom: 30px; gap: 34px; }
   .pt-carte-side { gap: 34px; }
   .pt-carte-col { gap: 18px; }
+
+  .pt-toast { inset-inline: 12px; bottom: 14px; width: auto; gap: 12px; padding: 12px; border-radius: 18px; }
+  .pt-toast-pic { width: 52px; height: 52px; }
+  .pt-toast-text b { font-size: 19px; }
+  .pt-toast-go { border-radius: 99px; }
 
   /* shop: cards with the button under the price, never over the food */
   .pt-cats { flex-wrap: nowrap; margin-inline: -18px; margin-bottom: 18px; padding-inline: 18px; overflow-x: auto; scrollbar-width: none; }

@@ -82,7 +82,7 @@ function rules(n: number, rtl: boolean, filmed: boolean[]) {
   return out.join("\n");
 }
 
-export function PizzaWheel({ pizzas, rtl, buy }: { pizzas: Product[]; rtl: boolean; buy: (p: Product) => ReactNode }) {
+export function PizzaWheel({ pizzas, rtl, buy, start = 0 }: { pizzas: Product[]; rtl: boolean; buy: (p: Product) => ReactNode; /** The pizza that stands in front at first. */ start?: number }) {
   const n = pizzas.length;
   const step = 360 / n;
   const d = sizeOf(n);
@@ -95,7 +95,7 @@ export function PizzaWheel({ pizzas, rtl, buy }: { pizzas: Product[]; rtl: boole
       <input type="radio" name="pt-wh" id="pt-wh-0" className="pt-wh-radio" aria-label={L("همه‌ی میز")} />
       {pizzas.map((p, k) => (
         <span key={p.id} className="pt-wh-pair">
-          <input type="radio" name="pt-wh" id={`pt-wh-${k + 1}`} className="pt-wh-radio" defaultChecked={k === 0} aria-label={p.name} />
+          <input type="radio" name="pt-wh" id={`pt-wh-${k + 1}`} className="pt-wh-radio" defaultChecked={k === Math.max(0, start)} aria-label={p.name} />
           <input type="radio" name="pt-wh" id={`pt-wh-d${k + 1}`} className="pt-wh-radio pt-wh-d" aria-label={Lf("جزییات {0}", p.name)} />
         </span>
       ))}

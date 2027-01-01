@@ -21,6 +21,7 @@ export const SITE4SITE_SHORT_LINKS: Record<string, string> = {
   "/petshop": "papo-shop",
   "/flower": "golsara-shop",
   "/amlak": "ashiyaneh-site",
+  "/tanoor": "patio-shop",
 };
 
 /** Where a short address leads, or null when the path is not one. */
