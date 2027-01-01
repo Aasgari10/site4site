@@ -16,7 +16,7 @@ const COLORS = ["#8f1f14", "#4a3b2a", "#a3200f", "#5c1a14", "#1f5a35", "#35611f"
 /** A film's picture around the pizza's stone, in radii of the stone: wider on the side the slice leaves by. */
 const FILM = { left: 1.16, right: 1.5, up: 1.16 };
 /** A film and its pizza are turned this far, so the lifted slice leaves upwards, clear of the text. */
-const TILT = -90;
+const TILT = -65;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -67,7 +67,7 @@ function rules(n: number, rtl: boolean, filmed: boolean[]) {
       // the chosen pizza stands upright, as in its film
       `${pizza} .pt-wheel-turn{rotate:${tilt - turn(desk.target)}deg}`,
       `${on} .pt-wheel-table{translate:${round(desk.x - desk.r)}cqi ${round(desk.y - desk.r)}cqi;scale:1;rotate:${turn(desk.target)}deg}`,
-      `${det} .pt-wheel-table{translate:${round(bigDesk.x - desk.r)}cqi ${round(bigDesk.y - desk.r)}cqi;scale:${big}}`,
+      `${det} .pt-wheel-table{translate:${round(bigDesk.x - desk.r)}cqi ${round(bigDesk.y - desk.r)}cqi;scale:${big};transition-timing-function:cubic-bezier(.45,0,.2,1.45)}`,
       `${det} .pt-wheel-pizza:not([data-k="${k + 1}"]){opacity:.1;pointer-events:none}`,
       `${on} .pt-wheel-info[data-k="${k + 1}"]{opacity:1;visibility:visible}`,
       `${on} .pt-wheel-info[data-k="${k + 1}"]>*{animation:pt-wheel-in .6s cubic-bezier(.2,.9,.3,1.2) backwards}`,

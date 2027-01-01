@@ -124,7 +124,7 @@ document.querySelectorAll(".pt-wheel").forEach(function (box) {
       film.classList.add("go");
       var started = video.play();
       if (started) started.catch(function () { film.classList.remove("go"); });
-    }, 1100);
+    }, 1250);
   });
 });
 `;
