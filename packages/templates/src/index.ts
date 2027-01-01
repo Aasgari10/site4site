@@ -32,7 +32,7 @@ import { SHIRIN_BLOCKS, SHIRIN_OPTIONAL_PAGES, ShirinShop, shirinPages, shirinSa
 import { ZARIN_BLOCKS, ZARIN_OPTIONAL_PAGES, ZarinShop, zarinPages, zarinSample } from "./web/zarin";
 import { HOMEMART_BLOCKS, HomeMartShop, homemartPages, homemartSample } from "./web/homemart";
 import { PATIO_BLOCKS, PATIO_OPTIONAL_PAGES, PatioShop, patioPages, patioSample } from "./web/patio";
-import { BARG_SCRIPT, TANIN_SCRIPT } from "./web/scripts";
+import { BARG_SCRIPT, PIZZA_WHEEL_SCRIPT, TANIN_SCRIPT } from "./web/scripts";
 import { TANIN_BLOCKS, TANIN_OPTIONAL_PAGES, TaninSite, taninPages, taninSample } from "./web/tanin";
 import { ESCAPE_BLOCKS, ESCAPE_OPTIONAL_PAGES, EscapeSite, escapePages, escapeSample } from "./web/escape";
 import { NARENJ_BLOCKS, NARENJ_OPTIONAL_PAGES, NarenjSite, narenjPages, narenjSample } from "./web/narenj";
@@ -109,7 +109,7 @@ export const PORTFOLIO_TEMPLATES: readonly TemplateDefinition[] = [
   { ...web("sepid-portfolio", "سپید", SepidPortfolio), pages: sepidPages, sample: sepidSample, optionalPages: SEPID_OPTIONAL_PAGES, blocks: SEPID_BLOCKS },
   { ...web("boutique-shop", "بوتیک (فروشگاه)", BoutiqueShop), pages: boutiquePages, sample: boutiqueSample, blocks: BOUTIQUE_BLOCKS, shop: true, panel: { extras: { perks: "✨ ویژگی‌های فروشگاه" } } },
   { ...web("golsara-shop", "گل‌سرا (گل‌فروشی)", GolsaraShop), pages: golsaraPages, sample: golsaraSample, blocks: GOLSARA_BLOCKS, optionalPages: GOLSARA_OPTIONAL_PAGES, shop: true, panel: { extras: { perks: "✨ ویژگی‌های فروشگاه" }, hide: ["quotes"] } },
-  { ...web("patio-shop", "تنور (پیتزا و رستوران)", PatioShop), pages: patioPages, sample: patioSample, blocks: PATIO_BLOCKS, optionalPages: PATIO_OPTIONAL_PAGES, shop: true, bookings: true, wheel: true, panel: { hide: ["banners", "extras"] } },
+  { ...web("patio-shop", "تنور (پیتزا و رستوران)", PatioShop), pages: patioPages, sample: patioSample, blocks: PATIO_BLOCKS, optionalPages: PATIO_OPTIONAL_PAGES, shop: true, bookings: true, wheel: true, script: PIZZA_WHEEL_SCRIPT, panel: { hide: ["banners", "extras"] } },
   { ...web("kafe-site", "کافتو (کافه)", KafeSite), pages: kafePages, sample: kafeSample, blocks: KAFE_BLOCKS, optionalPages: KAFE_OPTIONAL_PAGES, shop: true, menu: true, sells: true, panel: { extras: { perks: "☕ آنچه ارائه می‌دهیم (آیکون‌ها)", stats: "🔢 اعداد", brands: "🏷 آرم همکاران" } } },
   { ...web("ladiva-site", "لا دیوا (آرایشگاه)", LadivaSite), pages: ladivaPages, sample: ladivaSample, blocks: LADIVA_BLOCKS, optionalPages: LADIVA_OPTIONAL_PAGES, shop: true, services: true, bookings: true, panel: { extras: { perks: "📍 شعبه‌ها (صفحه‌ی تماس)", stats: "🔢 اعداد", brands: "📰 لوگوی رسانه‌ها" } } },
   { ...web("cropit-site", "کراپ ایت (آتلیه عکاسی)", CropitSite), pages: cropitPages, sample: cropitSample, blocks: CROPIT_BLOCKS, optionalPages: CROPIT_OPTIONAL_PAGES, shop: true, menu: true, studio: true, bookings: true, panel: { extras: { perks: "🎯 خدمات ما (۶ خدمت با آیکون)", brands: "🤝 لوگوی همکاران" }, hide: ["text-pages"] } },

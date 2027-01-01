@@ -96,8 +96,41 @@ document.querySelectorAll("[data-brg-car]").forEach(function (car) {
 });
 `;
 
+/** Tanoor (pizza place): the film of a slice being lifted starts when a pizza's details open. */
+export const PIZZA_WHEEL_SCRIPT = `
+document.querySelectorAll(".pt-wheel").forEach(function (box) {
+  if (box.getAttribute("data-on")) return;
+  box.setAttribute("data-on", "1");
+  var timer;
+  box.addEventListener("change", function (e) {
+    var m = /^pt-wh-(d?)([0-9]+)$/.exec((e.target && e.target.id) || "");
+    if (!m) return;
+    clearTimeout(timer);
+    box.querySelectorAll(".pt-wheel-film").forEach(function (film) {
+      film.classList.remove("go");
+      film.querySelector("video").pause();
+    });
+    var film = box.querySelector('.pt-wheel-film[data-k="' + m[2] + '"]');
+    if (!film) return;
+    var video = film.querySelector("video");
+    video.muted = true;
+    video.preload = "auto";
+    if (!m[1]) { if (video.readyState === 0) video.load(); return; }
+    // on a phone the buttons are below the pizza: bring it back into view
+    if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    // the table needs a moment to bring the pizza close
+    timer = setTimeout(function () {
+      video.currentTime = 0;
+      film.classList.add("go");
+      var started = video.play();
+      if (started) started.catch(function () { film.classList.remove("go"); });
+    }, 1100);
+  });
+});
+`;
+
 /** Every script a published page may run, for the page's Content-Security-Policy. */
-export const SITE_SCRIPTS: string[] = [TANIN_SCRIPT, BARG_SCRIPT];
+export const SITE_SCRIPTS: string[] = [TANIN_SCRIPT, BARG_SCRIPT, PIZZA_WHEEL_SCRIPT];
 
 /** The inline script element text of a page script: its body, run on the page's document. */
 export const inlineScript = (body: string) => `(function (document) {${body}})(document);`;

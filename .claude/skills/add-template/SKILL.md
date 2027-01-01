@@ -98,3 +98,10 @@ The reason behind each, so they apply to new cases too:
 - **Ask what a short "go on" means** if it may mean "send the pictures" rather than "build".
 - **Photos:** generate on one plate, straight from above, on a plain dark background (Gemini, one prompt for the whole set); cut the food off the plate (GrabCut) so the template draws its own stone under it and customers' photos sit on it too. Sample images may be webp.
 - **The wheel is CSS only** (radios, `:has`, container units), so published pages need no script: `patio-wheel.tsx`. Turn and zoom with `translate`/`scale`/`rotate`; a phone state needs its own `rotate` in every variant (the details view lost its pizza without it).
+
+## Lessons from the slice-lifting films (AI video)
+
+- **Do not re-skin a generated video.** Laying another topping over a lifting slice and its cheese never looked right (double layers, shaking, edges peeking). Ask the generator for one finished video per item instead.
+- **Prompts that worked:** a new chat per video; the whole scene in text (no photo upload needed); "already cut into 8"; the server comes from the lower right and stays under the slice; only one slice; camera locked. Change only the line of toppings between videos.
+- **Post-processing only around the food:** cut to one run of the motion, undo the camera's slow zoom, crop around the plate (wider on the side the slice leaves by), match the table's colour outside the plate, encode H.264 ≈ 250 KB. The still shown on the page is the film's first frame, so the film starts without a jump.
+- **Playing it:** a published page needs a small script (listed in `SITE_SCRIPTS`); show the film only after `play()` starts, and drop it when the owner changes the item's photo.

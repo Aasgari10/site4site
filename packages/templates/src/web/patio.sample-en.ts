@@ -16,13 +16,13 @@ export function patioSampleEn(): ResumeData {
   });
   const dish = (id: string, categoryId: string, name: string, usd: number, image: string, description: string, extra: Partial<Product> = {}): Product => ({ id, name, categoryId, price: $(usd), images: [image], description, ...extra });
   const products: Product[] = [
-    dish("z1", "pz", "Margherita", 0, sampleImage("pt-w-marg", "webp"), "Tomato sauce, fresh mozzarella, basil, olive oil and a pinch of sea salt.", { ...size(16, 21), accent: "#8f1f14" }),
+    dish("z1", "pz", "Margherita", 0, sampleImage("pt-w-marg", "webp"), "Tomato sauce, fresh mozzarella, basil, olive oil and a pinch of sea salt.", { ...size(16, 21), video: sampleImage("pt-v-marg", "mp4"), accent: "#8f1f14" }),
+    dish("z3", "pz", "Siciliana", 0, sampleImage("pt-w-sici", "webp"), "Tomato sauce, mozzarella, pepperoni, red onion, chili and fresh basil.", { ...size(18, 23), video: sampleImage("pt-v-sici", "mp4"), accent: "#a3200f", badge: "Spicy" }),
+    dish("z4", "pz", "BBQ chicken", 0, sampleImage("pt-w-bbq", "webp"), "BBQ sauce, mozzarella, grilled chicken, red onion and coriander.", { ...size(18, 23), video: sampleImage("pt-v-bbq", "mp4"), accent: "#5c1a14" }),
+    dish("z5", "pz", "Classic burrata", 0, sampleImage("pt-w-burr", "webp"), "Tomato sauce, burrata, parmesan, rocket, cherry tomatoes and basil oil.", { ...size(19, 24), video: sampleImage("pt-v-burr", "mp4"), accent: "#1f5a35" }),
+    dish("z7", "pz", "Pepperoni burrata", 0, sampleImage("pt-w-four", "webp"), "Tomato sauce, mozzarella, pepperoni, burrata, red pepper and basil.", { ...size(20, 25), video: sampleImage("pt-v-four", "mp4"), accent: "#7a1208" }),
     dish("z2", "pz", "Mushroom truffle", 0, sampleImage("pt-w-mush", "webp"), "White sauce, mozzarella, mixed mushrooms, thyme and shaved parmesan.", { ...size(19, 24), accent: "#4a3b2a" }),
-    dish("z3", "pz", "Siciliana", 0, sampleImage("pt-w-sici", "webp"), "Tomato sauce, mozzarella, pepperoni, red onion, chili and fresh basil.", { ...size(18, 23), accent: "#a3200f", badge: "Spicy" }),
-    dish("z4", "pz", "BBQ chicken", 0, sampleImage("pt-w-bbq", "webp"), "BBQ sauce, mozzarella, grilled chicken, red onion and coriander.", { ...size(18, 23), accent: "#5c1a14" }),
-    dish("z5", "pz", "Classic burrata", 0, sampleImage("pt-w-burr", "webp"), "Tomato sauce, burrata, parmesan, rocket, cherry tomatoes and basil oil.", { ...size(19, 24), accent: "#1f5a35" }),
     dish("z6", "pz", "Garden veggie", 0, sampleImage("pt-w-veg", "webp"), "Tomato sauce, mozzarella, peppers, courgette, red onion, olives and corn.", { ...size(17, 22), accent: "#35611f", badge: "Vegetarian" }),
-    dish("z7", "pz", "Pepperoni burrata", 0, sampleImage("pt-w-four", "webp"), "Tomato sauce, mozzarella, pepperoni, burrata, red pepper and basil.", { ...size(20, 25), accent: "#7a1208" }),
     dish("z8", "pz", "Capricciosa", 0, sampleImage("pt-w-capr", "webp"), "Tomato sauce, mozzarella, ham, mushrooms, artichokes, black olives and oregano.", { ...size(18, 23), accent: "#6b3a1e" }),
     dish("p1", "ps", "Spaghetti napoletana", 15, img("pasta2"), "Fresh tomato sauce, garlic, basil and parmesan.\nFresh handmade pasta, made every morning in our kitchen."),
     dish("p2", "ps", "Spaghetti puttanesca", 16, img("pasta3"), "Olives, capers, tomato and chili.", { badge: "Chef's pick" }),

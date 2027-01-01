@@ -25,6 +25,7 @@ import { ZoomOpen } from "./zoom";
 import { AccountPage, CouponBox, hasChoices, InfoPage, infoPages, onSale, OptionPicker, percentOff, Reviews, SORTS, SpecsTable, Stars, filterProducts, shopkitCss } from "./shopkit";
 import { mapEmbed } from "./golsara";
 import { PizzaWheel, WHEEL_MAX, wheelCss } from "./patio-wheel";
+import { PIZZA_WHEEL_SCRIPT, inlineScript } from "./scripts";
 
 export const PATIO_BLOCKS = [
   { key: "pizza", label: "منوی پیتزا (پیتزاهای گرد)" },
@@ -735,6 +736,8 @@ function MenuPage(view: View) {
         <>
           <h1 className="sr-only">{L("منوی ما")}</h1>
           <PizzaWheel pizzas={pizzas} rtl={templateLocale() === "fa"} buy={(p) => <SizeButtons view={view} p={p} />} tabs={cats.map((c) => ({ href: `#pt-cat-${c.id}`, label: c.name }))} />
+          {/* Starts a pizza's film; allowed on the published page by its hash (see scripts.ts). */}
+          <script dangerouslySetInnerHTML={{ __html: inlineScript(PIZZA_WHEEL_SCRIPT) }} />
         </>
       ) : (
         <Band view={view} title={L("منوی ما")} />
@@ -1572,13 +1575,13 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
   });
   const dish = (id: string, categoryId: string, name: string, price: number, image: string, description: string, extra: Partial<Product> = {}): Product => ({ id, name, categoryId, price, images: [image], description, ...extra });
   const products: Product[] = [
-    dish("z1", "pz", "مارگاریتا", 0, sampleImage("pt-w-marg", "webp"), "سس گوجه، موتزارلای تازه، ریحان، روغن زیتون و کمی نمک دریایی.", { ...size(390000, 480000), accent: "#8f1f14" }),
+    dish("z1", "pz", "مارگاریتا", 0, sampleImage("pt-w-marg", "webp"), "سس گوجه، موتزارلای تازه، ریحان، روغن زیتون و کمی نمک دریایی.", { ...size(390000, 480000), video: sampleImage("pt-v-marg", "mp4"), accent: "#8f1f14" }),
+    dish("z3", "pz", "سیسیلیانا", 0, sampleImage("pt-w-sici", "webp"), "سس گوجه، موتزارلا، پپرونی، پیاز قرمز، فلفل تند و ریحان تازه.", { ...size(440000, 540000), video: sampleImage("pt-v-sici", "mp4"), accent: "#a3200f", badge: "تند" }),
+    dish("z4", "pz", "مرغ باربیکیو", 0, sampleImage("pt-w-bbq", "webp"), "سس باربیکیو، موتزارلا، مرغ گریل‌شده، پیاز قرمز و گشنیز.", { ...size(450000, 560000), video: sampleImage("pt-v-bbq", "mp4"), accent: "#5c1a14" }),
+    dish("z5", "pz", "بوراتای کلاسیک", 0, sampleImage("pt-w-burr", "webp"), "سس گوجه، پنیر بوراتا، پارمزان، راکت، گوجه‌گیلاسی و روغن ریحان.", { ...size(450000, 560000), video: sampleImage("pt-v-burr", "mp4"), accent: "#1f5a35" }),
+    dish("z7", "pz", "پپرونی و بوراتا", 0, sampleImage("pt-w-four", "webp"), "سس گوجه، موتزارلا، پپرونی، بوراتا، فلفل قرمز و ریحان.", { ...size(480000, 590000), video: sampleImage("pt-v-four", "mp4"), accent: "#7a1208" }),
     dish("z2", "pz", "قارچ و ترافل", 0, sampleImage("pt-w-mush", "webp"), "سس سفید، موتزارلا، چند جور قارچ، آویشن و ورقه‌ی پارمزان.", { ...size(460000, 570000), accent: "#4a3b2a" }),
-    dish("z3", "pz", "سیسیلیانا", 0, sampleImage("pt-w-sici", "webp"), "سس گوجه، موتزارلا، پپرونی، پیاز قرمز، فلفل تند و ریحان تازه.", { ...size(440000, 540000), accent: "#a3200f", badge: "تند" }),
-    dish("z4", "pz", "مرغ باربیکیو", 0, sampleImage("pt-w-bbq", "webp"), "سس باربیکیو، موتزارلا، مرغ گریل‌شده، پیاز قرمز و گشنیز.", { ...size(450000, 560000), accent: "#5c1a14" }),
-    dish("z5", "pz", "بوراتای کلاسیک", 0, sampleImage("pt-w-burr", "webp"), "سس گوجه، پنیر بوراتا، پارمزان، راکت، گوجه‌گیلاسی و روغن ریحان.", { ...size(450000, 560000), accent: "#1f5a35" }),
     dish("z6", "pz", "سبزیجات", 0, sampleImage("pt-w-veg", "webp"), "سس گوجه، موتزارلا، فلفل رنگی، کدو سبز، پیاز قرمز، زیتون و ذرت.", { ...size(410000, 510000), accent: "#35611f", badge: "گیاهی" }),
-    dish("z7", "pz", "پپرونی و بوراتا", 0, sampleImage("pt-w-four", "webp"), "سس گوجه، موتزارلا، پپرونی، بوراتا، فلفل قرمز و ریحان.", { ...size(480000, 590000), accent: "#7a1208" }),
     dish("z8", "pz", "کاپریچوزا", 0, sampleImage("pt-w-capr", "webp"), "سس گوجه، موتزارلا، ژامبون، قارچ، کنگر فرنگی، زیتون سیاه و پونه‌ی کوهی.", { ...size(430000, 530000), accent: "#6b3a1e" }),
     dish("p1", "ps", "اسپاگتی ناپولیتانا", 320000, img("pasta2"), "سس گوجه‌ی تازه، سیر، ریحان و پارمزان.\nپاستای تازه‌ی دست‌ساز که هر روز صبح در آشپزخانه‌ی ما آماده می‌شود."),
     dish("p2", "ps", "اسپاگتی پوتانسکا", 340000, img("pasta3"), "زیتون، کاپاری، گوجه و فلفل تند.", { badge: "پیشنهاد سرآشپز" }),
