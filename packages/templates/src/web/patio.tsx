@@ -1595,7 +1595,7 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
   if (locale === "en") return toDollars(patioSampleEn());
   const base = sampleResume(locale);
   const img = (n: string) => sampleImage(`pt-${n}`);
-  const png = (n: string) => sampleImage(`pt-${n}`, "png");
+  const round = (n: number) => sampleImage(`pt-r${n}`, "webp");
   const size = (regular: number, large: number): Partial<Product> => ({
     options: [{ name: "اندازه", values: [{ label: "معمولی" }, { label: "بزرگ" }] }],
     variants: [
@@ -1620,15 +1620,15 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
     dish("p4", "ps", "پاپاردله با میگو", 420000, img("pasta6"), "پاپاردله، میگو، سیر و جعفری.", { salePrice: 370000 }),
     dish("p5", "ps", "کاپلینی با غذای دریایی", 450000, img("pasta5"), "صدف، میگو و ماهی مرکب با سس سفید."),
     dish("p6", "ps", "فتوچینی بولونز", 380000, img("pasta1"), "فتوچینی با سس گوشت آرام‌پز و پارمزان.\nسس بولونزِ ما چهار ساعت آرام می‌پزد تا طعمش کامل شود.", { featured: true }),
-    dish("s1", "st", "سالاد ذرت بنفش", 210000, png("dish1"), "ذرت، کاهو، آووکادو و سس لیمو.", { badge: "جدید" }),
-    dish("s2", "st", "ساندویچ بروسکتا", 190000, png("dish2"), "نان تست، گوجه، ریحان و روغن زیتون."),
-    dish("s3", "st", "صدف تازه", 520000, png("dish4"), "یک دوجین صدف تازه با لیمو و یخ."),
-    dish("d1", "sd", "کلم بروکسل", 140000, png("dish6"), "کلم بروکسل برشته با کره و سیر.", { badge: "گیاهی" }),
-    dish("d2", "sd", "بروکلی کره‌ای", 130000, png("dish5"), "بروکلی بخارپز با کره و لیمو."),
-    dish("m1", "mp", "پیتزا پپرونی", 0, png("dish9"), "پپرونی، پیاز قرمز و موتزارلا.", size(360000, 450000)),
-    dish("m2", "mp", "پیتزا سبزیجات", 0, png("dish7"), "اسفناج، قارچ و پنیر بز.", { ...size(340000, 420000), badge: "گیاهی" }),
-    dish("m3", "mp", "پیتزا دیاولا", 0, png("dish11"), "سالامی تند، زیتون سیاه و فلفل.", size(370000, 460000)),
-    dish("m4", "mp", "پیتزا کالابریا", 0, png("dish8"), "موتزارلا، قارچ کبابی، فلفل دلمه و سوسیس.", size(380000, 470000)),
+    dish("s1", "st", "سالاد ذرت بنفش", 210000, round(1), "ذرت، کاهو، آووکادو و سس لیمو.", { badge: "جدید" }),
+    dish("s2", "st", "ساندویچ بروسکتا", 190000, round(2), "نان تست، گوجه، ریحان و روغن زیتون."),
+    dish("s3", "st", "صدف تازه", 520000, round(4), "یک دوجین صدف تازه با لیمو و یخ."),
+    dish("d1", "sd", "کلم بروکسل", 140000, round(6), "کلم بروکسل برشته با کره و سیر.", { badge: "گیاهی" }),
+    dish("d2", "sd", "بروکلی کره‌ای", 130000, round(5), "بروکلی بخارپز با کره و لیمو."),
+    dish("m1", "mp", "پیتزا پپرونی", 0, round(9), "پپرونی، پیاز قرمز و موتزارلا.", size(360000, 450000)),
+    dish("m2", "mp", "پیتزا سبزیجات", 0, round(7), "اسفناج، قارچ و پنیر بز.", { ...size(340000, 420000), badge: "گیاهی" }),
+    dish("m3", "mp", "پیتزا دیاولا", 0, round(11), "سالامی تند، زیتون سیاه و فلفل.", size(370000, 460000)),
+    dish("m4", "mp", "پیتزا کالابریا", 0, round(8), "موتزارلا، قارچ کبابی، فلفل دلمه و سوسیس.", size(380000, 470000)),
   ];
   return {
     ...base,
@@ -1692,7 +1692,7 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
         discoverImage: img("foot"),
         newImage: img("slice"),
         lookImage: img("about1"),
-        trendImage: png("sign"),
+        trendImage: sampleImage("pt-sign", "png"),
         newsletterText: "از تازه‌ترین خبرها و پیشنهادهای ما باخبر شوید.",
         showcaseCategoryId: "pz",
         categories: [
@@ -2061,6 +2061,7 @@ section[id^="pt-cat-"] { scroll-margin-top: 66px; }
 .pt-card:hover .pt-img img { transform: scale(1.08); }
 /* Small round pictures (the à la carte dishes) keep near their own size instead of being blown up. */
 .pt-img img[src*=".png"] { width: 56%; height: 56%; object-fit: contain; }
+.pt-img img[src*="/samples/pt-r"] { width: 88%; height: 88%; object-fit: contain; }
 .pt-img b { font-family: var(--pt-head); font-size: 40px; color: var(--pt-muted); }
 .pt-sale { position: absolute; top: 14px; inset-inline-start: 14px; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--pt-orange); font-size: 13px; font-weight: 700; }
 .pt-sale.dark { background: #333; }

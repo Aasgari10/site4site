@@ -96,15 +96,33 @@ document.querySelectorAll("[data-brg-car]").forEach(function (car) {
 });
 `;
 
-/** Tanoor (pizza place): the film of a slice being lifted starts when a pizza's details open. */
+/**
+ * Tanoor (pizza place): the film of a slice being lifted starts when a pizza's details open; the table
+ * always turns the short way round; a finger drawn sideways over it brings the next or previous pizza.
+ */
 export const PIZZA_WHEEL_SCRIPT = `
 document.querySelectorAll(".pt-wheel").forEach(function (box) {
   if (box.getAttribute("data-on")) return;
   box.setAttribute("data-on", "1");
   var timer;
+  var table = box.querySelector(".pt-wheel-table"), n = box.querySelectorAll(".pt-wheel-pizza").length, step = 360 / n, lap = 0, last = 1;
+  // the table's angle for a pizza, as the page's own rules have it: between half a turn back and half a turn on
+  var angle = function (k) {
+    var phone = box.clientWidth <= 820;
+    var target = phone ? 90 : getComputedStyle(box).direction === "rtl" ? -60 : -120;
+    return ((((target + 90 + step / 2 - (k - 1) * step) % 360) + 540) % 360) - 180;
+  };
+  var chosen = function () { var r = box.querySelector(".pt-wh-radio:checked"), m = r && /^pt-wh-(d?)([0-9]+)$/.exec(r.id); return m ? { k: +m[2], details: !!m[1] } : { k: 0 }; };
+  last = chosen().k || 1;
   box.addEventListener("change", function (e) {
     var m = /^pt-wh-(d?)([0-9]+)$/.exec((e.target && e.target.id) || "");
     if (!m) return;
+    if (+m[2]) {
+      var go = angle(+m[2]) - angle(last);
+      lap += go > 180.5 ? -1 : go < -180.5 ? 1 : 0;
+      table.style.setProperty("--lap", lap);
+      last = +m[2];
+    }
     clearTimeout(timer);
     box.querySelectorAll(".pt-wheel-film").forEach(function (film) {
       film.classList.remove("go");
@@ -124,6 +142,42 @@ document.querySelectorAll(".pt-wheel").forEach(function (box) {
       if (started) started.catch(function () { film.classList.remove("go"); });
     }, 1250);
   });
+  var from = null, turned = 0;
+  var drop = function () { from = null; box.classList.remove("dragging"); table.style.setProperty("--drag", "0deg"); };
+  box.addEventListener("touchstart", function (e) {
+    var now = chosen();
+    if (e.touches.length !== 1 || !now.k || !e.target.closest(".pt-wheel-stage")) { if (from) drop(); return; }
+    from = { x: e.touches[0].clientX, y: e.touches[0].clientY, k: now.k, details: now.details, at: Date.now(), side: 0 };
+    turned = 0;
+  }, { passive: true });
+  box.addEventListener("touchmove", function (e) {
+    if (!from) return;
+    var x = e.touches[0].clientX - from.x, y = e.touches[0].clientY - from.y;
+    if (!from.side) {
+      if (Math.abs(x) < 8 && Math.abs(y) < 8) return;
+      if (Math.abs(x) <= Math.abs(y)) { from = null; return; }
+      from.side = 1;
+      box.classList.remove("swiped");
+      if (!from.details) box.classList.add("dragging");
+    }
+    // the near pizza follows the finger: under the table's centre on a phone, over it on a wide screen
+    var wide = box.clientWidth > 820;
+    turned = (x / (box.clientWidth * (wide ? 0.5 : 0.95))) * (wide ? 57 : -57);
+    turned = Math.max(-step, Math.min(step, turned));
+    if (!from.details) table.style.setProperty("--drag", turned + "deg");
+  }, { passive: true });
+  box.addEventListener("touchend", function () {
+    if (!from || !from.side) { from = null; return; }
+    var far = Math.abs(turned) > step * (Date.now() - from.at < 350 ? 0.12 : 0.35), k = from.k;
+    box.classList.add("swiped");
+    drop();
+    if (!far) return;
+    var next = box.querySelector("#pt-wh-" + (((k - 1 + (turned < 0 ? 1 : -1) + n) % n) + 1));
+    next.checked = true;
+    next.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  box.addEventListener("touchcancel", function () { if (from) drop(); });
+  box.addEventListener("click", function () { box.classList.remove("swiped"); });
 });
 `;
 
