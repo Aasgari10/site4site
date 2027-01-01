@@ -4,6 +4,7 @@
 // takes the pizza's colour. Clicking a pizza shows its details: it grows and, when it has a short
 // film (a slice being lifted), the film plays over it. All of it is radio buttons and CSS; the one
 // small script (PIZZA_WHEEL_SCRIPT) only starts the film.
+import { Fragment } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import type { Product } from "@rb/schema";
 import { L, Lf } from "../i18n";
@@ -108,8 +109,12 @@ export function PizzaWheel({ pizzas, rtl, buy }: { pizzas: Product[]; rtl: boole
             // A cut-out (png, webp) lies on the stone as it is; an ordinary photo is rounded to fit it.
             const cut = /\.(png|webp)(\?|$)/i.test(img ?? "");
             const still = films[k]?.replace(/\.mp4(?=\?|$)/, ".webp");
+            const at = { left: `${round(50 + 50 * RING * Math.cos(a) - 25 * d)}%`, top: `${round(50 + 50 * RING * Math.sin(a) - 25 * d)}%`, width: `${round(50 * d)}%` };
             return (
-              <label key={p.id} htmlFor={`pt-wh-d${k + 1}`} data-k={k + 1} className={`pt-wheel-pizza${cut ? "" : " photo"}`} style={{ left: `${round(50 + 50 * RING * Math.cos(a) - 25 * d)}%`, top: `${round(50 + 50 * RING * Math.sin(a) - 25 * d)}%`, width: `${round(50 * d)}%` }}>
+              <Fragment key={p.id}>
+              {/* While the whole table shows, a click only brings the pizza near; the next one opens its details. */}
+              <label htmlFor={`pt-wh-${k + 1}`} className="pt-wheel-near" style={at} aria-label={p.name} />
+              <label htmlFor={`pt-wh-d${k + 1}`} data-k={k + 1} className={`pt-wheel-pizza${cut ? "" : " photo"}`} style={at}>
                 <span className="pt-wheel-dish">
                   <span className="pt-wheel-turn">
                     {still ? (
@@ -124,6 +129,7 @@ export function PizzaWheel({ pizzas, rtl, buy }: { pizzas: Product[]; rtl: boole
                 </span>
                 <b className="pt-wheel-name">{p.name}</b>
               </label>
+              </Fragment>
             );
           })}
         </div>
@@ -208,7 +214,9 @@ export const wheelCss = /* css */ `
 .pt-wheel-pizza { position: absolute; display: block; aspect-ratio: 1; cursor: pointer; transition: opacity .5s; }
 .pt-wheel-dish, .pt-wheel-turn { display: block; position: absolute; inset: 0; border-radius: 50%; }
 .pt-wheel-dish { transition: scale .35s cubic-bezier(.2, .9, .3, 1.4); box-shadow: 0 .8cqi 1.6cqi rgb(0 0 0 / .5); }
-.pt-wheel-pizza:hover .pt-wheel-dish { scale: 1.05; }
+.pt-wheel-near { position: absolute; z-index: 2; display: none; aspect-ratio: 1; border-radius: 50%; cursor: pointer; }
+.pt-wheel:has(#pt-wh-0:checked) .pt-wheel-near { display: block; }
+.pt-wheel-pizza:hover .pt-wheel-dish, .pt-wheel-near:hover + .pt-wheel-pizza .pt-wheel-dish { scale: 1.05; }
 .pt-wheel-turn img { position: absolute; display: block; object-fit: cover; }
 .pt-wheel-slate { inset: 0; width: 100%; height: 100%; }
 .pt-wheel-food { inset: 8.5%; width: 83%; height: 83%; filter: drop-shadow(0 .5cqi .6cqi rgb(0 0 0 / .55)); }
