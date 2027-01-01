@@ -172,3 +172,11 @@ Ali found the slips one by one over five versions ("it jumps", "it floats like o
 | 10 s or 14 s? | He tried 10 s and kept 14 s with more variety | 10–15 s is normal; more variety beats shorter length. Shortening a song: cut whole beats from the middle and keep its own ending. |
 
 - **Overlays in HTML mockups:** a `::after` dark layer must sit under the devices (`z-index`); the Vazirmatn Arabic subset has no Latin letters, so set a Latin font for the address.
+
+## Lessons from the restaurant hero reel (a site on a monitor in a dark room)
+
+- **Ask for a still camera, a front-on monitor and a plain coloured screen** in the Gemini prompt: the average of all frames is then one clean background, and the site goes on it with a single perspective transform. No tracking.
+- **The screen must fill the width of the picture.** With the whole monitor, its stand and the desk in view it looks small and far away; let the bezel touch the picture's edges and sink stand and desk into the dark. Record the site at about 1120 px wide (a slightly taller hero for the recording only) so its text is readable on a phone.
+- **Smooth recording of a live page:** slow the page down four times (CDP `Animation.setPlaybackRate`, video `playbackRate`, the script's own timers), take screenshots with their times, and pick the nearest one for each film frame.
+- **Small things that make it real:** the wall's light takes the colour of the page on screen, a drawn pointer glides to each button before its click, clicks fall on the song's hits, and the last frame matches the first so the reel loops.
+- **Text above the screen:** Ali prefers a relatable freelancer joke ("when the client says: just do something with it") over a selling line.

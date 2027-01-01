@@ -8,7 +8,7 @@ const $ = (usd: number) => usd * 50000;
 export function patioSampleEn(): ResumeData {
   const base = sampleResume("en");
   const img = (n: string) => sampleImage(`pt-${n}`);
-  const png = (n: string) => sampleImage(`pt-${n}`, "png");
+  const round = (n: number) => sampleImage(`pt-r${n}`, "webp");
   const size = (regular: number, large: number): Partial<Product> => ({
     options: [{ name: "Size", values: [{ label: "Regular" }, { label: "Large" }] }],
     variants: [{ key: "Regular", price: $(regular) }, { key: "Large", price: $(large) }],
@@ -30,15 +30,15 @@ export function patioSampleEn(): ResumeData {
     dish("p4", "ps", "Pappardelle with shrimp", 21, img("pasta6"), "Pappardelle, shrimp, garlic and parsley.", { salePrice: $(18) }),
     dish("p5", "ps", "Capellini with seafood", 23, img("pasta5"), "Clams, shrimp and squid in a white sauce."),
     dish("p6", "ps", "Fettuccine bolognese", 19, img("pasta1"), "Fettuccine with slow-cooked meat sauce and parmesan.\nOur bolognese simmers for four hours to build its flavor.", { featured: true }),
-    dish("s1", "st", "Purple corn salad", 11, png("dish1"), "Corn, lettuce, avocado and a lemon dressing.", { badge: "New" }),
-    dish("s2", "st", "Bruschetta", 9, png("dish2"), "Toasted bread, tomato, basil and olive oil."),
-    dish("s3", "st", "Fresh oysters", 26, png("dish4"), "A dozen fresh oysters with lemon and ice."),
-    dish("d1", "sd", "Brussels sprouts", 7, png("dish6"), "Roasted Brussels sprouts with butter and garlic.", { badge: "Vegetarian" }),
-    dish("d2", "sd", "Buttered broccoli", 7, png("dish5"), "Steamed broccoli with butter and lemon."),
-    dish("m1", "mp", "Pepperoni pizza", 0, png("dish9"), "Pepperoni, red onion and mozzarella.", size(15, 20)),
-    dish("m2", "mp", "Veggie pizza", 0, png("dish7"), "Spinach, mushrooms and goat cheese.", { ...size(15, 19), badge: "Vegetarian" }),
-    dish("m3", "mp", "Diavola pizza", 0, png("dish11"), "Spicy salami, black olives and peppers.", size(16, 21)),
-    dish("m4", "mp", "Calabrese pizza", 0, png("dish8"), "Mozzarella, grilled mushrooms, bell peppers and sausage.", size(17, 22)),
+    dish("s1", "st", "Purple corn salad", 11, round(1), "Corn, lettuce, avocado and a lemon dressing.", { badge: "New" }),
+    dish("s2", "st", "Bruschetta", 9, round(2), "Toasted bread, tomato, basil and olive oil."),
+    dish("s3", "st", "Fresh oysters", 26, round(4), "A dozen fresh oysters with lemon and ice."),
+    dish("d1", "sd", "Brussels sprouts", 7, round(6), "Roasted Brussels sprouts with butter and garlic.", { badge: "Vegetarian" }),
+    dish("d2", "sd", "Buttered broccoli", 7, round(5), "Steamed broccoli with butter and lemon."),
+    dish("m1", "mp", "Pepperoni pizza", 0, round(9), "Pepperoni, red onion and mozzarella.", size(15, 20)),
+    dish("m2", "mp", "Veggie pizza", 0, round(7), "Spinach, mushrooms and goat cheese.", { ...size(15, 19), badge: "Vegetarian" }),
+    dish("m3", "mp", "Diavola pizza", 0, round(11), "Spicy salami, black olives and peppers.", size(16, 21)),
+    dish("m4", "mp", "Calabrese pizza", 0, round(8), "Mozzarella, grilled mushrooms, bell peppers and sausage.", size(17, 22)),
   ];
   return {
     ...base,
@@ -77,7 +77,7 @@ export function patioSampleEn(): ResumeData {
         newText: "Italian restaurant", showcaseText: "Classic recipes",
         promoText: "We're waiting for you in the heart of the city, across from Balboa Park, for lunch, dinner or an afternoon coffee.",
         newTitle: "Pizza menu", bestText: "Fresh from the kitchen", bestTitle: "Fresh pasta", discoverTitle: "Full menu", discountTitle: "À la carte",
-        discoverImage: img("foot"), newImage: img("slice"), lookImage: img("about1"), trendImage: png("sign"),
+        discoverImage: img("foot"), newImage: img("slice"), lookImage: img("about1"), trendImage: sampleImage("pt-sign", "png"),
         newsletterText: "Hear about our latest news and offers.",
         showcaseCategoryId: "pz",
         categories: [
