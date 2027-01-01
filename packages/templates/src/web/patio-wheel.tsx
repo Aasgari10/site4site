@@ -16,7 +16,7 @@ const COLORS = ["#8f1f14", "#4a3b2a", "#a3200f", "#5c1a14", "#1f5a35", "#35611f"
 /** A film's picture around the pizza's stone, in radii of the stone: wider on the side the slice leaves by. */
 const FILM = { left: 1.16, right: 1.5, up: 1.16 };
 /** A film and its pizza are turned this far, so the lifted slice leaves upwards, clear of the text. */
-const TILT = -70;
+const TILT = -65;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
