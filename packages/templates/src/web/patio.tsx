@@ -2163,7 +2163,7 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
   .pt-nav, .pt-order { display: none; }
   .pt-logo img { height: 42px; }
   .pt-burger { display: block; position: static; }
-  .pt-burger summary { display: grid; place-items: center; width: 40px; height: 40px; list-style: none; cursor: pointer; position: relative; z-index: 3; }
+  .pt-burger summary { display: grid; place-items: center; width: 40px; height: 40px; list-style: none; cursor: pointer; }
   .pt-burger summary::-webkit-details-marker { display: none; }
   .pt-burger summary span, .pt-burger summary span::before, .pt-burger summary span::after { position: relative; display: block; width: 24px; height: 1.5px; background: #fff; transition: transform .3s, background .3s; }
   .pt-burger summary span::before, .pt-burger summary span::after { content: ""; position: absolute; inset-inline: 0; }
@@ -2172,9 +2172,11 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
   .pt-burger[open] summary span { background: transparent; }
   .pt-burger[open] summary span::before { top: 0; transform: rotate(45deg); }
   .pt-burger[open] summary span::after { top: 0; transform: rotate(-45deg); }
-  .pt-burger[open] summary::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 100vh; }
+  /* a tap anywhere outside the open menu closes it: the layer spans the page, under the menu's links */
+  .pt-burger[open] summary::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 100vh; cursor: default; }
+  .pt-header:has(.pt-burger[open]) { background: #0B0B0B; }
   .pt-header-in { position: relative; }
-  .pt-drawer { position: absolute; inset-inline: 0; top: 100%; z-index: 2; display: grid; padding: 8px 18px 20px; background: #0B0B0B; border-bottom: 1px solid var(--pt-line); animation: pt-drop .35s ease both; }
+  .pt-drawer { position: absolute; inset-inline: 0; top: calc(100% - 1px); z-index: 2; display: grid; padding: 8px 18px 20px; background: #0B0B0B; border-bottom: 1px solid var(--pt-line); animation: pt-drop .35s ease both; }
   @keyframes pt-drop { from { opacity: 0; transform: translateY(-10px); } }
   .pt-drawer a { padding: 14px 4px; border-top: 1px solid var(--pt-line); font-weight: 600; }
   .pt-drawer a[aria-current="page"] { color: var(--pt-orange); }

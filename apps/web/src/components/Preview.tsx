@@ -188,11 +188,22 @@ export function Preview({ data: raw, theme, onThemeChange, onDataChange, bar, re
         }
       }
     };
+    // A menu link to the page already shown changes nothing, so the menu is closed here.
+    const onMenuLink = (e: Event) => {
+      const menu = openMenu.current;
+      const a = (e.target as Element).closest?.("a");
+      if (!menu || !a || !menu.contains(a)) return;
+      setTimeout(() => {
+        if (openMenu.current === menu) menu.open = false;
+      }, 60);
+    };
     window.addEventListener("popstate", onPop);
     el?.addEventListener("toggle", onToggle, true);
+    el?.addEventListener("click", onMenuLink, true);
     return () => {
       window.removeEventListener("popstate", onPop);
       el?.removeEventListener("toggle", onToggle, true);
+      el?.removeEventListener("click", onMenuLink, true);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
