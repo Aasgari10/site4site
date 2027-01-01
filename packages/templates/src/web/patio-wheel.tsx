@@ -15,6 +15,8 @@ export const WHEEL_MAX = 10;
 const COLORS = ["#8f1f14", "#4a3b2a", "#a3200f", "#5c1a14", "#1f5a35", "#35611f", "#7a1208", "#6b3a1e"];
 /** A film's picture around the pizza's stone, in radii of the stone: wider on the side the slice leaves by. */
 const FILM = { left: 1.16, right: 1.5, up: 1.16 };
+/** A film and its pizza are turned this far, so the lifted slice leaves upwards, clear of the text. */
+const TILT = -90;
 
 const round = (n: number) => Math.round(n * 100) / 100;
 
@@ -26,13 +28,13 @@ const sizeOf = (n: number) => Math.min(0.52, 1.9 * Math.sin(Math.PI / n) * RING)
 function places(n: number, rtl: boolean) {
   // desktop: the table stands at the end side (left in RTL), the text at the start side
   const desk = { r: 75, x: rtl ? 16.4 : 83.6, y: 73.9, target: rtl ? -60 : -120 };
-  const phone = { r: 142, x: 50, y: -46.6, target: 90 };
+  const phone = { r: 142, x: 50, y: -57.7, target: 90 };
   const big = 1.18;
   const bigPhone = 1.06;
   const spot = (target: number) => [Math.cos((target * Math.PI) / 180) * RING, Math.sin((target * Math.PI) / 180) * RING] as const;
   const [dx, dy] = spot(desk.target);
   const at = { x: rtl ? 34 : 62, y: 26 }; // the pizza's centre in the details
-  const atPhone = { x: 50, y: 48 };
+  const atPhone = { x: 50, y: 52 };
   const d = sizeOf(n);
   return {
     desk,
@@ -47,22 +49,23 @@ function places(n: number, rtl: boolean) {
 }
 
 /** One rule set per pizza: where the table goes and how far it turns. */
-function rules(n: number, rtl: boolean) {
+function rules(n: number, rtl: boolean, filmed: boolean[]) {
   const step = 360 / n;
   const out: string[] = [];
   const { desk, phone, big, bigPhone, bigDesk, bigPhoneAt, film, filmPhone } = places(n, rtl);
   const box = (f: { x: number; y: number; r: number }) => `left:${round(f.x - FILM.left * f.r)}cqi;top:${round(f.y - FILM.up * f.r)}cqi;width:${round((FILM.left + FILM.right) * f.r)}cqi;height:${round(2 * FILM.up * f.r)}cqi`;
-  out.push(`.pt-wheel-film{${box(film)}}`, `@container (max-width:820px){.pt-wheel-film{${box(filmPhone)}}}`);
+  out.push(`.pt-wheel-film{rotate:${TILT}deg;transform-origin:${round((100 * FILM.left) / (FILM.left + FILM.right))}% 50%;${box(film)}}`, `@container (max-width:820px){.pt-wheel-film{${box(filmPhone)}}}`);
   for (let k = 0; k < n; k++) {
     const own = -90 - step / 2 + k * step;
     const on = `.pt-wheel:is(:has(#pt-wh-${k + 1}:checked),:has(#pt-wh-d${k + 1}:checked))`;
     const det = `.pt-wheel:has(#pt-wh-d${k + 1}:checked)`;
     const turn = (target: number) => round(((((target - own) % 360) + 540) % 360) - 180);
     const pizza = `.pt-wheel-pizza[data-k="${k + 1}"]`;
+    const tilt = filmed[k] ? TILT : 0;
     out.push(
       `${on}{background-color:var(--c${k + 1})}`,
       // the chosen pizza stands upright, as in its film
-      `${pizza} .pt-wheel-turn{rotate:${-turn(desk.target)}deg}`,
+      `${pizza} .pt-wheel-turn{rotate:${tilt - turn(desk.target)}deg}`,
       `${on} .pt-wheel-table{translate:${round(desk.x - desk.r)}cqi ${round(desk.y - desk.r)}cqi;scale:1;rotate:${turn(desk.target)}deg}`,
       `${det} .pt-wheel-table{translate:${round(bigDesk.x - desk.r)}cqi ${round(bigDesk.y - desk.r)}cqi;scale:${big}}`,
       `${det} .pt-wheel-pizza:not([data-k="${k + 1}"]){opacity:.1;pointer-events:none}`,
@@ -70,7 +73,7 @@ function rules(n: number, rtl: boolean) {
       `${on} .pt-wheel-info[data-k="${k + 1}"]>*{animation:pt-wheel-in .6s cubic-bezier(.2,.9,.3,1.2) backwards}`,
       `${on} ${pizza} .pt-wheel-dish{animation:pt-wheel-pop 1.3s cubic-bezier(.3,.7,.3,1)}`,
       `${on} .pt-wheel-glow{animation:pt-wheel-glow-${k % 2} 1.1s ease-out}`,
-      `@container (max-width:820px){${pizza} .pt-wheel-turn{rotate:${-turn(phone.target)}deg}}`,
+      `@container (max-width:820px){${pizza} .pt-wheel-turn{rotate:${tilt - turn(phone.target)}deg}}`,
       `@container (max-width:820px){${on} .pt-wheel-table{translate:${phone.x - phone.r}cqi ${round(phone.y - phone.r)}cqi;rotate:${turn(phone.target)}deg}}`,
       `@container (max-width:820px){${det} .pt-wheel-table{translate:${bigPhoneAt.x - phone.r}cqi ${round(bigPhoneAt.y - phone.r)}cqi;scale:${bigPhone}}}`,
     );
@@ -87,7 +90,7 @@ export function PizzaWheel({ pizzas, rtl, buy, tabs }: { pizzas: Product[]; rtl:
   const films = pizzas.map((p) => (/\/samples\/pt-w-/.test(p.images[0] ?? "") ? safeUrl(p.video) : undefined));
   return (
     <section className="pt-wheel" style={colors as CSSProperties} aria-label={L("پیتزاهای ما")}>
-      <style dangerouslySetInnerHTML={{ __html: rules(n, rtl) }} />
+      <style dangerouslySetInnerHTML={{ __html: rules(n, rtl, films.map(Boolean)) }} />
       <input type="radio" name="pt-wh" id="pt-wh-0" className="pt-wh-radio" aria-label={L("همه‌ی میز")} />
       {pizzas.map((p, k) => (
         <span key={p.id} className="pt-wh-pair">
@@ -200,11 +203,11 @@ const ingredients = (text = "") =>
 const digits = (v: number, rtl: boolean) => v.toLocaleString(rtl ? "fa-IR" : "en-US");
 
 export const wheelCss = /* css */ `
-.pt-wheel { position: relative; overflow: clip; background-color: #7d1a10; transition: background-color .7s; color: #fff; }
+.pt-wheel { position: relative; padding-top: 97px; overflow: clip; background-color: #7d1a10; background-image: radial-gradient(120% 110% at 30% 45%, transparent 30%, rgb(0 0 0 / .55)); transition: background-color .7s; color: #fff; }
 /* the radios stay in sight as the page scrolls: focusing one must not move the page */
 .pt-wh-pair { display: contents; }
 .pt-wh-radio { display: block; position: sticky; top: 50vh; width: 1px; height: 1px; margin: 0 0 -1px; opacity: 0; pointer-events: none; }
-.pt-wheel-stage { position: relative; height: 52cqi; overflow: hidden; background: radial-gradient(120% 110% at 30% 45%, transparent 30%, rgb(0 0 0 / .55)); }
+.pt-wheel-stage { position: relative; height: 52cqi; }
 .pt-wheel-glow { position: absolute; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(45% 70% at 42% 55%, rgb(255 214 150 / .55), transparent 70%); }
 .pt-wheel-table { position: absolute; left: 0; top: 0; width: 150cqi; height: 150cqi; translate: -25cqi -49cqi; scale: .341; transition: translate 1.2s cubic-bezier(.65, 0, .25, 1), scale 1.2s cubic-bezier(.65, 0, .25, 1), rotate 1.2s cubic-bezier(.65, 0, .25, 1); }
 .pt-wheel-wood { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: 0 2cqi 6cqi rgb(0 0 0 / .55); animation: pt-wheel-fade .8s ease-out; }
@@ -218,7 +221,7 @@ export const wheelCss = /* css */ `
 .pt-wheel-pizza.photo .pt-wheel-food { border-radius: 50%; }
 .pt-wheel-film { position: absolute; pointer-events: none; opacity: 0; transition: opacity .35s; }
 .pt-wheel-film.go { opacity: 1; }
-.pt-wheel-film video { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: radial-gradient(37.6% 43.1% at 43.6% 50%, #000 99%, transparent 108%), radial-gradient(27% 26% at 74% 70%, #000 70%, transparent 100%); mask-image: radial-gradient(37.6% 43.1% at 43.6% 50%, #000 99%, transparent 108%), radial-gradient(27% 26% at 74% 70%, #000 70%, transparent 100%); }
+.pt-wheel-film video { display: block; width: 100%; height: 100%; object-fit: cover; -webkit-mask-image: radial-gradient(37.6% 43.1% at 43.6% 50%, #000 99%, transparent 108%), radial-gradient(26% 25% at 73% 69%, #000 45%, transparent 100%); mask-image: radial-gradient(37.6% 43.1% at 43.6% 50%, #000 99%, transparent 108%), radial-gradient(26% 25% at 73% 69%, #000 45%, transparent 100%); }
 .pt-wheel-name { position: absolute; left: 50%; bottom: -4%; translate: -50% 0; padding: 2px 14px; border-radius: 99px; background: #111; font-size: 1cqi; white-space: nowrap; opacity: 0; transition: opacity .25s; pointer-events: none; }
 .pt-wheel:has(#pt-wh-0:checked) .pt-wheel-pizza:hover .pt-wheel-name { opacity: 1; }
 @keyframes pt-wheel-pop { 0%, 40% { scale: .9; rotate: -40deg; } 80% { scale: 1.06; rotate: 3deg; } 100% { scale: 1; rotate: 0deg; } }
@@ -263,14 +266,20 @@ export const wheelCss = /* css */ `
 .pt-wheel-tabs a { padding: 8px 28px; border: 1px solid var(--pt-line); border-radius: 99px; font-weight: 700; }
 .pt-wheel-tabs a:hover { background: var(--pt-gold); border-color: var(--pt-gold); color: #1c1006; }
 @container (max-width: 820px) {
-  .pt-wheel-stage { height: 236cqi; background: radial-gradient(130% 70% at 50% 30%, transparent 30%, rgb(0 0 0 / .5)); }
+  .pt-wheel { padding-top: 71px; background-image: radial-gradient(130% 70% at 50% 30%, transparent 30%, rgb(0 0 0 / .5)); }
+  .pt-wheel-stage { height: 172cqi; }
   .pt-wheel-table { width: 284cqi; height: 284cqi; translate: -92cqi -54cqi; scale: .351; }
   .pt-wheel-name { display: none; }
-  .pt-wheel-glow { background: radial-gradient(70% 30% at 50% 28%, rgb(255 214 150 / .5), transparent 70%); }
+  .pt-wheel-glow { background: radial-gradient(70% 40% at 50% 30%, rgb(255 214 150 / .5), transparent 70%); }
   .pt-wheel-ask { top: 82cqi; font-size: 8cqi; }
   .pt-wheel-ask small { font-size: 3.4cqi; }
-  .pt-wheel-info { inset-inline: 5cqi; top: 101cqi; width: auto; text-align: center; }
-  .pt-wheel-info h2 { font-size: 9cqi; }
+  .pt-wheel-info { inset-inline: 4cqi; top: 93cqi; width: auto; text-align: center; }
+  .pt-wheel-info > small { font-size: 12px; }
+  .pt-wheel-info h2 { margin: 0 0 8px; font-size: 8.5cqi; }
+  /* the chips say what is on it: the sentence would only push the buttons down */
+  .pt-wheel-text p, .pt-wheel-text b, .pt-wheel-buy em { display: none; }
+  .pt-wheel-text li { padding: 1px 10px; font-size: 12px; }
+  .pt-wheel-buy { margin-top: 14px; }
   .pt-wheel-info .pt-sizes, .pt-wheel-arrows, .pt-wheel-text ul { justify-content: center; }
 }
 @media (prefers-reduced-motion: reduce) { .pt-wheel, .pt-wheel * { transition: none !important; animation: none !important; } }

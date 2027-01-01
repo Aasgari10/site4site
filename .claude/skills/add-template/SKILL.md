@@ -105,3 +105,6 @@ The reason behind each, so they apply to new cases too:
 - **Prompts that worked:** a new chat per video; the whole scene in text (no photo upload needed); "already cut into 8"; the server comes from the lower right and stays under the slice; only one slice; camera locked. Change only the line of toppings between videos.
 - **Post-processing only around the food:** cut to one run of the motion, undo the camera's slow zoom, crop around the plate (wider on the side the slice leaves by), match the table's colour outside the plate, encode H.264 ≈ 250 KB. The still shown on the page is the film's first frame, so the film starts without a jump.
 - **Playing it:** a published page needs a small script (listed in `SITE_SCRIPTS`); show the film only after `play()` starts, and drop it when the owner changes the item's photo.
+- **Aim the action away from the text:** turn the film and its still together (CSS `rotate` about the plate's centre) so a lifted piece leaves towards empty space; a phone then gets it whole too.
+- **Phone:** picture, name, chips, prices and buttons fit one screen; hide the sentence the chips already say.
+- **See-through header:** pull it over every page, and give pages that start with text a top padding; check every page.

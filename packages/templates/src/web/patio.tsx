@@ -1756,8 +1756,11 @@ const css = /* css */ `
 
 /* Header: menu, logo in the middle, socials, bag and the order button */
 .pt-header { position: relative; z-index: 30; background: var(--pt-bg); border-bottom: 1px solid rgb(233 120 40 / .32); }
-/* On the home page the header lies over the hero (pulled over it), never outside the page. */
-.pt-home .pt-header { margin-bottom: -97px; background: linear-gradient(rgb(0 0 0 / .55), transparent); }
+/* The header lies over the top of every page (pulled over it), never outside the page. */
+.pt-header { margin-bottom: -97px; background: linear-gradient(rgb(0 0 0 / .65), transparent); border-bottom: 0; }
+/* a page that starts with text, not a picture, leaves room for it */
+.pt main > .pt-inner:first-child, .pt main > .pt-sec:first-child { padding-top: 140px; }
+.pt main > .pt-contact-top:first-child > .pt-contact-text { padding-top: 140px; }
 .pt-header-in { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; min-height: 96px; }
 .pt-nav { display: flex; gap: 28px; font-size: 14px; font-weight: 600; }
 .pt-nav a { position: relative; padding: 6px 0; }
@@ -2146,7 +2149,9 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
   .pt-head-block { margin-bottom: 36px; }
   /* Phone header as in the design: menu button, logo in the middle, bag */
   .pt-header-in { min-height: 70px; grid-template-columns: 1fr auto 1fr; }
-  .pt-home .pt-header { margin-bottom: -71px; }
+  .pt-header { margin-bottom: -71px; }
+  .pt main > .pt-inner:first-child, .pt main > .pt-sec:first-child { padding-top: 100px; }
+  .pt main > .pt-contact-top:first-child > .pt-contact-text { padding-top: 100px; }
   .pt-nav, .pt-order { display: none; }
   .pt-logo img { height: 42px; }
   .pt-burger { display: block; position: static; }
