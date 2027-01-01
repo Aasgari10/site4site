@@ -1580,9 +1580,9 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
     dish("z4", "pz", "مرغ باربیکیو", 0, sampleImage("pt-w-bbq", "webp"), "سس باربیکیو، موتزارلا، مرغ گریل‌شده، پیاز قرمز و گشنیز.", { ...size(450000, 560000), video: sampleImage("pt-v-bbq", "mp4"), accent: "#5c1a14" }),
     dish("z5", "pz", "بوراتای کلاسیک", 0, sampleImage("pt-w-burr", "webp"), "سس گوجه، پنیر بوراتا، پارمزان، راکت، گوجه‌گیلاسی و روغن ریحان.", { ...size(450000, 560000), video: sampleImage("pt-v-burr", "mp4"), accent: "#1f5a35" }),
     dish("z7", "pz", "پپرونی و بوراتا", 0, sampleImage("pt-w-four", "webp"), "سس گوجه، موتزارلا، پپرونی، بوراتا، فلفل قرمز و ریحان.", { ...size(480000, 590000), video: sampleImage("pt-v-four", "mp4"), accent: "#7a1208" }),
-    dish("z2", "pz", "قارچ و ترافل", 0, sampleImage("pt-w-mush", "webp"), "سس سفید، موتزارلا، چند جور قارچ، آویشن و ورقه‌ی پارمزان.", { ...size(460000, 570000), accent: "#4a3b2a" }),
-    dish("z6", "pz", "سبزیجات", 0, sampleImage("pt-w-veg", "webp"), "سس گوجه، موتزارلا، فلفل رنگی، کدو سبز، پیاز قرمز، زیتون و ذرت.", { ...size(410000, 510000), accent: "#35611f", badge: "گیاهی" }),
-    dish("z8", "pz", "کاپریچوزا", 0, sampleImage("pt-w-capr", "webp"), "سس گوجه، موتزارلا، ژامبون، قارچ، کنگر فرنگی، زیتون سیاه و پونه‌ی کوهی.", { ...size(430000, 530000), accent: "#6b3a1e" }),
+    dish("z2", "pz", "قارچ و ترافل", 0, sampleImage("pt-w-mush", "webp"), "سس سفید، موتزارلا، چند جور قارچ، آویشن و ورقه‌ی پارمزان.", { ...size(460000, 570000), video: sampleImage("pt-v-mush", "mp4"), accent: "#4a3b2a" }),
+    dish("z8", "pz", "کاپریچوزا", 0, sampleImage("pt-w-capr", "webp"), "سس گوجه، موتزارلا، ژامبون، قارچ، کنگر فرنگی، زیتون سیاه و پونه‌ی کوهی.", { ...size(430000, 530000), video: sampleImage("pt-v-capr", "mp4"), accent: "#6b3a1e" }),
+    dish("z6", "pz", "سبزیجات", 0, sampleImage("pt-w-veg", "webp"), "سس گوجه، موتزارلا، فلفل رنگی، کدو سبز، پیاز قرمز، زیتون و ذرت.", { ...size(410000, 510000), video: sampleImage("pt-v-veg", "mp4"), accent: "#35611f", badge: "گیاهی" }),
     dish("p1", "ps", "اسپاگتی ناپولیتانا", 320000, img("pasta2"), "سس گوجه‌ی تازه، سیر، ریحان و پارمزان.\nپاستای تازه‌ی دست‌ساز که هر روز صبح در آشپزخانه‌ی ما آماده می‌شود."),
     dish("p2", "ps", "اسپاگتی پوتانسکا", 340000, img("pasta3"), "زیتون، کاپاری، گوجه و فلفل تند.", { badge: "پیشنهاد سرآشپز" }),
     dish("p3", "ps", "پنه آرابیاتا", 310000, img("pasta4"), "پنه با سس گوجه‌ی تند و سیر."),
@@ -2128,6 +2128,14 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
 .pt-search button { display: grid; place-items: center; width: 54px; height: 100%; border: none; background: none; color: #fff; cursor: pointer; }
 .pt-search-big { max-width: 640px; margin-bottom: 30px; }
 .pt .sk-account, .pt .sk-form { color: #fff; }
+
+/* The menu's big pizzas roll with the scroll and coast to a stop: the scroll sets the angle, the transition lags behind it. */
+@property --pt-roll { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@supports (animation-timeline: view()) {
+  .pt-cat-pic { animation: pt-roll linear both; animation-timeline: view(); }
+  .pt-cat-pic img { animation: none; rotate: var(--pt-roll); transition: rotate 1.8s cubic-bezier(.15, .6, .25, 1); }
+  @keyframes pt-roll { from { --pt-roll: -280deg; } to { --pt-roll: 80deg; } }
+}
 
 /* Reveal on scroll */
 @supports (animation-timeline: view()) {

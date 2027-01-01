@@ -116,8 +116,6 @@ document.querySelectorAll(".pt-wheel").forEach(function (box) {
     video.muted = true;
     video.preload = "auto";
     if (!m[1]) { if (video.readyState === 0) video.load(); return; }
-    // on a phone the buttons are below the pizza: bring it back into view
-    if (box.getBoundingClientRect().top < 0) box.scrollIntoView({ behavior: "smooth", block: "start" });
     // the table needs a moment to bring the pizza close
     timer = setTimeout(function () {
       video.currentTime = 0;
