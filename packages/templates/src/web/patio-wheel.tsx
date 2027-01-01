@@ -203,7 +203,7 @@ const ingredients = (text = "") =>
 const digits = (v: number, rtl: boolean) => v.toLocaleString(rtl ? "fa-IR" : "en-US");
 
 export const wheelCss = /* css */ `
-.pt-wheel { position: relative; padding-top: 97px; overflow: clip; background-color: #7d1a10; background-image: radial-gradient(120% 110% at 30% 45%, transparent 30%, rgb(0 0 0 / .55)); transition: background-color .7s; color: #fff; }
+.pt-wheel { position: relative; padding-top: 97px; overflow: clip; background-color: #7d1a10; background-image: radial-gradient(120% 110% at 30% 45%, transparent 30%, rgb(0 0 0 / .55)), url("${sampleImage("pt-bgtex")}"); background-size: auto, 1200px auto; background-blend-mode: normal, screen; transition: background-color .7s; color: #fff; }
 /* the radios stay in sight as the page scrolls: focusing one must not move the page */
 .pt-wh-pair { display: contents; }
 .pt-wh-radio { display: block; position: sticky; top: 50vh; width: 1px; height: 1px; margin: 0 0 -1px; opacity: 0; pointer-events: none; }
@@ -269,7 +269,7 @@ export const wheelCss = /* css */ `
 .pt-wheel-tabs a { padding: 8px 28px; border: 1px solid var(--pt-line); border-radius: 99px; font-weight: 700; }
 .pt-wheel-tabs a:hover { background: var(--pt-gold); border-color: var(--pt-gold); color: #1c1006; }
 @container (max-width: 820px) {
-  .pt-wheel { padding-top: 71px; background-image: radial-gradient(130% 70% at 50% 30%, transparent 30%, rgb(0 0 0 / .5)); }
+  .pt-wheel { padding-top: 71px; background-image: radial-gradient(130% 70% at 50% 30%, transparent 30%, rgb(0 0 0 / .5)), url("${sampleImage("pt-bgtex")}"); background-size: auto, 800px auto; }
   .pt-wheel-stage { height: 172cqi; }
   .pt-wheel-table { width: 284cqi; height: 284cqi; translate: -92cqi -54cqi; scale: .351; }
   .pt-wheel-name { display: none; }
@@ -284,6 +284,18 @@ export const wheelCss = /* css */ `
   .pt-wheel-text li { padding: 1px 10px; font-size: 12px; }
   .pt-wheel-buy { margin-top: 14px; }
   .pt-wheel-info .pt-sizes, .pt-wheel-arrows, .pt-wheel-text ul { justify-content: center; }
+}
+/* a short phone: the sizes and the buttons matter more than the chips */
+@media (max-height: 760px) {
+  @container (max-width: 820px) {
+    .pt-wheel-text, .pt-wheel-info > small { display: none; }
+    .pt-wheel-stage { height: 158cqi; }
+    .pt-wheel-info { top: 91cqi; }
+    .pt-wheel-info h2 { margin: 0; font-size: 7.5cqi; }
+    .pt-wheel-buy { margin-top: 6px; }
+    .pt-wheel-info .pt-size-btn { padding-block: 8px; }
+    .pt-wheel-arrows { margin-top: 6px; }
+  }
 }
 @media (prefers-reduced-motion: reduce) { .pt-wheel, .pt-wheel * { transition: none !important; animation: none !important; } }
 `;

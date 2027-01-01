@@ -2129,6 +2129,14 @@ section[id^="pt-cat-"] { scroll-margin-top: 160px; }
 .pt-search-big { max-width: 640px; margin-bottom: 30px; }
 .pt .sk-account, .pt .sk-form { color: #fff; }
 
+/* The menu's big pizzas roll with the scroll and coast to a stop: the scroll sets the angle, the transition lags behind it. */
+@property --pt-roll { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+@supports (animation-timeline: view()) {
+  .pt-cat-pic { animation: pt-roll linear both; animation-timeline: view(); }
+  .pt-cat-pic img { animation: none; rotate: var(--pt-roll); transition: rotate 1.8s cubic-bezier(.15, .6, .25, 1); }
+  @keyframes pt-roll { from { --pt-roll: -280deg; } to { --pt-roll: 80deg; } }
+}
+
 /* Reveal on scroll */
 @supports (animation-timeline: view()) {
   .pt-rise { animation: pt-rise linear both; animation-timeline: view(); animation-range: entry calc(var(--i, 0) * 5%) entry calc(65% + var(--i, 0) * 5%); }
