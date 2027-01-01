@@ -108,3 +108,4 @@ The reason behind each, so they apply to new cases too:
 - **Aim the action away from the text:** turn the film and its still together (CSS `rotate` about the plate's centre) so a lifted piece leaves towards empty space; a phone then gets it whole too.
 - **Phone:** picture, name, chips, prices and buttons fit one screen; hide the sentence the chips already say.
 - **See-through header:** pull it over every page, and give pages that start with text a top padding; check every page.
+- **While the action plays, move the header out of the way** (slide it up in the details state): Ali did not want the spatula crossing it.

@@ -261,6 +261,9 @@ export const wheelCss = /* css */ `
 .pt-wheel-arrows label.to-view { display: none; }
 .pt-wheel:has(.pt-wh-d:checked) .pt-wheel-arrows label { display: none; }
 .pt-wheel:has(.pt-wh-d:checked) .pt-wheel-arrows label.to-view { display: grid; }
+/* in the details the header leaves upwards: the spatula comes in from the top */
+.pt .pt-header { transition: translate .5s ease, opacity .5s, visibility .5s; }
+.pt:has(.pt-wh-d:checked) .pt-header { translate: 0 -100%; opacity: 0; visibility: hidden; }
 .pt-wheel:has(.pt-wh-radio:focus-visible) .pt-wheel-stage { outline: 3px solid var(--pt-gold); outline-offset: -3px; }
 .pt-wheel-tabs { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; padding: 20px 16px; background: var(--pt-bg); }
 .pt-wheel-tabs a { padding: 8px 28px; border: 1px solid var(--pt-line); border-radius: 99px; font-weight: 700; }
