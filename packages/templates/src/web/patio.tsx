@@ -1582,7 +1582,7 @@ export function patioSample(locale: ResumeData["locale"]): ResumeData {
     dish("z7", "pz", "پپرونی و بوراتا", 0, sampleImage("pt-w-four", "webp"), "سس گوجه، موتزارلا، پپرونی، بوراتا، فلفل قرمز و ریحان.", { ...size(480000, 590000), video: sampleImage("pt-v-four", "mp4"), accent: "#7a1208" }),
     dish("z2", "pz", "قارچ و ترافل", 0, sampleImage("pt-w-mush", "webp"), "سس سفید، موتزارلا، چند جور قارچ، آویشن و ورقه‌ی پارمزان.", { ...size(460000, 570000), video: sampleImage("pt-v-mush", "mp4"), accent: "#4a3b2a" }),
     dish("z8", "pz", "کاپریچوزا", 0, sampleImage("pt-w-capr", "webp"), "سس گوجه، موتزارلا، ژامبون، قارچ، کنگر فرنگی، زیتون سیاه و پونه‌ی کوهی.", { ...size(430000, 530000), video: sampleImage("pt-v-capr", "mp4"), accent: "#6b3a1e" }),
-    dish("z6", "pz", "سبزیجات", 0, sampleImage("pt-w-veg", "webp"), "سس گوجه، موتزارلا، فلفل رنگی، کدو سبز، پیاز قرمز، زیتون و ذرت.", { ...size(410000, 510000), accent: "#35611f", badge: "گیاهی" }),
+    dish("z6", "pz", "سبزیجات", 0, sampleImage("pt-w-veg", "webp"), "سس گوجه، موتزارلا، فلفل رنگی، کدو سبز، پیاز قرمز، زیتون و ذرت.", { ...size(410000, 510000), video: sampleImage("pt-v-veg", "mp4"), accent: "#35611f", badge: "گیاهی" }),
     dish("p1", "ps", "اسپاگتی ناپولیتانا", 320000, img("pasta2"), "سس گوجه‌ی تازه، سیر، ریحان و پارمزان.\nپاستای تازه‌ی دست‌ساز که هر روز صبح در آشپزخانه‌ی ما آماده می‌شود."),
     dish("p2", "ps", "اسپاگتی پوتانسکا", 340000, img("pasta3"), "زیتون، کاپاری، گوجه و فلفل تند.", { badge: "پیشنهاد سرآشپز" }),
     dish("p3", "ps", "پنه آرابیاتا", 310000, img("pasta4"), "پنه با سس گوجه‌ی تند و سیر."),

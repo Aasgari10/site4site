@@ -23,7 +23,7 @@ export function patioSampleEn(): ResumeData {
     dish("z7", "pz", "Pepperoni burrata", 0, sampleImage("pt-w-four", "webp"), "Tomato sauce, mozzarella, pepperoni, burrata, red pepper and basil.", { ...size(20, 25), video: sampleImage("pt-v-four", "mp4"), accent: "#7a1208" }),
     dish("z2", "pz", "Mushroom truffle", 0, sampleImage("pt-w-mush", "webp"), "White sauce, mozzarella, mixed mushrooms, thyme and shaved parmesan.", { ...size(19, 24), video: sampleImage("pt-v-mush", "mp4"), accent: "#4a3b2a" }),
     dish("z8", "pz", "Capricciosa", 0, sampleImage("pt-w-capr", "webp"), "Tomato sauce, mozzarella, ham, mushrooms, artichokes, black olives and oregano.", { ...size(18, 23), video: sampleImage("pt-v-capr", "mp4"), accent: "#6b3a1e" }),
-    dish("z6", "pz", "Garden veggie", 0, sampleImage("pt-w-veg", "webp"), "Tomato sauce, mozzarella, peppers, courgette, red onion, olives and corn.", { ...size(17, 22), accent: "#35611f", badge: "Vegetarian" }),
+    dish("z6", "pz", "Garden veggie", 0, sampleImage("pt-w-veg", "webp"), "Tomato sauce, mozzarella, peppers, courgette, red onion, olives and corn.", { ...size(17, 22), video: sampleImage("pt-v-veg", "mp4"), accent: "#35611f", badge: "Vegetarian" }),
     dish("p1", "ps", "Spaghetti napoletana", 15, img("pasta2"), "Fresh tomato sauce, garlic, basil and parmesan.\nFresh handmade pasta, made every morning in our kitchen."),
     dish("p2", "ps", "Spaghetti puttanesca", 16, img("pasta3"), "Olives, capers, tomato and chili.", { badge: "Chef's pick" }),
     dish("p3", "ps", "Penne arrabbiata", 14, img("pasta4"), "Penne in a spicy tomato and garlic sauce."),
